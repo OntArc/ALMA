@@ -46,6 +46,7 @@ open import Real.Interval.LimitLaws using
 open import Real.Interval.Mul.Order using (δ-below)
 open import Real.Interval.Order using (_<ℝ_)
 open import Real.Interval.OrderComplete.Base using (_≤ℝ_)
+open import Real.Interval.Reasoning using (_≤⟨_⟩<[_]; _<⟨_⟩≤_)
 
 ------------------------------------------------------------------------
 -- L3: monotonicity of expq
@@ -142,7 +143,7 @@ expq-mono q p 0≤q q≤p (j , gap) =
       le : anq ≤ anp
       le = expPartial-le-param q p 0≤q q≤p n
       mid : aq - ε (K j) < anp
-      mid = <-≤-trans lo le
+      mid = aq - ε (K j) <⟨ lo ⟩≤ le
       u0 : aq - ε (K j) < ap + ε (K j)
       u0 = <-trans mid up
       u1 : (aq - ε (K j)) + ε (K j) < (ap + ε (K j)) + ε (K j)
@@ -192,7 +193,7 @@ expq-mono q p 0≤q q≤p (j , gap) =
       εε≤δδ : ε (K j) + ε (K j) ≤ δ j + δ j
       εε≤δδ = +-mono-≤ εK≤δ εK≤δ
       selfLt : ε (K j) + ε (K j) < ε (K j) + ε (K j)
-      selfLt = ≤-<-trans εε≤δδ δδ<εε
+      selfLt = ε (K j) + ε (K j) ≤⟨ εε≤δδ ⟩<[ δδ<εε ]
   in ⊥-elim (<-asym selfLt selfLt)
 
 ------------------------------------------------------------------------

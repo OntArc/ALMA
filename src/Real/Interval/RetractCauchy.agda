@@ -38,6 +38,7 @@ open import Real.CauchyToInterval using
 open import Real.Interval.Kit using (npos⇒∣p∣≡neg)
 open import Real.Regular using (regularize; μr; μr≥k; μr-mono≤)
 open import Real.Interval.Rational using (r≤|r|; negsub)
+open import Real.Interval.Reasoning using (begin≤_; _≈⟨_⟩_; _≤⟨_⟩_; _≤∎)
 
 -- Generic reassociation: a + b + c ≡ b + (a + c), with abstract
 -- operands so no rational normal form is forced.
@@ -178,17 +179,14 @@ private
         t≤1 : iq * p ≤ 1ℚ
         t≤1 = ≤-trans (*-monoˡ-≤-nonNeg iq {{nonNeg-iq}} p≤q)
                 (≤-reflexive inv)
-    in ≤-trans
-         (≤-reflexive (sym (*-identityʳ iq)))
-         (≤-trans
-           (≤-reflexive (cong (λ v → iq * v) (sym (*-inverseʳ p))))
-           (≤-trans
-             (≤-reflexive (sym (*-assoc iq p ip)))
-             (≤-trans
-               (≤-reflexive (*-comm (iq * p) ip))
-               (≤-trans
-                 (*-monoˡ-≤-nonNeg ip {{nonNeg-ip}} t≤1)
-                 (≤-reflexive (*-identityʳ ip))))))
+    in begin≤ iq
+         ≈⟨ sym (*-identityʳ iq) ⟩ iq * 1ℚ
+         ≈⟨ cong (λ v → iq * v) (sym (*-inverseʳ p)) ⟩ iq * (p * ip)
+         ≈⟨ sym (*-assoc iq p ip) ⟩ (iq * p) * ip
+         ≈⟨ *-comm (iq * p) ip ⟩ ip * (iq * p)
+         ≤⟨ *-monoˡ-≤-nonNeg ip {{nonNeg-ip}} t≤1 ⟩ ip * 1ℚ
+         ≈⟨ *-identityʳ ip ⟩ ip
+       ≤∎
 
   -- Strict reciprocal antitonicity: 0 < p → p < q → 1/q < 1/p.
   --

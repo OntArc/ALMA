@@ -10,9 +10,8 @@ module Real.Interval.Inverse where
 
 open import Data.Nat using (ℕ; _⊔_; _^_; _≥_)
   renaming (_≤_ to _≤ℕ_; _+_ to _+ℕ_; _*_ to _ℕ*_)
-open import Data.Nat.Properties using (m≤m⊔n; m≤n⊔m; m≤m+n; m≤n+m)
-  renaming (≤-trans to ≤ℕ-trans; ≤-refl to ≤ℕ-refl)
-import Data.Nat.Properties as ℕP
+open import Data.Nat.Properties as ℕP using (m≤m⊔n; m≤n⊔m; m≤m+n; m≤n+m)
+  renaming (≤-refl to ≤ℕ-refl)
 open import Data.Product using (_,_; proj₁; proj₂)
 open import Data.Sum using (_⊎_; inj₁; inj₂)
 open import Data.Rational using
@@ -23,35 +22,34 @@ open import Data.Rational.Properties using
   (≤-refl; ≤-trans; <⇒≤; ≤-<-trans; <-≤-trans; +-mono-≤; *-comm; *-assoc
   ; *-inverseʳ; *-monoˡ-≤-nonNeg; positive⁻¹; 1/pos⇒pos; pos⇒nonZero
   ; pos⇒nonNeg; 0≤∣p∣; ∣p*q∣≡∣p∣*∣q∣; 0≤p⇒∣p∣≡p; *-distribʳ-+
-  ; neg-distribˡ-*; nonNeg*nonNeg⇒nonNeg; nonNeg+nonNeg⇒nonNeg;
-   nonNegative⁻¹)
+  ; neg-distribˡ-*; nonNeg*nonNeg⇒nonNeg; nonNeg+nonNeg⇒nonNeg; nonNegative⁻¹)
 open import Relation.Binary.PropositionalEquality using
   (_≡_; cong; sym; module ≡-Reasoning)
 open ≡-Reasoning
 
 open import Real using (CauchySeq; embed-mono-≤; half; embed; embed-suc-pos)
 open CauchySeq renaming (f to seq-f)
-open import Real.Interval using (RealI)
-open import Real.Interval.Arith using (0ℝ; 1ℝ; negℝ)
-open import Real.Interval.Mul using (_*ℝ_)
-open import Real.Interval.Equiv using (_≈ℝ_; ≈ℝ-refl; ≈ℝ-sym; ≈ℝ-trans)
+open import Real.CauchyToInterval using (M; K; μ≤M; centre-cauchy→realI)
 open import Real.IntervalEquiv using
   (l; u; centre; width; centre-diff; bound-w; recipPow2; μx-dom)
-open import Real.Interval.Order using (_<ℝ_)
+open import Real.Interval using (RealI)
+open import Real.Interval.Arith using (0ℝ; 1ℝ; negℝ)
+open import Real.Interval.ArithLaws using (negℝ-negℝ; negℝ-0ℝ)
+open import Real.Interval.Equiv using (_≈ℝ_; ≈ℝ-refl; ≈ℝ-sym; ≈ℝ-trans)
 open import Real.Interval.Kit using
-  (0≤half; *-mono-≤-nonNeg; recipPow2-bound;
-   recip-antitone; tri-diff)
-open import Real.Interval.Node using (centre-1ℝ; 0≤width-n; width-rec)
+  (0≤half; *-mono-≤-nonNeg; recipPow2-bound; recip-antitone; tri-diff)
+open import Real.Interval.Mul using (_*ℝ_)
 open import Real.Interval.Mul.Core using (term1)
 open import Real.Interval.Mul.Laws using (*ℝ-comm)
 open import Real.Interval.Mul.Cong using (*ℝ-cong)
 open import Real.Interval.Mul.Order using (≈-neg; negℝ-*ℝ)
-open import Real.Interval.ArithLaws using (negℝ-negℝ; negℝ-0ℝ)
+open import Real.Interval.Node using (centre-1ℝ; 0≤width-n; width-rec)
+open import Real.Interval.Order using (_<ℝ_)
 open import Real.Interval.OrderLaws using (≈-<-resp; <-neg)
 open import Real.Interval.Recip using
   (recipℝ; recipℝ'; recipCauchy; realI→posCauchy; PosCauchy; recip-modulus
   ; embed-n≥2b²; 2n*b²≤4^n; recip-modulus-≥2n)
-open import Real.CauchyToInterval using (M; K; μ≤M; centre-cauchy→realI)
+open import Real.Interval.Reasoning.Nat using (beginℕ≤_; _≤ℕ⟨_⟩_; _≤ℕ∎)
 open import Real.Interval.Reasoning using (begin≤_; _≈⟨_⟩_; _≤⟨_⟩_; _≤∎)
 open import Real.Interval.Reasoning.Equiv
 
@@ -74,8 +72,8 @@ open import Real.Interval.Reasoning.Equiv
   let N₁ , w = recipPow2-bound C 0≤C k
       N = N₀ ⊔ N₁
   in N , λ n n≥N →
-       let n≥N₀ = ≤ℕ-trans (m≤m⊔n N₀ N₁) n≥N
-           n≥N₁ = ≤ℕ-trans (m≤n⊔m N₀ N₁) n≥N
+       let n≥N₀ = beginℕ≤ N₀ ≤ℕ⟨ m≤m⊔n N₀ N₁ ⟩ N₀ ⊔ N₁ ≤ℕ⟨ n≥N ⟩ n ≤ℕ∎
+           n≥N₁ = beginℕ≤ N₁ ≤ℕ⟨ m≤n⊔m N₀ N₁ ⟩ N₀ ⊔ N₁ ≤ℕ⟨ n≥N ⟩ n ≤ℕ∎
        in ≤-<-trans (h n n≥N₀) (w n n≥N₁)
 
 ------------------------------------------------------------------------
@@ -196,7 +194,7 @@ module ReciprocalSetup (x : RealI) (0<x : 0ℝ <ℝ x) where
   embed-2b²≤N : embed 2 * b * b ≤ embed N
   embed-2b²≤N =
     ≤-trans C-aux≤N-b
-      (embed-mono-≤ (≤ℕ-trans N≥N-b (≤ℕ-refl {N})))
+      (embed-mono-≤ (beginℕ≤ N-b ≤ℕ⟨ N≥N-b ⟩ N ≤ℕ∎))
 
   embed-n≥2b²-inst : ∀ n → n ≥ N → embed 2 * b * b ≤ embed n
   embed-n≥2b²-inst = embed-n≥2b² b N embed-2b²≤N
@@ -231,16 +229,26 @@ module ReciprocalSetup (x : RealI) (0<x : 0ℝ <ℝ x) where
 
   Mcs≥2n : ∀ n → n ≥ N → M cs (2 ℕ* n) ≥ 2 ℕ* n
   Mcs≥2n n n≥N =
-    ≤ℕ-trans (≤ℕ-trans (recip-modulus-≥2n-inst n n≥N)
-                       (μx-dom x r))
-             (μ≤M cs (2 ℕ* n))
+    beginℕ≤ 2 ℕ* n
+      ≤ℕ⟨ recip-modulus-≥2n-inst n n≥N ⟩
+      r
+      ≤ℕ⟨ μx-dom x r ⟩
+      μ (Real.IntervalEquiv.realI→cauchy x) r
+      ≤ℕ⟨ μ≤M cs (2 ℕ* n) ⟩
+      M cs (2 ℕ* n)
+    ≤ℕ∎
     where
       r = recip-modulus b 0<b (K (2 ℕ* n))
 
   j≥2n : ∀ n → n ≥ N → j n ≥ 2 ℕ* n
   j≥2n n n≥N =
-    ≤ℕ-trans (Mcs≥2n n n≥N)
-             (m≤n+m (M cs (2 ℕ* n)) (PosCauchy.N₀ pc))
+    beginℕ≤
+      2 ℕ* n
+        ≤ℕ⟨ Mcs≥2n n n≥N ⟩
+      M cs (2 ℕ* n)
+        ≤ℕ⟨ m≤n+m (M cs (2 ℕ* n)) (PosCauchy.N₀ pc) ⟩
+      j n
+    ≤ℕ∎
 
   jn≥N₀ : ∀ n → PosCauchy.N₀ pc ≤ℕ j n
   jn≥N₀ n = m≤m+n (PosCauchy.N₀ pc) (M cs (2 ℕ* n))

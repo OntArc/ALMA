@@ -13,8 +13,8 @@ open import Data.Nat using (ℕ; suc; z≤n; _∸_; _^_; _≥_; s≤s)
   renaming (_≤_ to _≤ℕ_; _+_ to _+ℕ_; _*_ to _*ℕ_; _<_ to _<ℕ_)
 open import Data.Nat.Properties as ℕP using
   (m≤m+n; m≤n+m; +-suc; *-mono-≤; *-suc; ^-distribʳ-*; ^-distribˡ-+-*)
-  renaming (≤-trans to ≤ℕ-trans; ≤-refl to ≤ℕ-refl; *-comm to *ℕ-comm
-  ; *-assoc to *ℕ-assoc; *-identityʳ to *ℕ-identityʳ)
+  renaming (≤-refl to ≤ℕ-refl; *-comm to *ℕ-comm; *-assoc to *ℕ-assoc
+  ; *-identityʳ to *ℕ-identityʳ)
 open import Data.Product using (proj₁; proj₂)
 open import Data.Rational using
   (ℚ; 0ℚ; 1ℚ; _+_; _-_; _*_; _<_; _≤_; ∣_∣; Positive; NonZero; positive)
@@ -49,6 +49,7 @@ open import Real.Interval.Mul.Order using (u-dyadic-0)
 open import Real.Interval.Order using (_<ℝ_)
 open import Real.Interval.OrderLaws using (≈-<-resp; <-neg)
 open import Real.Interval.Reasoning using (begin≤_; _≈⟨_⟩_; _≤⟨_⟩_; _≤∎)
+open import Real.Interval.Reasoning.Nat using (beginℕ≤_; _≈ℕ⟨_⟩_; _≤ℕ⟨_⟩_; _≤ℕ∎)
 open import Real.Interval.Rational using (suc∸1)
 
 ------------------------------------------------------------------------
@@ -314,10 +315,10 @@ module RecipCauchyAux (pc : PosCauchy) where
     inv-bsq-pos = 1/pos⇒pos bsq {{bsq-pos}}
 
     n-shift : seq-μ x M ≤ℕ N0 +ℕ n
-    n-shift = ≤ℕ-trans n≥μ (m≤n+m n N0)
+    n-shift = beginℕ≤ seq-μ x M ≤ℕ⟨ n≥μ ⟩ n ≤ℕ⟨ m≤n+m n N0 ⟩ N0 +ℕ n ≤ℕ∎
 
     m-shift : seq-μ x M ≤ℕ N0 +ℕ m
-    m-shift = ≤ℕ-trans m≥μ (m≤n+m m N0)
+    m-shift = beginℕ≤ seq-μ x M ≤ℕ⟨ m≥μ ⟩ m ≤ℕ⟨ m≤n+m m N0 ⟩ N0 +ℕ m ≤ℕ∎
 
     cg : ∣ g n - g m ∣ < ε M
     cg = seq-cauchy x M (N0 +ℕ n) (N0 +ℕ m) n-shift m-shift
@@ -509,18 +510,18 @@ module FourNSqAux (n : ℕ) (n≥4 : n ≥ 4) where
   n≡sucm = sym sm≡n
 
   n≤2^m : n ≤ℕ 2 ^ m
-  n≤2^m = ≤ℕ-trans (ℕP.≤-reflexive n≡sucm) (n<2^n m)
+  n≤2^m = beginℕ≤ n ≈ℕ⟨ n≡sucm ⟩ suc m ≤ℕ⟨ n<2^n m ⟩ 2 ^ m ≤ℕ∎
 
   n²≤4^m : n *ℕ n ≤ℕ 4 ^ m
-  n²≤4^m = ≤ℕ-trans (*-mono-≤ n≤2^m n≤2^m)
-                      (ℕP.≤-reflexive (2^n*2^n≡4^n m))
+  n²≤4^m = beginℕ≤ n *ℕ n ≤ℕ⟨ *-mono-≤ n≤2^m n≤2^m ⟩ 2 ^ m *ℕ 2 ^ m
+                        ≈ℕ⟨ 2^n*2^n≡4^n m ⟩ 4 ^ m ≤ℕ∎
 
   4n²≤4^m : 4 *ℕ (n *ℕ n) ≤ℕ 4 *ℕ (4 ^ m)
   4n²≤4^m = *-mono-≤ (≤ℕ-refl {4}) n²≤4^m
 
   goal : 4 *ℕ (n *ℕ n) ≤ℕ 4 ^ n
-  goal = ≤ℕ-trans 4n²≤4^m
-                    (ℕP.≤-reflexive (cong (4 ^_) (sym n≡sucm)))
+  goal = beginℕ≤ 4 *ℕ (n *ℕ n) ≤ℕ⟨ 4n²≤4^m ⟩ 4 *ℕ (4 ^ m)
+                             ≈ℕ⟨ cong (4 ^_) (sym n≡sucm) ⟩ 4 ^ n ≤ℕ∎
 
 -- The four-times-n-square bound.
 --
@@ -538,8 +539,8 @@ module FourPowK2nAux (n : ℕ) where
   m = 2 ^ (n +ℕ n)
 
   p3 : m ≤ℕ m *ℕ 4
-  p3 = ≤ℕ-trans (m≤m+n m (m *ℕ 3))
-                  (ℕP.≤-reflexive (sym (*-suc m 3)))
+  p3 = beginℕ≤ m ≤ℕ⟨ m≤m+n m (m *ℕ 3) ⟩ m +ℕ (m *ℕ 3)
+                 ≤ℕ⟨ ℕP.≤-reflexive (sym (*-suc m 3)) ⟩ m *ℕ 4 ≤ℕ∎
 
   2n≡n+n : 2 *ℕ n ≡ n +ℕ n
   2n≡n+n = trans (*ℕ-comm 2 n)
@@ -571,7 +572,8 @@ module FourPowK2nAux (n : ℕ) where
       ∎)
 
   goal : 4 ^ n ≤ℕ K (2 *ℕ n)
-  goal = ≤ℕ-trans (≤ℕ-trans p1 p2) (≤ℕ-trans p3 p4)
+  goal = beginℕ≤ 4 ^ n ≤ℕ⟨ p1 ⟩ 2 ^ n *ℕ 2 ^ n ≤ℕ⟨ p2 ⟩ 2 ^ (n +ℕ n)
+                        ≤ℕ⟨ p3 ⟩ m *ℕ 4 ≤ℕ⟨ p4 ⟩ K (2 *ℕ n) ≤ℕ∎
 
 -- The power of four is bounded by K at twice the index.
 --
@@ -699,7 +701,7 @@ module TwoNB2Le4PowAux (b : ℚ) (0<b : 0ℚ < b) (N : ℕ) (N≥4 : N ≥ 4)
     embed 2 * bsq
       ≈⟨ sym assoc ⟩
     (embed 2 * b) * b
-      ≤⟨ hb (2 *ℕ n) (≤ℕ-trans n≥N (n≤2n n)) ⟩
+      ≤⟨ hb (2 *ℕ n) (beginℕ≤ N ≤ℕ⟨ n≥N ⟩ n ≤ℕ⟨ n≤2n n ⟩ 2 *ℕ n ≤ℕ∎) ⟩
     e2n
     ≤∎
 
@@ -752,7 +754,7 @@ module TwoNB2Le4PowAux (b : ℚ) (0<b : 0ℚ < b) (N : ℕ) (N≥4 : N ≥ 4)
 
   goal' : e2n * bsq ≤ embed (4 ^ n)
   goal' = ≤-trans step3
-    (embed-mono-≤ (4n²≤4^n n (≤ℕ-trans N≥4 n≥N)))
+    (embed-mono-≤ (4n²≤4^n n (beginℕ≤ 4 ≤ℕ⟨ N≥4 ⟩ N ≤ℕ⟨ n≥N ⟩ n ≤ℕ∎)))
 
   assocg : (e2n * b) * b ≡ e2n * bsq
   assocg = *-assoc e2n b b

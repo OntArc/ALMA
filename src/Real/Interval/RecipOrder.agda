@@ -15,7 +15,8 @@ open import Real.Interval.Equiv using (_≈ℝ_; ≈ℝ-refl; ≈ℝ-sym; ≈ℝ
 open import Real.Interval.Inverse using (*ℝ-inverse-pos)
 open import Real.Interval.Mul using (_*ℝ_)
 open import Real.Interval.Mul.Cong using (*ℝ-cong)
-open import Real.Interval.Mul.Laws using (*ℝ-comm; *ℝ-assoc; *ℝ-identityˡ)
+open import Real.Interval.Mul.Laws using
+  ( *ℝ-comm; *ℝ-assoc; *ℝ-identityˡ; *ℝ-identityʳ )
 open import Real.Interval.Mul.Order using
   (*ℝ-≤-mono; <-*mono; ≈-<-respʳ; ≤-resp-≈ˡ; ≤-resp-≈ʳ)
 open import Real.Interval.Order using (_<ℝ_; <-irrefl)
@@ -24,6 +25,8 @@ open import Real.Interval.OrderComplete.Base using (_≤ℝ_)
 open import Real.Interval.OrderLe using (<-≤ℝ-trans; <⇒≤ℝ)
 open import Real.Interval.Recip using (recipℝ)
 open import Real.Interval.RecipLaws using (recipℝ-pos; recipℝ-1; recipℝ-cong)
+open import Real.Interval.Reasoning.Equiv
+open import Real.Interval.Reasoning.Order
 
 ------------------------------------------------------------------------
 -- One as the product of a positive real with its reciprocal
@@ -37,6 +40,38 @@ inv-left x 0<x =
 inv-right : (x : RealI) (0<x : 0ℝ <ℝ x) → recipℝ x 0<x *ℝ x ≈ℝ 1ℝ
 inv-right x 0<x =
   ≈ℝ-trans (*ℝ-comm (recipℝ x 0<x) x) (*ℝ-inverse-pos x 0<x)
+
+------------------------------------------------------------------------
+-- The factor fixed by a product equal to one
+--
+-- 由乘积为一确定的因子
+
+-- A positive factor and a product equal to one determine the other factor:
+-- it is the reciprocal of the positive one. The proof walks through one,
+-- the product of the positive factor with its reciprocal, and flattens the
+-- threefold product.
+--
+-- 正因子与乘积为一共同确定另一因子：它是前者的倒数。证明先经过一，
+-- 即正因子与其倒数之积，再把三重乘积拉平。
+inv-unique : (m s : RealI) (0<m : 0ℝ <ℝ m) → m *ℝ s ≈ℝ 1ℝ →
+  s ≈ℝ recipℝ m 0<m
+inv-unique m s 0<m m*s≈1 =
+  beginℝ
+    s
+  ≈ℝ⟨ ≈ℝ-sym (*ℝ-identityʳ s) ⟩
+    s *ℝ 1ℝ
+  ≈ℝ⟨ *ℝ-cong ≈ℝ-refl (≈ℝ-sym (inv-right m 0<m)) ⟩
+    s *ℝ (recipℝ m 0<m *ℝ m)
+  ≈ℝ⟨ *ℝ-cong ≈ℝ-refl (*ℝ-comm (recipℝ m 0<m) m) ⟩
+    s *ℝ (m *ℝ recipℝ m 0<m)
+  ≈ℝ⟨ ≈ℝ-sym (*ℝ-assoc s m (recipℝ m 0<m)) ⟩
+    (s *ℝ m) *ℝ recipℝ m 0<m
+  ≈ℝ⟨ *ℝ-cong (*ℝ-comm s m) ≈ℝ-refl ⟩
+    (m *ℝ s) *ℝ recipℝ m 0<m
+  ≈ℝ⟨ *ℝ-cong m*s≈1 ≈ℝ-refl ⟩
+    1ℝ *ℝ recipℝ m 0<m
+  ≈ℝ⟨ *ℝ-identityˡ (recipℝ m 0<m) ⟩
+    recipℝ m 0<m ∎ℝ
 
 ------------------------------------------------------------------------
 -- Multiplication by a positive factor on the left
@@ -69,11 +104,13 @@ recipℝ-antitone-of : (x y : RealI) (0<x : 0ℝ <ℝ x) (0<y : 0ℝ <ℝ y)
                    → recipℝ y 0<y ≤ℝ recipℝ x 0<x
 recipℝ-antitone-of x y 0<x 0<y x≤y Rx<Ry =
   <-irrefl 1ℝ
-    (≈-<-respʳ (inv-right y 0<y)
-      (≈-<-resp (≈ℝ-sym (inv-left x 0<x))
-        (<-≤ℝ-trans
-          (<-*mono (recipℝ x 0<x) (recipℝ y 0<y) x Rx<Ry 0<x)
-          (mul-≤-comm x y (recipℝ y 0<y) x≤y (recipℝ-pos y 0<y)))))
+    (beginℝ< 1ℝ
+       ≈ℝ⟨ inv-left x 0<x ⟩<
+         recipℝ x 0<x *ℝ x
+       <ℝ⟨ <-*mono (recipℝ x 0<x) (recipℝ y 0<y) x Rx<Ry 0<x ⟩≤[
+         ≤-resp-≈ʳ
+           (mul-≤-comm x y (recipℝ y 0<y) x≤y (recipℝ-pos y 0<y))
+           (inv-right y 0<y) ])
 
 recipℝ-antitone : (x y : RealI) (0<x : 0ℝ <ℝ x) (x≤y : x ≤ℝ y) →
   recipℝ y (<-≤ℝ-trans 0<x x≤y) ≤ℝ recipℝ x 0<x
@@ -169,6 +206,8 @@ recipℝ-strict-antitone-of x y 0<x 0<y x<y =
 recipℝ-lt-one-of : (x : RealI) (0<x : 0ℝ <ℝ x) (1<x : 1ℝ <ℝ x) →
   recipℝ x 0<x <ℝ 1ℝ
 recipℝ-lt-one-of x 0<x 1<x =
-  ≈-<-respʳ (*ℝ-inverse-pos x 0<x)
-    (≈-<-resp (*ℝ-identityˡ (recipℝ x 0<x))
-      (<-*mono 1ℝ x (recipℝ x 0<x) 1<x (recipℝ-pos x 0<x)))
+  beginℝ< recipℝ x 0<x
+    ≈ℝ⟨ ≈ℝ-sym (*ℝ-identityˡ (recipℝ x 0<x)) ⟩<
+      1ℝ *ℝ recipℝ x 0<x
+    <ℝ⟨ <-*mono 1ℝ x (recipℝ x 0<x) 1<x (recipℝ-pos x 0<x) ⟩≈[
+      *ℝ-inverse-pos x 0<x ]

@@ -10,7 +10,6 @@ module Real.Interval.Sqrt.Core where
 
 open import Data.Nat using (ℕ; suc; s≤s; z≤n) renaming (_<_ to _<ℕ_)
 open import Data.Nat.Properties as Nat using (n<1+n)
-  renaming (<-trans to <-transℕ)
 open import Data.Product using (Σ; _,_; proj₁; proj₂)
 open import Data.Rational using (ℚ; 0ℚ; 1ℚ; _*_; _<_; positive)
 open import Data.Rational.Properties as ℚP using (*-monoˡ-<-pos; *-identityˡ)
@@ -31,6 +30,7 @@ open import Real.Interval.OrderLaws using (width-below-strict)
 open import Real.Interval.OrderComplete using (sup; sup-upper; sup-least)
 open import Real.Interval.OrderComplete.Base using (_≤ℝ_)
 open import Real.Interval.Sqrt.Located using (P; P-0; located)
+open import Real.Interval.Reasoning.Nat using (beginℕ<_; _<ℕ⟨_⟩<[_])
 
 module _ (y : RealI) (0<y : 0ℝ <ℝ y) where
 
@@ -51,7 +51,7 @@ module _ (y : RealI) (0<y : 0ℝ <ℝ y) where
   n = proj₁ (archimedean y)
 
   n<suc-suc : n <ℕ suc (suc n)
-  n<suc-suc = <-transℕ (n<1+n n) (n<1+n (suc n))
+  n<suc-suc = beginℕ< n <ℕ⟨ n<1+n n ⟩<[ n<1+n (suc n) ]
 
   q : ℚ
   q = embed (suc (suc n))

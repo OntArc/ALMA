@@ -23,12 +23,13 @@ open import Real.Interval.Exp.Dense using (expq-dense; lt-split)
 open import Real.Interval.Exp.Full using
   (expq-total; expq-total-mono; expq-total-strict-mono; expq-total-pos)
 open import Real.Interval.Log.Full using
-  (P; logℝ-total; log-total-least; log-total-member
-  ; located; x₀; x₀-member; M; isUpper)
+  (P; logℝ-total; log-total-least; log-total-member; located; x₀; x₀-member
+  ; M; isUpper)
 open import Real.Interval.OrderComplete using (sup-member-of-lt)
 open import Real.Interval.Order using (_<ℝ_; <-trans)
 open import Real.Interval.OrderLe using (≈⇒≤ℝ; <-≤ℝ-trans; ≤ℝ-<trans)
 open import Real.Interval.OrderComplete.Base using (_≤ℝ_; ≤ℝ-trans)
+open import Real.Interval.Reasoning.Order using (beginℝ≤_; _≤ℝ⟨_⟩_; _≤ℝ∎)
 open import Real.Interval.Sqrt.Bounds using (embedℚ-≤; embedℚ-reflect)
 
 ------------------------------------------------------------------------
@@ -74,8 +75,10 @@ log-total-le-expq y 0<y q y≤eq =
         er≤eq : embedℚ r ≤ℝ embedℚ q
         er≤eq = embedℚ-≤ r q (<⇒≤ r<q)
       in
-        ≤ℝ-trans {x = x} {y = embedℚ r} {z = embedℚ q}
-          (≈⇒≤ℝ x≈r) er≤eq)
+        beginℝ≤
+          x          ≤ℝ⟨ ≈⇒≤ℝ x≈r ⟩
+          embedℚ r   ≤ℝ⟨ er≤eq ⟩
+          embedℚ q   ≤ℝ∎)
 
 ------------------------------------------------------------------------
 -- The two sides of the adjunction
@@ -116,8 +119,10 @@ expq-le-of-lt-log y 0<y q q<log = λ y<eq →
         er≤eq : embedℚ r ≤ℝ embedℚ q
         er≤eq = embedℚ-≤ r q (<⇒≤ r<q)
       in
-        ≤ℝ-trans {x = x} {y = embedℚ r} {z = embedℚ q}
-          (≈⇒≤ℝ x≈r) er≤eq
+        beginℝ≤
+          x          ≤ℝ⟨ ≈⇒≤ℝ x≈r ⟩
+          embedℚ r   ≤ℝ⟨ er≤eq ⟩
+          embedℚ q   ≤ℝ∎
 
     le : logℝ-total y 0<y ≤ℝ embedℚ q
     le = log-total-least y 0<y (embedℚ q) bound

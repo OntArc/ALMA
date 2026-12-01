@@ -22,7 +22,7 @@ open import Data.Rational.Properties using
   (+-mono-≤; neg-antimono-≤; *-assoc; *-comm; *-inverseʳ; *-inverseˡ; *-identityˡ
   ; *-identityʳ; *-zeroˡ; *-monoʳ-≤-nonNeg; *-monoˡ-<-pos; ≤-reflexive; ≤-trans
   ; <⇒≤; ≤-<-trans; pos⇒nonZero; pos⇒nonNeg; 1/pos⇒pos; <-cmp; ≮⇒≥)
-  renaming (<-trans to <-transℚ; <-irrefl to <-irreflℚ)
+  renaming (<-irrefl to <-irreflℚ)
 open import Relation.Binary.PropositionalEquality using
   (_≡_; refl; cong; sym; subst; module ≡-Reasoning)
 open ≡-Reasoning
@@ -72,19 +72,28 @@ u-step r n = u-nest (node r n)
 l-up : (r : RealI) (n d : ℕ) → l r n ≤ l r (n +ℕ d)
 l-up r n zero    = ≤-reflexive (cong (l r) (sym (+-identityʳℕ n)))
 l-up r n (suc d) =
-  ≤-trans (l-up r n d)
-          (subst (λ k → l r (n +ℕ d) ≤ l r k)
-                  (sym (+-suc n d))
-                  (l-step r (n +ℕ d)))
+  begin≤
+    l r n
+      ≤⟨ l-up r n d ⟩
+    l r (n +ℕ d)
+      ≤⟨ subst (λ k → l r (n +ℕ d) ≤ l r k)
+               (sym (+-suc n d))
+               (l-step r (n +ℕ d)) ⟩
+    l r (n +ℕ suc d)
+  ≤∎
 
 u-down : (r : RealI) (n d : ℕ) → u r (n +ℕ d) ≤ u r n
 u-down r n zero    = ≤-reflexive (cong (u r) (+-identityʳℕ n))
 u-down r n (suc d) =
-  ≤-trans
-    (subst (λ k → u r k ≤ u r (n +ℕ d))
-            (sym (+-suc n d))
-            (u-step r (n +ℕ d)))
-    (u-down r n d)
+  begin≤
+    u r (n +ℕ suc d)
+      ≤⟨ subst (λ k → u r k ≤ u r (n +ℕ d))
+               (sym (+-suc n d))
+               (u-step r (n +ℕ d)) ⟩
+    u r (n +ℕ d)
+      ≤⟨ u-down r n d ⟩
+    u r n
+      ≤∎
 
 l-mono' : (r : RealI) {n m : ℕ} → n ≤ℕ m → l r n ≤ l r m
 l-mono' r {n} {m} n≤m =
@@ -117,7 +126,7 @@ u-mono' r {n} {m} n≤m =
 
 <-irrefl : (x : RealI) → ¬ (x <ℝ x)
 <-irrefl x (n , uxn<lxn) =
-  <-irreflℚ refl (<-transℚ (RealI.lo (node x n)) uxn<lxn)
+  <-irreflℚ refl (begin< l x n <⟨ RealI.lo (node x n) ⟩<[ uxn<lxn ])
 
 <-trans : ∀ {x y z} → x <ℝ y → y <ℝ z → x <ℝ z
 <-trans {x} {y} {z} (n , uxn<lyn) (m , uym<lzm) =
@@ -159,7 +168,7 @@ u-mono' r {n} {m} n≤m =
       -- step3 : u y k < l z k
       step3 : u y k < l z k
       step3 = u y k <⟨ step3' ⟩≤[ lzm≤lzk ]
-  in k , <-transℚ step2 step3
+  in k , (begin< u x k <⟨ step2 ⟩<[ step3 ])
 
 ------------------------------------------------------------------------
 -- Cotransitivity
@@ -229,7 +238,7 @@ u-mono' r {n} {m} n≤m =
     N<2N = n<2^n N
 
     q<embed2N : q < embed (2 ^ N)
-    q<embed2N = ≤-<-trans N-bound (embed-mono-< N<2N)
+    q<embed2N = begin< q ≤⟨ N-bound ⟩<[ embed-mono-< N<2N ]
 
     eN-nz : NonZero (embed (2 ^ N))
     eN-nz = pos⇒nonZero (embed (2 ^ N)) {{pos-2^t N}}
@@ -256,9 +265,8 @@ u-mono' r {n} {m} n≤m =
 
     w0<e2N·d : w0 < embed (2 ^ N) * d
     w0<e2N·d =
-      ≤-<-trans
-        (≤-reflexive w0≡q·d)
-        (*-monoˡ-<-pos d {{d-pos}} q<embed2N)
+      begin< w0
+        ≤⟨ ≤-reflexive w0≡q·d ⟩<[ *-monoˡ-<-pos d {{d-pos}} q<embed2N ]
 
     cancel : (embed (2 ^ N) * d) * inv2N ≡ d
     cancel = begin
@@ -295,7 +303,9 @@ u-mono' r {n} {m} n≤m =
             (width-n y N)
 
     width-yN<d : width y N < d
-    width-yN<d = ≤-<-trans width-yN-≤ w0·inv2N<d
+    width-yN<d =
+      begin< width y N
+        ≤⟨ width-yN-≤ ⟩<[ w0·inv2N<d ]
 
     m : ℕ
     m = n +ℕ N
@@ -314,10 +324,9 @@ u-mono' r {n} {m} n≤m =
 
     width-ym<d : u y m - l y m < d
     width-ym<d =
-      ≤-<-trans
-        (+-mono-≤ (u-mono' y N≤m)
-                  (neg-antimono-≤ (l-mono' y N≤m)))
-        width-yN<d
+      begin< u y m - l y m
+        ≤⟨ +-mono-≤ (u-mono' y N≤m)
+                    (neg-antimono-≤ (l-mono' y N≤m)) ⟩<[ width-yN<d ]
 
     absurd : ¬ (uym < lzm) → ¬ (uxm < lym) → ⊥
     absurd ¬uym<lzm ¬uxm<lym =
@@ -338,7 +347,7 @@ u-mono' r {n} {m} n≤m =
               ≤⟨ +-mono-≤ lzm≤uym (neg-antimono-≤ lym≤uxm) ⟩
             uym - lym
           ≤∎
-      in <-irreflℚ refl (≤-<-trans width-ym≥d width-ym<d)
+      in <-irreflℚ refl (begin< d ≤⟨ width-ym≥d ⟩<[ width-ym<d ])
 
     go : (x <ℝ y) ⊎ (y <ℝ z)
     go =

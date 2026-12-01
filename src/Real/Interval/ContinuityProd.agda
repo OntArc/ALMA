@@ -11,8 +11,7 @@ module Real.Interval.ContinuityProd where
 open import Data.Nat hiding (∣_-_∣)
   renaming (_+_ to _+ℕ_; _*_ to _*ℕ_; _≤_ to _≤ℕ_; _<_ to _<N_; _⊔_ to _⊔ℕ_)
 open import Data.Nat.Properties as ℕP using
-  (m≤m⊔n; m≤n⊔m; m≤n⇒m≤1+n; <-≤-trans; ^-monoʳ-≤)
-  renaming (≤-trans to ≤ℕ-trans; ≤-refl to ≤ℕ-refl)
+  (m≤m⊔n; m≤n⊔m; m≤n⇒m≤1+n; <-≤-trans; ^-monoʳ-≤) renaming (≤-refl to ≤ℕ-refl)
 open import Data.Product using (Σ; _×_; _,_; proj₁; proj₂)
 open import Data.Rational using
   (ℚ; 0ℚ; 1ℚ; _+_; _-_; _*_; _≤_; _<_; ∣_∣; _⊔_) renaming (-_ to neg)
@@ -41,6 +40,9 @@ open import Real.Interval.Kit using (n≤2n)
 open import Real.Interval.Mul using (_*ℝ_)
 open import Real.Interval.Mul.Cong using (≤+1)
 open import Real.Interval.Rational using (negsub)
+open import Real.Interval.Reasoning.Nat using
+  (beginℕ≤_; _≤ℕ⟨_⟩_; _≤ℕ∎; beginℕ<_; _<ℕ⟨_⟩≤_)
+open import Real.Interval.Reasoning using (_≤⟨_⟩_; _≤∎)
 
 ------------------------------------------------------------------------
 -- Symmetry of the absolute difference
@@ -330,7 +332,7 @@ module MultiplicationModulus (x y : RealI) (k : ℕ) where
   C = (A ⊔ R) ⊔ embed 4
 
   0≤C : 0ℚ ≤ C
-  0≤C = ≤-trans (≤-trans 0≤A (p≤p⊔q A R)) (p≤p⊔q (A ⊔ R) (embed 4))
+  0≤C = 0ℚ ≤⟨ 0≤A ⟩ A ≤⟨ p≤p⊔q A R ⟩ (A ⊔ R) ≤⟨ p≤p⊔q (A ⊔ R) (embed 4) ⟩ C ≤∎
 
   mb : ℕ
   mb = proj₁ (bound-w C 0≤C)
@@ -369,10 +371,10 @@ module MultiplicationModulus (x y : RealI) (k : ℕ) where
   Ry≤C = ≤-trans (p≤q⊔p Rx Ry) R≤C
 
   Wx≤e : Wx ≤ embed N₀
-  Wx≤e = ≤-trans (≤-trans (≤+1 Wx) Rx≤C) C≤N₀
+  Wx≤e = Wx ≤⟨ ≤+1 Wx ⟩ Rx ≤⟨ Rx≤C ⟩ C ≤⟨ C≤N₀ ⟩ embed N₀ ≤∎
 
   Wy≤e : Wy ≤ embed N₀
-  Wy≤e = ≤-trans (≤-trans (≤+1 Wy) Ry≤C) C≤N₀
+  Wy≤e = Wy ≤⟨ ≤+1 Wy ⟩ Ry ≤⟨ Ry≤C ⟩ C ≤⟨ C≤N₀ ⟩ embed N₀ ≤∎
 
   -- The embed of N₀, used as the reference modulus in bounds.
   --
@@ -481,7 +483,14 @@ module MultiplicationModulus (x y : RealI) (k : ℕ) where
     Sb≤n = m≤n⇒m≤1+n (≤ℕ-refl {Sb})
 
     Q≤n : Q ≤ℕ n
-    Q≤n = ≤ℕ-trans Q≤Sb Sb≤n
+    Q≤n =
+      beginℕ≤
+        Q
+          ≤ℕ⟨ Q≤Sb ⟩
+        Sb
+          ≤ℕ⟨ Sb≤n ⟩
+        n
+      ≤ℕ∎
 
     j₁≤⊔ : j₁ ≤ℕ j₁ ⊔ℕ (mₓ ⊔ℕ m_y)
     j₁≤⊔ = m≤m⊔n j₁ (mₓ ⊔ℕ m_y)
@@ -490,7 +499,16 @@ module MultiplicationModulus (x y : RealI) (k : ℕ) where
     ⊔≤Sb = m≤n⊔m Q (j₁ ⊔ℕ (mₓ ⊔ℕ m_y))
 
     j₁≤n : j₁ ≤ℕ n
-    j₁≤n = ≤ℕ-trans (≤ℕ-trans j₁≤⊔ ⊔≤Sb) Sb≤n
+    j₁≤n =
+      beginℕ≤
+        j₁
+          ≤ℕ⟨ j₁≤⊔ ⟩
+        j₁ ⊔ℕ (mₓ ⊔ℕ m_y)
+          ≤ℕ⟨ ⊔≤Sb ⟩
+        Sb
+          ≤ℕ⟨ Sb≤n ⟩
+        n
+      ≤ℕ∎
 
     mₓ≤⊔ : mₓ ≤ℕ mₓ ⊔ℕ m_y
     mₓ≤⊔ = m≤m⊔n mₓ m_y
@@ -499,31 +517,84 @@ module MultiplicationModulus (x y : RealI) (k : ℕ) where
     ⊔≤j₁⊔ = m≤n⊔m j₁ (mₓ ⊔ℕ m_y)
 
     mₓ≤Sb : mₓ ≤ℕ Sb
-    mₓ≤Sb = ≤ℕ-trans (≤ℕ-trans mₓ≤⊔ ⊔≤j₁⊔) ⊔≤Sb
+    mₓ≤Sb =
+      beginℕ≤
+        mₓ
+          ≤ℕ⟨ mₓ≤⊔ ⟩
+        mₓ ⊔ℕ m_y
+          ≤ℕ⟨ ⊔≤j₁⊔ ⟩
+        j₁ ⊔ℕ (mₓ ⊔ℕ m_y)
+          ≤ℕ⟨ ⊔≤Sb ⟩
+        Sb
+      ≤ℕ∎
 
     mₓ≤n : mₓ ≤ℕ n
-    mₓ≤n = ≤ℕ-trans mₓ≤Sb Sb≤n
+    mₓ≤n =
+      beginℕ≤
+        mₓ
+          ≤ℕ⟨ mₓ≤Sb ⟩
+        Sb
+          ≤ℕ⟨ Sb≤n ⟩
+        n
+      ≤ℕ∎
 
     m_y≤⊔ : m_y ≤ℕ mₓ ⊔ℕ m_y
     m_y≤⊔ = m≤n⊔m mₓ m_y
 
     m_y≤Sb : m_y ≤ℕ Sb
-    m_y≤Sb = ≤ℕ-trans (≤ℕ-trans m_y≤⊔ ⊔≤j₁⊔) ⊔≤Sb
+    m_y≤Sb =
+      beginℕ≤
+        m_y
+          ≤ℕ⟨ m_y≤⊔ ⟩
+        mₓ ⊔ℕ m_y
+          ≤ℕ⟨ ⊔≤j₁⊔ ⟩
+        j₁ ⊔ℕ (mₓ ⊔ℕ m_y)
+          ≤ℕ⟨ ⊔≤Sb ⟩
+        Sb
+      ≤ℕ∎
 
     m_y≤n : m_y ≤ℕ n
-    m_y≤n = ≤ℕ-trans m_y≤Sb Sb≤n
+    m_y≤n =
+      beginℕ≤
+        m_y
+          ≤ℕ⟨ m_y≤Sb ⟩
+        Sb
+          ≤ℕ⟨ Sb≤n ⟩
+        n
+      ≤ℕ∎
 
     n≤L : n ≤ℕ L
     n≤L = n≤2n n
 
     mₓ≤L : mₓ ≤ℕ L
-    mₓ≤L = ≤ℕ-trans mₓ≤n n≤L
+    mₓ≤L =
+      beginℕ≤
+        mₓ
+          ≤ℕ⟨ mₓ≤n ⟩
+        n
+          ≤ℕ⟨ n≤L ⟩
+        L
+      ≤ℕ∎
 
     m_y≤L : m_y ≤ℕ L
-    m_y≤L = ≤ℕ-trans m_y≤n n≤L
+    m_y≤L =
+      beginℕ≤
+        m_y
+          ≤ℕ⟨ m_y≤n ⟩
+        n
+          ≤ℕ⟨ n≤L ⟩
+        L
+      ≤ℕ∎
 
     hW : Q <N 2 ^ L
-    hW = <-≤-trans (n<2^n Q) (^-monoʳ-≤ 2 (≤ℕ-trans Q≤n n≤L))
+    hW =
+      beginℕ<
+        Q
+          <ℕ⟨ n<2^n Q ⟩≤ 2 ^ Q
+          ≤ℕ⟨ ^-monoʳ-≤ 2
+                    (beginℕ≤ Q ≤ℕ⟨ Q≤n ⟩ n ≤ℕ⟨ n≤L ⟩ L ≤ℕ∎) ⟩
+        2 ^ L
+      ≤ℕ∎
 
   ----------------------------------------------------------------------
   -- The step function

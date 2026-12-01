@@ -39,6 +39,7 @@ open import Real.Interval.Kit using
 open import Real.Interval.Series.Bounds using
   (recipPow2-suc; geom; geom-le; geom-nonNeg; le-self-add)
 open import Real.Interval.ContinuityMul using (le-shift-sub)
+open import Real.Interval.Reasoning using (_≈⟨_⟩_; _≤⟨_⟩_; _≤∎)
 
 infix 4 _≤ℕ_
 _≤ℕ_ : ℕ → ℕ → Set
@@ -281,9 +282,11 @@ halve-threshold : (q : ℚ) (0≤q : 0ℚ ≤ q)
 halve-threshold q 0≤q =
   let M , 2q≤M = bound-w (2ℚ * q) (two-q-nonNeg q 0≤q)
   in M , (λ k M≤k
-          → ≤-trans 2q≤M
-              (≤-trans (embed-mono-≤ {m = M} {n = k} M≤k)
-                       (embed-mono-≤ {m = k} {n = suc k} (n≤1+n k))))
+          → 2ℚ * q
+              ≤⟨ 2q≤M ⟩ embed M
+              ≤⟨ embed-mono-≤ {m = M} {n = k} M≤k ⟩ embed k
+              ≤⟨ embed-mono-≤ {m = k} {n = suc k} (n≤1+n k) ⟩ embed (suc k)
+              ≤∎)
 
 ------------------------------------------------------------------------
 -- Beyond the threshold the terms are geometric with ratio a half
@@ -394,8 +397,12 @@ exp-tail-geo q 0≤q n₀ H N₀ m =
       step3 : c * 2ℚ ≡ (2ℚ * term q n₀) * recipPow2 N₀
       step3 = trans (*-comm c 2ℚ)
                 (sym (*-assoc 2ℚ (term q n₀) (recipPow2 N₀)))
-  in ≤-trans step1 (≤-trans step2
-       (subst (λ z → c * 2ℚ ≤ z) step3 (≤-refl {c * 2ℚ})))
+  in
+    sumQ (λ i → term q (n₀ +ℕ (N₀ +ℕ i))) m
+      ≤⟨ step1 ⟩ c * geom m
+      ≤⟨ step2 ⟩ c * 2ℚ
+      ≈⟨ step3 ⟩ (2ℚ * term q n₀) * recipPow2 N₀
+      ≤∎
 
 exp-tail : (q : ℚ) (0≤q : 0ℚ ≤ q) (d : ℚ) (0<d : 0ℚ < d)
          → Σ ℕ (λ N → ∀ m → sumQ (λ i → term q (N +ℕ i)) m < d)

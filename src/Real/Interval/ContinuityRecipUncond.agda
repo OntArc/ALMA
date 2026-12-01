@@ -27,16 +27,17 @@ open import Real.Interval.Continuity using (Close; Close-self; close-mono)
 open import Real.Interval.ContinuityClose using (close-endpoint-bounds)
 open import Real.Interval.ContinuityMul using (addle-cancel-<)
 open import Real.Interval.ContinuityRecipBasic using (l-near-lower; pos-meet)
-open import Real.Interval.OrderLaws using (halved-tolerance-below)
-open import Real.Interval.OrderLe using (sub-mono)
 open import Real.Interval.ContinuityRecipBudget using (0<mul)
 open import Real.Interval.ContinuityRecipDeep using (δ-add)
 open import Real.Interval.ContinuityRecipAt using (recip-close-at)
 open import Real.Interval.Kit using (0<half)
 open import Real.Interval.Mul.Order using (u-dyadic-0)
+open import Real.Interval.OrderLaws using (halved-tolerance-below)
+open import Real.Interval.OrderLe using (sub-mono)
 open import Real.Interval.Order using (_<ℝ_)
 open import Real.Interval.Rational using (pos-diff)
 open import Real.Interval.Recip using (recipℝ)
+open import Real.Interval.Reasoning using (_<⟨_⟩≤⟨_⟩≤[_])
 
 ------------------------------------------------------------------------
 -- Choosing the working radius
@@ -126,7 +127,9 @@ pos-of-close r x x' 0<x r<m cl =
       c-r≤lxk-r = sub-mono {a = c} {a' = l x k} {b = r} {b' = r} c≤lxk ≤-refl
 
       δk<lx'k : δ k < l x' k
-      δk<lx'k = <-≤-trans δk<c-r (≤-trans c-r≤lxk-r lxk-r≤lx'k)
+      δk<lx'k =
+        δ k
+          <⟨ δk<c-r ⟩≤⟨ c-r≤lxk-r ⟩≤[ lxk-r≤lx'k ]
   in k , subst (λ z → z < l x' k) (sym (u-dyadic-0 k)) δk<lx'k
 
 ------------------------------------------------------------------------

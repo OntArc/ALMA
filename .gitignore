@@ -2,6 +2,7 @@ _build/
 _probe/
 docs/*.html
 docs/*.css
+probe/
 *.agdai
 src/index.agda
 src/Everything.agda

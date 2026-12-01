@@ -11,7 +11,6 @@ module Real.Interval.ContinuityRecipMain where
 open import Data.Nat using (ℕ)
   renaming (_+_ to _+ℕ_; _*_ to _*ℕ_; _≥_ to _≥ℕ_; _≤_ to _≤ℕ_)
 open import Data.Nat.Properties using (m≤m+n; m≤n+m)
-  renaming (≤-trans to ≤ℕ-trans)
 open import Data.Product using (Σ; _×_; _,_; proj₁; proj₂)
 open import Data.Rational using (ℚ; 0ℚ; 1ℚ; ∣_∣; _≤_; _<_; _-_; _+_; -_; _*_)
 open import Data.Rational.Base using (NonZero; positive; nonNegative; 1/_; _÷_)
@@ -51,6 +50,8 @@ open import Real.Interval.OrderLaws using (width-dec)
 open import Real.Interval.Recip using
   (recipCauchy; realI→posCauchy; recip-modulus; recipℝ; PosCauchy; recipcauchy-μ)
 open import Real.Interval.Rational using (+rearrange; add-then-drop)
+open import Real.Interval.Reasoning using (_≤⟨_⟩_; _≤∎)
+open import Real.Interval.Reasoning.Nat using (beginℕ≤_; _≤ℕ⟨_⟩_; _≤ℕ∎)
 
 ------------------------------------------------------------------------
 -- Assembly of the reciprocal's continuity: first wiring
@@ -184,7 +185,12 @@ u-move-of-close' d x x' h =
       t = +-mono-≤ {x = l x m + (- δ m)} {y = l x m} {u = d} {v = d} n₂ ≤-refl
       u₀ : l x m + d ≤ u x m + d
       u₀ = +-mono-≤ {x = l x m} {y = u x m} {u = d} {v = d} (l≤u x m) ≤-refl
-  in m , ≤-trans s (≤-trans t u₀)
+  in m ,
+    ( u x' m
+        ≤⟨ s ⟩ l x m + (- δ m) + d
+        ≤⟨ t ⟩ l x m + d
+        ≤⟨ u₀ ⟩ u x m + d
+        ≤∎ )
 
 ------------------------------------------------------------------------
 -- Upper endpoints are within d at every level past the witness
@@ -422,7 +428,11 @@ sample-past x 0<x n =
 
       h₃ : M (recipCauchy pc) n ≤ℕ n₀ +ℕ M (recipCauchy pc) n
       h₃ = m≤n+m (M (recipCauchy pc) n) n₀
-  in ≤ℕ-trans h₂ h₃
+  in beginℕ≤ CauchySeq.μ (realI→cauchy x)
+                (recip-modulus (l x n₀) (PosCauchy.0<b pc) (K n))
+       ≤ℕ⟨ h₂ ⟩ M (recipCauchy pc) n
+       ≤ℕ⟨ h₃ ⟩ n₀ +ℕ M (recipCauchy pc) n
+     ≤ℕ∎
 
 ------------------------------------------------------------------------
 -- The sampled value is within the precision it was sampled at
@@ -672,9 +682,8 @@ sample-level-unbounded x 0<x L =
       h₁ = recip-modulus-grow b 0b L (K n) (K≥k n)
 
       h₂ : recip-modulus b 0b (K n) ≤ℕ sample-level x 0<x n
-      h₂ = ≤ℕ-trans (μx-dom x (recip-modulus b 0b (K n)))
-                    (sample-past x 0<x n)
-  in (n , ≤ℕ-trans h₁ h₂)
+      h₂ = beginℕ≤ recip-modulus b 0b (K n) ≤ℕ⟨ μx-dom x (recip-modulus b 0b (K n)) ⟩ CauchySeq.μ (realI→cauchy x) (recip-modulus b 0b (K n)) ≤ℕ⟨ sample-past x 0<x n ⟩ sample-level x 0<x n ≤ℕ∎
+  in (n , (beginℕ≤ L ≤ℕ⟨ h₁ ⟩ recip-modulus b 0b (K n) ≤ℕ⟨ h₂ ⟩ sample-level x 0<x n ≤ℕ∎))
 
 ------------------------------------------------------------------------
 -- Elementary order arithmetic for the two-sided estimate
@@ -749,7 +758,7 @@ sample-sides d W x 0<x x' 0<x' m n hm hwj hwj' hwq 0≤W 0≤d mn =
       j'≤q = m≤n+m j' j
 
       mq : m ≤ℕ q
-      mq = ≤ℕ-trans mn j'≤q
+      mq = beginℕ≤ m ≤ℕ⟨ mn ⟩ j' ≤ℕ⟨ j'≤q ⟩ q ≤ℕ∎
 
       hxq : width x q ≤ W
       hxq = hwq

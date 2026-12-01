@@ -8,13 +8,13 @@
 
 module Real.Interval.Mul where
 
+open import Data.Empty using (⊥-elim)
+open import Data.Product using (_,_; proj₁; proj₂)
+open import Data.Sum using (inj₁; inj₂)
 open import Data.Rational using
   (ℚ; 0ℚ; 1ℚ; _⊓_; _⊔_; _+_; _-_; _*_; _≤_; _<_; ∣_∣; positive
   ; nonNegative; nonPositive)
 open import Data.Rational.Base using (_÷_; 1/_) renaming (-_ to neg)
-open import Data.Product using (_,_; proj₁; proj₂)
-open import Data.Sum using (inj₁; inj₂)
-open import Data.Empty using (⊥-elim)
 open import Data.Rational.Properties using
   (+-mono-≤; +-mono-≤-<; +-assoc; +-comm; +-identityʳ; +-identityˡ; +-inverseʳ
   ; +-inverseˡ; *-assoc; *-comm; *-distribʳ-+; *-distribˡ-+; neg-distribˡ-*
@@ -34,9 +34,9 @@ open import Relation.Binary.Definitions using (tri<; tri≈; tri>)
 open import Real using (embed; 2ℚ; embed-suc-pos)
 open import Real.Interval using (RealI)
 open import Real.IntervalEquiv using (bounded-diff; mono-half)
+open import Real.Interval.Kit using (add-self; 0≤diff)
 open import Real.Interval.Rational using
   (pos-diff; sub-add; negsub; mag; mag-≤; r≤|r|)
-open import Real.Interval.Kit using (add-self; 0≤diff)
 open import Real.Interval.Reasoning
 
 ------------------------------------------------------------------------
@@ -45,7 +45,7 @@ open import Real.Interval.Reasoning
 -- 基本引理
 
 0≤mag : ∀ a b → 0ℚ ≤ mag a b
-0≤mag a b = ≤-trans (0≤∣p∣ a) (p≤p⊔q ∣ a ∣ ∣ b ∣)
+0≤mag a b = 0ℚ ≤⟨ (0≤∣p∣ a) ⟩ (p≤p⊔q ∣ a ∣ ∣ b ∣)
 
 le-addˡ : ∀ {x y z : ℚ} → x ≤ z → 0ℚ ≤ y → x ≤ y + z
 le-addˡ {x} {y} {z} x≤z 0≤y =
@@ -267,31 +267,31 @@ module Corner (lx ux ly uy : ℚ) (lx≤ux : lx ≤ ux) (ly≤uy : ly ≤ uy) wh
   hi4 = (c1 ⊔ c2) ⊔ (c3 ⊔ c4)
 
   lo4≤c1 : lo4 ≤ c1
-  lo4≤c1 = ≤-trans (p⊓q≤p (c1 ⊓ c2) (c3 ⊓ c4)) (p⊓q≤p c1 c2)
+  lo4≤c1 = lo4 ≤⟨ (p⊓q≤p (c1 ⊓ c2) (c3 ⊓ c4)) ⟩ (p⊓q≤p c1 c2)
 
   lo4≤c2 : lo4 ≤ c2
-  lo4≤c2 = ≤-trans (p⊓q≤p (c1 ⊓ c2) (c3 ⊓ c4)) (p⊓q≤q c1 c2)
+  lo4≤c2 = lo4 ≤⟨ (p⊓q≤p (c1 ⊓ c2) (c3 ⊓ c4)) ⟩ (p⊓q≤q c1 c2)
 
   lo4≤c3 : lo4 ≤ c3
-  lo4≤c3 = ≤-trans (p⊓q≤q (c1 ⊓ c2) (c3 ⊓ c4)) (p⊓q≤p c3 c4)
+  lo4≤c3 = lo4 ≤⟨ (p⊓q≤q (c1 ⊓ c2) (c3 ⊓ c4)) ⟩ (p⊓q≤p c3 c4)
 
   lo4≤c4 : lo4 ≤ c4
-  lo4≤c4 = ≤-trans (p⊓q≤q (c1 ⊓ c2) (c3 ⊓ c4)) (p⊓q≤q c3 c4)
+  lo4≤c4 = lo4 ≤⟨ (p⊓q≤q (c1 ⊓ c2) (c3 ⊓ c4)) ⟩ (p⊓q≤q c3 c4)
 
   c1≤hi4 : c1 ≤ hi4
-  c1≤hi4 = ≤-trans (p≤p⊔q c1 c2) (p≤p⊔q (c1 ⊔ c2) (c3 ⊔ c4))
+  c1≤hi4 = c1 ≤⟨ (p≤p⊔q c1 c2) ⟩ (p≤p⊔q (c1 ⊔ c2) (c3 ⊔ c4))
 
   c2≤hi4 : c2 ≤ hi4
-  c2≤hi4 = ≤-trans (p≤q⊔p c1 c2) (p≤p⊔q (c1 ⊔ c2) (c3 ⊔ c4))
+  c2≤hi4 = c2 ≤⟨ (p≤q⊔p c1 c2) ⟩ (p≤p⊔q (c1 ⊔ c2) (c3 ⊔ c4))
 
   c3≤hi4 : c3 ≤ hi4
-  c3≤hi4 = ≤-trans (p≤p⊔q c3 c4) (p≤q⊔p (c1 ⊔ c2) (c3 ⊔ c4))
+  c3≤hi4 = c3 ≤⟨ (p≤p⊔q c3 c4) ⟩ (p≤q⊔p (c1 ⊔ c2) (c3 ⊔ c4))
 
   c4≤hi4 : c4 ≤ hi4
-  c4≤hi4 = ≤-trans (p≤q⊔p c3 c4) (p≤q⊔p (c1 ⊔ c2) (c3 ⊔ c4))
+  c4≤hi4 = c4 ≤⟨ (p≤q⊔p c3 c4) ⟩ (p≤q⊔p (c1 ⊔ c2) (c3 ⊔ c4))
 
   lo4≤hi4 : lo4 ≤ hi4
-  lo4≤hi4 = ≤-trans lo4≤c1 c1≤hi4
+  lo4≤hi4 = lo4 ≤⟨ lo4≤c1 ⟩ c1≤hi4
 
   -- Any product of interval points lies between lo4 and hi4.
   --
@@ -727,25 +727,25 @@ RealI.lo (x *ℝ y) = lo<hi
         hi≤lo = ≤-reflexive (sym eq)
 
         c1≤lo : c1 ≤ lo4
-        c1≤lo = ≤-trans c1≤hi4 hi≤lo
+        c1≤lo = c1 ≤⟨ c1≤hi4 ⟩ hi≤lo
         c2≤lo : c2 ≤ lo4
-        c2≤lo = ≤-trans c2≤hi4 hi≤lo
+        c2≤lo = c2 ≤⟨ c2≤hi4 ⟩ hi≤lo
         c3≤lo : c3 ≤ lo4
-        c3≤lo = ≤-trans c3≤hi4 hi≤lo
+        c3≤lo = c3 ≤⟨ c3≤hi4 ⟩ hi≤lo
         c4≤lo : c4 ≤ lo4
-        c4≤lo = ≤-trans c4≤hi4 hi≤lo
+        c4≤lo = c4 ≤⟨ c4≤hi4 ⟩ hi≤lo
 
         c1≤c2 : c1 ≤ c2
-        c1≤c2 = ≤-trans c1≤lo lo4≤c2
+        c1≤c2 = c1 ≤⟨ c1≤lo ⟩ lo4≤c2
         c2≤c1 : c2 ≤ c1
-        c2≤c1 = ≤-trans c2≤lo lo4≤c1
+        c2≤c1 = c2 ≤⟨ c2≤lo ⟩ lo4≤c1
         c1≡c2 : c1 ≡ c2
         c1≡c2 = ≤-antisym c1≤c2 c2≤c1
 
         c3≤c4 : c3 ≤ c4
-        c3≤c4 = ≤-trans c3≤lo lo4≤c4
+        c3≤c4 = c3 ≤⟨ c3≤lo ⟩ lo4≤c4
         c4≤c3 : c4 ≤ c3
-        c4≤c3 = ≤-trans c4≤lo lo4≤c3
+        c4≤c3 = c4 ≤⟨ c4≤lo ⟩ lo4≤c3
         c3≡c4 : c3 ≡ c4
         c3≡c4 = ≤-antisym c3≤c4 c4≤c3
 

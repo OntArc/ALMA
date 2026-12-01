@@ -10,8 +10,7 @@ module Real.Interval.ContinuityRecipBasic where
 
 open import Data.Empty using (⊥-elim)
 open import Data.Nat using (ℕ; suc) renaming (_*_ to _*ℕ_; _≤_ to _≤ℕ_)
-open import Data.Nat.Properties as ℕP using (n≤1+n)
-  renaming (≤-trans to ≤ℕ-trans; <⇒≤ to <⇒≤ℕ)
+open import Data.Nat.Properties as ℕP using (n≤1+n) renaming (<⇒≤ to <⇒≤ℕ)
 open import Data.Product using (Σ; _×_; _,_; proj₁; proj₂)
 open import Data.Rational using
   (ℚ; 0ℚ; 1ℚ; _+_; _-_; -_; _*_; _≤_; _<_; ∣_∣; NonZero; Positive; positive
@@ -54,6 +53,7 @@ open import Real.Interval.OrderComplete using (half-pos)
 open import Real.Interval.Recip using
   (inv-sub; recip-modulus; recip-modulus-lower ; realI→posCauchy; recipCauchy)
 open import Real.Interval.Reasoning using (begin≤_; _≈⟨_⟩_; _≤⟨_⟩_; _≤∎)
+open import Real.Interval.Reasoning.Nat using (beginℕ≤_; _≤ℕ⟨_⟩_; _≤ℕ∎)
 
 ------------------------------------------------------------------------
 -- Elementary subtraction moves
@@ -216,7 +216,13 @@ centre-gap-upper d W x x' m hu hW =
       step4 : width x' m + d ≤ W + d
       step4 = add-left (width x' m) W d hW
       chain : centre x m - centre x' m ≤ W + d
-      chain = ≤-trans step1 (≤-trans step2 (≤-trans (≤-reflexive step3) step4))
+      chain =
+        centre x m - centre x' m
+          ≤⟨ step1 ⟩ u x m - l x' m
+          ≤⟨ step2 ⟩ (u x' m + d) - l x' m
+          ≈⟨ step3 ⟩ width x' m + d
+          ≤⟨ step4 ⟩ W + d
+          ≤∎
   in sub-left-≤ (centre x m) (centre x' m) (W + d) chain
 
 -- Lower bound for the centre shift at a single level.
@@ -237,7 +243,13 @@ centre-gap-lower d W x x' m hu hW =
       step4 : width x m + d ≤ W + d
       step4 = add-left (width x m) W d hW
       chain : centre x' m - centre x m ≤ W + d
-      chain = ≤-trans step1 (≤-trans step2 (≤-trans (≤-reflexive step3) step4))
+      chain =
+        centre x' m - centre x m
+          ≤⟨ step1 ⟩ u x' m - l x m
+          ≤⟨ step2 ⟩ (u x m + d) - l x m
+          ≈⟨ step3 ⟩ width x m + d
+          ≤⟨ step4 ⟩ W + d
+          ≤∎
   in sub-left-≤ (centre x' m) (centre x m) (W + d) chain
 
 ------------------------------------------------------------------------
@@ -483,13 +495,15 @@ slack≤c b k 0<b =
   let h1 : (c b * c b) * (ε k * ε 9) ≤ (c b * c b) * 1ℚ
       h1 = *-monoˡ-≤-nonNeg (c b * c b)
              {{nonNegative (<⇒≤ (0<c*c b 0<b))}} (εk*ε9≤1 k)
-      h2 : (c b * c b) * 1ℚ ≤ c b * c b
-      h2 = ≤-reflexive (*-identityʳ (c b * c b))
-      h3 : c b * c b ≤ c b * 1ℚ
-      h3 = *-monoˡ-≤-nonNeg (c b) {{nonNegative (<⇒≤ (0<c b 0<b))}} (c≤1 b)
-      h4 : c b * 1ℚ ≤ c b
-      h4 = ≤-reflexive (*-identityʳ (c b))
-  in ≤-trans h1 (≤-trans h2 (≤-trans h3 h4))
+      h2 : c b * c b ≤ c b * 1ℚ
+      h2 = *-monoˡ-≤-nonNeg (c b) {{nonNegative (<⇒≤ (0<c b 0<b))}} (c≤1 b)
+  in
+    (c b * c b) * (ε k * ε 9)
+      ≤⟨ h1 ⟩ (c b * c b) * 1ℚ
+      ≈⟨ *-identityʳ (c b * c b) ⟩ c b * c b
+      ≤⟨ h2 ⟩ c b * 1ℚ
+      ≈⟨ *-identityʳ (c b) ⟩ c b
+      ≤∎
 
 ------------------------------------------------------------------------
 -- A close x' keeps its lower bound above c
@@ -674,7 +688,12 @@ recip-modulus-grow b 0<b N i thresh =
       h4 : embed i ≤ embed (suc i)
       h4 = embed-mono-≤ (n≤1+n i)
       lo : embed N * bsq ≤ embed (suc i)
-      lo = ≤-trans h2 (≤-trans h3 h4)
+      lo =
+        embed N * bsq
+          ≤⟨ h2 ⟩ embed (N *ℕ B)
+          ≤⟨ h3 ⟩ embed i
+          ≤⟨ h4 ⟩ embed (suc i)
+          ≤∎
       M' = recip-modulus b 0<b i
       hi : embed (suc i) < bsq * embed (suc M')
       hi = recip-modulus-lower b 0<b i
@@ -716,4 +735,4 @@ M-recip-grow x 0<x N =
       g2 = μx-dom x (recip-modulus b 0<b (K n))
       g3 : seq-μ cs (K n) ≤ℕ M cs n
       g3 = μ≤M cs n
-  in n , ≤ℕ-trans g1 (≤ℕ-trans g2 g3)
+  in n , (beginℕ≤ N ≤ℕ⟨ g1 ⟩ recip-modulus b 0<b (K n) ≤ℕ⟨ g2 ⟩ seq-μ (realI→cauchy x) (recip-modulus b 0<b (K n)) ≤ℕ⟨ g3 ⟩ M cs n ≤ℕ∎)

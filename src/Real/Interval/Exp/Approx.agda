@@ -38,6 +38,7 @@ open import Real.Interval.LimitLaws using (ε-mono; abs<⇒lower)
 open import Real.Interval.Node using (l-dyadic; u-dyadic)
 open import Real.Interval.Order using (_<ℝ_)
 open import Real.Interval.OrderComplete.Base using (_≤ℝ_)
+open import Real.Interval.Reasoning using (_<⟨_⟩≤⟨_⟩≤⟨_⟩≤[_])
 
 ------------------------------------------------------------------------
 -- The partial sums converge to expq q as rational points
@@ -258,8 +259,9 @@ expq-pos q 0≤q =
       ceq : centre x 2 ≡ c
       ceq = centre-cauchy→realI cs 2
       deltaLtCentre : δ 2 + δ 2 < centre x 2
-      deltaLtCentre = <-≤-trans deltaLtHalf
-                        (≤-trans half≤one-minus-ε2 (≤-trans ε2≤a (<⇒≤ low)))
+      deltaLtCentre =
+        δ 2 + δ 2
+          <⟨ deltaLtHalf ⟩≤⟨ half≤one-minus-ε2 ⟩≤⟨ ε2≤a ⟩≤[ <⇒≤ low ]
       deltaLt : δ 2 + δ 2 < c
       deltaLt = subst (λ z → δ 2 + δ 2 < z) ceq deltaLtCentre
       shifted : (δ 2 + δ 2) + neg (δ 2) < c + neg (δ 2)

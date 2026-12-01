@@ -34,6 +34,7 @@ open import Real.Interval.Mul.Core using (abs-≤)
 open import Real.Interval.Node using (u-hom; u-neg; l-hom; l-dyadic)
 open import Real.Interval.OrderLe using (sub-mono)
 open import Real.Interval.Rational using (r≤|r|; negsub)
+open import Real.Interval.Reasoning using (_≤⟨_⟩≤⟨_⟩<[_]; _≤⟨_⟩<⟨_⟩≤[_]; _≤⟨_⟩_; _≤∎)
 
 ------------------------------------------------------------------------
 -- Rational bookkeeping
@@ -164,7 +165,7 @@ node-diff-up d x x' m h k p a a' lx≤a a≤ux lx'≤a' a'≤ux' =
       s₄ = sub-mono a≤ux lx'≤a'
 
       s₅ : a - a' < d - δ m
-      s₅ = ≤-<-trans (≤-trans s₄ s₃) s₂
+      s₅ = a - a' ≤⟨ s₄ ⟩≤⟨ s₃ ⟩<[ s₂ ]
 
       s₆ : d - δ m ≤ d
       s₆ = weaken d (δ m) (<⇒≤ (δ-pos m))
@@ -200,7 +201,7 @@ node-diff-down d x x' m h k p a a' lx≤a a≤ux lx'≤a' a'≤ux' =
       s₄ = sub-mono a'≤ux' lx≤a
 
       s₅ : a' - a < d - δ m
-      s₅ = ≤-<-trans (≤-trans s₄ s₃) s₂
+      s₅ = a' - a ≤⟨ s₄ ⟩≤⟨ s₃ ⟩<[ s₂ ]
 
       s₆ : d - δ m ≤ d
       s₆ = weaken d (δ m) (<⇒≤ (δ-pos m))
@@ -227,12 +228,14 @@ close-levels d x x' ((m₁ , w₁) , (m₂ , w₂)) =
       p₂ = subst (λ z → m₂ ≤ℕ z) (+-commℕ m₂ m₁) (m≤m+n m₂ m₁)
 
       v₁ : u (x -ℝ embedℚ d) m < l x' m
-      v₁ = <-≤-trans (≤-<-trans (u-mono (x -ℝ embedℚ d) {n = m₁} {m = m} p₁) w₁)
-                     (l-mono x' {n = m₁} {m = m} p₁)
+      v₁ =
+        u (x -ℝ embedℚ d) m
+          ≤⟨ u-mono (x -ℝ embedℚ d) {n = m₁} {m = m} p₁ ⟩<⟨ w₁ ⟩≤[ l-mono x' {n = m₁} {m = m} p₁ ]
 
       v₂ : u x' m < l (x +ℝ embedℚ d) m
-      v₂ = <-≤-trans (≤-<-trans (u-mono x' {n = m₂} {m = m} p₂) w₂)
-                     (l-mono (x +ℝ embedℚ d) {n = m₂} {m = m} p₂)
+      v₂ =
+        u x' m
+          ≤⟨ u-mono x' {n = m₂} {m = m} p₂ ⟩<⟨ w₂ ⟩≤[ l-mono (x +ℝ embedℚ d) {n = m₂} {m = m} p₂ ]
   in m , v₁ , v₂
 
 ------------------------------------------------------------------------
@@ -312,7 +315,12 @@ prod-diff-one a a' b b' Mx My d e Mx≥0 My≥0 |a|≤Mx |b'|≤My |a-a'|≤d |b
       t₁c = *-monoˡ-≤-nonNeg Mx {{nonNegative Mx≥0}} |b-b'|≤e
 
       t₁ : a * (b - b') ≤ Mx * e
-      t₁ = ≤-trans t₁a (≤-trans t₁b t₁c)
+      t₁ =
+        a * (b - b')
+          ≤⟨ t₁a ⟩ ∣ a ∣ * ∣ b - b' ∣
+          ≤⟨ t₁b ⟩ Mx * ∣ b - b' ∣
+          ≤⟨ t₁c ⟩ Mx * e
+          ≤∎
 
       t₂a : (a - a') * b' ≤ ∣ a - a' ∣ * ∣ b' ∣
       t₂a = subst (λ z → (a - a') * b' ≤ z)
@@ -328,7 +336,12 @@ prod-diff-one a a' b b' Mx My d e Mx≥0 My≥0 |a|≤Mx |b'|≤My |a-a'|≤d |b
               {{nonNegative (≤-trans (0≤∣p∣ (a - a')) |a-a'|≤d)}} |b'|≤My
 
       t₂ : (a - a') * b' ≤ d * My
-      t₂ = ≤-trans t₂a (≤-trans t₂b t₂c)
+      t₂ =
+        (a - a') * b'
+          ≤⟨ t₂a ⟩ ∣ a - a' ∣ * ∣ b' ∣
+          ≤⟨ t₂b ⟩ d * ∣ b' ∣
+          ≤⟨ t₂c ⟩ d * My
+          ≤∎
 
       out : a * (b - b') + (a - a') * b' ≤ Mx * e + d * My
       out = +-mono-≤ t₁ t₂

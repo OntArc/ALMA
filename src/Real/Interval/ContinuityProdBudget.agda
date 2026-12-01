@@ -33,6 +33,7 @@ open import Real.Interval.LimitLaws using (ε-mono)
 open import Real.Interval.Mul.Order using (δ≤ε)
 open import Real.Interval.OrderLe using (sub-mono)
 open import Real.Interval.Rational using (negsub)
+open import Real.Interval.Reasoning using (_≈⟨_⟩_; _≤⟨_⟩_; _≤⟨_⟩≤⟨_⟩<[_]; _≤∎)
 
 ------------------------------------------------------------------------
 -- Bounding a sum of two values by one embedded natural
@@ -80,11 +81,8 @@ prod-budget :
   (N *ℕ suc k) <N 2 ^ T →
   (Mx + My) * d < ε k
 prod-budget Mx My d N k T 0≤d d≤r M≤e h =
-  ≤-<-trans
-    (≤-trans
-      (*-monoʳ-≤-nonNeg d {{nonNegative 0≤d}} M≤e)
-      (*-monoˡ-≤-nonNeg (embed N) {{nonNegative (0≤embed N)}} d≤r))
-    (frac-strict N k T h)
+  (Mx + My) * d
+    ≤⟨ *-monoʳ-≤-nonNeg d {{nonNegative 0≤d}} M≤e ⟩≤⟨ *-monoˡ-≤-nonNeg (embed N) {{nonNegative (0≤embed N)}} d≤r ⟩<[ frac-strict N k T h ]
 
 ------------------------------------------------------------------------
 -- One width term folded into a single embedding
@@ -100,11 +98,11 @@ width-one :
   0ℚ ≤ wy → Mx ≤ embed N → wy ≤ embed N * r →
   Mx * wy ≤ embed (N *ℕ N) * r
 width-one Mx N wy r 0≤wy Mx≤N wy≤ =
-  ≤-trans
-    (≤-trans
-      (*-monoʳ-≤-nonNeg wy {{nonNegative 0≤wy}} Mx≤N)
-      (*-monoˡ-≤-nonNeg (embed N) {{nonNegative (0≤embed N)}} wy≤))
-    (≤-reflexive one)
+  Mx * wy
+    ≤⟨ *-monoʳ-≤-nonNeg wy {{nonNegative 0≤wy}} Mx≤N ⟩ embed N * wy
+    ≤⟨ *-monoˡ-≤-nonNeg (embed N) {{nonNegative (0≤embed N)}} wy≤ ⟩ embed N * (embed N * r)
+    ≈⟨ one ⟩ embed (N *ℕ N) * r
+    ≤∎
   where
   one : embed N * (embed N * r) ≡ embed (N *ℕ N) * r
   one = trans (sym (*-assoc (embed N) (embed N) r))
@@ -480,7 +478,12 @@ width-shift lo hi lo' hi' d hhi hlo =
       s3 = trans (cong ((hi + d) +_) (negsub lo d))
              (trans (cong ((hi + d) +_) (+-comm d (neg lo)))
                (+interchange hi d (neg lo) d))
-  in ≤-trans s1 (≤-trans s2 (≤-reflexive s3))
+  in
+    hi' - lo'
+      ≤⟨ s1 ⟩ (hi + d) - lo'
+      ≤⟨ s2 ⟩ (hi + d) - (lo - d)
+      ≈⟨ s3 ⟩ (hi - lo) + (d + d)
+      ≤∎
 
 ------------------------------------------------------------------------
 -- Multiplication is monotone in the first factor for a nonnegative
@@ -536,4 +539,9 @@ width-close-le lo hi lo' hi' A r 1≤A 0≤r hw hhi hlo =
 
       w3 : A * r + (A * r + A * r) ≡ ((A + A) + A) * r
       w3 = trans a4 (trans (sym a3) (sym a1))
-  in ≤-trans w1 (≤-trans w2 (≤-reflexive w3))
+  in
+    hi' - lo'
+      ≤⟨ w1 ⟩ (hi - lo) + (r + r)
+      ≤⟨ w2 ⟩ A * r + (A * r + A * r)
+      ≈⟨ w3 ⟩ ((A + A) + A) * r
+      ≤∎

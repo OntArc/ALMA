@@ -21,6 +21,7 @@ open ≡-Reasoning
 open import Real using (embed)
 open import Real.Interval using (RealI; dyadic)
 open import Real.Interval.Rational using (sub-add; neg-sub-neg)
+open import Real.Interval.Reasoning using (_≈⟨_⟩_; _≤⟨_⟩_; _≤∎)
 
 ------------------------------------------------------------------------
 -- Division distributes over addition
@@ -112,8 +113,12 @@ RealI.nest (x +ℝ y) = nest1 , nest2 , nest3
         T = ((ux + uy) - (lx + ly)) ÷ embed 2
 
         core : wx' + wy' ≤ T
-        core = ≤-trans step1
-                 (≤-trans (≤-reflexive step2) (≤-reflexive r-eq))
+        core =
+          wx' + wy'
+            ≤⟨ step1 ⟩ (wx ÷ embed 2) + (wy ÷ embed 2)
+            ≈⟨ step2 ⟩ (wx + wy) ÷ embed 2
+            ≈⟨ r-eq ⟩ T
+            ≤∎
 
         l-eq : wx' + wy' ≡ (ux' + uy') - (lx' + ly')
         l-eq = begin

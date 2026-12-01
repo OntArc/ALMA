@@ -30,26 +30,27 @@ open import Function.Base using (case_of_)
 open import Relation.Binary.PropositionalEquality using
   (_≡_; refl; cong; cong₂; sym; trans; subst; module ≡-Reasoning)
 open ≡-Reasoning
+open import Real.Interval.Reasoning using (begin<_; _≤⟨_⟩<_; _<⟨_⟩<_; _<⟨_⟩≤[_])
 
 open import Base.RationalRing using (+interchange; neg-involutive; neg-sub)
 open import Real using (embed; half; 2ℚ≡1+1)
-open import Real.Interval using (RealI; δ; δ-pos; dyadic)
-open import Real.Interval.Arith using (0ℝ; _+ℝ_; negℝ)
-open import Real.Interval.Equiv using (_≈ℝ_)
 open import Real.IntervalEquiv using
   (l; u; centre; width; width-n; centre-l; centre-u; l-mono; u-mono; node
   ; recipPow2; node-suc)
-open import Real.Interval.Node using
-  (centre-add; 0≤width-n; l-hom; u-hom; l-neg; u-neg; node-dyadic)
+open import Real.Interval using (RealI; δ; δ-pos; dyadic)
+open import Real.Interval.Arith using (0ℝ; _+ℝ_; negℝ)
 open import Real.Interval.Abs using
   (∣_∣ℝ; absLo; absHi; lo-pos; hi-pos; lo-neg; hi-neg; lo-mid)
+open import Real.Interval.Equiv using (_≈ℝ_)
 open import Real.Interval.Kit using
   (≈ℝ-of-rec; half+half≡1; 0≤recipPow2; recipPow2-mul; recipPow2-n≤1
   ; recipPow2-≤; halveQ; 0≤half; halveQ-mono; 0≤halveQ; halveQ-distrib
   ; halveQ-neg; same⇒diff0; 0≤diff; move-≤; move-≤-back; neg-of-nonpos
   ; npos⇒∣p∣≡neg; tail-bound; 0<embed2)
-open import Real.Interval.Rational using (r≤|r|)
+open import Real.Interval.Node using
+  (centre-add; 0≤width-n; l-hom; u-hom; l-neg; u-neg; node-dyadic)
 open import Real.Interval.OrderComplete.Base using (_≤ℝ_)
+open import Real.Interval.Rational using (r≤|r|)
 open import Real.Interval.Reasoning using (begin≤_; _≤⟨_⟩_; _≤∎)
 
 ------------------------------------------------------------------------
@@ -61,7 +62,15 @@ abs-centre-≤ : (l u : ℚ) (l≤u : l ≤ u) →
   ∣ halveQ (absLo l u + absHi l u) - ∣ halveQ (l + u) ∣ ∣ ≤ u - l
 abs-centre-≤ l u l≤u with ≤-total l 0ℚ | ≤-total u 0ℚ
 ... | inj₂ 0≤l | _ =
-      let 0≤u = ≤-trans 0≤l l≤u
+      let 0≤u : 0ℚ ≤ u
+          0≤u =
+            begin≤
+              0ℚ
+                ≤⟨ 0≤l ⟩
+              l
+                ≤⟨ l≤u ⟩
+              u
+                ≤∎
           lp = lo-pos 0≤l 0≤u
           hp = hi-pos 0≤l 0≤u
           A≡ : halveQ (absLo l u + absHi l u) ≡ halveQ (l + u)
@@ -180,8 +189,18 @@ abs-centre-≤ l u l≤u with ≤-total l 0ℚ | ≤-total u 0ℚ
                        ≡⟨ sym (*-distribˡ-+ x half half) ⟩ x * (half + half)
                        ≡⟨ cong (x *_) half+half≡1 ⟩ x * 1ℚ
                        ≡⟨ *-identityʳ x ⟩ x ∎
-            in ≤-trans (∣p-q∣≤∣p∣+∣q∣ a b)
-                       (≤-trans s1 (≤-trans s2 s3))
+            in
+            begin≤
+              ∣ a - b ∣
+                ≤⟨ ∣p-q∣≤∣p∣+∣q∣ a b ⟩
+              ∣ a ∣ + ∣ b ∣
+                ≤⟨ s1 ⟩
+              a + b
+                ≤⟨ s2 ⟩
+              halveQ (p + q) + halveQ (p + q)
+                ≤⟨ s3 ⟩
+              p + q
+                ≤∎
           eq : halveQ (absLo l u + absHi l u) ≡ halveQ (p ⊔ q)
           eq = A≡
           X = halveQ (absLo l u + absHi l u)
@@ -273,9 +292,25 @@ abs-centre-triangle l1 u1 l2 u2 l1≤u1 l2≤u2 =
             k = r≤|r| (neg X)
             e : ∣ neg X ∣ ≡ ∣ X ∣
             e = ∣-p∣≡∣p∣ X
-        in ≤-trans k (≤-trans (≤-reflexive e) h)
+        in
+        begin≤
+          neg X
+            ≤⟨ k ⟩
+          ∣ neg X ∣
+            ≤⟨ ≤-reflexive e ⟩
+          ∣ X ∣
+            ≤⟨ h ⟩
+          w
+            ≤∎
       s1 : A - ∣ p + q ∣ ≤ w1 + w2
-      s1 = ≤-trans (r≤|r| (A - ∣ p + q ∣)) h1'
+      s1 =
+        begin≤
+          A - ∣ p + q ∣
+            ≤⟨ r≤|r| (A - ∣ p + q ∣) ⟩
+          ∣ A - ∣ p + q ∣ ∣
+            ≤⟨ h1' ⟩
+          w1 + w2
+            ≤∎
       s2 : ∣ p + q ∣ ≤ ∣ p ∣ + ∣ q ∣
       s2 = ∣p+q∣≤∣p∣+∣q∣ p q
       s3 : ∣ p ∣ - B ≤ w1
@@ -343,7 +378,16 @@ abs-centre-triangle l1 u1 l2 u2 l1≤u1 l2≤u2 =
                    (B + C + (w1 + w2)) + (w1 + w2)
             up = +-mono-≤ t5 (≤-refl {w1 + w2})
             chain : A ≤ (B + C + (w1 + w2)) + (w1 + w2)
-            chain = ≤-trans (≤-trans t1 t2) up
+            chain =
+              begin≤
+                A
+                  ≤⟨ t1 ⟩
+                ∣ p + q ∣ + (w1 + w2)
+                  ≤⟨ t2 ⟩
+                (∣ p ∣ + ∣ q ∣) + (w1 + w2)
+                  ≤⟨ up ⟩
+                (B + C + (w1 + w2)) + (w1 + w2)
+                  ≤∎
             double : embed 2 * (w1 + w2) ≡ (w1 + w2) + (w1 + w2)
             double =
               begin embed 2 * (w1 + w2)
@@ -412,20 +456,44 @@ abs-centre-triangle l1 u1 l2 u2 l1≤u1 l2≤u2 =
             p = l-mono A m≥n0
             q : l A m ≤ centre A m
             q = centre-l A m
-        in ≤-trans p q
+        in
+        begin≤
+          l A n0
+            ≤⟨ p ⟩
+          l A m
+            ≤⟨ q ⟩
+          centre A m
+            ≤∎
       cB≤u0 : centre B m ≤ u B n0
       cB≤u0 =
         let p : centre B m ≤ u B m
             p = centre-u B m
             q : u B m ≤ u B n0
             q = u-mono B m≥n0
-        in ≤-trans p q
+        in
+        begin≤
+          centre B m
+            ≤⟨ p ⟩
+          u B m
+            ≤⟨ q ⟩
+          u B n0
+            ≤∎
       diff≥d : centre A m - centre B m ≥ d
       diff≥d = +-mono-≤ cA≥l0 (neg-antimono-≤ cB≤u0)
       upper : centre A m - centre B m < d
-      upper = ≤-<-trans (h m) (h2 m m0≤m)
+      upper =
+        begin<
+          centre A m - centre B m
+            ≤⟨ h m ⟩<
+          C * recipPow2 m
+            <⟨ h2 m m0≤m ⟩≤[ ≤-refl ]
   in let dd : d < d
-         dd = ≤-<-trans diff≥d upper
+         dd =
+           begin<
+             d
+               ≤⟨ diff≥d ⟩<
+             centre A m - centre B m
+               <⟨ upper ⟩≤[ ≤-refl ]
      in <-irrefl refl dd
 
 -- The lower endpoint of 0ℝ at level n is the negated dyadic tolerance.
@@ -480,7 +548,14 @@ abs-nonneg x (n , h) =
       u≥l : l ∣ x ∣ℝ n ≤ u ∣ x ∣ℝ n
       u≥l = <⇒≤ (RealI.lo (node ∣ x ∣ℝ n))
       u≥0 : u ∣ x ∣ℝ n ≥ 0ℚ
-      u≥0 = ≤-trans 0≤labs u≥l
+      u≥0 =
+        begin≤
+          0ℚ
+            ≤⟨ 0≤labs ⟩
+          l ∣ x ∣ℝ n
+            ≤⟨ u≥l ⟩
+          u ∣ x ∣ℝ n
+            ≤∎
       l0ℝ≡ : l 0ℝ n ≡ neg (δ n)
       l0ℝ≡ = l0ℝ n
       negδ<0 : neg (δ n) < 0ℚ
@@ -488,10 +563,20 @@ abs-nonneg x (n , h) =
       h' : u ∣ x ∣ℝ n < neg (δ n)
       h' = subst (λ z → u ∣ x ∣ℝ n < z) l0ℝ≡ h
       u<0 : u ∣ x ∣ℝ n < 0ℚ
-      u<0 = <-trans h' negδ<0
-  in let dd : 0ℚ < 0ℚ
-         dd = ≤-<-trans u≥0 u<0
-     in <-irrefl refl dd
+      u<0 =
+        begin<
+          u ∣ x ∣ℝ n
+            <⟨ h' ⟩<
+          neg (δ n)
+            <⟨ negδ<0 ⟩≤[ ≤-refl ]
+      dd : 0ℚ < 0ℚ
+      dd =
+        begin<
+          0ℚ
+            ≤⟨ u≥0 ⟩<
+          u ∣ x ∣ℝ n
+            <⟨ u<0 ⟩≤[ ≤-refl ]
+  in <-irrefl refl dd
 
 ------------------------------------------------------------------------
 -- Toolkit lemmas for the norm development
@@ -637,42 +722,24 @@ abs-triangle x y =
                    (sym eq) s1
             w1d≤ : width x nn ≤ width x 0 * recipPow2 n
             w1d≤ =
-              let p : width x nn ≤ width x 0 * recipPow2 nn
-                  p = width-n x nn
-                  r = recipPow2 n
-                  0≤r : 0ℚ ≤ r
-                  0≤r = 0≤recipPow2 n
-                  q : recipPow2 nn ≤ r
-                  q =
-                    let e : recipPow2 nn ≡ r * r
-                        e = recipPow2-mul n n
-                        s : r * r ≤ r
-                        s =
-                          subst (λ z → r * r ≤ z) (*-identityʳ r)
-                            (*-monoˡ-≤-nonNeg r {{nonNegative 0≤r}}
-                              (recipPow2-n≤1 n))
-                    in ≤-trans (≤-reflexive e) s
-                in ≤-trans p (*-monoˡ-≤-nonNeg (width x 0)
-                                {{nonNegative (0≤width-n x 0)}} q)
+              begin≤
+                width x nn
+                  ≤⟨ width-n x nn ⟩
+                width x 0 * recipPow2 nn
+                  ≤⟨ *-monoˡ-≤-nonNeg (width x 0)
+                       {{nonNegative (0≤width-n x 0)}} (recipPow2-≤ n) ⟩
+                width x 0 * recipPow2 n
+                  ≤∎
             w2d≤ : width y nn ≤ width y 0 * recipPow2 n
             w2d≤ =
-              let p : width y nn ≤ width y 0 * recipPow2 nn
-                  p = width-n y nn
-                  r = recipPow2 n
-                  0≤r : 0ℚ ≤ r
-                  0≤r = 0≤recipPow2 n
-                  q : recipPow2 nn ≤ r
-                  q =
-                    let e : recipPow2 nn ≡ r * r
-                        e = recipPow2-mul n n
-                        s : r * r ≤ r
-                        s =
-                          subst (λ z → r * r ≤ z) (*-identityʳ r)
-                            (*-monoˡ-≤-nonNeg r {{nonNegative 0≤r}}
-                              (recipPow2-n≤1 n))
-                    in ≤-trans (≤-reflexive e) s
-              in ≤-trans p (*-monoˡ-≤-nonNeg (width y 0)
-                              {{nonNegative (0≤width-n y 0)}} q)
+              begin≤
+                width y nn
+                  ≤⟨ width-n y nn ⟩
+                width y 0 * recipPow2 nn
+                  ≤⟨ *-monoˡ-≤-nonNeg (width y 0)
+                       {{nonNegative (0≤width-n y 0)}} (recipPow2-≤ n) ⟩
+                width y 0 * recipPow2 n
+                  ≤∎
             wsum≤ : (u1d - l1d) + (u2d - l2d) ≤ s0 * recipPow2 n
             wsum≤ =
               let p : width x nn + width y nn ≤
@@ -694,15 +761,26 @@ abs-triangle x y =
               (embed 2 * s0) * recipPow2 n
                 ≡⟨ refl ⟩
               C * recipPow2 n ∎
-        in ≤-trans
-             (subst (λ z → centre ∣ x +ℝ y ∣ℝ n - z ≤
-                           embed 2 * (s0 * recipPow2 n))
-               (sym Beq)
-               (subst (λ z → z - (Bn + Cn) ≤
-                             embed 2 * (s0 * recipPow2 n))
-                 (sym Aeq)
-                 (≤-trans s2 double≤)))
-             (≤-reflexive last)
+        in
+        begin≤
+          centre ∣ x +ℝ y ∣ℝ n - centre (∣ x ∣ℝ +ℝ ∣ y ∣ℝ) n
+            ≤⟨ subst (λ z → centre ∣ x +ℝ y ∣ℝ n - z ≤
+                            embed 2 * (s0 * recipPow2 n))
+                 (sym Beq)
+                 (subst (λ z → z - (Bn + Cn) ≤
+                               embed 2 * (s0 * recipPow2 n))
+                   (sym Aeq)
+                   (begin≤
+                     A - (Bn + Cn)
+                       ≤⟨ s2 ⟩
+                     embed 2 * ((u1d - l1d) + (u2d - l2d))
+                       ≤⟨ double≤ ⟩
+                     embed 2 * (s0 * recipPow2 n)
+                       ≤∎)) ⟩
+          embed 2 * (s0 * recipPow2 n)
+            ≤⟨ ≤-reflexive last ⟩
+          C * recipPow2 n
+            ≤∎
   in ≤ℝ-of-rec ∣ x +ℝ y ∣ℝ (∣ x ∣ℝ +ℝ ∣ y ∣ℝ) C 0≤C h
 
 -- Algebraic identity: A - B = (A - C) + (C - B).
@@ -796,7 +874,14 @@ abs-centre-even l u l≤u =
         let e1 : ∣ A - ∣ c ∣ ∣ ≤ w
             e1 = subst (λ z → ∣ A - z ∣ ≤ w) abs≡ h1'
             t1 : A - ∣ c ∣ ≤ w
-            t1 = ≤-trans (r≤|r| (A - ∣ c ∣)) e1
+            t1 =
+              begin≤
+                A - ∣ c ∣
+                  ≤⟨ r≤|r| (A - ∣ c ∣) ⟩
+                ∣ A - ∣ c ∣ ∣
+                  ≤⟨ e1 ⟩
+                w
+                  ≤∎
             a-aux : ∣ c ∣ - B ≡ neg (B - ∣ c ∣)
             a-aux = begin
               ∣ c ∣ - B
@@ -812,18 +897,41 @@ abs-centre-even l u l≤u =
               neg (B - ∣ c ∣) ∎
 
             t2 : ∣ c ∣ - B ≤ w
-            t2 = subst (λ z → z ≤ w) (sym a-aux)
-                   (≤-trans (r≤|r| (neg (B - ∣ c ∣)))
-                            (≤-trans (≤-reflexive (∣-p∣≡∣p∣ (B - ∣ c ∣))) h2'))
+            t2 =
+              begin≤
+                ∣ c ∣ - B
+                  ≤⟨ ≤-reflexive a-aux ⟩
+                neg (B - ∣ c ∣)
+                  ≤⟨ r≤|r| (neg (B - ∣ c ∣)) ⟩
+                ∣ neg (B - ∣ c ∣) ∣
+                  ≤⟨ ≤-reflexive (∣-p∣≡∣p∣ (B - ∣ c ∣)) ⟩
+                ∣ B - ∣ c ∣ ∣
+                  ≤⟨ h2' ⟩
+                w
+                  ≤∎
             s : A - B ≤ w + w
             s =
               let k : A - B ≤ (A - ∣ c ∣) + (∣ c ∣ - B)
                   k = abs-centre-even-helper A B ∣ c ∣
                   d : (A - ∣ c ∣) + (∣ c ∣ - B) ≤ w + w
                   d = +-mono-≤ t1 t2
-              in ≤-trans k d
+              in
+              begin≤
+                A - B
+                  ≤⟨ k ⟩
+                (A - ∣ c ∣) + (∣ c ∣ - B)
+                  ≤⟨ d ⟩
+                w + w
+                  ≤∎
             t1' : B - ∣ c ∣ ≤ w
-            t1' = ≤-trans (r≤|r| (B - ∣ c ∣)) h2'
+            t1' =
+              begin≤
+                B - ∣ c ∣
+                  ≤⟨ r≤|r| (B - ∣ c ∣) ⟩
+                ∣ B - ∣ c ∣ ∣
+                  ≤⟨ h2' ⟩
+                w
+                  ≤∎
 
             a-aux' : ∣ c ∣ - A ≡ neg (A - ∣ c ∣)
             a-aux' = begin
@@ -840,9 +948,18 @@ abs-centre-even l u l≤u =
               neg (A - ∣ c ∣) ∎
 
             t2' : ∣ c ∣ - A ≤ w
-            t2' = subst (λ z → z ≤ w) (sym a-aux')
-                    (≤-trans (r≤|r| (neg (A - ∣ c ∣)))
-                             (≤-trans (≤-reflexive (∣-p∣≡∣p∣ (A - ∣ c ∣))) e1))
+            t2' =
+              begin≤
+                ∣ c ∣ - A
+                  ≤⟨ ≤-reflexive a-aux' ⟩
+                neg (A - ∣ c ∣)
+                  ≤⟨ r≤|r| (neg (A - ∣ c ∣)) ⟩
+                ∣ neg (A - ∣ c ∣) ∣
+                  ≤⟨ ≤-reflexive (∣-p∣≡∣p∣ (A - ∣ c ∣)) ⟩
+                ∣ A - ∣ c ∣ ∣
+                  ≤⟨ e1 ⟩
+                w
+                  ≤∎
 
             s' : B - A ≤ w + w
             s' =
@@ -850,7 +967,14 @@ abs-centre-even l u l≤u =
                   k' = abs-centre-even-helper B A ∣ c ∣
                   d' : (B - ∣ c ∣) + (∣ c ∣ - A) ≤ w + w
                   d' = +-mono-≤ t1' t2'
-              in ≤-trans k' d'
+              in
+              begin≤
+                B - A
+                  ≤⟨ k' ⟩
+                (B - ∣ c ∣) + (∣ c ∣ - A)
+                  ≤⟨ d' ⟩
+                w + w
+                  ≤∎
 
             sAbs : ∣ A - B ∣ ≤ w + w
             sAbs = case_of_ {B = ∣ A - B ∣ ≤ w + w}
@@ -922,13 +1046,14 @@ abs-even x =
               in subst (λ z → ∣ z ∣ ≤ embed 2 * (u0 - l0)) (sym eq) main
             w≤ : width x (n +N n) ≤ width x 0 * recipPow2 n
             w≤ =
-              let p : width x (n +N n) ≤ width x 0 * recipPow2 (n +N n)
-                  p = width-n x (n +N n)
-                  q : recipPow2 (n +N n) ≤ recipPow2 n
-                  q = recipPow2-≤ n
-              in ≤-trans p
-                   (*-monoˡ-≤-nonNeg (width x 0)
-                      {{nonNegative (0≤width-n x 0)}} q)
+              begin≤
+                width x (n +N n)
+                  ≤⟨ width-n x (n +N n) ⟩
+                width x 0 * recipPow2 (n +N n)
+                  ≤⟨ *-monoˡ-≤-nonNeg (width x 0)
+                       {{nonNegative (0≤width-n x 0)}} (recipPow2-≤ n) ⟩
+                width x 0 * recipPow2 n
+                  ≤∎
             double≤ : embed 2 * (u0 - l0) ≤
                       embed 2 * (width x 0 * recipPow2 n)
             double≤ = *-monoˡ-≤-nonNeg (embed 2)
@@ -941,5 +1066,14 @@ abs-even x =
                 (embed 2 * width x 0) * recipPow2 n
                   ≡⟨ refl ⟩
                 C * recipPow2 n ∎
-        in ≤-trans main' (≤-trans double≤ (≤-reflexive last))
+        in
+        begin≤
+          ∣ centre ∣ negℝ x ∣ℝ n - centre ∣ x ∣ℝ n ∣
+            ≤⟨ main' ⟩
+          embed 2 * (u0 - l0)
+            ≤⟨ double≤ ⟩
+          embed 2 * (width x 0 * recipPow2 n)
+            ≤⟨ ≤-reflexive last ⟩
+          C * recipPow2 n
+            ≤∎
   in ≈ℝ-of-rec ∣ negℝ x ∣ℝ ∣ x ∣ℝ C C≥0 h

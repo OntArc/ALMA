@@ -34,10 +34,11 @@ open import Real.IntervalEquiv using (node; l; u; l-mono; u-mono)
 open import Real.Interval using (RealI; embedℚ; δ; δ-pos)
 open import Real.Interval.Mul.Order using (δ-below; δ-mono)
 open import Real.Interval.Node using (l-dyadic; u-dyadic)
-open import Real.Interval.Rational using (pos-diff; plus-diff)
 open import Real.Interval.Order using (_<ℝ_)
 open import Real.Interval.OrderComplete.Base using (_≤ℝ_)
-
+open import Real.Interval.Rational using (pos-diff; plus-diff)
+open import Real.Interval.Reasoning using
+  (begin≤_; _≈⟨_⟩_; _≤⟨_⟩_; _≤∎; _<⟨_⟩≤⟨_⟩≤[_])
 ------------------------------------------------------------------------
 -- Rational endpoints
 --
@@ -82,11 +83,11 @@ l-layer-≤ y k (n , h) = contradiction
 
   case-k≤n : k ≤ℕ n → u y n < u y n
   case-k≤n k≤n =
-    <-≤-trans (<-≤-trans u<lk (l-mono y k≤n)) (<⇒≤ (lo-at n))
+    u y n <⟨ u<lk ⟩≤⟨ l-mono y k≤n ⟩≤[ <⇒≤ (lo-at n) ]
 
   case-n≤k : n ≤ℕ k → u y n < u y n
   case-n≤k n≤k =
-    <-≤-trans (<-≤-trans u<lk (<⇒≤ (lo-at k))) (u-mono y n≤k)
+    u y n <⟨ u<lk ⟩≤⟨ <⇒≤ (lo-at k) ⟩≤[ u-mono y n≤k ]
 
   u<u : u y n < u y n
   u<u = ≤-total-elim {A = u y n < u y n} case-k≤n case-n≤k
@@ -108,13 +109,11 @@ u-layer-≤ y k (n , h) = contradiction
 
   case-k≤n : k ≤ℕ n → (δ n + u y k) < (δ n + u y k)
   case-k≤n k≤n =
-    <-≤-trans (<-≤-trans h' (<⇒≤ (lo-at n)))
-              (≤-trans (u-mono y k≤n) (δ-add-≤ (u y k) n))
+    δ n + u y k <⟨ h' ⟩≤⟨ <⇒≤ (lo-at n) ⟩≤[ ≤-trans (u-mono y k≤n) (δ-add-≤ (u y k) n) ]
 
   case-n≤k : n ≤ℕ k → (δ n + u y k) < (δ n + u y k)
   case-n≤k n≤k =
-    <-≤-trans (<-≤-trans h' (l-mono y n≤k))
-              (<⇒≤ (<-≤-trans (lo-at k) (δ-add-≤ (u y k) n)))
+    δ n + u y k <⟨ h' ⟩≤⟨ l-mono y n≤k ⟩≤[ <⇒≤ (<-≤-trans (lo-at k) (δ-add-≤ (u y k) n)) ]
 
   bad : (δ n + u y k) < (δ n + u y k)
   bad = ≤-total-elim {A = (δ n + u y k) < (δ n + u y k)} case-k≤n case-n≤k
@@ -380,13 +379,16 @@ sq-widen p s 0≤p pp<s = r , p<r , rr<s
 
   shift≤ : h * h + (p * h + p * h) ≤ h * c
   shift≤ =
-    ≤-trans
-      (+-mono-≤ hh≤ (≤-refl {p * h + p * h}))
-      (≤-trans
-        (≤-reflexive (cong (λ z → z + (p * h + p * h)) htwo))
-        (≤-trans
-          (≤-reflexive (+-comm (h + h) (p * h + p * h)))
-          (≤-reflexive (sym hc))))
+    begin≤ h * h + (p * h + p * h)
+      ≤⟨ +-mono-≤ hh≤ (≤-refl {p * h + p * h}) ⟩
+        h * two + (p * h + p * h)
+      ≈⟨ cong (λ z → z + (p * h + p * h)) htwo ⟩
+        (h + h) + (p * h + p * h)
+      ≈⟨ +-comm (h + h) (p * h + p * h) ⟩
+        (p * h + p * h) + (h + h)
+      ≈⟨ sym hc ⟩
+        h * c
+    ≤∎
 
   sq≤ : (p + h) * (p + h) ≤ p * p + h * c
   sq≤ = ≤-trans (≤-reflexive (sq+ p h))

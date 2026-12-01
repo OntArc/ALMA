@@ -10,7 +10,7 @@ module Real.Interval.Countermodel where
 
 open import Data.Nat using (ℕ; zero; suc; z≤n)
 open import Data.Product using (_,_)
-open import Data.Rational using (ℚ; 0ℚ; _+_; _-_; _*_; _<_; _≤_; ∣_∣)
+open import Data.Rational using (ℚ; 0ℚ; 1ℚ; _+_; _-_; _*_; _<_; _≤_; ∣_∣)
   renaming (-_ to neg)
 open import Data.Rational.Base using (positive; _÷_; 1/_)
 open import Data.Rational.Properties using
@@ -19,20 +19,22 @@ open import Data.Rational.Properties using
   ; neg-distrib-+; neg-antimono-<; 0≤p⇒∣p∣≡p; <⇒≤; positive⁻¹; pos*pos⇒pos
   ; +-mono-≤; *-assoc; *-comm; *-identityˡ; *-inverseʳ; pos⇒nonZero; *-zeroˡ)
 open import Relation.Binary.PropositionalEquality using
-  (_≡_; refl; sym; trans; cong; cong₂; subst; subst₂)
-open import Base.RationalRing using (neg-involutive; +interchange)
+  (_≡_; refl; sym; trans; cong; cong₂; subst; subst₂; module ≡-Reasoning)
+open ≡-Reasoning
 open import Relation.Nullary using (¬_)
 
+open import Base.RationalRing using (neg-involutive; +interchange)
 open import Real using (ε; 0<ε; half; embed; 2ℚ)
-open import Real.Interval using (RealI; Nest; pos-pow)
 open import Real.IntervalEquiv using
   (centre; l; u; width; node; 0<width; centre-l; centre-u; l-mono; u-mono; width-step)
+open import Real.Interval using (RealI; Nest; pos-pow)
 open import Real.Interval.Arith using (_+ℝ_)
 open import Real.Interval.Complete using (_⟶_)
-open import Real.Interval.Node using (centre-add)
-open import Real.Interval.Rational using (cancel-plus)
 open import Real.Interval.Kit using (two-half; 0≤half; add-self; *-mono-≤-nonNeg)
 open import Real.Interval.Mul using (cancelʳ; cancel-z)
+open import Real.Interval.Node using (centre-add)
+open import Real.Interval.Rational using (cancel-plus)
+open import Real.Interval.Reasoning using (begin≤_; _≤⟨_⟩_; _≤∎)
 
 ------------------------------------------------------------------------
 -- This module constructs, for any RealI L and positive d, a sequence
@@ -69,19 +71,23 @@ diff-double q W =
       step1 =
         trans (neg-distrib-+ q (neg W))
           (cong (neg q +_) (neg-involutive W))
-      step2 : (q + W) - (q - W) ≡ (q + W) + (neg q + W)
-      step2 = cong ((q + W) +_) step1
       inner : neg q + (q + W) ≡ W
       inner =
         trans (sym (+-assoc (neg q) q W))
           (trans (cong (λ z → z + W) (+-inverseˡ q))
             (+-identityˡ W))
-      step3 : (q + W) + (neg q + W) ≡ W + W
-      step3 =
-        trans (sym (+-assoc (q + W) (neg q) W))
-          (trans (cong (λ z → z + W) (+-comm (q + W) (neg q)))
-            (cong (λ z → z + W) inner))
-  in trans step2 step3
+  in
+  begin
+    (q + W) - (q - W)
+  ≡⟨ cong ((q + W) +_) step1 ⟩
+    (q + W) + (neg q + W)
+  ≡⟨ sym (+-assoc (q + W) (neg q) W) ⟩
+    ((q + W) + neg q) + W
+  ≡⟨ cong (λ z → z + W) (+-comm (q + W) (neg q)) ⟩
+    (neg q + (q + W)) + W
+  ≡⟨ cong (λ z → z + W) inner ⟩
+    W + W
+  ∎
 
 -- (W + W) ÷ embed 2 ≡ W.
 --
@@ -89,13 +95,25 @@ diff-double q W =
 double-div2 : ∀ W → (W + W) ÷ embed 2 ≡ W
 double-div2 W =
   let h = (1/ embed 2) {{pos⇒nonZero (embed 2) {{pos-pow 0}}}}
-  in trans (cong (_÷ embed 2) (add-self W))
-    (trans (*-assoc 2ℚ W h)
-      (trans (cong (2ℚ *_) (*-comm W h))
-        (trans (sym (*-assoc 2ℚ h W))
-          (trans (cong (λ z → z * W)
-                   (*-inverseʳ (embed 2) {{pos⇒nonZero (embed 2) {{pos-pow 0}}}}))
-            (*-identityˡ W)))))
+  in
+  begin
+    (W + W) ÷ embed 2
+  ≡⟨ cong (_÷ embed 2) (add-self W) ⟩
+    (2ℚ * W) ÷ embed 2
+  ≡⟨ refl ⟩
+    (2ℚ * W) * h
+  ≡⟨ *-assoc 2ℚ W h ⟩
+    2ℚ * (W * h)
+  ≡⟨ cong (2ℚ *_) (*-comm W h) ⟩
+    2ℚ * (h * W)
+  ≡⟨ sym (*-assoc 2ℚ h W) ⟩
+    (2ℚ * h) * W
+  ≡⟨ cong (λ z → z * W)
+       (*-inverseʳ (embed 2) {{pos⇒nonZero (embed 2) {{pos-pow 0}}}}) ⟩
+    1ℚ * W
+  ≡⟨ *-identityˡ W ⟩
+    W
+  ∎
 
 -- A RealI whose root is widened and whose centre at layer 0 is moved
 -- to q; all deeper layers are exactly those of L.
@@ -147,11 +165,15 @@ shifted L d 0<d = prepend l0 u0 l0<u0 (node L 1) (n1 , n2 , n3)
           step = +-mono-≤ c≤a+w (≤-refl {neg w})
           back : (a + w) - w ≡ a
           back = trans (cong (λ z → z - w) (+-comm a w)) (cancel-z w a)
-          p1 : l0 ≤ c - w
-          p1 = ≤-reflexive l0≡
           p2 : c - w ≤ a
           p2 = subst (λ z → c - w ≤ z) back step
-      in ≤-trans p1 p2
+      in
+      begin≤ l0
+        ≤⟨ ≤-reflexive l0≡ ⟩
+          c - w
+        ≤⟨ p2 ⟩
+          a
+      ≤∎
 
     n1 : l0 ≤ l (node L 1) 0
     n1 = ≤-trans n1old (l-mono L {n = 0} {m = 1} (z≤n {1}))
@@ -176,7 +198,12 @@ shifted L d 0<d = prepend l0 u0 l0<u0 (node L 1) (n1 , n2 , n3)
           s3 : c + (w + d) ≤ (c + d) + (w + d)
           s3 = +-mono-≤ c≤c+d (≤-refl {w + d})
           core2 : b ≤ u0
-          core2 = ≤-trans bw≤cw' (≤-trans s2 s3)
+          core2 =
+            begin≤ b
+              ≤⟨ bw≤cw' ⟩ c + w
+              ≤⟨ s2 ⟩ c + (w + d)
+              ≤⟨ s3 ⟩ u0
+            ≤∎
       in core2
 
     n2 : u (node L 1) 0 ≤ u0
@@ -199,7 +226,13 @@ shifted L d 0<d = prepend l0 u0 l0<u0 (node L 1) (n1 , n2 , n3)
           e = trans (cong (_÷ embed 2) (trans bridge diff≡)) div≡
           e' : W ≡ (u0 - l0) ÷ embed 2
           e' = sym e
-      in subst (λ z → w ≤ z) e' w≤W
+      in
+      begin≤ w
+        ≤⟨ w≤W ⟩
+          W
+        ≤⟨ ≤-reflexive e' ⟩
+          (u0 - l0) ÷ embed 2
+      ≤∎
 
     half≤ : ∀ x → 0ℚ ≤ x → x ÷ embed 2 ≤ x
     half≤ x 0≤x =

@@ -12,8 +12,7 @@ open import Data.Nat using (ℕ; suc; zero; _∸_)
   renaming (_+_ to _+ℕ_; _≤_ to _≤ℕ_)
 open import Data.Nat.Properties using (m≤m+n; m≤n+m; m≤n⇒m≤1+n)
   renaming (+-comm to +ℕ-comm; +-identityʳ to +ℕ-identityʳ; +-suc to +ℕ-suc
-  ; ≤-trans to ≤ℕ-trans; ≤-refl to ≤ℕ-refl ; +-mono-≤ to +ℕ-mono-≤
-  ; m∸n+n≡m to ∸-plus)
+  ; ≤-refl to ≤ℕ-refl ; +-mono-≤ to +ℕ-mono-≤; m∸n+n≡m to ∸-plus)
 open import Data.Product using (Σ; _×_; _,_; proj₁; proj₂)
 open import Data.Rational using (ℚ; 0ℚ; ∣_∣; _≤_; _<_; _+_; _-_; _*_; -_)
 open import Data.Rational.Base using (NonZero; Positive; positive; 1/_; nonNegative)
@@ -53,6 +52,8 @@ open import Real.Interval.Order using (_<ℝ_)
 open import Real.Interval.OrderLe using (sub-mono)
 open import Real.Interval.OrderLaws using (width-dec)
 open import Real.Interval.Recip using (recipℝ; recipCauchy; realI→posCauchy)
+open import Real.Interval.Reasoning using (_≤⟨_⟩_; _≤∎)
+open import Real.Interval.Reasoning.Nat using (beginℕ≤_; _≤ℕ⟨_⟩_; _≤ℕ∎)
 
 ------------------------------------------------------------------------
 -- Regrouping the subtracted side
@@ -132,8 +133,14 @@ M-add : (s : CauchySeq) (n k : ℕ) → M s n ≤ℕ M s (n +ℕ k)
 M-add s n zero =
   subst (λ z → M s n ≤ℕ M s z) (sym (+ℕ-identityʳ n)) ≤ℕ-refl
 M-add s n (suc k) =
-  ≤ℕ-trans (M-add s n k)
-    (subst (λ z → M s (n +ℕ k) ≤ℕ M s z) (sym (+ℕ-suc n k)) (M-mono s (n +ℕ k)))
+  beginℕ≤
+    M s n
+      ≤ℕ⟨ M-add s n k ⟩
+    M s (n +ℕ k)
+      ≤ℕ⟨ subst (λ z → M s (n +ℕ k) ≤ℕ M s z) (sym (+ℕ-suc n k))
+              (M-mono s (n +ℕ k)) ⟩
+    M s (n +ℕ suc k)
+  ≤ℕ∎
 
 ------------------------------------------------------------------------
 -- The sampled level grows with the layer index
@@ -236,8 +243,12 @@ recip-close-at x 0<x k =
       B = suc (suc M₀)
       w0≤B : width x 0 ≤ embed B
       w0≤B = ≤-trans w0≤ (embed-mono-≤ {M₀} {B}
-                             (≤ℕ-trans (m≤n⇒m≤1+n (≤ℕ-refl {M₀}))
-                                       (m≤n⇒m≤1+n (≤ℕ-refl {suc M₀}))))
+                             (beginℕ≤ M₀
+                                ≤ℕ⟨ m≤n⇒m≤1+n (≤ℕ-refl {M₀}) ⟩
+                              suc M₀
+                                ≤ℕ⟨ m≤n⇒m≤1+n (≤ℕ-refl {suc M₀}) ⟩
+                              B
+                              ≤ℕ∎))
       0≤B : 0ℚ ≤ embed B
       0≤B = <⇒≤ (positive⁻¹ (embed B) {{embed-suc-pos {suc M₀}}})
 
@@ -293,9 +304,9 @@ recip-close-at x 0<x k =
         j' = sample-level x' 0<x' n
 
         m≤L : m ≤ℕ L
-        m≤L = ≤ℕ-trans (m≤n+m m K₀) (m≤n+m (K₀ +ℕ m) tδ)
+        m≤L = beginℕ≤ m ≤ℕ⟨ m≤n+m m K₀ ⟩ K₀ +ℕ m ≤ℕ⟨ m≤n+m (K₀ +ℕ m) tδ ⟩ L ≤ℕ∎
         K₀≤L : K₀ ≤ℕ L
-        K₀≤L = ≤ℕ-trans (m≤m+n K₀ m) (m≤n+m (K₀ +ℕ m) tδ)
+        K₀≤L = beginℕ≤ K₀ ≤ℕ⟨ m≤m+n K₀ m ⟩ K₀ +ℕ m ≤ℕ⟨ m≤n+m (K₀ +ℕ m) tδ ⟩ L ≤ℕ∎
         tδ≤L : tδ ≤ℕ L
         tδ≤L = m≤m+n tδ (K₀ +ℕ m)
         n₀≤K₀ : n₀ ≤ℕ K₀
@@ -304,23 +315,23 @@ recip-close-at x 0<x k =
         L≤j₁ : L ≤ℕ sample-level x 0<x n₁
         L≤j₁ = proj₂ (sample-level-unbounded x 0<x L)
         n₁≤n : n₁ ≤ℕ n
-        n₁≤n = ≤ℕ-trans (m≤m+n n₁ n₂) (m≤m+n nn tδ)
+        n₁≤n = beginℕ≤ n₁ ≤ℕ⟨ m≤m+n n₁ n₂ ⟩ nn ≤ℕ⟨ m≤m+n nn tδ ⟩ n ≤ℕ∎
         n₂≤n : n₂ ≤ℕ n
-        n₂≤n = ≤ℕ-trans (m≤n+m n₂ n₁) (m≤m+n nn tδ)
+        n₂≤n = beginℕ≤ n₂ ≤ℕ⟨ m≤n+m n₂ n₁ ⟩ nn ≤ℕ⟨ m≤m+n nn tδ ⟩ n ≤ℕ∎
         tδ≤n : tδ ≤ℕ n
         tδ≤n = m≤n+m tδ nn
 
         L≤j : L ≤ℕ j
-        L≤j = ≤ℕ-trans L≤j₁ (sample-level-mono x 0<x n₁≤n)
+        L≤j = beginℕ≤ L ≤ℕ⟨ L≤j₁ ⟩ sample-level x 0<x n₁ ≤ℕ⟨ sample-level-mono x 0<x n₁≤n ⟩ j ≤ℕ∎
         L≤j₂ : L ≤ℕ sample-level x' 0<x' n₂
         L≤j₂ = proj₂ (sample-level-unbounded x' 0<x' L)
         L≤j' : L ≤ℕ j'
-        L≤j' = ≤ℕ-trans L≤j₂ (sample-level-mono x' 0<x' n₂≤n)
+        L≤j' = beginℕ≤ L ≤ℕ⟨ L≤j₂ ⟩ sample-level x' 0<x' n₂ ≤ℕ⟨ sample-level-mono x' 0<x' n₂≤n ⟩ j' ≤ℕ∎
 
         m≤j' : m ≤ℕ j'
-        m≤j' = ≤ℕ-trans m≤L L≤j'
+        m≤j' = beginℕ≤ m ≤ℕ⟨ m≤L ⟩ L ≤ℕ⟨ L≤j' ⟩ j' ≤ℕ∎
         K₀≤j' : K₀ ≤ℕ j'
-        K₀≤j' = ≤ℕ-trans K₀≤L L≤j'
+        K₀≤j' = beginℕ≤ K₀ ≤ℕ⟨ K₀≤L ⟩ L ≤ℕ⟨ L≤j' ⟩ j' ≤ℕ∎
 
         -- the three width premises
         --
@@ -334,7 +345,7 @@ recip-close-at x 0<x k =
         hwj' : width x j' ≤ W
         hwj' = ≤-trans (width-dec x L≤j') widthL
         hwq : width x (j +ℕ j') ≤ W
-        hwq = ≤-trans (width-dec x (≤ℕ-trans L≤j (m≤m+n j j'))) widthL
+        hwq = ≤-trans (width-dec x (beginℕ≤ L ≤ℕ⟨ L≤j ⟩ j ≤ℕ⟨ m≤m+n j j' ⟩ j +ℕ j' ≤ℕ∎)) widthL
 
         -- the gap of the sampled centres, accounted into 6W + 8d
         --
@@ -371,10 +382,18 @@ recip-close-at x 0<x k =
         cc≡c2 = half-sub c
         c2≤lx' : c2 ≤ l x' t
         c2≤lx' = subst (λ z → z ≤ l x' t) cc≡c2
-                   (≤-trans sub2 (≤-trans sub1 lx'lb))
+                   ( c - c2
+                       ≤⟨ sub2 ⟩ c - d₀
+                       ≤⟨ sub1 ⟩ l x t - d₀
+                       ≤⟨ lx'lb ⟩ l x' t
+                       ≤∎ )
         c2≤B : c2 ≤ B'
-        c2≤B = ≤-trans c2≤lx'
-                 (≤-trans (l-mono x' K₀≤j') (centre-l x' j'))
+        c2≤B =
+          c2
+            ≤⟨ c2≤lx' ⟩ l x' t
+            ≤⟨ l-mono x' K₀≤j' ⟩ l x' j'
+            ≤⟨ centre-l x' j' ⟩ B'
+            ≤∎
 
         -- the gap of the two reciprocals
         --

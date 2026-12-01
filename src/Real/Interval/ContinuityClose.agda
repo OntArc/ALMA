@@ -33,6 +33,7 @@ open import Real.Interval.Mul.Core using (abs-≤)
 open import Real.Interval.Node using (u-hom; u-neg; l-dyadic)
 open import Real.Interval.Order using (_<ℝ_)
 open import Real.Interval.Rational using (-r≤|r|; r≤|r|; negsub)
+open import Real.Interval.Reasoning using (begin≤_; _≤⟨_⟩_; _≤∎)
 
 ------------------------------------------------------------------------
 -- Absolute value from two one-sided bounds
@@ -81,10 +82,20 @@ bounded-window x =
       inside : ∀ m a → l x m ≤ a → a ≤ u x m → ∣ a ∣ ≤ M
       inside m a la au =
         let lo : neg M ≤ a
-            lo = ≤-trans L≥ (≤-trans (l-mono x {n = zero} {m = m} z≤n) la)
+            lo =
+              begin≤ neg M
+                ≤⟨ L≥ ⟩ l x 0
+                ≤⟨ l-mono x {n = zero} {m = m} z≤n ⟩ l x m
+                ≤⟨ la ⟩ a
+              ≤∎
 
             hi : a ≤ M
-            hi = ≤-trans au (≤-trans (u-mono x {n = zero} {m = m} z≤n) U≤)
+            hi =
+              begin≤ a
+                ≤⟨ au ⟩ u x m
+                ≤⟨ u-mono x {n = zero} {m = m} z≤n ⟩ u x 0
+                ≤⟨ U≤ ⟩ M
+              ≤∎
         in abs-from a M lo hi
   in M , 0≤M , inside
 
@@ -228,13 +239,23 @@ shift-abs M d lx ux lx' ux' a
              (sym (neg-distrib-+ M d)) p1
 
       lo : neg (M + d) ≤ a
-      lo = ≤-trans p2 (≤-trans ll la)
+      lo =
+        begin≤ neg (M + d)
+          ≤⟨ p2 ⟩ lx + neg d
+          ≤⟨ ll ⟩ lx'
+          ≤⟨ la ⟩ a
+        ≤∎
 
       hi1 : ux + d ≤ M + d
       hi1 = +-mono-≤ ux≤ (≤-refl {d})
 
       hi : a ≤ M + d
-      hi = ≤-trans au (≤-trans uu hi1)
+      hi =
+        begin≤ a
+          ≤⟨ au ⟩ ux'
+          ≤⟨ uu ⟩ ux + d
+          ≤⟨ hi1 ⟩ M + d
+        ≤∎
   in abs-from a (M + d) lo hi
 
 ------------------------------------------------------------------------

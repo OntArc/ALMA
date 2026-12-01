@@ -37,25 +37,25 @@ open import Relation.Binary.Definitions using (tri<; tri≈; tri>)
 open import Base.RationalRing using (+interchange)
 open import Real using
   (ε; 0<ε; half; 2ℚ; 2ℚ≡1+1; 0<embed; embed; embed-mono-<; embed-mono-≤)
-open import Real.Interval using (RealI; dyadic; δ; δ-pos; δ-half; δs≤δ; embedℚ)
 open import Real.IntervalEquiv using
   (node; l; u; width; centre; width-n; pow2; posPow2; denom-eq; recipPow2
   ; 0<width; n<2^n; 1≤2^n)
+open import Real.Interval using (RealI; dyadic; δ; δ-pos; δ-half; δs≤δ; embedℚ)
 open import Real.Interval.Arith using (0ℝ; 1ℝ; _+ℝ_; negℝ; _-ℝ_)
-open import Real.Interval.Mul using (_*ℝ_)
-open import Real.Interval.Mul.Order using (δ-mono; u-dyadic-0)
-open import Real.Interval.Order using (_<ℝ_; l-mono'; u-mono')
 open import Real.Interval.AbsTriangle using (l0ℝ)
 open import Real.Interval.Apartness using (_#ℝ_)
+open import Real.Interval.DensityArch using (archimedean)
+open import Real.Interval.Embed using (centre-embedℚ)
 open import Real.Interval.Equiv using (_≈ℝ_)
-open import Real.Interval.Node using
-  (l-dyadic; u-dyadic; l-hom; u-hom; node-*ℝ; l-neg; u-neg; 0≤width-n)
-open import Real.Interval.Rational using (r≤|r|; pos-diff; negsub; suc∸1)
 open import Real.Interval.Kit using
   (0<half; 2ℚ*half≡1; half+half≡1; add-self; strict-recip; recipPow2-mono)
-open import Real.Interval.Embed using (centre-embedℚ)
-open import Real.Interval.DensityArch using (archimedean)
-open import Real.Interval.Reasoning using (begin≤_; _≈⟨_⟩_; _≤⟨_⟩_; _≤∎)
+open import Real.Interval.Mul using (_*ℝ_)
+open import Real.Interval.Mul.Order using (δ-mono; u-dyadic-0)
+open import Real.Interval.Node using
+  (l-dyadic; u-dyadic; l-hom; u-hom; node-*ℝ; l-neg; u-neg; 0≤width-n)
+open import Real.Interval.Order using (_<ℝ_; l-mono'; u-mono')
+open import Real.Interval.Rational using (r≤|r|; pos-diff; negsub; suc∸1)
+open import Real.Interval.Reasoning using (begin≤_; _≈⟨_⟩_; _≤⟨_⟩_; _≤∎; _<⟨_⟩≤⟨_⟩≤[_])
 
 ------------------------------------------------------------------------
 -- Layer commutation of multiplication
@@ -147,11 +147,10 @@ neg-prod-pos {a} {b} a<0 ab>0 = helper
   where
   bad : ¬ (0ℚ ≤ b)
   bad b≥0 =
-    <-irrefl refl
-      (<-≤-trans ab>0
-        (≤-trans
-          (*-monoʳ-≤-nonNeg b {{nonNegative b≥0}} (<⇒≤ a<0))
-          (≤-reflexive (*-zeroˡ b))))
+    let loop : 0ℚ < 0ℚ
+        loop =
+          0ℚ <⟨ ab>0 ⟩≤⟨ *-monoʳ-≤-nonNeg b {{nonNegative b≥0}} (<⇒≤ a<0) ⟩≤[ ≤-reflexive (*-zeroˡ b) ]
+    in <-irrefl refl loop
   helper : b < 0ℚ
   helper = case <-cmp b 0ℚ of λ
     { (tri< lt _ _) → lt
@@ -409,7 +408,12 @@ pow2-arch q q>0 =
       p3 : q + (δ k + δ k) ≤ (δ k + δ k) + q
       p3 = ≤-reflexive (+-comm q (δ k + δ k))
       q≤s1 : q ≤ (δ k + δ k) + q
-      q≤s1 = ≤-trans p1 (≤-trans p2 p3)
+      q≤s1 =
+        q
+          ≤⟨ p1 ⟩ q + 0ℚ
+          ≤⟨ p2 ⟩ q + (δ k + δ k)
+          ≤⟨ p3 ⟩ (δ k + δ k) + q
+          ≤∎
       s2 : q < embed n
       s2 = ≤-<-trans q≤s1 s1
       s3 : embed n ≤ pow2 n

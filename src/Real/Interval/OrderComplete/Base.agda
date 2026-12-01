@@ -32,13 +32,13 @@ open Data.Rational.Properties.≤-Reasoning hiding (step-≡-⟩; step-≡-⟨; 
 
 open import Base.RationalRing using (neg-involutive)
 open import Real using (embed; half; embed-mono-≤; 0<embed)
-open import Real.Interval using (RealI; embedℚ; δ; sub-cancel)
 open import Real.IntervalEquiv using (width; l; u; recipPow2)
-open import Real.Interval.OrderLaws using (width-below)
-open import Real.Interval.Node using (u-dyadic; l-dyadic)
+open import Real.Interval using (RealI; embedℚ; δ; sub-cancel)
 open import Real.Interval.Kit using
   (recip-antitone; 0<half; 0≤half; half+half≡1; n≤2n; recipPow2-mul)
+open import Real.Interval.Node using (u-dyadic; l-dyadic)
 open import Real.Interval.Order using (_<ℝ_; <-cotrans)
+open import Real.Interval.OrderLaws using (width-below)
 open import Real.Interval.Rational using (pos-diff; plus-diff)
 
 ------------------------------------------------------------------------
@@ -87,8 +87,11 @@ gapLemma {a'} {b'} {a} {b} δ g>0 a'≤a b≤b' δ<halfG = final
   nng : NonNegative g
   nng = pos⇒nonNeg g {{positive g>0}}
   halfG≤g : g * half ≤ g
-  halfG≤g = ≤-trans (*-monoˡ-≤-nonNeg g {{nng}} half≤1)
-              (≤-reflexive (*-identityʳ g))
+  halfG≤g =
+    begin≤
+      g * half  ≤⟨ *-monoˡ-≤-nonNeg g {{nng}} half≤1 ⟩
+      g * 1ℚ    ≤⟨ ≤-reflexive (*-identityʳ g) ⟩
+      g         ∎≤
   δ<g : δ < g
   δ<g = <-≤-trans δ<halfG halfG≤g
   diff≥g : g ≤ b' - a'

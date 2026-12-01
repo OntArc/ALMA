@@ -12,7 +12,7 @@ open import Data.Nat using (ℕ; zero; suc; _^_; s≤s; z≤n; _≥_)
   renaming (_⊔_ to _⊔ℕ_; _≤_ to _≤ℕ_; _<_ to _<ℕ_; _+_ to _+ℕ_; _*_ to _ℕ*_)
 open import Data.Nat.Properties using
   (m≤m⊔n; m≤n⊔m; *-suc; m<m+n; m≤m+n; ^-monoʳ-≤; *-monoʳ-≤)
-  renaming (≤-trans to ≤ℕ-trans; *-comm to *-commℕ; *-identityʳ to *-identityʳℕ)
+  renaming (*-comm to *-commℕ; *-identityʳ to *-identityʳℕ)
 open import Data.Product using (Σ; _,_; _×_; proj₁; proj₂)
 open import Data.Rational using
   (ℚ; 0ℚ; _⊓_; _⊔_; _+_; _-_; _*_; _<_; _≤_; ∣_∣; nonNegative; positive)
@@ -45,6 +45,8 @@ open import Real.Interval.Order using (_<ℝ_)
 open import Real.Interval.OrderComplete.Base using (_≤ℝ_; ≤ℝ-trans)
 open import Real.Interval.OrderLaws using (<-+mono; <-neg; <-sub; ≈-<-resp)
 open import Real.Interval.Rational using (sub-add; max-neg; min-neg)
+open import Real.Interval.Reasoning.Nat using
+  (beginℕ≤_; _≤ℕ⟨_⟩_; _≤ℕ∎; beginℕ<_; _<ℕ⟨_⟩≤_)
 
 ------------------------------------------------------------------------
 -- Auxiliary lemmas
@@ -53,7 +55,7 @@ open import Real.Interval.Rational using (sub-add; max-neg; min-neg)
 
 0<2^n-ℕ : ∀ n → 0 <ℕ 2 ^ n
 0<2^n-ℕ zero    = s≤s z≤n
-0<2^n-ℕ (suc n) = ≤ℕ-trans (s≤s z≤n) (*-monoʳ-≤ 2 (0<2^n-ℕ n))
+0<2^n-ℕ (suc n) = beginℕ< 0 <ℕ⟨ s≤s z≤n ⟩≤ 2 ≤ℕ⟨ *-monoʳ-≤ 2 (0<2^n-ℕ n) ⟩ 2 ^ suc n ≤ℕ∎
 
 2*2^n≡2^n+2^n : ∀ n → 2 ℕ* 2 ^ n ≡ 2 ^ n +ℕ 2 ^ n
 2*2^n≡2^n+2^n n =
@@ -78,7 +80,14 @@ sucn≤2^n (suc n) =
     step2 : suc (2 ^ n) ≤ℕ 2 ^ n +ℕ 2 ^ n
     step2 = m<m+n (2 ^ n) {2 ^ n} (0<2^n-ℕ n)
     step3 : suc (suc n) ≤ℕ 2 ^ n +ℕ 2 ^ n
-    step3 = ≤ℕ-trans step1 step2
+    step3 =
+      beginℕ≤
+        suc (suc n)
+          ≤ℕ⟨ step1 ⟩
+        suc (2 ^ n)
+          ≤ℕ⟨ step2 ⟩
+        2 ^ n +ℕ 2 ^ n
+      ≤ℕ∎
     step4 : 2 ^ n +ℕ 2 ^ n ≡ 2 ^ suc n
     step4 = sym (2*2^n≡2^n+2^n n)
   in subst (λ z → suc (suc n) ≤ℕ z) step4 step3
@@ -92,10 +101,11 @@ sucn≤2^n (suc n) =
   where
     suclemma : suc j ≤ℕ 2 ^ suc j
     suclemma =
-      ≤ℕ-trans (sucn≤2^n j)
-                (subst (λ z → 2 ^ j ≤ℕ z)
-                      (sym (2*2^n≡2^n+2^n j))
-                      (m≤m+n (2 ^ j) (2 ^ j)))
+      beginℕ≤ suc j ≤ℕ⟨ sucn≤2^n j ⟩ 2 ^ j
+                    ≤ℕ⟨ subst (λ z → 2 ^ j ≤ℕ z)
+                            (sym (2*2^n≡2^n+2^n j))
+                            (m≤m+n (2 ^ j) (2 ^ j)) ⟩
+                    2 ^ suc j ≤ℕ∎
 
 δ-mono : ∀ {j K} → j ≤ℕ K → δ K ≤ δ j
 δ-mono {j} {K} j≤K =
@@ -371,8 +381,8 @@ negℝ-*ℝ x y = ≈ℝ-of-eq _ _ centre-eq
     N  = N1 ⊔ℕ N2
   in N , λ n n≥N →
     let
-      n≥N1 = ≤ℕ-trans (m≤m⊔n N1 N2) n≥N
-      n≥N2 = ≤ℕ-trans (m≤n⊔m N1 N2) n≥N
+      n≥N1 = beginℕ≤ N1 ≤ℕ⟨ m≤m⊔n N1 N2 ⟩ N1 ⊔ℕ N2 ≤ℕ⟨ n≥N ⟩ n ≤ℕ∎
+      n≥N2 = beginℕ≤ N2 ≤ℕ⟨ m≤n⊔m N1 N2 ⟩ N1 ⊔ℕ N2 ≤ℕ⟨ n≥N ⟩ n ≤ℕ∎
       d1 = h1 n n≥N1
       d2 = h2 n n≥N2
       cx = centre x n;  cx' = centre x' n
@@ -431,10 +441,14 @@ pos*pos a b (n , δn<lan) (m , δm<lbm) = K , goal
     K = j ⊔ℕ n ⊔ℕ m
 
     K≥j : K ≥ j
-    K≥j = ≤ℕ-trans (m≤m⊔n j n) (m≤m⊔n (j ⊔ℕ n) m)
+    K≥j =
+      beginℕ≤ j ≤ℕ⟨ m≤m⊔n j n ⟩ j ⊔ℕ n
+               ≤ℕ⟨ m≤m⊔n (j ⊔ℕ n) m ⟩ K ≤ℕ∎
 
     K≥n : K ≥ n
-    K≥n = ≤ℕ-trans (m≤n⊔m j n) (m≤m⊔n (j ⊔ℕ n) m)
+    K≥n =
+      beginℕ≤ n ≤ℕ⟨ m≤n⊔m j n ⟩ j ⊔ℕ n
+               ≤ℕ⟨ m≤m⊔n (j ⊔ℕ n) m ⟩ K ≤ℕ∎
 
     K≥m : K ≥ m
     K≥m = m≤n⊔m (j ⊔ℕ n) m
@@ -443,10 +457,10 @@ pos*pos a b (n , δn<lan) (m , δm<lbm) = K , goal
     δK<LM = ≤-<-trans (δ-mono K≥j) δj<LM
 
     2K≥n : 2 ℕ* K ≥ n
-    2K≥n = ≤ℕ-trans K≥n (n≤2n K)
+    2K≥n = beginℕ≤ n ≤ℕ⟨ K≥n ⟩ K ≤ℕ⟨ n≤2n K ⟩ 2 ℕ* K ≤ℕ∎
 
     2K≥m : 2 ℕ* K ≥ m
-    2K≥m = ≤ℕ-trans K≥m (n≤2n K)
+    2K≥m = beginℕ≤ m ≤ℕ⟨ K≥m ⟩ K ≤ℕ⟨ n≤2n K ⟩ 2 ℕ* K ≤ℕ∎
 
     la' = l a (2 ℕ* K)
     lb' = l b (2 ℕ* K)

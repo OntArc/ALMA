@@ -27,20 +27,21 @@ open import Relation.Nullary using (¬_)
 
 open import Real using (ε; 0<ε; half; embed; embed-mono-≤; embed-suc-pos)
 open import Real.Archimedean using (ε-archimedean)
-open import Real.Interval using (RealI)
 open import Real.IntervalEquiv using (centre; l; u; centre-l; centre-u)
+open import Real.Interval using (RealI)
 open import Real.Interval.Arith using (negℝ)
-open import Real.Interval.Complete using (_⟶_)
-open import Real.Interval.Node using (centre-neg)
-open import Real.Interval.Equiv using (_≈ℝ_)
-open import Real.Interval.Rational using (r≤|r|; pos-diff)
-open import Real.Interval.Kit using (recip-antitone; two-half; abs-swap; 0<half)
-open import Real.Interval.Order using
-  (_<ℝ_) renaming (l-mono' to l-monoℓ; u-mono' to u-monoℓ)
 open import Real.Interval.Apartness using (_#ℝ_)
-open import Real.Interval.OrderLe using (≤ℝ-antisym; sub-mono)
+open import Real.Interval.Complete using (_⟶_)
+open import Real.Interval.Equiv using (_≈ℝ_)
+open import Real.Interval.Kit using (recip-antitone; two-half; abs-swap; 0<half)
 open import Real.Interval.Mul using (cancelʳ; cancel-z)
 open import Real.Interval.Mul.Order using (abs-neg)
+open import Real.Interval.Node using (centre-neg)
+open import Real.Interval.Order using
+  (_<ℝ_) renaming (l-mono' to l-monoℓ; u-mono' to u-monoℓ)
+open import Real.Interval.OrderLe using (≤ℝ-antisym; sub-mono)
+open import Real.Interval.Rational using (r≤|r|; pos-diff)
+open import Real.Interval.Reasoning using (_≤⟨_⟩<[_])
 
 ------------------------------------------------------------------------
 -- Monotonicity of ε: larger indices give no larger tolerances.
@@ -57,15 +58,14 @@ open import Real.Interval.Mul.Order using (abs-neg)
 -- 常序列收敛到其自身。
 ⟶-const : (c : RealI) → (λ (_ : ℕ) → c) ⟶ c
 ⟶-const c k = 0 , λ _ _ →
-  ≤-<-trans
-    (begin≤
+  ∣ centre c k - centre c k ∣
+    ≤⟨ (begin≤
        ∣ centre c k - centre c k ∣
          ≡⟨ cong ∣_∣ (+-inverseʳ (centre c k)) ⟩
        ∣ 0ℚ ∣
          ≡⟨ 0≤p⇒∣p∣≡p {0ℚ} ≤-refl ⟩
        0ℚ
-     ≤∎)
-    (0<ε k)
+     ≤∎) ⟩<[ 0<ε k ]
 
 ------------------------------------------------------------------------
 -- Negation commutes with taking limits.
@@ -78,16 +78,15 @@ open import Real.Interval.Mul.Order using (abs-neg)
     let
       d = centre (f n) k - centre L k
       e = h n n≥N
-    in ≤-<-trans
-         (begin≤
+    in ∣ centre (negℝ (f n)) k - centre (negℝ L) k ∣
+         ≤⟨ (begin≤
             ∣ centre (negℝ (f n)) k - centre (negℝ L) k ∣
               ≡⟨ cong₂ (λ a b → ∣ a - b ∣)
                        (centre-neg (f n) k) (centre-neg L k) ⟩
             ∣ neg (centre (f n) k) - neg (centre L k) ∣
               ≡⟨ abs-neg {centre (f n) k} {centre L k} ⟩
             ∣ d ∣
-          ≤∎)
-         e
+         ≤∎) ⟩<[ e ]
 
 ------------------------------------------------------------------------
 -- Limits are unique: two limits of the same sequence are equivalent.
@@ -120,7 +119,7 @@ add-right-< {x} {y} {z} x<y =
 abs<⇒upper : ∀ {a c e} → ∣ c - a ∣ < e → c < a + e
 abs<⇒upper {a} {c} {e} h =
   let d< : c - a < e
-      d< = ≤-<-trans (r≤|r| (c - a)) h
+      d< = c - a ≤⟨ r≤|r| (c - a) ⟩<[ h ]
       add : (c - a) + a < e + a
       add = add-right-< d<
       lhs : (c - a) + a ≡ c
@@ -137,7 +136,7 @@ abs<⇒lower {a} {c} {e} h =
   let h' : ∣ a - c ∣ < e
       h' = subst (λ z → z < e) (sym (abs-swap a c)) h
       d< : a - c < e
-      d< = ≤-<-trans (r≤|r| (a - c)) h'
+      d< = a - c ≤⟨ r≤|r| (a - c) ⟩<[ h' ]
       add : (a - c) + c < e + c
       add = add-right-< d<
       lhs : (a - c) + c ≡ a
@@ -158,7 +157,7 @@ gap-chain :
 gap-chain {a} {b} {c} {e} lo hi =
   let
     mid : b - e < a + e
-    mid = ≤-<-trans (<⇒≤ lo) hi
+    mid = b - e ≤⟨ <⇒≤ lo ⟩<[ hi ]
 
     add-e : (b - e) + e < (a + e) + e
     add-e = add-right-< mid
@@ -199,7 +198,7 @@ gap-contradiction {A} {B} {f} {j} convA convB gap =
     j≤p : j ≤ℕ p
     j≤p = m≤n⊔m q j
     εp< : ε p < g * half
-    εp< = ≤-<-trans (ε-mono q≤p) εq<
+    εp< = ε p ≤⟨ ε-mono q≤p ⟩<[ εq< ]
 
     N1 , w1 = convA p
     N2 , w2 = convB p
@@ -237,7 +236,7 @@ gap-contradiction {A} {B} {f} {j} convA convB gap =
       subst (λ z → ε p + ε p < z) (two-half g)
         (+-mono-< εp< εp<)
     g<2ε : g < ε p + ε p
-    g<2ε = ≤-<-trans g≤sep sep<2ε
+    g<2ε = g ≤⟨ g≤sep ⟩<[ sep<2ε ]
   in ⊥-elim (<-irrefl refl (<-trans g<2ε 2ε<g))
 
 -- Two limits of the same sequence are equivalent.

@@ -9,14 +9,13 @@
 module Real.Interval.Complete where
 
 open import Data.Nat using (ℕ; _⊔_; _≥_) renaming (_≤_ to _≤ℕ_)
-open import Data.Nat.Properties using
-  (m≤m⊔n; m≤n⊔m) renaming (≤-trans to ≤ℕ-trans; ≤-refl to ≤ℕ-refl)
+open import Data.Nat.Properties using (m≤m⊔n; m≤n⊔m)
+  renaming (≤-refl to ≤ℕ-refl)
 open import Data.Product using (Σ; _,_; _×_; proj₁; proj₂)
 open import Data.Rational using
   (ℚ; 0ℚ; _+_; _-_; _*_; _<_; _≤_; ∣_∣; positive)
 open import Data.Rational.Properties using
-  (≤-<-trans; +-mono-<; <-trans; +-monoʳ-<; +-identityʳ; pos*pos⇒pos;
-   positive⁻¹)
+  (≤-<-trans; +-mono-<; <-trans; +-monoʳ-<; +-identityʳ; pos*pos⇒pos; positive⁻¹)
 open import Relation.Binary.PropositionalEquality using (_≡_; sym; subst)
 
 open import Real using (CauchySeq; half; ε; 0<ε)
@@ -25,6 +24,7 @@ open import Real.IntervalEquiv using (width; centre; centre-diff)
 open import Real.CauchyToInterval using
   (cauchy→realI; M; centre-cauchy→realI; K; μ≤M; K≥k)
 open import Real.Interval.Kit using (0<half; two-half; tri-diff)
+open import Real.Interval.Reasoning.Nat using (beginℕ≤_; _≤ℕ⟨_⟩_; _≤ℕ∎)
 
 ------------------------------------------------------------------------
 -- ε-half
@@ -173,8 +173,7 @@ complete f cf k = N , proof
     j = M cs k
 
     j≥μk : j ≥ μ k
-    j≥μk = ≤ℕ-trans (μ-mono k (K k) (K≥k k))
-                    (μ≤M cs k)
+    j≥μk = beginℕ≤ μ k ≤ℕ⟨ μ-mono k (K k) (K≥k k) ⟩ μ (K k) ≤ℕ⟨ μ≤M cs k ⟩ j ≤ℕ∎
 
     centre-L : centre L k ≡ centre (f j) j
     centre-L = centre-cauchy→realI cs k
@@ -192,16 +191,16 @@ complete f cf k = N , proof
     proof n n≥N =
       let
         n≥μk : n ≥ μ k
-        n≥μk = ≤ℕ-trans N≥μk n≥N
+        n≥μk = beginℕ≤ μ k ≤ℕ⟨ N≥μk ⟩ N ≤ℕ⟨ n≥N ⟩ n ≤ℕ∎
 
         n≥j : n ≥ j
-        n≥j = ≤ℕ-trans N≥j n≥N
+        n≥j = beginℕ≤ j ≤ℕ⟨ N≥j ⟩ N ≤ℕ⟨ n≥N ⟩ n ≤ℕ∎
 
         k≤j : k ≤ℕ j
-        k≤j = ≤ℕ-trans (μ≥ k) j≥μk
+        k≤j = beginℕ≤ k ≤ℕ⟨ μ≥ k ⟩ μ k ≤ℕ⟨ j≥μk ⟩ j ≤ℕ∎
 
         k≤n : k ≤ℕ n
-        k≤n = ≤ℕ-trans k≤j n≥j
+        k≤n = beginℕ≤ k ≤ℕ⟨ k≤j ⟩ j ≤ℕ⟨ n≥j ⟩ n ≤ℕ∎
 
         tri1 : ∣ centre (f n) k - centre (f n) n ∣ ≤ width (f n) k
         tri1 = centre-diff (f n) k k n (≤ℕ-refl {k}) k≤n

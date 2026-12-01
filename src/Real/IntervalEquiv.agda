@@ -13,7 +13,7 @@ import Data.Integer.Properties as ℤP
 open import Data.Nat using (ℕ; zero; suc; _≥_; _^_; _∸_; z≤n; s≤s; ≢-nonZero)
   renaming (_+_ to _+N_; _≤_ to _≤N_; _<_ to _<N_; _*_ to _ℕ*_; NonZero to ℕNonZero)
 open import Data.Nat.Properties using (*-suc; n≤1+n; *-mono-≤; ^-monoʳ-≤)
-  renaming (≤-trans to ≤ℕ-trans; ≤-refl to ≤ℕ-refl)
+  renaming (≤-refl to ≤ℕ-refl)
 import Data.Nat.Properties as ℕP
 open import Data.Nat.Coprimality using (Coprime; 1-coprimeTo)
 open import Data.Product using (Σ; _,_; proj₁; proj₂)
@@ -27,7 +27,7 @@ open import Data.Rational.Properties using
   ; +-mono-≤; *-assoc; *-comm; *-identityˡ; *-identityʳ; *-inverseˡ; *-inverseʳ
   ; *-distribʳ-+; *-monoˡ-≤-nonNeg; *-monoʳ-≤-nonNeg; pos⇒nonZero; pos⇒nonNeg
   ; pos*pos⇒pos; 1/pos⇒pos; neg-antimono-≤; ∣p∣≡p∨∣p∣≡-p; /-cong
-  ; normalize-coprime; mkℚ-cong; module ≤-Reasoning)
+  ; normalize-coprime; mkℚ-cong)
 open import Data.Rational.Unnormalised.Base using (ℚᵘ; mkℚᵘ)
 open import Relation.Binary.PropositionalEquality using
   (_≡_; refl; trans; sym; cong; subst; ≢-sym; module ≡-Reasoning)
@@ -38,6 +38,8 @@ open import Real using
   ; embed-mono-<; reciprocal-cong)
 open CauchySeq
 open import Real.Interval using (RealI; pos-pow)
+open import Real.Interval.Reasoning.Nat using (beginℕ≤_; _≈ℕ⟨_⟩_; _≤ℕ⟨_⟩_; _≤ℕ∎)
+open import Real.Interval.Reasoning using (_≈⟨_⟩_; _≤⟨_⟩_; _≤⟨_⟩≈[_]; _≤∎)
 open import Real.Interval.Rational using
   (rawR; suc∸1; 0<2^t; negsub; pos-diff; recip-*-hom; combFrac; comb-strict)
 
@@ -170,10 +172,8 @@ width-n r (suc n) =
       step1 = width-1step r n
       step2 : width r n * h1 ≤ (w0 * hn) * h1
       step2 = *-monoʳ-≤-nonNeg h1 {{h1nn}} (width-n r n)
-      step3 : (w0 * hn) * h1 ≤ w0 * (hn * h1)
-      step3 = ≤-reflexive (*-assoc w0 hn h1)
-      step4 : w0 * (hn * h1) ≤ w0 * hs
-      step4 =
+      step3 : w0 * (hn * h1) ≤ w0 * hs
+      step3 =
         let prod = A * B
             prodPos : Positive prod
             prodPos = pos*pos⇒pos A {{embed-suc-pos}} B {{embed-suc-pos}}
@@ -202,7 +202,13 @@ width-n r (suc n) =
             s42 : w0 * invprod ≡ w0 * hs
             s42 = cong (λ z → w0 * z) inv-eq
         in ≤-trans s41 (≤-reflexive s42)
-  in ≤-trans step1 (≤-trans step2 (≤-trans step3 step4))
+  in
+    width r (suc n)
+      ≤⟨ step1 ⟩ width r n * h1
+      ≤⟨ step2 ⟩ (w0 * hn) * h1
+      ≈⟨ *-assoc w0 hn h1 ⟩ w0 * (hn * h1)
+      ≤⟨ step3 ⟩ w0 * hs
+      ≤∎
 
 -- The centre lies at or above the lower endpoint.
 --
@@ -450,17 +456,10 @@ recip≤1 q 1≤q nz =
       pq : Positive q
       pq = 1≤⇒Positive q 1≤q
   in
-  begin
     r
-    ≡⟨ sym (*-identityʳ r) ⟩
-    r * 1ℚ
-    ≤⟨ *-monoˡ-≤-nonNeg r
-          {{pos⇒nonNeg r {{1/pos⇒pos q {{pq}}}}}} 1≤q ⟩
-      r * q
-    ≡⟨ *-inverseˡ q {{nz}} ⟩
-      1ℚ
-    ∎
-  where open ≤-Reasoning
+      ≈⟨ sym (*-identityʳ r) ⟩ r * 1ℚ
+      ≤⟨ *-monoˡ-≤-nonNeg r
+            {{pos⇒nonNeg r {{1/pos⇒pos q {{pq}}}}}} 1≤q ⟩≈[ *-inverseˡ q {{nz}} ]
 
 1≤embed-suc : (d : ℕ) → 1ℚ ≤ embed (suc d)
 1≤embed-suc d =
@@ -492,16 +491,9 @@ frac≤ M d =
       pq : Positive q
       pq = embed-suc-pos
   in
-  begin
     p * 1/_ q {{pos⇒nonZero q {{pq}}}}
-    ≤⟨ *-monoˡ-≤-nonNeg p
-          {{nonNeg-embed M}} (recip≤1 q (1≤embed-suc d) (pos⇒nonZero q {{pq}})) ⟩
-    p * 1ℚ
-    ≡⟨ *-identityʳ p ⟩
-    p
-    ∎
-  where open ≤-Reasoning
-
+      ≤⟨ *-monoˡ-≤-nonNeg p
+            {{nonNeg-embed M}} (recip≤1 q (1≤embed-suc d) (pos⇒nonZero q {{pq}})) ⟩≈[ *-identityʳ p ]
 -- Normalization identity for the dyadic product.
 --
 -- 二进乘积的归一化恒等式。
@@ -676,7 +668,7 @@ realI→cauchy r = record
 
 μx-dom : (r : RealI) (k : ℕ) → μ (realI→cauchy r) k ≥ k
 μx-dom r zero = z≤n
-μx-dom r (suc k) = s≤s (≤ℕ-trans mid monoA)
+μx-dom r (suc k) = s≤s (beginℕ≤ k ≤ℕ⟨ mid ⟩ suc (suc k) ≤ℕ⟨ monoA ⟩ Mx ℕ* suc (suc k) ≤ℕ∎)
   where
   w0 = width r 0
   0≤w0 = <⇒≤ (0<width r)
@@ -686,8 +678,11 @@ realI→cauchy r = record
   Mx≥1 : 1 ≤N Mx
   Mx≥1 = embed-pos→≥1 Mx 0<eMx
   mid : k ≤N suc (suc k)
-  mid = ≤ℕ-trans (n≤1+n k) (s≤s (n≤1+n k))
+  mid = beginℕ≤ k ≤ℕ⟨ n≤1+n k ⟩ suc k ≤ℕ⟨ s≤s (n≤1+n k) ⟩ suc (suc k) ≤ℕ∎
   monoA : suc (suc k) ≤N Mx ℕ* suc (suc k)
   monoA =
-    ≤ℕ-trans (ℕP.≤-reflexive (sym (ℕP.*-identityˡ (suc (suc k)))))
-             (*-mono-≤ Mx≥1 (≤ℕ-refl {suc (suc k)}))
+    beginℕ≤ suc (suc k) ≈ℕ⟨ sym (ℕP.*-identityˡ (suc (suc k))) ⟩
+            1 ℕ* suc (suc k)
+      ≤ℕ⟨ *-mono-≤ Mx≥1 (≤ℕ-refl {suc (suc k)}) ⟩
+            Mx ℕ* suc (suc k)
+    ≤ℕ∎

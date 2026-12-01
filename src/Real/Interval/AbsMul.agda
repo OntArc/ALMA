@@ -27,20 +27,19 @@ open ≡-Reasoning
 
 open import Base.RationalRing using (telescope; neg-involutive)
 open import Real using (half)
-open import Real.Interval using (RealI)
-open import Real.Interval.Mul using (_*ℝ_)
-open import Real.Interval.Equiv using (_≈ℝ_)
 open import Real.IntervalEquiv using
   (l; u; 2m; centre; width; width-n; node; recipPow2)
-open import Real.Interval.Node using (0≤width-n)
+open import Real.Interval using (RealI)
 open import Real.Interval.Abs using (∣_∣ℝ; absLo; absHi)
-open import Real.Interval.Mul.Core using (term1; centre-mag)
-open import Real.Interval.Node using (mul-nonNeg)
+open import Real.Interval.AbsTriangle using (abs-centre-≤; centre-abs-node)
+open import Real.Interval.Equiv using (_≈ℝ_)
 open import Real.Interval.Kit using
   (≈ℝ-of-rec; 0<half; halveQ; add-right; recipPow2-n≤1; recipPow2-mul
   ; 0≤recipPow2; *-mono-≤-nonNeg)
+open import Real.Interval.Mul using (_*ℝ_)
+open import Real.Interval.Mul.Core using (term1; centre-mag)
+open import Real.Interval.Node using (0≤width-n; mul-nonNeg)
 open import Real.Interval.Reasoning using (begin≤_; _≤⟨_⟩_; _≤∎)
-open import Real.Interval.AbsTriangle using (abs-centre-≤; centre-abs-node)
 
 ------------------------------------------------------------------------
 -- Nonnegativity of the assembled constant
@@ -314,22 +313,42 @@ centre-abs-bound r n M M-bnd =
       ∣ centre ∣ r ∣ℝ n ∣
       ≤ width r (n +N n) + M
     sum-bound =
-      ≤-trans (≤-reflexive (cong ∣_∣ split))
-        (≤-trans
-          (∣p+q∣≤∣p∣+∣q∣
-            (centre ∣ r ∣ℝ n - ∣ centre r (n +N n) ∣)
-            ∣ centre r (n +N n) ∣)
-          (+-mono-≤ gap M-nn'))
+      begin≤
+        ∣ centre ∣ r ∣ℝ n ∣
+          ≤⟨ ≤-reflexive (cong ∣_∣ split) ⟩
+        ∣ (centre ∣ r ∣ℝ n - ∣ centre r (n +N n) ∣)
+          + ∣ centre r (n +N n) ∣ ∣
+          ≤⟨ ∣p+q∣≤∣p∣+∣q∣
+               (centre ∣ r ∣ℝ n - ∣ centre r (n +N n) ∣)
+               ∣ centre r (n +N n) ∣ ⟩
+        ∣ centre ∣ r ∣ℝ n - ∣ centre r (n +N n) ∣ ∣
+          + ∣ ∣ centre r (n +N n) ∣ ∣
+          ≤⟨ +-mono-≤ gap M-nn' ⟩
+        width r (n +N n) + M
+          ≤∎
     w-2n-le-w0 : width r (n +N n) ≤ width r 0
     w-2n-le-w0 =
-      ≤-trans (width-n r (n +N n))
-        (≤-trans (*-monoˡ-≤-nonNeg (width r 0)
-                    {{nonNegative (0≤width-n r 0)}}
-                    (recipPow2-n≤1 (n +N n)))
-                 (≤-reflexive (*-identityʳ (width r 0))))
-  in ≤-trans sum-bound
-       (≤-trans (+-mono-≤ w-2n-le-w0 (≤-refl {M}))
-                (≤-reflexive (+-comm (width r 0) M)))
+      begin≤
+        width r (n +N n)
+          ≤⟨ width-n r (n +N n) ⟩
+        width r 0 * recipPow2 (n +N n)
+          ≤⟨ *-monoˡ-≤-nonNeg (width r 0)
+               {{nonNegative (0≤width-n r 0)}}
+               (recipPow2-n≤1 (n +N n)) ⟩
+        width r 0 * 1ℚ
+          ≤⟨ ≤-reflexive (*-identityʳ (width r 0)) ⟩
+        width r 0
+          ≤∎
+  in
+  begin≤
+    ∣ centre ∣ r ∣ℝ n ∣
+      ≤⟨ sum-bound ⟩
+    width r (n +N n) + M
+      ≤⟨ +-mono-≤ w-2n-le-w0 (≤-refl {M}) ⟩
+    width r 0 + M
+      ≤⟨ ≤-reflexive (+-comm (width r 0) M) ⟩
+    M + width r 0
+      ≤∎
 
 -- Helper for sumEq: the constant reindexing step
 --
@@ -406,21 +425,40 @@ abs-mul-h x y n =
       r2≡rr = recipPow2-mul n n
       r2≤r : r2 ≤ r
       r2≤r =
-        subst (λ z → z ≤ r) (sym r2≡rr)
-          (≤-trans (*-monoˡ-≤-nonNeg r {{nonNegative 0≤r}} r≤1)
-             (≤-reflexive (*-identityʳ r)))
+        begin≤
+          r2
+            ≤⟨ ≤-reflexive r2≡rr ⟩
+          r * r
+            ≤⟨ *-monoˡ-≤-nonNeg r {{nonNegative 0≤r}} r≤1 ⟩
+          r * 1ℚ
+            ≤⟨ ≤-reflexive (*-identityʳ r) ⟩
+          r
+            ≤∎
       r4 = recipPow2 4n
       r4≡ : r4 ≡ r2 * r2
       r4≡ = recipPow2-mul nn nn
       r4≤r2 : r4 ≤ r2
       r4≤r2 =
-        subst (λ z → z ≤ r2) (sym r4≡)
-          (≤-trans (*-monoˡ-≤-nonNeg r2
-                      {{nonNegative (0≤recipPow2 nn)}}
-                      (recipPow2-n≤1 nn))
-             (≤-reflexive (*-identityʳ r2)))
+        begin≤
+          r4
+            ≤⟨ ≤-reflexive r4≡ ⟩
+          r2 * r2
+            ≤⟨ *-monoˡ-≤-nonNeg r2
+                  {{nonNegative (0≤recipPow2 nn)}}
+                  (recipPow2-n≤1 nn) ⟩
+          r2 * 1ℚ
+            ≤⟨ ≤-reflexive (*-identityʳ r2) ⟩
+          r2
+            ≤∎
       r4≤r : r4 ≤ r
-      r4≤r = ≤-trans r4≤r2 r2≤r
+      r4≤r =
+        begin≤
+          r4
+            ≤⟨ r4≤r2 ⟩
+          r2
+            ≤⟨ r2≤r ⟩
+          r
+            ≤∎
       cx4 = centre x (nn +N nn)
       cy4 = centre y (nn +N nn)
       a' = centre (x *ℝ y) nn
@@ -443,24 +481,37 @@ abs-mul-h x y n =
               subst (λ z → ∣ z - ∣ a' ∣ ∣ ≤ width (x *ℝ y) nn) (sym can)
                 (abs-centre-≤ (l (x *ℝ y) nn) (u (x *ℝ y) nn)
                    (<⇒≤ (RealI.lo (node (x *ℝ y) nn))))
-        in ≤-trans e2raw
-             (≤-trans (width-n (x *ℝ y) nn)
-                (*-monoˡ-≤-nonNeg Wxy0
-                   {{nonNegative (0≤width-n (x *ℝ y) 0)}}
-                   r2≤r))
+        in
+        begin≤
+          ∣ A - ∣ a' ∣ ∣
+            ≤⟨ e2raw ⟩
+          width (x *ℝ y) nn
+            ≤⟨ width-n (x *ℝ y) nn ⟩
+          Wxy0 * r2
+            ≤⟨ *-monoˡ-≤-nonNeg Wxy0
+                 {{nonNegative (0≤width-n (x *ℝ y) 0)}}
+                 r2≤r ⟩
+          Wxy0 * r
+            ≤∎
 
       -- e2b: a' vs cx4*cy4.
       --
       -- e2b：a' 与 cx4*cy4 的比较。
       e2b : ∣ a' - cx4 * cy4 ∣ ≤ T1 * r
       e2b =
-        ≤-trans (term1' x y nn)
-          (*-monoˡ-≤-nonNeg T1
-            {{nonNegative
-              (mul-nonNeg {wx0 * wy0} {half}
-                  (mul-nonNeg {wx0} {wy0}
-                    (0≤width-n x 0) (0≤width-n y 0))
-                  (<⇒≤ 0<half))}} r2≤r)
+        begin≤
+          ∣ a' - cx4 * cy4 ∣
+            ≤⟨ term1' x y nn ⟩
+          (wx0 * wy0 * half) * r2
+            ≤⟨ *-monoˡ-≤-nonNeg T1
+                 {{nonNegative
+                   (mul-nonNeg {wx0 * wy0} {half}
+                       (mul-nonNeg {wx0} {wy0}
+                         (0≤width-n x 0) (0≤width-n y 0))
+                       (<⇒≤ 0<half))}}
+                 r2≤r ⟩
+          T1 * r
+            ≤∎
 
       -- e3: B vs bx*by.
       --
@@ -477,20 +528,32 @@ abs-mul-h x y n =
       -- e4：bx 与 |cx4| 的比较。
       e4 : ∣ bx - ∣ cx4 ∣ ∣ ≤ wx0 * r
       e4 =
-        ≤-trans (abs-centre-gap x nn)
-          (≤-trans (width-n x 4n)
-             (*-monoˡ-≤-nonNeg wx0
-                {{nonNegative (0≤width-n x 0)}} r4≤r))
+        begin≤
+          ∣ bx - ∣ cx4 ∣ ∣
+            ≤⟨ abs-centre-gap x nn ⟩
+          width x 4n
+            ≤⟨ width-n x 4n ⟩
+          wx0 * r4
+            ≤⟨ *-monoˡ-≤-nonNeg wx0
+                 {{nonNegative (0≤width-n x 0)}} r4≤r ⟩
+          wx0 * r
+            ≤∎
 
       -- e5: by vs |cy4|.
       --
       -- e5：by 与 |cy4| 的比较。
       e5 : ∣ by - ∣ cy4 ∣ ∣ ≤ wy0 * r
       e5 =
-        ≤-trans (abs-centre-gap y nn)
-          (≤-trans (width-n y 4n)
-             (*-monoˡ-≤-nonNeg wy0
-                {{nonNegative (0≤width-n y 0)}} r4≤r))
+        begin≤
+          ∣ by - ∣ cy4 ∣ ∣
+            ≤⟨ abs-centre-gap y nn ⟩
+          width y 4n
+            ≤⟨ width-n y 4n ⟩
+          wy0 * r4
+            ≤⟨ *-monoˡ-≤-nonNeg wy0
+                 {{nonNegative (0≤width-n y 0)}} r4≤r ⟩
+          wy0 * r
+            ≤∎
 
       -- The absolute value of a product equals the product of absolute values.
       --
@@ -652,16 +715,29 @@ abs-mul-h x y n =
                 ≡⟨ cong (λ z → z * r) inner ⟩
               Cross4 * r ∎
             pp : ∣ (p - bx) * q + bx * (q - by) ∣ ≤ Cross4 * r
-            pp = ≤-trans tri
-                  (subst (λ z →
-                    ∣ (p - bx) * q ∣ + ∣ bx * (q - by) ∣ ≤ z)
-                    sumEq (+-mono-≤ t1 t2))
+            pp =
+              begin≤
+                ∣ (p - bx) * q + bx * (q - by) ∣
+                  ≤⟨ tri ⟩
+                ∣ (p - bx) * q ∣ + ∣ bx * (q - by) ∣
+                  ≤⟨ subst (λ z →
+                         ∣ (p - bx) * q ∣ + ∣ bx * (q - by) ∣ ≤ z)
+                       sumEq (+-mono-≤ t1 t2) ⟩
+                Cross4 * r
+                  ≤∎
         in subst (λ z → ∣ z ∣ ≤ Cross4 * r) (sym ide) pp
 
       d1 : ∣ A - ∣ a' ∣ ∣ ≤ Wxy0 * r
       d1 = e2
       d2 : ∣ ∣ a' ∣ - ∣ cx4 * cy4 ∣ ∣ ≤ T1 * r
-      d2 = ≤-trans (abs-lip a' (cx4 * cy4)) e2b
+      d2 =
+        begin≤
+          ∣ ∣ a' ∣ - ∣ cx4 * cy4 ∣ ∣
+            ≤⟨ abs-lip a' (cx4 * cy4) ⟩
+          ∣ a' - cx4 * cy4 ∣
+            ≤⟨ e2b ⟩
+          T1 * r
+            ≤∎
       d3 : ∣ ∣ cx4 * cy4 ∣ - ∣ cx4 ∣ * ∣ cy4 ∣ ∣ ≤ 0ℚ
       d3 =
         let e : ∣ cx4 * cy4 ∣ ≡ ∣ cx4 ∣ * ∣ cy4 ∣

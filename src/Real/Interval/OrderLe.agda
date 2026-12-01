@@ -11,9 +11,9 @@ module Real.Interval.OrderLe where
 open import Data.Empty using (⊥-elim)
 open import Data.Product using (_×_; _,_)
 open import Data.Sum using (inj₁; inj₂)
-open import Data.Rational using (ℚ; 0ℚ; _+_; _-_; _*_; _≤_; ∣_∣)
+open import Data.Rational using (ℚ; 0ℚ; _+_; _-_; _*_; _≤_; _<_; ∣_∣)
   renaming (-_ to neg)
-open import Data.Rational.Properties using
+open import Data.Rational.Properties as RatP using
   (≤-refl; ≤-reflexive; +-mono-≤; +-assoc; +-comm; +-identityˡ; ≮⇒≥; +-identityʳ
   ; +-inverseˡ; +-inverseʳ; *-distribʳ-+; neg-antimono-≤; neg-distrib-+
   ; ∣p∣≡p∨∣p∣≡-p)
@@ -23,7 +23,9 @@ open import Relation.Binary.PropositionalEquality using
 open ≡-Reasoning
 
 open import Base.RationalRing using (neg-involutive)
-open import Real.Interval using (RealI)
+open import Real.Interval using (RealI; embedℚ)
+open import Real.Interval.DensityArch using (dense)
+open import Real.Interval.Sqrt.Bounds using (embedℚ-reflect)
 open import Real.Interval.Arith using (0ℝ; _+ℝ_; negℝ; _-ℝ_)
 open import Real.Interval.ArithLaws using (+ℝ-comm; +ℝ-identityʳ; negℝ-0ℝ)
 open import Real.Interval.Equiv using (_≈ℝ_; ≈ℝ-sym; ≈ℝ-trans)
@@ -359,3 +361,42 @@ sub-pos-lt x d 0<d =
     (≈-<-respʳ (≈ℝ-trans (+ℝ-comm 0ℝ x) (+ℝ-identityʳ x))
       (<-+mono (negℝ d) 0ℝ x
         (≈-<-respʳ negℝ-0ℝ (<-neg 0ℝ d 0<d))))
+
+------------------------------------------------------------------------
+-- The rational cut of the non-strict order
+--
+-- 非严格序的有理割
+
+-- To place `x` below `y` it suffices to place it below every rational that
+-- lies above `y`: a rational squeezed between `y` and `x` would contradict
+-- one of those bounds.
+--
+-- 要证 `x` 在 `y` 之下，只需证它在 `y` 之上的每个有理数之下：夹在 `y`
+-- 与 `x` 之间的有理数会与其中一条界冲突。
+≤-of-rat-above :
+  (x y : RealI) (h : (q : ℚ) → y <ℝ embedℚ q → x ≤ℝ embedℚ q)
+  → x ≤ℝ y
+≤-of-rat-above x y h y<x =
+  let
+    q , (y<q , q<x) = dense {x = y} {y = x} y<x
+  in
+  h q y<q q<x
+
+-- To place `x` below `y` it suffices to place every non-negative rational
+-- below `y` under `x`: density supplies a rational squeezed between `x` and
+-- `y`, and it is non-negative because `x` already is.
+--
+-- 要证 `x` 在 `y` 之下，只需把 `y` 之下的每个非负有理数放到 `x` 之下：
+-- 稠密性给出夹在 `x` 与 `y` 之间的有理数，它非负，因 `x` 本身非负。
+≤-of-rat-below-pos :
+  (x y : RealI) (0≤x : 0ℝ ≤ℝ x)
+  (h : (q : ℚ) → 0ℚ ≤ q → embedℚ q <ℝ y → embedℚ q ≤ℝ x)
+  → y ≤ℝ x
+≤-of-rat-below-pos x y 0≤x h x<y =
+  let
+    q , (x<q , q<y) = dense {x = x} {y = y} x<y
+    0<q : 0ℚ < q
+    0<q = embedℚ-reflect 0ℚ q
+            (≤ℝ-<trans {x = 0ℝ} {y = x} {z = embedℚ q} 0≤x x<q)
+  in
+  h q (RatP.<⇒≤ 0<q) q<y x<q

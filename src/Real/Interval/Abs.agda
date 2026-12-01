@@ -22,10 +22,10 @@ open ≡-Reasoning
 open import Relation.Binary.Definitions using (tri<; tri≈; tri>)
 
 open import Real using (embed)
-open import Real.Interval using (RealI; double-half)
 open import Real.IntervalEquiv using (mono-half)
-open import Real.Interval.Rational using (neg-sub-neg)
+open import Real.Interval using (RealI; double-half)
 open import Real.Interval.Kit using (0≤diff)
+open import Real.Interval.Rational using (neg-sub-neg)
 open import Real.Interval.Reasoning using
   (begin≤_; begin<_; _≤∎; _≈⟨_⟩_; _≤⟨_⟩_; _<⟨_⟩≤[_])
 
@@ -55,10 +55,22 @@ lo-pos {l} {u} 0≤l 0≤u =
   begin
     absLo l u
   ≡⟨ p≥q⇒p⊔q≡p {p = l ⊔ neg u} {q = 0ℚ}
-            (≤-trans 0≤l (p≤p⊔q l (neg u))) ⟩
+            (begin≤
+               0ℚ
+                 ≤⟨ 0≤l ⟩
+               l
+                 ≤⟨ p≤p⊔q l (neg u) ⟩
+               l ⊔ neg u
+             ≤∎) ⟩
     l ⊔ neg u
   ≡⟨ p≥q⇒p⊔q≡p {p = l} {q = neg u}
-            (≤-trans (neg-antimono-≤ 0≤u) 0≤l) ⟩
+            (begin≤
+               neg u
+                 ≤⟨ neg-antimono-≤ 0≤u ⟩
+               0ℚ
+                 ≤⟨ 0≤l ⟩
+               l
+             ≤∎) ⟩
     l
   ∎
 
@@ -67,7 +79,13 @@ hi-pos {l} {u} 0≤l 0≤u =
   begin
     absHi l u
   ≡⟨ p≥q⇒p⊔q≡p {p = u} {q = neg l}
-            (≤-trans (neg-antimono-≤ 0≤l) 0≤u) ⟩
+            (begin≤
+               neg l
+                 ≤⟨ neg-antimono-≤ 0≤l ⟩
+               0ℚ
+                 ≤⟨ 0≤u ⟩
+               u
+             ≤∎) ⟩
     u
   ∎
 
@@ -76,10 +94,24 @@ lo-neg {l} {u} l≤u u≤0 =
   begin
     absLo l u
   ≡⟨ p≥q⇒p⊔q≡p {p = l ⊔ neg u} {q = 0ℚ}
-            (≤-trans (neg-antimono-≤ u≤0) (p≤q⊔p l (neg u))) ⟩
+            (begin≤
+              0ℚ
+                ≤⟨ neg-antimono-≤ u≤0 ⟩
+              neg u
+                ≤⟨ p≤q⊔p l (neg u) ⟩
+              l ⊔ neg u
+                ≤∎) ⟩
     l ⊔ neg u
   ≡⟨ p≤q⇒p⊔q≡q {p = l} {q = neg u}
-             (≤-trans (≤-trans l≤u u≤0) (neg-antimono-≤ u≤0)) ⟩
+             (begin≤
+               l
+                 ≤⟨ l≤u ⟩
+               u
+                 ≤⟨ u≤0 ⟩
+               0ℚ
+                 ≤⟨ neg-antimono-≤ u≤0 ⟩
+               neg u
+                 ≤∎) ⟩
     neg u
   ∎
 
@@ -88,7 +120,20 @@ hi-neg {l} {u} l≤u u≤0 =
   begin
     absHi l u
   ≡⟨ p≤q⇒p⊔q≡q {p = u} {q = neg l}
-             (≤-trans u≤0 (neg-antimono-≤ (≤-trans l≤u u≤0))) ⟩
+             (begin≤
+               u
+                 ≤⟨ u≤0 ⟩
+               0ℚ
+                 ≤⟨ neg-antimono-≤
+                      (begin≤
+                        l
+                          ≤⟨ l≤u ⟩
+                        u
+                          ≤⟨ u≤0 ⟩
+                        0ℚ
+                          ≤∎) ⟩
+               neg l
+                 ≤∎) ⟩
     neg l
   ∎
 
@@ -186,7 +231,13 @@ abs-width≥-pos {l} {u} 0≤l l≤u =
     0ℚ
       ≤⟨ 0≤diff l≤u ⟩
     u - l
-      ≈⟨ sym (abs-width-pos 0≤l (≤-trans 0≤l l≤u)) ⟩
+      ≈⟨ sym (abs-width-pos 0≤l ((begin≤
+      0ℚ
+        ≤⟨ 0≤l ⟩
+      l
+        ≤⟨ l≤u ⟩
+      u
+    ≤∎))) ⟩
     absHi l u - absLo l u
   ≤∎
 
@@ -213,7 +264,13 @@ abs-width≤ {l} {u} l≤u with ≤-total l 0ℚ | ≤-total u 0ℚ
 ... | inj₂ 0≤l | _ =
       begin≤
         absHi l u - absLo l u
-          ≈⟨ abs-width-pos 0≤l (≤-trans 0≤l l≤u) ⟩
+          ≈⟨ abs-width-pos 0≤l ((begin≤
+      0ℚ
+        ≤⟨ 0≤l ⟩
+      l
+        ≤⟨ l≤u ⟩
+      u
+    ≤∎)) ⟩
         u - l
       ≤∎
 ... | inj₁ l≤0 | inj₁ u≤0 =
@@ -238,7 +295,13 @@ abs-width≥ {l} {u} l≤u with ≤-total l 0ℚ | ≤-total u 0ℚ
 ... | inj₂ 0≤l | _ =
       begin≤
         u - l
-          ≈⟨ sym (abs-width-pos 0≤l (≤-trans 0≤l l≤u)) ⟩
+          ≈⟨ sym (abs-width-pos 0≤l ((begin≤
+      0ℚ
+        ≤⟨ 0≤l ⟩
+      l
+        ≤⟨ l≤u ⟩
+      u
+    ≤∎))) ⟩
         absHi l u - absLo l u
           ≤⟨ double-≤ (abs-width≥-pos 0≤l l≤u) ⟩
         (absHi l u - absLo l u) + (absHi l u - absLo l u)
@@ -286,9 +349,21 @@ abs-lo< : ∀ {l u : ℚ} → l < u → absLo l u < absHi l u
 abs-lo< {l} {u} l<u with ≤-total l 0ℚ | ≤-total u 0ℚ
 ... | inj₂ 0≤l | _ =
       subst (λ z → z < absHi l u)
-            (sym (lo-pos 0≤l (≤-trans 0≤l (<⇒≤ l<u))))
+            (sym (lo-pos 0≤l (begin≤
+                     0ℚ
+                       ≤⟨ 0≤l ⟩
+                     l
+                       ≤⟨ <⇒≤ l<u ⟩
+                     u
+                   ≤∎)))
             (subst (λ z → l < z)
-                   (sym (hi-pos 0≤l (≤-trans 0≤l (<⇒≤ l<u))))
+                   (sym (hi-pos 0≤l (begin≤
+                     0ℚ
+                       ≤⟨ 0≤l ⟩
+                     l
+                       ≤⟨ <⇒≤ l<u ⟩
+                     u
+                   ≤∎)))
                    l<u)
 ... | inj₁ l≤0 | inj₁ u≤0 =
       subst (λ z → z < absHi l u) (sym (lo-neg (<⇒≤ l<u) u≤0))
@@ -372,20 +447,40 @@ abs-nest1-of : (x : RealI) →
   (RealI.l (RealI.next (RealI.next x)) ⊔
    neg (RealI.u (RealI.next (RealI.next x)))) ⊔ 0ℚ
 abs-nest1-of x = abs-nest1
-  (≤-trans (proj₁ (RealI.nest x))
-           (proj₁ (RealI.nest (RealI.next x))))
-  (≤-trans (proj₁ (proj₂ (RealI.nest (RealI.next x))))
-           (proj₁ (proj₂ (RealI.nest x))))
+  (begin≤
+     RealI.l x
+       ≤⟨ proj₁ (RealI.nest x) ⟩
+     RealI.l (RealI.next x)
+       ≤⟨ proj₁ (RealI.nest (RealI.next x)) ⟩
+     RealI.l (RealI.next (RealI.next x))
+   ≤∎)
+  (begin≤
+     RealI.u (RealI.next (RealI.next x))
+       ≤⟨ proj₁ (proj₂ (RealI.nest (RealI.next x))) ⟩
+     RealI.u (RealI.next x)
+       ≤⟨ proj₁ (proj₂ (RealI.nest x)) ⟩
+     RealI.u x
+   ≤∎)
 
 abs-nest2-of : (x : RealI) →
   RealI.u (RealI.next (RealI.next x)) ⊔
       neg (RealI.l (RealI.next (RealI.next x)))
   ≤ RealI.u x ⊔ neg (RealI.l x)
 abs-nest2-of x = abs-nest2
-  (≤-trans (proj₁ (RealI.nest x))
-           (proj₁ (RealI.nest (RealI.next x))))
-  (≤-trans (proj₁ (proj₂ (RealI.nest (RealI.next x))))
-           (proj₁ (proj₂ (RealI.nest x))))
+  (begin≤
+     RealI.l x
+       ≤⟨ proj₁ (RealI.nest x) ⟩
+     RealI.l (RealI.next x)
+       ≤⟨ proj₁ (RealI.nest (RealI.next x)) ⟩
+     RealI.l (RealI.next (RealI.next x))
+   ≤∎)
+  (begin≤
+     RealI.u (RealI.next (RealI.next x))
+       ≤⟨ proj₁ (proj₂ (RealI.nest (RealI.next x))) ⟩
+     RealI.u (RealI.next x)
+       ≤⟨ proj₁ (proj₂ (RealI.nest x)) ⟩
+     RealI.u x
+   ≤∎)
 
 abs-nest3-of : (x : RealI) →
   (RealI.u (RealI.next (RealI.next x)) ⊔

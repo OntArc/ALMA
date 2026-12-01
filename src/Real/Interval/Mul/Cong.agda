@@ -31,17 +31,19 @@ open ≡-Reasoning
 open import Base.RationalRing using (0<1; 0≤1; telescope)
 open import Real using
   (ε; 0<ε; half; embed; embed-mono-≤; embed-suc-nonZero; 0<embed; embed-*; embed-mono-<)
-open import Real.Interval using (RealI)
-open import Real.Interval.Mul using (_*ℝ_)
-open import Real.Interval.Bounded using (bounded)
 open import Real.IntervalEquiv using
   (2m; centre; width; centre-l; centre-u; recipPow2)
+open import Real.Interval using (RealI)
+open import Real.Interval.Bounded using (bounded)
 open import Real.Interval.Equiv using (_≈ℝ_)
 open import Real.Interval.Kit using
   (0≤half; two-half; recipPow2-bound; *-mono-≤-nonNeg; tri-diff; abs-swap
   ; recip-antitone; strict-recip; pick)
-open import Real.Interval.Node using (0≤width-n)
+open import Real.Interval.Mul using (_*ℝ_)
 open import Real.Interval.Mul.Core using (term1; sub-distribˡ)
+open import Real.Interval.Node using (0≤width-n)
+open import Real.Interval.Reasoning using (_≤⟨_⟩_; _≤∎)
+open import Real.Interval.Reasoning.Nat using (_≤ℕ⟨_⟩_)
 
 private
   0<6 : 0ℚ < embed 6
@@ -103,7 +105,12 @@ cross-lemma a b a' b' = outer
 tri3-lemma : (p1 Q Q' p2 : ℚ) →
   (∣ (p1 - p2) ∣) ≤
     ((∣ (p1 - Q) ∣) + (∣ (Q - Q') ∣)) + (∣ (p2 - Q') ∣)
-tri3-lemma p1 Q Q' p2 = ≤-trans outer (≤-trans add-monoˡ assoc)
+tri3-lemma p1 Q Q' p2 =
+  ∣ (p1 - p2) ∣
+    ≤⟨ outer ⟩ (∣ (p1 - Q) ∣) + (∣ (Q - p2) ∣)
+    ≤⟨ add-monoˡ ⟩ (∣ (p1 - Q) ∣) + ((∣ (Q - Q') ∣) + (∣ (p2 - Q') ∣))
+    ≤⟨ assoc ⟩ ((∣ (p1 - Q) ∣) + (∣ (Q - Q') ∣)) + (∣ (p2 - Q') ∣)
+  ≤∎
   where
   outer : (∣ (p1 - p2) ∣) ≤ (∣ (p1 - Q) ∣) + (∣ (Q - p2) ∣)
   outer = tri-diff p1 Q p2
@@ -319,7 +326,7 @@ mul-cong-ε k = subst (λ z → ε (4 ℕ* suc k) < z) (sym εk4≡) raw
 -- 对正 a，两份六分之一相加仍不超过原值。
 ÷6+÷6≤ : (a : ℚ) → 0ℚ < a → a ÷ embed 6 + a ÷ embed 6 ≤ a
 ÷6+÷6≤ a 0<a =
-  ≤-trans (+-mono-≤ e6≤h2 e6≤h2) (≤-reflexive (two-half a))
+  a ÷ embed 6 + a ÷ embed 6 ≤⟨ +-mono-≤ e6≤h2 e6≤h2 ⟩ ≤-reflexive (two-half a)
   where
   6-nz : NonZero (embed 6)
   6-nz = pos⇒nonZero (embed 6) {{positive 0<6}}
@@ -344,8 +351,7 @@ mul-cong-ε k = subst (λ z → ε (4 ℕ* suc k) < z) (sym εk4≡) raw
 --
 -- 加一保持序关系。
 ≤+1 : (x : ℚ) → x ≤ x + 1ℚ
-≤+1 x = ≤-trans (≤-reflexive (sym (+-identityʳ x)))
-                 (+-monoʳ-≤ x 0≤1)
+≤+1 x = x ≤⟨ ≤-reflexive (sym (+-identityʳ x)) ⟩ +-monoʳ-≤ x 0≤1
 
 ------------------------------------------------------------------------
 -- Multiplication is compatible with interval equality
@@ -451,27 +457,27 @@ mul-cong-ε k = subst (λ z → ε (4 ℕ* suc k) < z) (sym εk4≡) raw
   NxNyNg≤N : NxNy ⊔ Ng ≤ℕ N
   NxNyNg≤N = ℕP.≤-reflexive (ℕP.⊔-comm NxNy Ng)
   NxNy≤N : NxNy ≤ℕ N
-  NxNy≤N = ℕP.≤-trans NxNy≤NxNyNg NxNyNg≤N
+  NxNy≤N = NxNy ≤ℕ⟨ NxNy≤NxNyNg ⟩ NxNyNg≤N
   N≥Nx : N ≥ℕ Nx
-  N≥Nx = ℕP.≤-trans Nx≤NxNy NxNy≤N
+  N≥Nx = Nx ≤ℕ⟨ Nx≤NxNy ⟩ NxNy≤N
   Ny≤NyNx : Ny ≤ℕ Ny ⊔ Nx
   Ny≤NyNx = ℕP.m≤m⊔n Ny Nx
   NyNx≤NxNy : Ny ⊔ Nx ≤ℕ NxNy
   NyNx≤NxNy = ℕP.≤-reflexive (ℕP.⊔-comm Ny Nx)
   Ny≤NxNy : Ny ≤ℕ NxNy
-  Ny≤NxNy = ℕP.≤-trans Ny≤NyNx NyNx≤NxNy
+  Ny≤NxNy = Ny ≤ℕ⟨ Ny≤NyNx ⟩ NyNx≤NxNy
   N≥Ny : N ≥ℕ Ny
-  N≥Ny = ℕP.≤-trans Ny≤NxNy NxNy≤N
+  N≥Ny = Ny ≤ℕ⟨ Ny≤NxNy ⟩ NxNy≤N
   Ng1≤Ng : Ng1 ≤ℕ Ng
   Ng1≤Ng = ℕP.m≤m⊔n Ng1 Ng2
   Ng≤N : Ng ≤ℕ N
   Ng≤N = ℕP.m≤m⊔n Ng NxNy
   N≥Ng1 : N ≥ℕ Ng1
-  N≥Ng1 = ℕP.≤-trans Ng1≤Ng Ng≤N
+  N≥Ng1 = Ng1 ≤ℕ⟨ Ng1≤Ng ⟩ Ng≤N
   Ng2≤Ng : Ng2 ≤ℕ Ng
   Ng2≤Ng = ℕP.m≤n⊔m Ng1 Ng2
   N≥Ng2 : N ≥ℕ Ng2
-  N≥Ng2 = ℕP.≤-trans Ng2≤Ng Ng≤N
+  N≥Ng2 = Ng2 ≤ℕ⟨ Ng2≤Ng ⟩ Ng≤N
 
   -- The cross-product inequality.
   --
@@ -542,15 +548,15 @@ mul-cong-ε k = subst (λ z → ε (4 ℕ* suc k) < z) (sym εk4≡) raw
     cross-≤ : ∣_∣ (Q - Q') ≤ t1 + t2
     cross-≤ = cross nn
     c12≤εL : t1 + t2 ≤ ε L
-    c12≤εL = ≤-trans (+-mono-≤ c1≤ c2≤) (÷6+÷6≤ (ε L) (0<ε L))
+    c12≤εL = t1 + t2 ≤⟨ +-mono-≤ c1≤ c2≤ ⟩ ÷6+÷6≤ (ε L) (0<ε L)
     cross≤εL : ∣_∣ (Q - Q') ≤ ε L
-    cross≤εL = ≤-trans cross-≤ c12≤εL
+    cross≤εL = ∣_∣ (Q - Q') ≤⟨ cross-≤ ⟩ c12≤εL
 
     tri3 : ∣ (p1 - p2) ∣ ≤
             ((∣ (p1 - Q) ∣) + (∣ (Q - Q') ∣)) + (∣ (p2 - Q') ∣)
     tri3 = tri3-lemma p1 Q Q' p2
     bound-total : ∣_∣ (p1 - p2) ≤ (ε L) + (ε L) + (ε L)
-    bound-total = ≤-trans tri3
+    bound-total = ∣_∣ (p1 - p2) ≤⟨ tri3 ⟩
       (+-mono-≤ (+-mono-≤ g1≤εL cross≤εL) g2≤εL)
 
     final : ∣ (p1 - p2) ∣ < ε k

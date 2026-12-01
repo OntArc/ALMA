@@ -27,7 +27,7 @@ open import Real.Interval.Arith using (0ℝ; 1ℝ)
 open import Real.Interval.Continuity using (embedℚ-mono; 0<embedℚ)
 open import Real.Interval.Embed using (0ℝ<ℝ1ℝ)
 open import Real.Interval.Equiv using (_≈ℝ_; ≈ℝ-sym; ≈ℝ-trans)
-open import Real.Interval.Exp.Core using (expPartial; expq)
+open import Real.Interval.Exp.Core using (expq)
 open import Real.Interval.Exp.Order using (expPartial-two)
 open import Real.Interval.Exp.PartialLe using (expPartial-le-expq)
 open import Real.Interval.Exp.Full using

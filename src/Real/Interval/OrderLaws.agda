@@ -11,8 +11,7 @@ module Real.Interval.OrderLaws where
 open import Data.Nat using (ℕ; zero; suc; _≥_; _⊔_; _^_; _∸_; s≤s; z≤n)
   renaming (_≤_ to _≤ℕ_; _+_ to _+ℕ_)
 open import Data.Nat.Properties using (m≤m⊔n; m≤n⊔m; m∸n+n≡m)
-  renaming (≤-trans to ≤ℕ-trans; +-suc to +-sucℕ; +-comm to +-commℕ
-  ; +-identityʳ to +-identityʳℕ)
+  renaming (+-suc to +-sucℕ; +-comm to +-commℕ; +-identityʳ to +-identityʳℕ)
 open import Data.Product using (Σ; _,_; _×_; proj₁; proj₂)
 open import Data.Rational using
   (ℚ; 0ℚ; 1ℚ; _+_; _-_; _*_; _≤_; _<_; ∣_∣; Positive; NonZero; positive)
@@ -30,19 +29,23 @@ open ≡-Reasoning
 
 open import Base.RationalRing using (neg-involutive)
 open import Real using (embed; ε; half; embed-suc-pos; embed-mono-<)
-open import Real.Interval using (RealI)
+open import Real.Archimedean using (ε-archimedean)
 open import Real.IntervalEquiv using
   (node; l; u; centre; width; width-n; width-1step; centre-l; centre-u; u-mono
   ; l-mono; recipPow2; bound-w; n<2^n; 0<width)
+open import Real.Interval using (RealI)
+open import Real.Interval.Arith using (_+ℝ_; _-ℝ_; negℝ)
 open import Real.Interval.Equiv using (_≈ℝ_)
-open import Real.Interval.Order using (_<ℝ_)
 open import Real.Interval.Kit using
   (0<half; half≤1; two-half; half+half≡1; 0<recipPow2; embed-suc∸1)
-open import Real.Interval.Node using (l-hom; u-hom; l-neg; u-neg)
 open import Real.Interval.Mul using (le-shift)
-open import Real.Interval.Arith using (_+ℝ_; _-ℝ_; negℝ)
+open import Real.Interval.Node using (l-hom; u-hom; l-neg; u-neg)
+open import Real.Interval.Order using (_<ℝ_)
 open import Real.Interval.Rational using (r≤|r|)
-open import Real.Archimedean using (ε-archimedean)
+open import Real.Interval.Reasoning using
+  (begin≤_; _≤⟨_⟩_; _≤∎; begin<_; _≤⟨_⟩<_; _<⟨_⟩≤[_]; _<⟨_⟩≈[_]; _≤⟨_⟩<[_]
+  ; _<⟨_⟩<[_]; _<⟨_⟩≤_)
+open import Real.Interval.Reasoning.Nat using (beginℕ≤_; _≤ℕ⟨_⟩_; _≤ℕ∎)
 
 ------------------------------------------------------------------------
 -- Basic order-theoretic facts
@@ -107,7 +110,8 @@ width-below r b 0<b = M , result
     M<2^m' = embed-mono-< M<2^m
 
     q<2^m : q < embed (2 ^ M)
-    q<2^m = ≤-<-trans q≤M M<2^m'
+    q<2^m =
+      begin< q ≤⟨ q≤M ⟩<[ M<2^m' ]
 
     em-inv : ℚ
     em-inv = recipPow2 M
@@ -183,9 +187,14 @@ width-below r b 0<b = M , result
     w0-em-inv<b = subst (λ z → w0 * em-inv < z) rhs≡ step2
 
     result : width r M < b
-    result = ≤-<-trans (width-n r M)
-               (≤-<-trans (≤-reflexive (cong (w0 *_) recipPow2-eq))
-                          w0-em-inv<b)
+    result =
+      begin<
+        width r M
+          ≤⟨ width-n r M ⟩<
+        w0 * recipPow2 M
+          ≤⟨ ≤-reflexive (cong (w0 *_) recipPow2-eq) ⟩<
+        w0 * em-inv
+          <⟨ w0-em-inv<b ⟩≤[ ≤-refl ]
 
 ------------------------------------------------------------------------
 -- Widths decrease with depth
@@ -194,20 +203,31 @@ width-below r b 0<b = M , result
 
 width-step-dec : (r : RealI) (n : ℕ) → width r (suc n) ≤ width r n
 width-step-dec r n =
-  ≤-trans (width-1step r n)
-    (≤-trans (*-monoˡ-≤-nonNeg (width r n)
-                                {{pos⇒nonNeg (width r n)
-                                   {{positive (0<width (node r n))}}}}
-                                half≤1)
-             (≤-reflexive (*-identityʳ (width r n))))
+  begin≤
+    width r (suc n)
+      ≤⟨ width-1step r n ⟩
+    width r n * half
+      ≤⟨ *-monoˡ-≤-nonNeg (width r n)
+                            {{pos⇒nonNeg (width r n)
+                               {{positive (0<width (node r n))}}}}
+                            half≤1 ⟩
+    width r n * 1ℚ
+      ≤⟨ ≤-reflexive (*-identityʳ (width r n)) ⟩
+    width r n
+      ≤∎
 
 width-mono-ge : (r : RealI) (n k : ℕ) → width r (n +ℕ k) ≤ width r n
 width-mono-ge r n zero =
   ≤-reflexive (cong (width r) (+-identityʳℕ n))
 width-mono-ge r n (suc k) =
-  ≤-trans (subst (λ j → width r j ≤ width r (n +ℕ k)) (sym (+-sucℕ n k))
-                 (width-step-dec r (n +ℕ k)))
-          (width-mono-ge r n k)
+  begin≤
+    width r (n +ℕ suc k)
+      ≤⟨ subst (λ j → width r j ≤ width r (n +ℕ k)) (sym (+-sucℕ n k))
+               (width-step-dec r (n +ℕ k)) ⟩
+    width r (n +ℕ k)
+      ≤⟨ width-mono-ge r n k ⟩
+    width r n
+  ≤∎
 
 width-dec : (r : RealI) {n m : ℕ} → n ≤ℕ m → width r m ≤ width r n
 width-dec r {n} {m} n≤m =
@@ -229,7 +249,7 @@ width-dec r {n} {m} n≤m =
 width-below-strict : (r : RealI) (b : ℚ) (M₀ : ℕ) → 0ℚ < b
   → Σ ℕ (λ m → M₀ ≤ℕ m × width r m < b)
 width-below-strict r b M₀ 0<b =
-  m , m≤m⊔n M₀ M , ≤-<-trans (width-dec r (m≤n⊔m M₀ M)) wb
+  m , m≤m⊔n M₀ M , (begin< width r m ≤⟨ width-dec r (m≤n⊔m M₀ M) ⟩<[ wb ])
   where
     w-res : Σ ℕ (λ j → width r j < b)
     w-res = width-below r b 0<b
@@ -333,12 +353,10 @@ halved-tolerance-pos d 0<d =
 -- 正容差的一半严格小于它。
 halved-tolerance-below : (d : ℚ) → 0ℚ < d → d * half < d
 halved-tolerance-below d 0<d =
-  let step₁ : d * half < 1ℚ * d
-      step₁ = subst (λ z → z < 1ℚ * d) (sym (*-comm d half))
-                (*-monoˡ-<-pos d {{positive 0<d}} half<1)
-      step₂ : d * half < d
-      step₂ = subst (λ z → d * half < z) (*-identityˡ d) step₁
-  in step₂
+  begin<
+    d * half
+      <⟨ subst (λ z → z < 1ℚ * d) (sym (*-comm d half))
+               (*-monoˡ-<-pos d {{positive 0<d}} half<1) ⟩≈[ *-identityˡ d ]
 
 ------------------------------------------------------------------------
 -- Compatibility of order with equivalence
@@ -393,10 +411,24 @@ halved-tolerance-below d 0<d =
     wym<b = proj₂ (proj₂ ws-res)
 
     m≥n : n ≤ℕ m
-    m≥n = ≤ℕ-trans (m≤m⊔n n N) m≥nN
+    m≥n =
+      beginℕ≤
+        n
+          ≤ℕ⟨ m≤m⊔n n N ⟩
+        n ⊔ N
+          ≤ℕ⟨ m≥nN ⟩
+        m
+      ≤ℕ∎
 
     m≥N : N ≤ℕ m
-    m≥N = ≤ℕ-trans (m≤n⊔m n N) m≥nN
+    m≥N =
+      beginℕ≤
+        N
+          ≤ℕ⟨ m≤n⊔m n N ⟩
+        n ⊔ N
+          ≤ℕ⟨ m≥nN ⟩
+        m
+      ≤ℕ∎
 
     neg-diff : centre y m - centre x m ≡ neg (centre x m - centre y m)
     neg-diff = begin
@@ -424,7 +456,7 @@ halved-tolerance-below d 0<d =
     cy-cx<b : ∣ centre y m - centre x m ∣ < b
     cy-cx<b =
       subst (λ z → z < b) (sym swp)
-            (<-trans (hN m m≥N) εk<b)
+            (begin< ∣ centre x m - centre y m ∣ <⟨ hN m m≥N ⟩<[ εk<b ])
 
     uxm≤uxn : u x m ≤ u x n
     uxm≤uxn = u-mono x m≥n
@@ -464,10 +496,18 @@ halved-tolerance-below d 0<d =
 
         a' : u y m - u x m ≤ width y m + (centre y m - centre x m)
         a' = subst (λ w → u y m - u x m ≤ w) b' a
-      in ≤-trans a' (+-mono-≤ (≤-refl {width y m}) c)
+      in begin≤
+           u y m - u x m
+             ≤⟨ a' ⟩
+           width y m + (centre y m - centre x m)
+             ≤⟨ +-mono-≤ (≤-refl {width y m}) c ⟩
+           width y m + ∣ centre y m - centre x m ∣
+         ≤∎
 
     uy-ux<b : u y m - u x m < b + b
-    uy-ux<b = ≤-<-trans uy-ux-le (+-mono-< wym<b cy-cx<b)
+    uy-ux<b =
+      begin< u y m - u x m
+        ≤⟨ uy-ux-le ⟩<[ +-mono-< wym<b cy-cx<b ]
 
     b+b≡d : b + b ≡ d
     b+b≡d = two-half d
@@ -514,7 +554,14 @@ halved-tolerance-below d 0<d =
            (subst (λ w → (u y m - u x m) + u x m < w) rhs≡ raw)
 
     uym<lzm : u y m < l z m
-    uym<lzm = <-≤-trans (<-≤-trans a< cpart) lzn≤lzm
+    uym<lzm =
+      begin< u y m
+        <⟨ a< ⟩≤ l z n + (u x m - u x n)
+        ≤⟨ cpart ⟩
+      l z n
+        ≤⟨ lzn≤lzm ⟩
+      l z m
+      ≤∎
 
 ------------------------------------------------------------------------
 -- Monotonicity of order under addition
@@ -591,10 +638,15 @@ halved-tolerance-below d 0<d =
 
     mid : u x k + width z k < l y n
     mid = subst (λ w → u x k + width z k < w) ux+g≡ly
-            (≤-<-trans first second)
+            (begin< u x k + width z k ≤⟨ first ⟩<[ second ])
 
     core : u x k + width z k < l y k
-    core = <-≤-trans mid lyn≤lyk
+    core =
+      begin< u x k + width z k
+        <⟨ mid ⟩≤ l y n
+        ≤⟨ lyn≤lyk ⟩
+      l y k
+      ≤∎
 
     added : (u x k + width z k) + l z k < l y k + l z k
     added = +-monoˡ-< (l z k) core

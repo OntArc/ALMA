@@ -10,7 +10,6 @@ module Real.Interval.Exp.AddRat where
 
 open import Data.Nat using (ℕ) renaming (_+_ to _+ℕ_; _≤_ to _≤ℕ_)
 open import Data.Nat.Properties using (m≤m+n; m≤n+m)
-  renaming (≤-trans to ≤ℕ-trans)
 open import Data.Product using (Σ; _×_; _,_; proj₁; proj₂)
 open import Data.Rational using (ℚ; 0ℚ; 1ℚ; _+_; _*_; _<_; _≤_)
 open import Data.Rational.Base using (nonNegative)
@@ -53,6 +52,8 @@ open import Real.Interval.OrderLe using
   ; <-≤ℝ-trans; ≈⇒≤ℝ)
 open import Real.Interval.OrderLaws using
   (halved-tolerance-pos; halved-tolerance-below; ≈-<-resp; <-+mono)
+open import Real.Interval.Reasoning.Nat using (beginℕ≤_; _≤ℕ⟨_⟩_; _≤ℕ∎)
+open import Real.Interval.Reasoning using (_≈⟨_⟩_; _≤⟨_⟩_; _≤∎)
 open import Real.Interval.Sqrt.Bounds using (embedℚ-≤)
 
 ------------------------------------------------------------------------
@@ -195,6 +196,248 @@ expℝ-add-rat-le p q 0≤p 0≤q =
   in
     ≤ℝ-of-slack C L hyp
 
+-- The rational residual stays inside the tolerance.
+--
+-- 有理残差落在容差之内。
+add-rat-residual<d :
+    (Kp Kq e₁ d : ℚ) (0≤Kp : 0ℚ ≤ Kp) (0≤Kq : 0ℚ ≤ Kq)
+    (0≤e₁ : 0ℚ ≤ e₁) (e₁≤1 : e₁ ≤ 1ℚ)
+  → e₁ * ((Kp + Kq) + 1ℚ) < d
+  → Kp * e₁ + (Kq * e₁ + e₁ * e₁) < d
+add-rat-residual<d Kp Kq e₁ d 0≤Kp 0≤Kq 0≤e₁ e₁≤1 shr =
+  let  s : ℚ
+       s = Kp * e₁ + (Kq * e₁ + e₁ * e₁)
+
+       sq≤ : e₁ * e₁ ≤ e₁ * 1ℚ
+       sq≤ = *-monoˡ-≤-nonNeg e₁ {{nonNegative 0≤e₁}} e₁≤1
+
+       st₁ : Kp * e₁ + (Kq * e₁ + e₁ * e₁)
+            ≤ Kp * e₁ + (Kq * e₁ + e₁ * 1ℚ)
+       st₁ = +-mono-≤ (≤-refl {Kp * e₁})
+                 (+-mono-≤ (≤-refl {Kq * e₁}) sq≤)
+
+       st₂ : Kp * e₁ + (Kq * e₁ + e₁ * 1ℚ)
+            ≡ (Kp * e₁ + Kq * e₁) + e₁ * 1ℚ
+       st₂ = sym (+-assoc (Kp * e₁) (Kq * e₁) (e₁ * 1ℚ))
+
+       grp : Kp * e₁ + Kq * e₁ ≡ (Kp + Kq) * e₁
+       grp = sym (*-distribʳ-+ e₁ Kp Kq)
+
+       st₃ : (Kp * e₁ + Kq * e₁) + e₁ * 1ℚ
+            ≡ ((Kp + Kq) * e₁) + e₁
+       st₃ = cong₂ _+_ grp (*-identityʳ e₁)
+
+       st₄ : ((Kp + Kq) * e₁) + e₁ ≡ ((Kp + Kq) + 1ℚ) * e₁
+       st₄ = trans (cong (λ z → ((Kp + Kq) * e₁) + z) (sym (*-identityˡ e₁)))
+                  (sym (*-distribʳ-+ e₁ (Kp + Kq) 1ℚ))
+
+       s≤c : s ≤ ((Kp + Kq) + 1ℚ) * e₁
+       s≤c =
+         s
+           ≤⟨ st₁ ⟩ Kp * e₁ + (Kq * e₁ + e₁ * 1ℚ)
+           ≈⟨ st₂ ⟩ (Kp * e₁ + Kq * e₁) + e₁ * 1ℚ
+           ≈⟨ st₃ ⟩ ((Kp + Kq) * e₁) + e₁
+           ≈⟨ st₄ ⟩ ((Kp + Kq) + 1ℚ) * e₁
+           ≤∎
+
+       s≤₁c : s ≤ e₁ * ((Kp + Kq) + 1ℚ)
+       s≤₁c = ≤-trans s≤c (≤-reflexive (*-comm ((Kp + Kq) + 1ℚ) e₁))
+  in ≤-<-trans s≤₁c shr
+
+-- The widened product stays below the doubled cut.
+--
+-- 展宽后的乘积不高于倍长点处的割。
+add-rat-upper :
+    (d e₁ : ℚ) (n N₀ Np Nq : ℕ)
+    (ep eq epq : RealI) (0≤ep : 0ℝ ≤ℝ ep) (0≤eq : 0ℝ ≤ℝ eq)
+    (0≤epq : 0ℝ ≤ℝ epq)
+    (0≤E₁ : 0ℝ ≤ℝ embedℚ e₁)
+    (0≤B : 0ℝ ≤ℝ expℝ eq 0≤eq)
+    (ap : expℝ ep 0≤ep ≤ℝ expPartialℝ ep Np +ℝ embedℚ e₁) (Np≤n : Np ≤ℕ n)
+    (aq : expℝ eq 0≤eq ≤ℝ expPartialℝ eq Nq +ℝ embedℚ e₁) (Nq≤n : Nq ≤ℕ n)
+    (close : ∀ m → N₀ ≤ℕ m →
+        (expPartialℝ ep m *ℝ expPartialℝ eq m -ℝ embedℚ d
+          <ℝ expPartialℝ epq (m +ℕ m))
+      × (expPartialℝ epq (m +ℕ m)
+          <ℝ expPartialℝ ep m *ℝ expPartialℝ eq m +ℝ embedℚ d))
+    (N₀≤n : N₀ ≤ℕ n)
+    (Kp : ℚ) (bndp : ∀ m → expPartialℝ ep m ≤ℝ embedℚ Kp)
+    (Kq : ℚ) (bndq : ∀ m → expPartialℝ eq m ≤ℝ embedℚ Kq)
+  → expℝ ep 0≤ep *ℝ expℝ eq 0≤eq
+      ≤ℝ (expℝ epq 0≤epq +ℝ embedℚ d)
+      +ℝ (embedℚ (Kp * e₁) +ℝ (embedℚ (Kq * e₁) +ℝ embedℚ (e₁ * e₁)))
+add-rat-upper d e₁ n N₀ Np Nq ep eq epq 0≤ep 0≤eq 0≤epq
+              0≤E₁ 0≤B ap Np≤n aq Nq≤n close N₀≤n Kp bndp Kq bndq =
+  let
+    A : RealI
+    A = expℝ ep 0≤ep
+
+    B : RealI
+    B = expℝ eq 0≤eq
+
+    C : RealI
+    C = expℝ epq 0≤epq
+
+    E₁ : RealI
+    E₁ = embedℚ e₁
+
+    nn : ℕ
+    nn = n +ℕ n
+
+    P : RealI
+    P = expPartialℝ ep n
+
+    Q : RealI
+    Q = expPartialℝ eq n
+
+    R : RealI
+    R = expPartialℝ epq nn
+
+    P₀≤P : expPartialℝ ep Np ≤ℝ P
+    P₀≤P = expPartialℝ-index-mono ep 0≤ep Np n Np≤n
+
+    Q₀≤Q : expPartialℝ eq Nq ≤ℝ Q
+    Q₀≤Q = expPartialℝ-index-mono eq 0≤eq Nq n Nq≤n
+
+    A≤P : A ≤ℝ P +ℝ E₁
+    A≤P = ≤ℝ-trans ap (≤ℝ-+-mono {z = E₁} P₀≤P)
+
+    B≤Q : B ≤ℝ Q +ℝ E₁
+    B≤Q = ≤ℝ-trans aq (≤ℝ-+-mono {z = E₁} Q₀≤Q)
+
+    0≤P : 0ℝ ≤ℝ P
+    0≤P = expPartialℝ-nonNeg ep 0≤ep n
+
+    0≤P+E₁ : 0ℝ ≤ℝ P +ℝ E₁
+    0≤P+E₁ = ≤ℝ-trans 0≤P
+               (≤ℝ-resp-≈ (+ℝ-identityʳ P) (≈ℝ-refl)
+                 (≤ℝ-+-monoˡ {x = 0ℝ} {y = E₁} {z = P} 0≤E₁))
+
+    AB≤ : A *ℝ B ≤ℝ (P +ℝ E₁) *ℝ (Q +ℝ E₁)
+    AB≤ = ≤ℝ-trans
+            (*ℝ-≤-mono A (P +ℝ E₁) B A≤P 0≤B)
+            (≤ℝ-resp-≈ (*ℝ-comm B (P +ℝ E₁))
+                       (*ℝ-comm (Q +ℝ E₁) (P +ℝ E₁))
+                       (*ℝ-≤-mono B (Q +ℝ E₁) (P +ℝ E₁) B≤Q 0≤P+E₁))
+
+    expand : (P +ℝ E₁) *ℝ (Q +ℝ E₁)
+           ≈ℝ (P *ℝ Q +ℝ P *ℝ E₁) +ℝ (E₁ *ℝ Q +ℝ E₁ *ℝ E₁)
+    expand = ≈ℝ-trans
+               (*ℝ-distribʳ-+ (Q +ℝ E₁) P E₁)
+               (+ℝ-cong (*ℝ-distribˡ-+ P Q E₁) (*ℝ-distribˡ-+ E₁ Q E₁))
+
+    assocR : (P *ℝ Q +ℝ P *ℝ E₁) +ℝ (E₁ *ℝ Q +ℝ E₁ *ℝ E₁)
+           ≈ℝ P *ℝ Q +ℝ (P *ℝ E₁ +ℝ (E₁ *ℝ Q +ℝ E₁ *ℝ E₁))
+    assocR = +ℝ-assoc (P *ℝ Q) (P *ℝ E₁) (E₁ *ℝ Q +ℝ E₁ *ℝ E₁)
+
+    h₁ : P *ℝ Q <ℝ R +ℝ embedℚ d
+    h₁ = ≈-<-resp (sub-add-cancelℝ (P *ℝ Q) (embedℚ d))
+            (<-+mono (P *ℝ Q -ℝ embedℚ d) R (embedℚ d)
+                     (proj₁ (close n N₀≤n)))
+
+    h₂ : R +ℝ embedℚ d ≤ℝ C +ℝ embedℚ d
+    h₂ = ≤ℝ-+-mono {z = embedℚ d} (expPartialℝ-le-expℝ epq 0≤epq nn)
+
+    b₁ : P *ℝ Q ≤ℝ C +ℝ embedℚ d
+    b₁ = <⇒≤ℝ (<-≤ℝ-trans h₁ h₂)
+
+    b₂ : P *ℝ E₁ ≤ℝ embedℚ (Kp * e₁)
+    b₂ = ≤ℝ-resp-≈ (≈ℝ-refl) (≈ℝ-sym (embedℚ-* Kp e₁))
+           (*ℝ-≤-mono P (embedℚ Kp) E₁ (bndp n) 0≤E₁)
+
+    b₃ : E₁ *ℝ Q ≤ℝ embedℚ (Kq * e₁)
+    b₃ = ≤ℝ-resp-≈ (*ℝ-comm Q E₁) (≈ℝ-sym (embedℚ-* Kq e₁))
+           (*ℝ-≤-mono Q (embedℚ Kq) E₁ (bndq n) 0≤E₁)
+
+    b₄ : E₁ *ℝ E₁ ≤ℝ embedℚ (e₁ * e₁)
+    b₄ = ≈⇒≤ℝ (≈ℝ-sym (embedℚ-* e₁ e₁))
+
+    s₁ : E₁ *ℝ Q +ℝ E₁ *ℝ E₁
+         ≤ℝ embedℚ (Kq * e₁) +ℝ embedℚ (e₁ * e₁)
+    s₁ = ≤ℝ-trans (≤ℝ-+-mono {z = E₁ *ℝ E₁} b₃)
+            (≤ℝ-+-monoˡ {x = E₁ *ℝ E₁} {y = embedℚ (e₁ * e₁)}
+                        {z = embedℚ (Kq * e₁)} b₄)
+
+    s₂ : P *ℝ E₁ +ℝ (E₁ *ℝ Q +ℝ E₁ *ℝ E₁)
+         ≤ℝ embedℚ (Kp * e₁)
+            +ℝ (embedℚ (Kq * e₁) +ℝ embedℚ (e₁ * e₁))
+    s₂ = ≤ℝ-trans (≤ℝ-+-mono {z = E₁ *ℝ Q +ℝ E₁ *ℝ E₁} b₂)
+            (≤ℝ-+-monoˡ {z = embedℚ (Kp * e₁)} s₁)
+
+    s₃ : P *ℝ Q +ℝ (P *ℝ E₁ +ℝ (E₁ *ℝ Q +ℝ E₁ *ℝ E₁))
+         ≤ℝ (C +ℝ embedℚ d)
+            +ℝ (embedℚ (Kp * e₁)
+                +ℝ (embedℚ (Kq * e₁) +ℝ embedℚ (e₁ * e₁)))
+    s₃ = ≤ℝ-trans (≤ℝ-+-mono {z = P *ℝ E₁ +ℝ (E₁ *ℝ Q +ℝ E₁ *ℝ E₁)} b₁)
+            (≤ℝ-+-monoˡ {z = C +ℝ embedℚ d} s₂)
+  in ≤ℝ-trans (≤ℝ-trans AB≤ (≈⇒≤ℝ expand))
+       (≤ℝ-trans (≈⇒≤ℝ assocR) s₃)
+
+-- The tolerance is shrunk below a rational budget.
+--
+-- 容差被收缩到有理预算之下。
+add-rat-shrink :
+    (d : ℚ) (0<d : 0ℚ < d) (Kp Kq : ℚ)
+    (0≤Kp : 0ℚ ≤ Kp) (0≤Kq : 0ℚ ≤ Kq)
+  → Σ ℚ (λ e₁ → 0ℚ < e₁ × e₁ ≤ 1ℚ × e₁ * ((Kp + Kq) + 1ℚ) < d)
+add-rat-shrink d 0<d Kp Kq 0≤Kp 0≤Kq =
+  let  c = (Kp + Kq) + 1ℚ
+       0≤c : 0ℚ ≤ c
+       0≤c = ≤-trans (+-mono-≤ 0≤Kp 0≤Kq)
+               (le-add-right (Kp + Kq) 1ℚ (<⇒≤ 0<1))
+
+       sh = rat-shrink c 0≤c d 0<d
+       j = proj₁ sh
+       shr = proj₂ sh
+       e₁ = ε j
+       0<e₁ = 0<ε j
+       e₁≤1 = ε-≤-1 j
+  in e₁ , (0<e₁ , (e₁≤1 , shr))
+
+-- The rational budget closes the widened product at the tolerance.
+--
+-- 有理预算把展宽乘积收口到容差处。
+add-rat-tail :
+    (C : RealI) (d e : ℚ) (Kp Kq e₁ : ℚ)
+    (0≤Kp : 0ℚ ≤ Kp) (0≤Kq : 0ℚ ≤ Kq)
+    (0≤e₁ : 0ℚ ≤ e₁) (e₁≤1 : e₁ ≤ 1ℚ)
+    (shr : e₁ * ((Kp + Kq) + 1ℚ) < d) (q : d + d ≡ e)
+  → (C +ℝ embedℚ d)
+      +ℝ (embedℚ (Kp * e₁) +ℝ (embedℚ (Kq * e₁) +ℝ embedℚ (e₁ * e₁)))
+      ≤ℝ C +ℝ embedℚ e
+add-rat-tail C d e Kp Kq e₁ 0≤Kp 0≤Kq 0≤e₁ e₁≤1 shr q =
+  let
+    s : ℚ
+    s = Kp * e₁ + (Kq * e₁ + e₁ * e₁)
+
+    embSum : embedℚ (Kp * e₁) +ℝ (embedℚ (Kq * e₁) +ℝ embedℚ (e₁ * e₁))
+             ≈ℝ embedℚ s
+    embSum = ≈ℝ-trans
+               (+ℝ-cong (≈ℝ-refl)
+                        (≈ℝ-sym (embedℚ-+ (Kq * e₁) (e₁ * e₁))))
+               (≈ℝ-sym (embedℚ-+ (Kp * e₁) (Kq * e₁ + e₁ * e₁)))
+
+    s<d : s < d
+    s<d = add-rat-residual<d Kp Kq e₁ d 0≤Kp 0≤Kq 0≤e₁ e₁≤1 shr
+
+    budget : embedℚ s ≤ℝ embedℚ d
+    budget = <⇒≤ℝ (embedℚ-mono s d s<d)
+
+    s₄ : (C +ℝ embedℚ d)
+           +ℝ (embedℚ (Kp * e₁)
+               +ℝ (embedℚ (Kq * e₁) +ℝ embedℚ (e₁ * e₁)))
+         ≤ℝ (C +ℝ embedℚ d) +ℝ embedℚ d
+    s₄ = ≤ℝ-+-monoˡ {z = C +ℝ embedℚ d}
+            (≤ℝ-trans (≈⇒≤ℝ embSum) budget)
+
+    collapse : (C +ℝ embedℚ d) +ℝ embedℚ d ≈ℝ C +ℝ embedℚ e
+    collapse = ≈ℝ-trans
+                 (+ℝ-assoc C (embedℚ d) (embedℚ d))
+                 (+ℝ-cong (≈ℝ-refl)
+                   (≈ℝ-trans (≈ℝ-sym (embedℚ-+ d d))
+                             (embedℚ-cong q)))
+  in ≤ℝ-trans s₄ (≈⇒≤ℝ collapse)
+
 ------------------------------------------------------------------------
 -- The product of the two cuts stays below the doubled point
 --
@@ -303,33 +546,23 @@ expℝ-add-rat-ge p q 0≤p 0≤q =
         0≤Kq : 0ℚ ≤ Kq
         0≤Kq = ≤-trans (expPartial-nonNeg q 0≤q 0) (proj₂ bq 0)
 
-        c : ℚ
-        c = (Kp + Kq) + 1ℚ
-
-        0≤c : 0ℚ ≤ c
-        0≤c = ≤-trans (+-mono-≤ 0≤Kp 0≤Kq)
-                (le-add-right (Kp + Kq) 1ℚ (<⇒≤ 0<1))
-
-        sh : Σ ℕ (λ j → ε j * c < d)
-        sh = rat-shrink c 0≤c d 0<d
-
-        j : ℕ
-        j = proj₁ sh
-
-        shr : ε j * c < d
-        shr = proj₂ sh
+        eb : Σ ℚ (λ e → 0ℚ < e × e ≤ 1ℚ × e * ((Kp + Kq) + 1ℚ) < d)
+        eb = add-rat-shrink d 0<d Kp Kq 0≤Kp 0≤Kq
 
         e₁ : ℚ
-        e₁ = ε j
+        e₁ = proj₁ eb
 
         0<e₁ : 0ℚ < e₁
-        0<e₁ = 0<ε j
+        0<e₁ = proj₁ (proj₂ eb)
 
         0≤e₁ : 0ℚ ≤ e₁
         0≤e₁ = <⇒≤ 0<e₁
 
         e₁≤1 : e₁ ≤ 1ℚ
-        e₁≤1 = ε-≤-1 j
+        e₁≤1 = proj₁ (proj₂ (proj₂ eb))
+
+        shr : e₁ * ((Kp + Kq) + 1ℚ) < d
+        shr = proj₂ (proj₂ (proj₂ eb))
 
         E₁ : RealI
         E₁ = embedℚ e₁
@@ -359,8 +592,8 @@ expℝ-add-rat-ge p q 0≤p 0≤q =
            → Σ ℕ (λ n → (a ≤ℕ n) × (b ≤ℕ n) × (c ≤ℕ n))
         mk = λ a b c →
           ((a +ℕ b) +ℕ c)
-          , ( ≤ℕ-trans (m≤m+n a b) (m≤m+n (a +ℕ b) c)
-            , ( ≤ℕ-trans (m≤n+m b a) (m≤m+n (a +ℕ b) c)
+          , ( (beginℕ≤ a ≤ℕ⟨ m≤m+n a b ⟩ a +ℕ b ≤ℕ⟨ m≤m+n (a +ℕ b) c ⟩ (a +ℕ b) +ℕ c ≤ℕ∎)
+            , ( (beginℕ≤ b ≤ℕ⟨ m≤n+m b a ⟩ a +ℕ b ≤ℕ⟨ m≤m+n (a +ℕ b) c ⟩ (a +ℕ b) +ℕ c ≤ℕ∎)
               , m≤n+m c (a +ℕ b) ) )
 
         idx : Σ ℕ (λ n → (N₀ ≤ℕ n) × (Np ≤ℕ n) × (Nq ≤ℕ n))
@@ -371,160 +604,14 @@ expℝ-add-rat-ge p q 0≤p 0≤q =
           → L ≤ℝ C +ℝ embedℚ e
         step = λ n N₀≤n Np≤n Nq≤n →
           let
-            nn : ℕ
-            nn = n +ℕ n
-
-            P : RealI
-            P = expPartialℝ ep n
-
-            Q : RealI
-            Q = expPartialℝ eq n
-
-            R : RealI
-            R = expPartialℝ epq nn
-
-            P₀≤P : expPartialℝ ep Np ≤ℝ P
-            P₀≤P = expPartialℝ-index-mono ep 0≤ep Np n Np≤n
-
-            Q₀≤Q : expPartialℝ eq Nq ≤ℝ Q
-            Q₀≤Q = expPartialℝ-index-mono eq 0≤eq Nq n Nq≤n
-
-            A≤P : A ≤ℝ P +ℝ E₁
-            A≤P = ≤ℝ-trans ap (≤ℝ-+-mono {z = E₁} P₀≤P)
-
-            B≤Q : B ≤ℝ Q +ℝ E₁
-            B≤Q = ≤ℝ-trans aq (≤ℝ-+-mono {z = E₁} Q₀≤Q)
-
-            0≤P : 0ℝ ≤ℝ P
-            0≤P = expPartialℝ-nonNeg ep 0≤ep n
-
-            0≤P+E₁ : 0ℝ ≤ℝ P +ℝ E₁
-            0≤P+E₁ = ≤ℝ-trans 0≤P
-                       (≤ℝ-resp-≈ (+ℝ-identityʳ P) (≈ℝ-refl)
-                         (≤ℝ-+-monoˡ {x = 0ℝ} {y = E₁} {z = P} 0≤E₁))
-
-            AB≤ : L ≤ℝ (P +ℝ E₁) *ℝ (Q +ℝ E₁)
-            AB≤ = ≤ℝ-trans
-                    (*ℝ-≤-mono A (P +ℝ E₁) B A≤P 0≤B)
-                    (≤ℝ-resp-≈ (*ℝ-comm B (P +ℝ E₁))
-                               (*ℝ-comm (Q +ℝ E₁) (P +ℝ E₁))
-                               (*ℝ-≤-mono B (Q +ℝ E₁) (P +ℝ E₁) B≤Q 0≤P+E₁))
-
-            expand : (P +ℝ E₁) *ℝ (Q +ℝ E₁)
-                   ≈ℝ (P *ℝ Q +ℝ P *ℝ E₁) +ℝ (E₁ *ℝ Q +ℝ E₁ *ℝ E₁)
-            expand = ≈ℝ-trans
-                       (*ℝ-distribʳ-+ (Q +ℝ E₁) P E₁)
-                       (+ℝ-cong (*ℝ-distribˡ-+ P Q E₁) (*ℝ-distribˡ-+ E₁ Q E₁))
-
-            assocR : (P *ℝ Q +ℝ P *ℝ E₁) +ℝ (E₁ *ℝ Q +ℝ E₁ *ℝ E₁)
-                   ≈ℝ P *ℝ Q +ℝ (P *ℝ E₁ +ℝ (E₁ *ℝ Q +ℝ E₁ *ℝ E₁))
-            assocR = +ℝ-assoc (P *ℝ Q) (P *ℝ E₁) (E₁ *ℝ Q +ℝ E₁ *ℝ E₁)
-
-            h₁ : P *ℝ Q <ℝ R +ℝ embedℚ d
-            h₁ = ≈-<-resp (sub-add-cancelℝ (P *ℝ Q) (embedℚ d))
-                    (<-+mono (P *ℝ Q -ℝ embedℚ d) R (embedℚ d)
-                             (proj₁ (close n N₀≤n)))
-
-            h₂ : R +ℝ embedℚ d ≤ℝ C +ℝ embedℚ d
-            h₂ = ≤ℝ-+-mono {z = embedℚ d} (expPartialℝ-le-expℝ epq 0≤epq nn)
-
-            b₁ : P *ℝ Q ≤ℝ C +ℝ embedℚ d
-            b₁ = <⇒≤ℝ (<-≤ℝ-trans h₁ h₂)
-
-            b₂ : P *ℝ E₁ ≤ℝ embedℚ (Kp * e₁)
-            b₂ = ≤ℝ-resp-≈ (≈ℝ-refl) (≈ℝ-sym (embedℚ-* Kp e₁))
-                   (*ℝ-≤-mono P (embedℚ Kp) E₁ (bndp n) 0≤E₁)
-
-            b₃ : E₁ *ℝ Q ≤ℝ embedℚ (Kq * e₁)
-            b₃ = ≤ℝ-resp-≈ (*ℝ-comm Q E₁) (≈ℝ-sym (embedℚ-* Kq e₁))
-                   (*ℝ-≤-mono Q (embedℚ Kq) E₁ (bndq n) 0≤E₁)
-
-            b₄ : E₁ *ℝ E₁ ≤ℝ embedℚ (e₁ * e₁)
-            b₄ = ≈⇒≤ℝ (≈ℝ-sym (embedℚ-* e₁ e₁))
-
-            s₁ : E₁ *ℝ Q +ℝ E₁ *ℝ E₁
-                 ≤ℝ embedℚ (Kq * e₁) +ℝ embedℚ (e₁ * e₁)
-            s₁ = ≤ℝ-trans (≤ℝ-+-mono {z = E₁ *ℝ E₁} b₃)
-                    (≤ℝ-+-monoˡ {x = E₁ *ℝ E₁} {y = embedℚ (e₁ * e₁)}
-                                {z = embedℚ (Kq * e₁)} b₄)
-
-            s₂ : P *ℝ E₁ +ℝ (E₁ *ℝ Q +ℝ E₁ *ℝ E₁)
-                 ≤ℝ embedℚ (Kp * e₁)
-                    +ℝ (embedℚ (Kq * e₁) +ℝ embedℚ (e₁ * e₁))
-            s₂ = ≤ℝ-trans (≤ℝ-+-mono {z = E₁ *ℝ Q +ℝ E₁ *ℝ E₁} b₂)
-                    (≤ℝ-+-monoˡ {z = embedℚ (Kp * e₁)} s₁)
-
-            s₃ : P *ℝ Q +ℝ (P *ℝ E₁ +ℝ (E₁ *ℝ Q +ℝ E₁ *ℝ E₁))
-                 ≤ℝ (C +ℝ embedℚ d)
-                    +ℝ (embedℚ (Kp * e₁)
-                        +ℝ (embedℚ (Kq * e₁) +ℝ embedℚ (e₁ * e₁)))
-            s₃ = ≤ℝ-trans (≤ℝ-+-mono {z = P *ℝ E₁ +ℝ (E₁ *ℝ Q +ℝ E₁ *ℝ E₁)} b₁)
-                    (≤ℝ-+-monoˡ {z = C +ℝ embedℚ d} s₂)
-
-            s : ℚ
-            s = Kp * e₁ + (Kq * e₁ + e₁ * e₁)
-
-            embSum : embedℚ (Kp * e₁) +ℝ (embedℚ (Kq * e₁) +ℝ embedℚ (e₁ * e₁))
-                     ≈ℝ embedℚ s
-            embSum = ≈ℝ-trans
-                       (+ℝ-cong (≈ℝ-refl)
-                                (≈ℝ-sym (embedℚ-+ (Kq * e₁) (e₁ * e₁))))
-                       (≈ℝ-sym (embedℚ-+ (Kp * e₁) (Kq * e₁ + e₁ * e₁)))
-
-            sq≤ : e₁ * e₁ ≤ e₁ * 1ℚ
-            sq≤ = *-monoˡ-≤-nonNeg e₁ {{nonNegative 0≤e₁}} e₁≤1
-
-            st₁ : Kp * e₁ + (Kq * e₁ + e₁ * e₁)
-                  ≤ Kp * e₁ + (Kq * e₁ + e₁ * 1ℚ)
-            st₁ = +-mono-≤ (≤-refl {Kp * e₁})
-                    (+-mono-≤ (≤-refl {Kq * e₁}) sq≤)
-
-            st₂ : Kp * e₁ + (Kq * e₁ + e₁ * 1ℚ)
-                  ≡ (Kp * e₁ + Kq * e₁) + e₁ * 1ℚ
-            st₂ = sym (+-assoc (Kp * e₁) (Kq * e₁) (e₁ * 1ℚ))
-
-            grp : Kp * e₁ + Kq * e₁ ≡ (Kp + Kq) * e₁
-            grp = sym (*-distribʳ-+ e₁ Kp Kq)
-
-            st₃ : (Kp * e₁ + Kq * e₁) + e₁ * 1ℚ ≡ ((Kp + Kq) * e₁) + e₁
-            st₃ = cong₂ _+_ grp (*-identityʳ e₁)
-
-            st₄ : ((Kp + Kq) * e₁) + e₁ ≡ ((Kp + Kq) + 1ℚ) * e₁
-            st₄ = trans (cong (λ z → ((Kp + Kq) * e₁) + z) (sym (*-identityˡ e₁)))
-                        (sym (*-distribʳ-+ e₁ (Kp + Kq) 1ℚ))
-
-            s≤c : s ≤ c * e₁
-            s≤c = ≤-trans (≤-trans st₁ (≤-reflexive st₂))
-                    (≤-trans (≤-reflexive st₃) (≤-reflexive st₄))
-
-            s≤₁c : s ≤ e₁ * c
-            s≤₁c = ≤-trans s≤c (≤-reflexive (*-comm c e₁))
-
-            s<d : s < d
-            s<d = ≤-<-trans s≤₁c shr
-
-            budget : embedℚ s ≤ℝ embedℚ d
-            budget = <⇒≤ℝ (embedℚ-mono s d s<d)
-
-            s₄ : (C +ℝ embedℚ d)
-                   +ℝ (embedℚ (Kp * e₁)
-                       +ℝ (embedℚ (Kq * e₁) +ℝ embedℚ (e₁ * e₁)))
-                 ≤ℝ (C +ℝ embedℚ d) +ℝ embedℚ d
-            s₄ = ≤ℝ-+-monoˡ {z = C +ℝ embedℚ d}
-                    (≤ℝ-trans (≈⇒≤ℝ embSum) budget)
-
-            collapse : (C +ℝ embedℚ d) +ℝ embedℚ d ≈ℝ C +ℝ embedℚ e
-            collapse = ≈ℝ-trans
-                         (+ℝ-assoc C (embedℚ d) (embedℚ d))
-                         (+ℝ-cong (≈ℝ-refl)
-                           (≈ℝ-trans (≈ℝ-sym (embedℚ-+ d d))
-                                     (embedℚ-cong (two-half e))))
+            upper : L ≤ℝ (C +ℝ embedℚ d)
+                      +ℝ (embedℚ (Kp * e₁) +ℝ (embedℚ (Kq * e₁) +ℝ embedℚ (e₁ * e₁)))
+            upper = add-rat-upper d e₁ n N₀ Np Nq ep eq epq 0≤ep 0≤eq 0≤epq
+                      0≤E₁ 0≤B ap Np≤n aq Nq≤n close N₀≤n Kp bndp Kq bndq
 
             final : L ≤ℝ C +ℝ embedℚ e
-            final = ≤ℝ-trans (≤ℝ-trans AB≤ (≈⇒≤ℝ expand))
-                      (≤ℝ-trans (≈⇒≤ℝ assocR)
-                        (≤ℝ-trans s₃
-                          (≤ℝ-trans s₄ (≈⇒≤ℝ collapse))))
+            final = ≤ℝ-trans upper
+                      (add-rat-tail C d e Kp Kq e₁ 0≤Kp 0≤Kq 0≤e₁ e₁≤1 shr (two-half e))
           in final
       in step (proj₁ idx)
              (proj₁ (proj₂ idx))
