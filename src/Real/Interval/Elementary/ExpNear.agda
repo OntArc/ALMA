@@ -13,7 +13,7 @@ open import Data.Product using (_×_; _,_; proj₂)
 open import Data.Rational using (ℚ; 0ℚ; 1ℚ; _+_; _*_; _≤_)
 open import Relation.Binary.PropositionalEquality using (sym; subst)
 
-open import Real using (embed; 0<embed; 2ℚ)
+open import Real using (embed; 0<embed)
 open import Real.Interval using (RealI; embedℚ)
 open import Real.Interval.Arith using (0ℝ; 1ℝ; _+ℝ_)
 open import Real.Interval.ArithLaws using (+ℝ-assoc; +ℝ-identityˡ)
@@ -26,7 +26,7 @@ open import Real.Interval.Elementary.ExpRat using
   ( embed-nonNeg; expℝ-at-rat; expℝ-ge-two)
 open import Real.Interval.Exp.Lipschitz using (embed-1)
 open import Real.Interval.Exp.Series using (termℝ; termℝ-suc; expPartialℝ)
-open import Real.Interval.Exp.UpperBound using (expq-near-zero)
+open import Real.Interval.Exp.UpperBound using (expq-near-zero-one)
 open import Real.Interval.Mul using (_*ℝ_)
 open import Real.Interval.Mul.Cong using (*ℝ-cong)
 open import Real.Interval.Mul.Laws using
@@ -39,8 +39,6 @@ open import Real.Interval.Recip using (recipℝ)
 open import Real.Interval.RecipLaws using (recipℝ-cong; recipℝ-1)
 open import Real.Interval.Reasoning.Equiv using (beginℝ_; _≈ℝ⟨_⟩_; _∎ℝ)
 open import Real.Interval.Reasoning.Order using ( beginℝ≤_; _≤ℝ⟨_⟩_; _≤ℝ∎)
-open import Real.Interval.Series.Core using (x≤x+y)
-open import Real.Interval.Series.Bounds using (0≤2ℚ)
 
 ------------------------------------------------------------------------
 -- The squeeze at a rational increment
@@ -60,10 +58,10 @@ open import Real.Interval.Series.Bounds using (0≤2ℚ)
 expℝ-squeeze-rat : (q : ℚ) (0≤q : 0ℚ ≤ q) (q≤1 : q ≤ 1ℚ) →
   (embedℚ (1ℚ + q) ≤ℝ expℝ (embedℚ q) (embed-nonNeg q 0≤q))
   × (expℝ (embedℚ q) (embed-nonNeg q 0≤q)
-      ≤ℝ embedℚ (1ℚ + q + (q * q) * 2ℚ))
+      ≤ℝ embedℚ (1ℚ + q + (q * q)))
 expℝ-squeeze-rat q 0≤q q≤1 =
   expℝ-ge-two q 0≤q
-  , ≤ℝ-resp-≈ (≈ℝ-sym (expℝ-at-rat q 0≤q)) ≈ℝ-refl (expq-near-zero q 0≤q q≤1)
+  , ≤ℝ-resp-≈ (≈ℝ-sym (expℝ-at-rat q 0≤q)) ≈ℝ-refl (expq-near-zero-one q 0≤q q≤1)
 
 ------------------------------------------------------------------------
 -- The linear prediction at a real increment
@@ -130,124 +128,6 @@ expℝ-ge-linear h 0≤h =
     expℝ h 0≤h                     ≤ℝ∎
 
 ------------------------------------------------------------------------
--- The quadratic slack at a real increment
---
--- 实数增量上的二次余量
-
--- A sum of two non-negative points is non-negative
---
--- 两个非负点之和非负
-nonNeg-add : (h e : RealI) (0≤h : 0ℝ ≤ℝ h) (0≤e : 0ℝ ≤ℝ e)
-           → 0ℝ ≤ℝ h +ℝ e
-nonNeg-add h e 0≤h 0≤e =
-  beginℝ≤
-    0ℝ      ≤ℝ⟨ 0≤h ⟩
-    h       ≤ℝ⟨ x≤x+y h e 0≤e ⟩
-    h +ℝ e  ≤ℝ∎
-
--- A product with a factor no larger than the increment itself is bounded
--- by that increment, once the other factor does not exceed one
---
--- 一因子不超过一、另一因子不超过增量本身时，乘积由该增量所界
-h*e-le : (h e : RealI) (0≤e : 0ℝ ≤ℝ e) (h≤1 : h ≤ℝ 1ℝ)
-       → h *ℝ e ≤ℝ e
-h*e-le h e 0≤e h≤1 =
-  beginℝ≤
-    h *ℝ e    ≤ℝ⟨ *ℝ-≤-mono h 1ℝ e h≤1 0≤e ⟩
-    1ℝ *ℝ e   ≤ℝ⟨ ≈⇒≤ℝ (*ℝ-identityˡ e) ⟩
-    e         ≤ℝ∎
-
-e*e-le : (e : RealI) (0≤e : 0ℝ ≤ℝ e) (e≤1 : e ≤ℝ 1ℝ)
-       → e *ℝ e ≤ℝ e
-e*e-le e 0≤e e≤1 =
-  beginℝ≤
-    e *ℝ e    ≤ℝ⟨ *ℝ-≤-mono e 1ℝ e e≤1 0≤e ⟩
-    1ℝ *ℝ e   ≤ℝ⟨ ≈⇒≤ℝ (*ℝ-identityˡ e) ⟩
-    e         ≤ℝ∎
-
--- The square of a point between an increment and that increment plus a
--- small offset exceeds the square of the increment by at most three
--- offsets, as long as both keep below one
--- The two cross terms and the small square are each bounded by the
--- offset, and the offset is added three times
---
--- 夹在增量与其加一小偏移之间的点，其平方最多比增量的平方多三个偏移，
--- 前提是两者都不超过一
--- 两个交叉项与小平方各自由该偏移所界，偏移相加三次
-slack-square :
-  (h e q : RealI) (0≤h : 0ℝ ≤ℝ h) (0≤e : 0ℝ ≤ℝ e) (0≤q : 0ℝ ≤ℝ q)
-  (h≤1 : h ≤ℝ 1ℝ) (e≤1 : e ≤ℝ 1ℝ) (q≤ : q ≤ℝ h +ℝ e)
-  → q *ℝ q ≤ℝ (h *ℝ h) +ℝ (e +ℝ (e +ℝ e))
-slack-square h e q 0≤h 0≤e 0≤q h≤1 e≤1 q≤ =
-  let
-    A : q *ℝ q ≤ℝ (h +ℝ e) *ℝ q
-    A = *ℝ-≤-mono q (h +ℝ e) q q≤ 0≤q
-
-    B : (h +ℝ e) *ℝ q ≈ℝ q *ℝ (h +ℝ e)
-    B = *ℝ-comm (h +ℝ e) q
-
-    C : q *ℝ (h +ℝ e) ≤ℝ (h +ℝ e) *ℝ (h +ℝ e)
-    C = *ℝ-≤-mono q (h +ℝ e) (h +ℝ e) q≤ (nonNeg-add h e 0≤h 0≤e)
-
-    D : (h +ℝ e) *ℝ (h +ℝ e)
-        ≈ℝ ((h +ℝ e) *ℝ h) +ℝ ((h +ℝ e) *ℝ e)
-    D = *ℝ-distribˡ-+ (h +ℝ e) h e
-
-    E : ((h +ℝ e) *ℝ h) +ℝ ((h +ℝ e) *ℝ e)
-        ≈ℝ ((h *ℝ h) +ℝ (e *ℝ h)) +ℝ ((h *ℝ e) +ℝ (e *ℝ e))
-    E = +ℝ-cong (*ℝ-distribʳ-+ h h e) (*ℝ-distribʳ-+ e h e)
-
-    F1a : (h *ℝ e) +ℝ (e *ℝ e) ≤ℝ e +ℝ (e *ℝ e)
-    F1a = ≤ℝ-+-mono {z = e *ℝ e} (h*e-le h e 0≤e h≤1)
-
-    F1b : e +ℝ (e *ℝ e) ≤ℝ e +ℝ e
-    F1b = ≤ℝ-+-monoˡ {z = e} (e*e-le e 0≤e e≤1)
-
-    F1c : (h *ℝ e) +ℝ (e *ℝ e) ≤ℝ e +ℝ e
-    F1c =
-      beginℝ≤
-        (h *ℝ e) +ℝ (e *ℝ e)  ≤ℝ⟨ F1a ⟩
-        e +ℝ (e *ℝ e)         ≤ℝ⟨ F1b ⟩
-        e +ℝ e                ≤ℝ∎
-
-    F1 : (e *ℝ h) +ℝ ((h *ℝ e) +ℝ (e *ℝ e)) ≤ℝ e +ℝ (e +ℝ e)
-    F1 =
-      beginℝ≤
-        (e *ℝ h) +ℝ ((h *ℝ e) +ℝ (e *ℝ e))
-          ≤ℝ⟨ ≤ℝ-+-mono {x = e *ℝ h} {y = e} {z = (h *ℝ e) +ℝ (e *ℝ e)}
-                        (≤ℝ-resp-≈ (≈ℝ-sym (*ℝ-comm e h)) ≈ℝ-refl
-                          (h*e-le h e 0≤e h≤1)) ⟩
-        e +ℝ ((h *ℝ e) +ℝ (e *ℝ e))
-          ≤ℝ⟨ ≤ℝ-+-monoˡ {x = (h *ℝ e) +ℝ (e *ℝ e)} {y = e +ℝ e} {z = e} F1c ⟩
-        e +ℝ (e +ℝ e)  ≤ℝ∎
-
-    F2 : (h *ℝ h) +ℝ ((e *ℝ h) +ℝ ((h *ℝ e) +ℝ (e *ℝ e)))
-         ≤ℝ (h *ℝ h) +ℝ (e +ℝ (e +ℝ e))
-    F2 = ≤ℝ-+-monoˡ {z = h *ℝ h} F1
-
-    G : ((h *ℝ h) +ℝ (e *ℝ h)) +ℝ ((h *ℝ e) +ℝ (e *ℝ e))
-        ≈ℝ (h *ℝ h) +ℝ ((e *ℝ h) +ℝ ((h *ℝ e) +ℝ (e *ℝ e)))
-    G = +ℝ-assoc (h *ℝ h) (e *ℝ h) ((h *ℝ e) +ℝ (e *ℝ e))
-  in
-  beginℝ≤
-    q *ℝ q
-      ≤ℝ⟨ A ⟩
-    (h +ℝ e) *ℝ q
-      ≤ℝ⟨ ≈⇒≤ℝ B ⟩
-    q *ℝ (h +ℝ e)
-      ≤ℝ⟨ C ⟩
-    (h +ℝ e) *ℝ (h +ℝ e)
-      ≤ℝ⟨ ≈⇒≤ℝ D ⟩
-    ((h +ℝ e) *ℝ h) +ℝ ((h +ℝ e) *ℝ e)
-      ≤ℝ⟨ ≈⇒≤ℝ E ⟩
-    ((h *ℝ h) +ℝ (e *ℝ h)) +ℝ ((h *ℝ e) +ℝ (e *ℝ e))
-      ≤ℝ⟨ ≈⇒≤ℝ G ⟩
-    (h *ℝ h) +ℝ ((e *ℝ h) +ℝ ((h *ℝ e) +ℝ (e *ℝ e)))
-      ≤ℝ⟨ F2 ⟩
-    (h *ℝ h) +ℝ (e +ℝ (e +ℝ e))
-      ≤ℝ∎
-
-------------------------------------------------------------------------
 -- The upper side at a real increment, through a rational majorant
 --
 -- 实数增量上的上侧：经有理上界
@@ -262,101 +142,35 @@ slack-square h e q 0≤h 0≤e 0≤q h≤1 e≤1 q≤ =
 expℝ-le-of-rat-above : (h : RealI) (0≤h : 0ℝ ≤ℝ h)
                      (q : ℚ) (0≤q : 0ℚ ≤ q) (q≤1 : q ≤ 1ℚ)
                      (h≤q : h ≤ℝ embedℚ q)
-                     → expℝ h 0≤h ≤ℝ embedℚ (1ℚ + q + (q * q) * 2ℚ)
+                     → expℝ h 0≤h ≤ℝ embedℚ (1ℚ + q + (q * q))
 expℝ-le-of-rat-above h 0≤h q 0≤q q≤1 h≤q =
   beginℝ≤
     expℝ h 0≤h                    ≤ℝ⟨ expℝ-mono h (embedℚ q) 0≤h
                                               (embed-nonNeg q 0≤q) h≤q ⟩
     expℝ (embedℚ q) (embed-nonNeg q 0≤q)
       ≤ℝ⟨ proj₂ (expℝ-squeeze-rat q 0≤q q≤1) ⟩
-    embedℚ (1ℚ + q + (q * q) * 2ℚ)  ≤ℝ∎
+    embedℚ (1ℚ + q + (q * q))  ≤ℝ∎
 
 ------------------------------------------------------------------------
--- The budget: folding the rational bound into the slack
+-- The quadratic majorant
 --
--- 预算：把有理界折进余量
+-- 二次上界
 
--- The rational majorant is the linear prediction at the rational point
--- plus twice its square, so it unfolds into real arithmetic on that
--- point
+-- The rational majorant is the linear prediction at the rational point plus
+-- its square, so it unfolds into real arithmetic on that point.
 --
--- 有理上界由该点的线性预测与其平方的两倍组成，故可展开成该点上的实数算术
+-- 有理上界由该点的线性预测与其平方组成，故可展开成该点上的实数算术。
 embedℚ-near-bound :
   (q : ℚ)
-  → embedℚ (1ℚ + q + (q * q) * 2ℚ)
-    ≈ℝ (1ℝ +ℝ embedℚ q) +ℝ ((embedℚ q *ℝ embedℚ q) *ℝ embedℚ 2ℚ)
+  → embedℚ (1ℚ + q + (q * q))
+    ≈ℝ (1ℝ +ℝ embedℚ q) +ℝ (embedℚ q *ℝ embedℚ q)
 embedℚ-near-bound q =
   beginℝ
-    embedℚ (1ℚ + q + (q * q) * 2ℚ)
-      ≈ℝ⟨ embedℚ-+ (1ℚ + q) ((q * q) * 2ℚ) ⟩
-    embedℚ (1ℚ + q) +ℝ embedℚ ((q * q) * 2ℚ)
+    embedℚ (1ℚ + q + (q * q))
+      ≈ℝ⟨ embedℚ-+ (1ℚ + q) (q * q) ⟩
+    embedℚ (1ℚ + q) +ℝ embedℚ (q * q)
       ≈ℝ⟨ +ℝ-cong (embedℚ-+ 1ℚ q) ≈ℝ-refl ⟩
-    (1ℝ +ℝ embedℚ q) +ℝ embedℚ ((q * q) * 2ℚ)
-      ≈ℝ⟨ +ℝ-cong ≈ℝ-refl (embedℚ-* (q * q) 2ℚ) ⟩
-    (1ℝ +ℝ embedℚ q) +ℝ ((embedℚ (q * q)) *ℝ embedℚ 2ℚ)
-      ≈ℝ⟨ +ℝ-cong ≈ℝ-refl (*ℝ-cong (embedℚ-* q q) ≈ℝ-refl) ⟩
-    (1ℝ +ℝ embedℚ q) +ℝ ((embedℚ q *ℝ embedℚ q) *ℝ embedℚ 2ℚ)
+    (1ℝ +ℝ embedℚ q) +ℝ embedℚ (q * q)
+      ≈ℝ⟨ +ℝ-cong ≈ℝ-refl (embedℚ-* q q) ⟩
+    (1ℝ +ℝ embedℚ q) +ℝ (embedℚ q *ℝ embedℚ q)
       ∎ℝ
-
--- A point no larger than the increment plus the offset has its square
--- within three offsets of the square of the increment, and the same
--- holds after doubling and adding the linear prediction
--- Both points stay below one, so that the two cross terms and the
--- offset square are each charged to a single offset
---
--- 不超过增量加偏移的点，其平方与增量平方之差在三个偏移之内，加倍并
--- 加上线性预测后亦然
--- 两点都不超过一，故两个交叉项与偏移平方各记作一个偏移
-slack-bound :
-  (Q h e : RealI) (0≤Q : 0ℝ ≤ℝ Q) (Q≤ : Q ≤ℝ h +ℝ e)
-  (0≤h : 0ℝ ≤ℝ h) (0≤e : 0ℝ ≤ℝ e)
-  (h≤1 : h ≤ℝ 1ℝ) (e≤1 : e ≤ℝ 1ℝ)
-  → (1ℝ +ℝ Q) +ℝ ((Q *ℝ Q) *ℝ embedℚ 2ℚ)
-    ≤ℝ ((1ℝ +ℝ h) +ℝ e)
-       +ℝ ( ((h *ℝ h) *ℝ embedℚ 2ℚ)
-          +ℝ ((e +ℝ (e +ℝ e)) *ℝ embedℚ 2ℚ) )
-slack-bound Q h e 0≤Q Q≤ 0≤h 0≤e h≤1 e≤1 =
-  let
-    E : RealI
-    E = embedℚ 2ℚ
-
-    0≤E : 0ℝ ≤ℝ E
-    0≤E = embed-nonNeg 2ℚ 0≤2ℚ
-
-    P : RealI
-    P = (Q *ℝ Q) *ℝ E
-
-    X : RealI
-    X = e +ℝ (e +ℝ e)
-
-    A : (1ℝ +ℝ Q) ≤ℝ (1ℝ +ℝ h) +ℝ e
-    A =
-      beginℝ≤
-        1ℝ +ℝ Q         ≤ℝ⟨ ≤ℝ-+-monoˡ {x = Q} {y = h +ℝ e} {z = 1ℝ} Q≤ ⟩
-        1ℝ +ℝ (h +ℝ e)  ≤ℝ⟨ ≈⇒≤ℝ (≈ℝ-sym (+ℝ-assoc 1ℝ h e)) ⟩
-        (1ℝ +ℝ h) +ℝ e  ≤ℝ∎
-
-    S : Q *ℝ Q ≤ℝ (h *ℝ h) +ℝ X
-    S = slack-square h e Q 0≤h 0≤e 0≤Q h≤1 e≤1 Q≤
-
-    B1 : P ≤ℝ ((h *ℝ h) +ℝ X) *ℝ E
-    B1 = *ℝ-≤-mono (Q *ℝ Q) ((h *ℝ h) +ℝ X) E S 0≤E
-
-    B2 : ((h *ℝ h) +ℝ X) *ℝ E ≤ℝ ((h *ℝ h) *ℝ E) +ℝ (X *ℝ E)
-    B2 = ≈⇒≤ℝ (*ℝ-distribʳ-+ E (h *ℝ h) X)
-
-    B : P ≤ℝ ((h *ℝ h) *ℝ E) +ℝ (X *ℝ E)
-    B =
-      beginℝ≤
-        P                        ≤ℝ⟨ B1 ⟩
-        ((h *ℝ h) +ℝ X) *ℝ E     ≤ℝ⟨ B2 ⟩
-        ((h *ℝ h) *ℝ E) +ℝ (X *ℝ E)  ≤ℝ∎
-  in
-  beginℝ≤
-    (1ℝ +ℝ Q) +ℝ P
-      ≤ℝ⟨ ≤ℝ-+-mono {x = 1ℝ +ℝ Q} {y = (1ℝ +ℝ h) +ℝ e} {z = P} A ⟩
-    ((1ℝ +ℝ h) +ℝ e) +ℝ P
-      ≤ℝ⟨ ≤ℝ-+-monoˡ {x = P} {y = ((h *ℝ h) *ℝ E) +ℝ (X *ℝ E)}
-                     {z = (1ℝ +ℝ h) +ℝ e} B ⟩
-    ((1ℝ +ℝ h) +ℝ e) +ℝ (((h *ℝ h) *ℝ E) +ℝ (X *ℝ E))
-      ≤ℝ∎

@@ -12,14 +12,12 @@ open import Data.Empty using (⊥-elim)
 open import Data.Nat using (ℕ; zero; suc) renaming (_+_ to _+ℕ_)
 import Data.Nat.Properties as NatP
 open import Data.Product using (_,_)
-open import Data.Rational using
-  (ℚ; 0ℚ; 1ℚ; _≤_; _<_; _+_; _*_) renaming (-_ to neg)
-open import Data.Rational.Base using (nonNegative)
+open import Data.Rational using (ℚ; 0ℚ; 1ℚ; _≤_; _<_; _+_; _*_)
+  renaming (-_ to neg)
 open import Data.Rational.Properties using
-  ( <⇒≤; <-≤-trans; ≤-<-trans; +-monoˡ-≤; +-assoc; +-comm; +-identityʳ
-  ; +-inverseˡ; <-irrefl
-  ; ≤-refl; ≤-trans; ≤-reflexive; +-identityˡ; +-monoʳ-≤; *-identityʳ
-  ; *-comm; *-zeroʳ; *-monoˡ-≤-nonNeg)
+  (<⇒≤; <-≤-trans; ≤-<-trans; +-monoˡ-≤; +-assoc; +-comm; +-identityʳ
+  ; +-inverseˡ; <-irrefl; ≤-refl; ≤-trans; ≤-reflexive; +-identityˡ; +-monoʳ-≤
+  ; *-identityʳ; *-comm; *-assoc; *-zeroʳ; *-monoˡ-≤-nonNeg)
 open import Relation.Binary.PropositionalEquality using
   (_≡_; refl; sym; trans; cong; subst; subst₂; module ≡-Reasoning)
 open ≡-Reasoning
@@ -35,7 +33,7 @@ open import Real.Interval.Exp.Core using
   (expPartial; expSeq; expq; term; term-suc; expPartial-zero; expPartial-suc
   ; sumQ; sumQ-cong; exp-tail-geo; _≤ℕ_)
 open import Real.Interval.Exp.Order using (term-one)
-open import Real.Interval.Kit using (*-mono-≤-nonNeg; half-drop)
+open import Real.Interval.Kit using (*-mono-≤-nonNeg; 2ℚ*half≡1)
 open import Real.Interval.LimitLaws using (add-right-<)
 open import Real.Interval.Node using (u-dyadic)
 open import Real.Interval.OrderComplete.Base using (_≤ℝ_)
@@ -128,21 +126,6 @@ term-two-eq h =
   trans (term-suc h (suc zero))
     (cong (λ z → z * (h * half)) (term-one h))
 
--- Half of the square stays below the square itself.
---
--- 平方的一半不超过平方本身。
-half-drop-square : (h : ℚ) → 0ℚ ≤ h → h * (h * half) ≤ h * h
-half-drop-square h 0≤h =
-  *-monoˡ-≤-nonNeg h {{nonNegative 0≤h}}
-    (half-drop {a = h} {b = h} 0≤h (≤-refl {h}))
-
--- Hence the second term is at most the square of the increment.
---
--- 于是第二项不超过增量的平方。
-term-two-below-square : (h : ℚ) (0≤h : 0ℚ ≤ h) → term h (suc (suc zero)) ≤ h * h
-term-two-below-square h 0≤h =
-  ≤-trans (≤-reflexive (term-two-eq h)) (half-drop-square h 0≤h)
-
 ------------------------------------------------------------------------
 -- The geometric tail from the second term
 --
@@ -184,59 +167,6 @@ tail-two-geo h 0≤h h≤1 m =
                                  m)))
     (≤-trans (exp-tail-geo h 0≤h 2 (two-h-below h 0≤h h≤1) 0 m)
              (≤-reflexive (*-identityʳ (2ℚ * term h (suc (suc zero))))))
-
--- Twice the second term is at most the square of the increment, twice
--- over.
---
--- 第二项的两倍不超过增量平方的两倍。
-tail-two-square : (h : ℚ) (0≤h : 0ℚ ≤ h) (h≤1 : h ≤ 1ℚ) (m : ℕ)
-                → sumQ (λ i → term h (suc (suc i))) m ≤ (h * h) * 2ℚ
-tail-two-square h 0≤h h≤1 m =
-  sumQ (λ i → term h (suc (suc i))) m
-    ≤⟨ tail-two-geo h 0≤h h≤1 m ⟩ 2ℚ * term h (suc (suc zero))
-    ≤⟨ *-monoˡ-≤-nonNeg 2ℚ {{nonNegative 0≤2ℚ}}
-                (term-two-below-square h 0≤h) ⟩ 2ℚ * (h * h)
-    ≈⟨ sym (*-comm (h * h) 2ℚ) ⟩ (h * h) * 2ℚ ≤∎
-
-------------------------------------------------------------------------
--- The quadratic remainder
---
--- 二次余项
-
--- The right hand side is non-negative, and one sits below it.
---
--- 右端非负，且一位于其下。
-0≤near-zero : (h : ℚ) → 0ℚ ≤ h → 0ℚ ≤ 1ℚ + h + (h * h) * 2ℚ
-0≤near-zero h 0≤h =
-  0ℚ ≤⟨ 0≤1 ⟩ 1ℚ
-    ≤⟨ le-add-right 1ℚ h 0≤h ⟩ 1ℚ + h
-    ≤⟨ le-add-right (1ℚ + h) ((h * h) * 2ℚ)
-         (0≤mul (h * h) 2ℚ (0≤square h 0≤h) 0≤2ℚ) ⟩
-    1ℚ + h + (h * h) * 2ℚ
-    ≤∎
-
-one-below-near-zero : (h : ℚ) → 0ℚ ≤ h → 1ℚ ≤ 1ℚ + h + (h * h) * 2ℚ
-one-below-near-zero h 0≤h =
-  ≤-trans
-    (le-add-right 1ℚ (h + (h * h) * 2ℚ)
-      (≤-trans 0≤h
-        (le-add-right h ((h * h) * 2ℚ)
-          (0≤mul (h * h) 2ℚ (0≤square h 0≤h) 0≤2ℚ))))
-    (≤-reflexive (sym (+-assoc 1ℚ h ((h * h) * 2ℚ))))
-
--- For a non-negative increment inside the unit interval the partial sums
--- stay below 1 + h + 2 h², uniformly in their length.
---
--- 当增量非负且落在单位区间内时，部分和不超出 1 + h + 2 h²，且与长度无关。
-expPartial-near-zero : (h : ℚ) (0≤h : 0ℚ ≤ h) (h≤1 : h ≤ 1ℚ) (n : ℕ)
-                    → expPartial h n ≤ 1ℚ + h + (h * h) * 2ℚ
-expPartial-near-zero h 0≤h h≤1 zero =
-  ≤-trans (≤-reflexive (expPartial-zero h)) (0≤near-zero h 0≤h)
-expPartial-near-zero h 0≤h h≤1 (suc zero) =
-  ≤-trans (≤-reflexive (+-identityˡ 1ℚ)) (one-below-near-zero h 0≤h)
-expPartial-near-zero h 0≤h h≤1 (suc (suc m)) =
-  ≤-trans (≤-reflexive (expPartial-split-two h m))
-          (+-monoʳ-≤ (1ℚ + h) (tail-two-square h 0≤h h≤1 m))
 
 ------------------------------------------------------------------------
 -- The transfer from partial sums
@@ -302,12 +232,80 @@ expq-le-of-partials q 0≤q C bound = λ (k , h) →
     ⊥-elim (<-irrefl refl bad)
 
 ------------------------------------------------------------------------
--- The quadratic bound near the origin
+-- The quadratic bound with coefficient one
 --
--- 原点附近的二次界
+-- 系数为一的二次界
 
-expq-near-zero : (h : ℚ) (0≤h : 0ℚ ≤ h) (h≤1 : h ≤ 1ℚ)
-               → expq h 0≤h ≤ℝ embedℚ (1ℚ + h + (h * h) * 2ℚ)
-expq-near-zero h 0≤h h≤1 =
-  expq-le-of-partials h 0≤h (1ℚ + h + (h * h) * 2ℚ)
-    (expPartial-near-zero h 0≤h h≤1)
+-- Twice the second term is the square itself, since two halves make one.
+--
+-- 第二项的两倍就是平方本身，因为两个半恰为一。
+term-two-square : (h : ℚ) → 2ℚ * term h (suc (suc zero)) ≡ h * h
+term-two-square h =
+  begin
+    2ℚ * term h (suc (suc zero))
+      ≡⟨ cong (2ℚ *_) (term-two-eq h) ⟩
+    2ℚ * (h * (h * half))
+      ≡⟨ cong (2ℚ *_) (sym (*-assoc h h half)) ⟩
+    2ℚ * ((h * h) * half)
+      ≡⟨ *-comm 2ℚ ((h * h) * half) ⟩
+    ((h * h) * half) * 2ℚ
+      ≡⟨ *-assoc (h * h) half 2ℚ ⟩
+    (h * h) * (half * 2ℚ)
+      ≡⟨ cong ((h * h) *_) (*-comm half 2ℚ) ⟩
+    (h * h) * (2ℚ * half)
+      ≡⟨ cong ((h * h) *_) 2ℚ*half≡1 ⟩
+    (h * h) * 1ℚ
+      ≡⟨ *-identityʳ (h * h) ⟩
+    h * h
+  ∎
+
+-- The tail from the second term is below the square, not twice the square.
+--
+-- 从第二项起的尾部不超过平方，而非平方的两倍。
+tail-two-square-one : (h : ℚ) (0≤h : 0ℚ ≤ h) (h≤1 : h ≤ 1ℚ) (m : ℕ)
+                    → sumQ (λ i → term h (suc (suc i))) m ≤ h * h
+tail-two-square-one h 0≤h h≤1 m =
+  ≤-trans (tail-two-geo h 0≤h h≤1 m) (≤-reflexive (term-two-square h))
+
+-- The right hand side is non-negative.
+--
+-- 右端非负。
+0≤near-one : (h : ℚ) → 0ℚ ≤ h → 0ℚ ≤ 1ℚ + h + (h * h)
+0≤near-one h 0≤h =
+  ≤-trans 0≤1
+    (≤-trans (le-add-right 1ℚ h 0≤h)
+      (le-add-right (1ℚ + h) (h * h) (0≤square h 0≤h)))
+
+-- One sits below that right hand side.
+--
+-- 一位于该右端之下。
+one-below-near-one : (h : ℚ) → 0ℚ ≤ h → 1ℚ ≤ 1ℚ + h + (h * h)
+one-below-near-one h 0≤h =
+  ≤-trans
+    (le-add-right 1ℚ (h + (h * h))
+      (≤-trans 0≤h (le-add-right h (h * h) (0≤square h 0≤h))))
+    (≤-reflexive (sym (+-assoc 1ℚ h (h * h))))
+
+-- The partial sums stay below one plus the shift plus its square, uniformly
+-- in their length.
+--
+-- 部分和不超出一、平移与平移平方之和，且与长度无关。
+expPartial-near-zero-one : (h : ℚ) (0≤h : 0ℚ ≤ h) (h≤1 : h ≤ 1ℚ) (n : ℕ)
+                         → expPartial h n ≤ 1ℚ + h + (h * h)
+expPartial-near-zero-one h 0≤h h≤1 zero =
+  ≤-trans (≤-reflexive (expPartial-zero h)) (0≤near-one h 0≤h)
+expPartial-near-zero-one h 0≤h h≤1 (suc zero) =
+  ≤-trans (≤-reflexive (+-identityˡ 1ℚ)) (one-below-near-one h 0≤h)
+expPartial-near-zero-one h 0≤h h≤1 (suc (suc m)) =
+  ≤-trans (≤-reflexive (expPartial-split-two h m))
+          (+-monoʳ-≤ (1ℚ + h) (tail-two-square-one h 0≤h h≤1 m))
+
+-- The exponential at a rational point stays below one plus the shift plus
+-- its square.
+--
+-- 有理点处指数函数不超出一、平移与平移平方之和。
+expq-near-zero-one : (h : ℚ) (0≤h : 0ℚ ≤ h) (h≤1 : h ≤ 1ℚ)
+                   → expq h 0≤h ≤ℝ embedℚ (1ℚ + h + (h * h))
+expq-near-zero-one h 0≤h h≤1 =
+  expq-le-of-partials h 0≤h (1ℚ + h + (h * h))
+    (expPartial-near-zero-one h 0≤h h≤1)

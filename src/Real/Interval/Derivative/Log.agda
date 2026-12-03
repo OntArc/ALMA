@@ -24,7 +24,7 @@ open import Real.Interval.Derivative.Precision using (E0; E1; halve-two; k1)
 open import Real.Interval.Embed using (0ℝ<ℝ1ℝ)
 open import Real.Interval.Elementary.ExpRat using (embed-nonNeg)
 open import Real.Interval.Elementary.LogNear using
-  (log-one-plus-squeeze; one-plus-real; one-plus-real-pos)
+  (log-one-plus-squeeze-one; one-plus-real; one-plus-real-pos)
 open import Real.Interval.Elementary.LogShift using
   (log-shift-diff; shift-pos; one-plus-lt)
 open import Real.Interval.Equiv using (_≈ℝ_; ≈ℝ-refl; ≈ℝ-sym; ≈ℝ-trans)
@@ -83,47 +83,53 @@ sq-mono a b 0≤a a≤b = beginℝ≤
     a *ℝ b  ≤ℝ⟨ *ℝ-≤-mono a b b a≤b (≤ℝ-trans 0≤a a≤b) ⟩
     b *ℝ b  ≤ℝ∎
 
--- The increment's doubled square is the square of the doubled increment.
+-- The squared level sits below the primary level: it is one halving rung
+-- down the tolerance chain
 --
--- 增量平方的两倍即倍增量的平方。
-sq-two :
-  (h : RealI) → (h *ℝ h) +ℝ (h *ℝ h) ≈ℝ (h +ℝ h) *ℝ h
-sq-two h = ≈ℝ-sym (*ℝ-distribʳ-+ h h h)
-
--- The doubled increment stays within the current precision: the radius is
--- one rung down, so the two halves at that rung add up to this rung's
--- tolerance.
---
--- 倍增量仍在当前精度之内：半径在下一档，故该档的两半相加即本档的容差。
-double-increment :
-  (k : ℕ) (h : RealI) (h<d : h <ℝ E1 k) → h +ℝ h ≤ℝ E0 k
-double-increment k h h<d = beginℝ≤
-    h +ℝ h
-      ≤ℝ⟨ <⇒≤ℝ (≈-<-respʳ (+ℝ-comm (E1 k) h) (<-+mono h (E1 k) h h<d)) ⟩
-    h +ℝ (E1 k)
-      ≤ℝ⟨ <⇒≤ℝ (<-+mono h (E1 k) (E1 k) h<d) ⟩
-    (E1 k) +ℝ (E1 k)
+-- 平方档精度低于主精度：它在容差链上低一档减半。
+E1≤E0 : (k : ℕ) → E1 k ≤ℝ E0 k
+E1≤E0 k = beginℝ≤
+    E1 k
+      ≤ℝ⟨ ≤ℝ-resp-≈ (+ℝ-identityʳ (E1 k)) ≈ℝ-refl
+             (≤ℝ-+-monoˡ {x = 0ℝ} {y = E1 k} {z = E1 k}
+               (embed-nonNeg (ε (k1 k)) (ℚP.<⇒≤ (0<ε (k1 k)))) ) ⟩
+    E1 k +ℝ E1 k
       ≈ℝ⟨ halve-two k ⟩≤
     E0 k
       ≤ℝ∎
 
--- Twice the square of the relative increment, charged to this precision at
--- the increment.
+-- One square of the increment is charged to the primary level, once the
+-- increment stays below the squared level's tolerance
 --
--- 相对增量平方的两倍，按增量记入本精度。
-square-cost :
+-- 增量低于平方档容差时，增量的一个平方即记入主档精度。
+sq-charge :
   (k : ℕ) (h u : RealI) (0<h : 0ℝ <ℝ h) (h<d : h <ℝ E1 k)
   (uu≤ : u *ℝ u ≤ℝ h *ℝ h) →
-  (u *ℝ u) +ℝ (u *ℝ u) ≤ℝ E0 k *ℝ h
-square-cost k h u 0<h h<d uu≤ = beginℝ≤
-    (u *ℝ u) +ℝ (u *ℝ u)
-      ≤ℝ⟨ ≤ℝ-+-mono {x = u *ℝ u} {y = h *ℝ h} {z = u *ℝ u} uu≤ ⟩
-    (h *ℝ h) +ℝ (u *ℝ u)
-      ≤ℝ⟨ ≤ℝ-+-monoˡ {x = u *ℝ u} {y = h *ℝ h} {z = h *ℝ h} uu≤ ⟩
-    (h *ℝ h) +ℝ (h *ℝ h)
-      ≈ℝ⟨ sq-two h ⟩≤
-    (h +ℝ h) *ℝ h
-      ≤ℝ⟨ *ℝ-≤-mono (h +ℝ h) (E0 k) h (double-increment k h h<d) (<⇒≤ℝ 0<h) ⟩
+  u *ℝ u ≤ℝ E0 k *ℝ h
+sq-charge k h u 0<h h<d uu≤ = beginℝ≤
+    u *ℝ u
+      ≤ℝ⟨ uu≤ ⟩
+    h *ℝ h
+      ≤ℝ⟨ *ℝ-≤-mono h (E0 k) h
+             (≤ℝ-trans (<⇒≤ℝ h<d) (E1≤E0 k)) (<⇒≤ℝ 0<h) ⟩
+    E0 k *ℝ h
+      ≤ℝ∎
+
+-- One square of the increment is charged to the primary level, once the
+-- increment stays below the squared level's tolerance at the right factor
+--
+-- 增量按右因子低于平方档容差时，增量的一个平方即记入主档精度。
+sq-charge-E1 :
+  (k : ℕ) (h u : RealI) (0≤h : 0ℝ ≤ℝ h)
+  (uu≤ : u *ℝ u ≤ℝ h *ℝ E1 k) →
+  u *ℝ u ≤ℝ E0 k *ℝ h
+sq-charge-E1 k h u 0≤h uu≤ = beginℝ≤
+    u *ℝ u
+      ≤ℝ⟨ uu≤ ⟩
+    h *ℝ E1 k
+      ≈ℝ⟨ *ℝ-comm h (E1 k) ⟩≤
+    E1 k *ℝ h
+      ≤ℝ⟨ *ℝ-≤-mono (E1 k) (E0 k) h (E1≤E0 k) 0≤h ⟩
     E0 k *ℝ h
       ≤ℝ∎
 
@@ -311,16 +317,17 @@ residual-eq x h q 1<x₁ 0<h p s q₂ =
 squeeze-upper :
   (u : RealI) (0≤u : 0ℝ ≤ℝ u) (u≤1 : u ≤ℝ 1ℝ) →
   (logℝ-total (one-plus-real u) (one-plus-real-pos u 0≤u) -ℝ u) ≤ℝ 0ℝ
-squeeze-upper u 0≤u u≤1 = proj₁ (log-one-plus-squeeze u 0≤u u≤1)
+squeeze-upper u 0≤u u≤1 = proj₁ (log-one-plus-squeeze-one u 0≤u u≤1)
 
--- The lower side of the squeeze on the relative increment.
+-- The lower side of the squeeze with the sharp coefficient: one square, not
+-- two, bounds the shortfall of the logarithm from below
 --
--- 相对增量上的挤压下侧。
-squeeze-lower :
+-- 系数锐利的挤压下侧：一个平方而不是两个，从下方界住对数与增量之差。
+squeeze-lower-one :
   (u : RealI) (0≤u : 0ℝ ≤ℝ u) (u≤1 : u ≤ℝ 1ℝ) →
-  0ℝ -ℝ ((u *ℝ u) +ℝ (u *ℝ u))
+  0ℝ -ℝ (u *ℝ u)
     ≤ℝ (logℝ-total (one-plus-real u) (one-plus-real-pos u 0≤u) -ℝ u)
-squeeze-lower u 0≤u u≤1 = proj₂ (log-one-plus-squeeze u 0≤u u≤1)
+squeeze-lower-one u 0≤u u≤1 = proj₂ (log-one-plus-squeeze-one u 0≤u u≤1)
 
 -- The logarithm at one plus the relative increment, in the shape the squeeze
 -- states it; the logarithm produced by the shift law carries a different
@@ -390,17 +397,14 @@ residual-lower k x h q 1<x₁ 0<h h<d p s 0≤u = beginℝ≤
     0ℝ -ℝ (E0 k *ℝ h)
       ≈ℝ⟨ +ℝ-identityˡ (negℝ (E0 k *ℝ h)) ⟩≤
     negℝ (E0 k *ℝ h)
-      ≤ℝ⟨ ≤ℝ-neg (square-cost k h (shift-relative x h q) 0<h h<d
+      ≤ℝ⟨ ≤ℝ-neg (sq-charge k h (shift-relative x h q) 0<h h<d
              (sq-mono (shift-relative x h q) h 0≤u
                (shift-relative-le-h x h q 1<x₁ 0<h))) ⟩
-    negℝ ((shift-relative x h q *ℝ shift-relative x h q)
-          +ℝ (shift-relative x h q *ℝ shift-relative x h q))
+    negℝ (shift-relative x h q *ℝ shift-relative x h q)
       ≈ℝ⟨ ≈ℝ-sym (+ℝ-identityˡ
-             (negℝ ((shift-relative x h q *ℝ shift-relative x h q)
-                    +ℝ (shift-relative x h q *ℝ shift-relative x h q)))) ⟩≤
-    0ℝ -ℝ ((shift-relative x h q *ℝ shift-relative x h q)
-           +ℝ (shift-relative x h q *ℝ shift-relative x h q))
-      ≤ℝ⟨ squeeze-lower (shift-relative x h q) 0≤u
+             (negℝ (shift-relative x h q *ℝ shift-relative x h q))) ⟩≤
+    0ℝ -ℝ (shift-relative x h q *ℝ shift-relative x h q)
+      ≤ℝ⟨ squeeze-lower-one (shift-relative x h q) 0≤u
              (shift-relative-le-one k x h q 1<x₁ 0<h h<d) ⟩
     (logℝ-total (one-plus-real (shift-relative x h q))
        (one-plus-real-pos (shift-relative x h q) 0≤u)
@@ -597,13 +601,12 @@ residual-zero-lower k h 0≤0 0<h h<d 0≤0h = beginℝ≤
     0ℝ -ℝ (E0 k *ℝ h)
       ≈ℝ⟨ +ℝ-identityˡ (negℝ (E0 k *ℝ h)) ⟩≤
     negℝ (E0 k *ℝ h)
-      ≤ℝ⟨ ≤ℝ-neg (square-cost k h (0ℝ +ℝ h) 0<h h<d (zero-sq-le h 0≤0h)) ⟩
-    negℝ (((0ℝ +ℝ h) *ℝ (0ℝ +ℝ h)) +ℝ ((0ℝ +ℝ h) *ℝ (0ℝ +ℝ h)))
+      ≤ℝ⟨ ≤ℝ-neg (sq-charge k h (0ℝ +ℝ h) 0<h h<d (zero-sq-le h 0≤0h)) ⟩
+    negℝ ((0ℝ +ℝ h) *ℝ (0ℝ +ℝ h))
       ≈ℝ⟨ ≈ℝ-sym (+ℝ-identityˡ
-             (negℝ (((0ℝ +ℝ h) *ℝ (0ℝ +ℝ h))
-                    +ℝ ((0ℝ +ℝ h) *ℝ (0ℝ +ℝ h))))) ⟩≤
-    0ℝ -ℝ (((0ℝ +ℝ h) *ℝ (0ℝ +ℝ h)) +ℝ ((0ℝ +ℝ h) *ℝ (0ℝ +ℝ h)))
-      ≤ℝ⟨ squeeze-lower (0ℝ +ℝ h) 0≤0h (zero-plus-le-one k h h<d) ⟩
+             (negℝ ((0ℝ +ℝ h) *ℝ (0ℝ +ℝ h)))) ⟩≤
+    0ℝ -ℝ ((0ℝ +ℝ h) *ℝ (0ℝ +ℝ h))
+      ≤ℝ⟨ squeeze-lower-one (0ℝ +ℝ h) 0≤0h (zero-plus-le-one k h h<d) ⟩
     (logℝ-total (one-plus-real (0ℝ +ℝ h)) (one-plus-real-pos (0ℝ +ℝ h) 0≤0h)
      -ℝ (0ℝ +ℝ h))
       ≈ℝ⟨ ≈ℝ-sym (residual-zero-eq h 0≤0 0≤0h) ⟩≤

@@ -28,7 +28,8 @@
 module Physics.Newton.Quadratic where
 
 open import Data.Rational using (ℚ; 0ℚ; 1ℚ; _+_; _*_; -_)
-open import Relation.Binary.PropositionalEquality using (_≡_; cong; module ≡-Reasoning)
+open import Relation.Binary.PropositionalEquality using
+  (_≡_; cong; module ≡-Reasoning)
 
 open import Base.RationalRing using (norm1; norm-tail)
 
@@ -136,8 +137,6 @@ quad-bracket (obs _ a b d e f) (obs _ a' b' d' e' f') =
     (fourℚ * d * f' + - (fourℚ * f * d'))
     -- p²: {qp,p²}=2p², {p²,qp}=-2p²
     (twoℚ * e * f' + - (twoℚ * f * e'))
-
-infix 6 quad-bracket
 
 ------------------------------------------------------------------------
 -- Elementary quad-bracket table

@@ -32,9 +32,9 @@ module Physics.Newton.Poisson where
 
 open import Data.Rational using (ℚ; 0ℚ; 1ℚ; _+_; _*_; -_)
 open import Data.Rational.Properties using
-  (+-assoc; +-identityˡ; +-identityʳ; +-inverseʳ; +-comm; *-assoc
-  ; *-comm; *-zeroˡ; *-zeroʳ; *-identityˡ; *-distribˡ-+; *-distribʳ-+
-  ; neg-distrib-+; neg-distribʳ-*)
+  (+-assoc; +-identityˡ; +-identityʳ; +-inverseʳ; +-comm; *-assoc; *-comm
+  ; *-zeroˡ; *-zeroʳ; *-identityˡ; *-distribˡ-+; *-distribʳ-+; neg-distrib-+
+  ; neg-distribʳ-*)
 open import Relation.Binary.PropositionalEquality using
   (_≡_; refl; sym; cong; cong₂; module ≡-Reasoning)
 
@@ -88,8 +88,6 @@ pO = obs 0ℚ 0ℚ 1ℚ
 -- 典范 Poisson 括号；两自变量的常数项不出现。
 obs-bracket : Obs → Obs → Obs
 obs-bracket (obs _ a b) (obs _ a' b') = obs (a * b' + - (b * a')) 0ℚ 0ℚ
-
-infix 6 obs-bracket
 
 ------------------------------------------------------------------------
 -- Antisymmetry and the canonical relations

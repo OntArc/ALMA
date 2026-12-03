@@ -12,9 +12,8 @@ open import Data.Nat using (ℕ; suc; _*_)
 open import Data.Product using (Σ; _,_; _×_; proj₁; proj₂)
 open import Data.Rational.Base using (ℚ; 0ℚ; 1ℚ; _≤_; _<_)
 open import Data.Rational.Properties using (<⇒≤)
-open import Relation.Binary.PropositionalEquality using (cong; subst)
 
-open import Real using (ε; 0<ε; 2ℚ; 2ℚ≡1+1)
+open import Real using (ε; 0<ε)
 open import Real.Archimedean using (ε-≤-1)
 open import Real.Interval using (RealI; embedℚ)
 open import Real.Interval.Arith using (0ℝ; 1ℝ; _+ℝ_; _-ℝ_; negℝ)
@@ -24,14 +23,12 @@ open import Real.Interval.Continuity using (0<embedℚ)
 open import Real.Interval.Derivative.Bounds using (lt-self-add)
 open import Real.Interval.Derivative.Domain using (DerivAtʳ-dom)
 open import Real.Interval.Derivative.Precision using
-  (k1; k3; k4; E0; E1; E2; E4; halve-two; p2; p4; p16)
+  (k1; k3; k4; E0; E1; E4; halve-two; p2; p4; p16)
 open import Real.Interval.DensityArch using (dense)
 open import Real.Interval.Elementary.Exp using (expℝ)
 open import Real.Interval.Elementary.ExpLaws using (expℝ-zero; expℝ-mono)
 open import Real.Interval.Elementary.ExpNear using
   (expℝ-ge-linear; expℝ-le-of-rat-above; embedℚ-near-bound)
-open import Real.Interval.Elementary.ExpRat using (embed-nonNeg)
-open import Real.Interval.Embed using (embedℚ-+)
 open import Real.Interval.Equiv using (_≈ℝ_; ≈ℝ-refl; ≈ℝ-sym; ≈ℝ-trans)
 open import Real.Interval.Mul using (_*ℝ_)
 open import Real.Interval.Mul.Cong using (*ℝ-cong)
@@ -50,7 +47,6 @@ open import Real.Interval.Reasoning.Equiv using (beginℝ_; _≈ℝ⟨_⟩_; _�
 open import Real.Interval.Reasoning.Order using
   (beginℝ≤_; _≤ℝ⟨_⟩_; _≈ℝ⟨_⟩≤_; _≤ℝ∎; _≤ℝ⟨_⟩<[_])
 open import Real.Interval.Sqrt.Bounds using (embedℚ-reflect; embedℚ-≤)
-open import Real.Interval.Series.Bounds using (0≤2ℚ)
 
 ------------------------------------------------------------------------
 -- The residual at the origin in the shape of the derivative
@@ -174,30 +170,6 @@ exp-deriv-lower k h 0<h 0≤0h =
 -- 公因子对乘积之和的分配律
 scale-sum : (x y h : RealI) → (x *ℝ h) +ℝ (y *ℝ h) ≈ℝ (x +ℝ y) *ℝ h
 scale-sum x y h = ≈ℝ-sym (*ℝ-distribʳ-+ h x y)
-
--- Two is one added to itself
---
--- 二是一与一之和
-two-real : embedℚ 2ℚ ≈ℝ 1ℝ +ℝ 1ℝ
-two-real =
-  subst (λ z → embedℚ z ≈ℝ (1ℝ +ℝ 1ℝ)) 2ℚ≡1+1 (embedℚ-+ 1ℚ 1ℚ)
-
--- Multiplying by two doubles the product
---
--- 乘以二即把乘积加倍
-dot-two : (x : RealI) → (x *ℝ embedℚ 2ℚ) ≈ℝ (x +ℝ x)
-dot-two x =
-  beginℝ
-    x *ℝ embedℚ 2ℚ
-  ≈ℝ⟨ *ℝ-cong ≈ℝ-refl two-real ⟩
-    x *ℝ (1ℝ +ℝ 1ℝ)
-  ≈ℝ⟨ *ℝ-distribˡ-+ x 1ℝ 1ℝ ⟩
-    x *ℝ 1ℝ +ℝ x *ℝ 1ℝ
-  ≈ℝ⟨ +ℝ-cong (*ℝ-comm x 1ℝ) (*ℝ-comm x 1ℝ) ⟩
-    1ℝ *ℝ x +ℝ 1ℝ *ℝ x
-  ≈ℝ⟨ +ℝ-cong (*ℝ-identityˡ x) (*ℝ-identityˡ x) ⟩
-    x +ℝ x
-  ∎ℝ
 
 -- The rational window above the increment: a rational point lying above
 -- the increment and below it widened by its own square
@@ -364,46 +336,17 @@ square-four Q h Q≤2h 0≤Q 0≤2h =
       (h *ℝ h +ℝ h *ℝ h) +ℝ (h *ℝ h +ℝ h *ℝ h)
   ≤ℝ∎
 
--- Doubling the square stays within eight copies of the squared
--- increment
---
--- 平方的加倍落在增量平方的八份之内
-square-eight :
-  (Q h : RealI) (Q≤2h : Q ≤ℝ h +ℝ h)
-  (0≤Q : 0ℝ ≤ℝ Q) (0≤2h : 0ℝ ≤ℝ h +ℝ h) →
-  (Q *ℝ Q) *ℝ embedℚ 2ℚ
-  ≤ℝ ((h *ℝ h +ℝ h *ℝ h) +ℝ (h *ℝ h +ℝ h *ℝ h))
-     +ℝ ((h *ℝ h +ℝ h *ℝ h) +ℝ (h *ℝ h +ℝ h *ℝ h))
-square-eight Q h Q≤2h 0≤Q 0≤2h =
-  let
-    P : RealI
-    P = h *ℝ h
-
-    four : RealI
-    four = (P +ℝ P) +ℝ (P +ℝ P)
-
-    0≤E : 0ℝ ≤ℝ embedℚ 2ℚ
-    0≤E = embed-nonNeg 2ℚ 0≤2ℚ
-  in
-  beginℝ≤ (Q *ℝ Q) *ℝ embedℚ 2ℚ
-    ≤ℝ⟨ *ℝ-≤-mono (Q *ℝ Q) four (embedℚ 2ℚ)
-          (square-four Q h Q≤2h 0≤Q 0≤2h) 0≤E ⟩
-      four *ℝ embedℚ 2ℚ
-    ≈ℝ⟨ dot-two four ⟩≤
-      four +ℝ four
-  ≤ℝ∎
-
 -- Cost of the rational majorant: the linear prediction at the wanted
--- point plus twice its square stays under the unadjusted prediction
--- widened by the top precision times the increment
+-- point plus its square stays under the unadjusted prediction widened by
+-- the top precision times the increment
 --
--- 有理界的代价：所求点上的线性预测与其平方的两倍，合计不超过未调整的
--- 线性预测加上顶层精度乘以增量
+-- 有理界的代价：所求点上的线性预测与其平方，合计不超过未调整的线性预测
+-- 加上顶层精度乘以增量
 cost-bound :
   (k : ℕ) (h : RealI) (Q : RealI)
   (0≤h : 0ℝ ≤ℝ h) (h≤1 : h ≤ℝ 1ℝ) (h≤d : h ≤ℝ E4 k)
   (0≤Q : 0ℝ ≤ℝ Q) (Q≤ : Q ≤ℝ h +ℝ (h *ℝ h)) →
-  (1ℝ +ℝ Q) +ℝ ((Q *ℝ Q) *ℝ embedℚ 2ℚ)
+  (1ℝ +ℝ Q) +ℝ (Q *ℝ Q)
   ≤ℝ (1ℝ +ℝ h) +ℝ (E0 k *ℝ h)
 cost-bound k h Q 0≤h h≤1 h≤d 0≤Q Q≤ =
   let
@@ -445,12 +388,12 @@ cost-bound k h Q 0≤h h≤1 h≤d 0≤Q Q≤ =
     t1 = ≤ℝ-resp-≈ ≈ℝ-refl (≈ℝ-sym (+ℝ-assoc 1ℝ h P))
            (≤ℝ-+-monoˡ {z = 1ℝ} Q≤)
 
-    t2 : (Q *ℝ Q) *ℝ embedℚ 2ℚ ≤ℝ eight
-    t2 = square-eight Q h Q≤2h 0≤Q 0≤2h
+    t2 : Q *ℝ Q ≤ℝ eight
+    t2 = ≤ℝ-trans (square-four Q h Q≤2h 0≤Q 0≤2h) p3
   in
-  beginℝ≤ (1ℝ +ℝ Q) +ℝ ((Q *ℝ Q) *ℝ embedℚ 2ℚ)
-    ≤ℝ⟨ ≤ℝ-+-mono {z = (Q *ℝ Q) *ℝ embedℚ 2ℚ} t1 ⟩
-      ((1ℝ +ℝ h) +ℝ P) +ℝ ((Q *ℝ Q) *ℝ embedℚ 2ℚ)
+  beginℝ≤ (1ℝ +ℝ Q) +ℝ (Q *ℝ Q)
+    ≤ℝ⟨ ≤ℝ-+-mono {z = Q *ℝ Q} t1 ⟩
+      ((1ℝ +ℝ h) +ℝ P) +ℝ (Q *ℝ Q)
     ≤ℝ⟨ ≤ℝ-+-monoˡ {z = (1ℝ +ℝ h) +ℝ P} t2 ⟩
       ((1ℝ +ℝ h) +ℝ P) +ℝ eight
     ≤ℝ⟨ ≤ℝ-+-mono {z = eight}
