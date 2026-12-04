@@ -9,6 +9,7 @@
 module Real.Interval.Elementary.LogRange where
 
 open import Data.Nat using (ℕ; zero; suc)
+open import Data.Product using (Σ; _,_)
 open import Data.Rational using
   (ℚ; 0ℚ; 1ℚ; _≤_; _<_; _+_; _*_; 1/_; NonZero; Positive) renaming (-_ to neg)
 open import Data.Rational.Base using (positive)
@@ -17,7 +18,6 @@ open import Data.Rational.Properties using
   ; *-identityˡ; *-identityʳ; *-assoc; *-comm; *-inverseˡ; *-inverseʳ
   ; *-distribˡ-+; neg-antimono-<; pos⇒nonZero; positive⁻¹; 1/pos⇒pos)
 open import Data.Sum.Base using (_⊎_; [_,_]′)
-open import Data.Product using (Σ; _,_)
 open import Relation.Binary.PropositionalEquality using
   (_≡_; cong; cong₂; sym; trans; subst)
 
@@ -26,7 +26,7 @@ open import Real.Interval using (RealI; embedℚ)
 open import Real.Interval.Arith using (0ℝ; 1ℝ)
 open import Real.Interval.Continuity using (embedℚ-mono; 0<embedℚ)
 open import Real.Interval.Embed using (0ℝ<ℝ1ℝ)
-open import Real.Interval.Equiv using (_≈ℝ_; ≈ℝ-sym; ≈ℝ-trans)
+open import Real.Interval.Equiv using (_≈ℝ_; ≈ℝ-sym)
 open import Real.Interval.Exp.Core using (expq)
 open import Real.Interval.Exp.Order using (expPartial-two)
 open import Real.Interval.Exp.PartialLe using (expPartial-le-expq)

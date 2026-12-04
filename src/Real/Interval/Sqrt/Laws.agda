@@ -29,8 +29,8 @@ open import Real.Interval.Mul using (_*ℝ_)
 open import Real.Interval.Mul.Laws using (*ℝ-comm; *ℝ-zeroˡ; *ℝ-assoc)
 open import Real.Interval.Mul.Cong using (*ℝ-cong)
 open import Real.Interval.Mul.Order using
-  (<-*mono; ≈-<-respʳ; u-prod-corner; ≤-resp-≈ʳ; l-prod-pos
-  ; u-dyadic-0; *ℝ-≤-mono; ≤-resp-≈ˡ; *ℝ-nonNeg; pos*pos)
+  (<-*mono; ≈-<-respʳ; u-prod-corner; ≤-resp-≈ʳ; l-prod-pos; u-dyadic-0
+  ; *ℝ-≤-mono; ≤-resp-≈ˡ; *ℝ-nonNeg; pos*pos)
 open import Real.Interval.Node using (node-*ℝ)
 open import Real.Interval.Order using (_<ℝ_; <-trans; <-irrefl)
 open import Real.Interval.OrderLe using
@@ -249,12 +249,32 @@ sqrt-square-lower y 0y sq<y =
     <-irrefl y y<y
 
 ------------------------------------------------------------------------
+-- Endpoint of a product at a level
+--
+-- 某一层乘积的下端
+
+-- Reading it through the doubled level leaves the alignment of the two
+-- interval nodes as the only reduction the product needs, so the identity is
+-- stated once for an arbitrary factor.
+--
+-- 经由倍层读取，使两个区间节点的对齐成为乘积唯一需要的归约，因此对任意
+-- 因子只陈述一次。
+sq-endpoint : (s : RealI) (K : ℕ)
+            → 0ℚ < l s (Data.Nat._*_ 2 K)
+            → l (s *ℝ s) K
+              ≡ l s (Data.Nat._*_ 2 K) * l s (Data.Nat._*_ 2 K)
+sq-endpoint s K 0<lsJ =
+  trans (cong RealI.l (node-*ℝ s s K))
+        (l-prod-pos (node s (Data.Nat._*_ 2 K)) (node s (Data.Nat._*_ 2 K))
+                    0<lsJ 0<lsJ)
+
+------------------------------------------------------------------------
 -- Upper half of the square identity: sqrt y * sqrt y ≤ y
 --
 -- 平方恒等式上半：sqrt y * sqrt y ≤ y
 
 -- Since sqrt y is positive, some level makes its lower endpoint positive,
--- and l-prod-pos identifies the lower endpoint of the square exactly as
+-- and sq-endpoint identifies the lower endpoint of the square exactly as
 -- the square of that endpoint. The bracket's occupant then puts that
 -- endpoint's square strictly below y, while the assumed gap would put the
 -- square above it.
@@ -314,8 +334,7 @@ sqrt-square-upper y 0y ys<ss =
     0<lsJ = ℚP.<-≤-trans 0<lsK (l-mono s K≤J)
 
     lp : l (s *ℝ s) K ≡ l s J * l s J
-    lp = trans (cong RealI.l (node-*ℝ s s K))
-           (l-prod-pos (node s J) (node s J) 0<lsJ 0<lsJ)
+    lp = sq-endpoint s K 0<lsJ
 
     occ : Σ RealI (λ x → P y 0y x × (embedℚ (Bracket.a (br J)) <ℝ x))
     occ = Bracket.occ (br J)

@@ -13,22 +13,21 @@ open import Data.Product using (_×_; _,_; proj₁; proj₂)
 open import Real.Interval using (RealI)
 open import Real.Interval.Arith using (0ℝ; _+ℝ_; _-ℝ_; negℝ)
 open import Real.Interval.ArithLaws using
-  ( +ℝ-assoc; +ℝ-comm; +ℝ-identityˡ; +ℝ-identityʳ; +ℝ-inverseʳ
-  ; sub-add-cancelℝ; negℝ-negℝ )
-open import Real.Interval.Derivative.Bounds using (mul-neg)
+  (+ℝ-assoc; +ℝ-comm; +ℝ-identityˡ; +ℝ-identityʳ; +ℝ-inverseʳ; negℝ-negℝ
+  ; sub-add-cancelℝ)
 open import Real.Interval.Equiv using (_≈ℝ_; ≈ℝ-refl; ≈ℝ-sym; ≈ℝ-trans)
 open import Real.Interval.Infimum using (≤ℝ-neg)
 open import Real.Interval.Mul using (_*ℝ_)
 open import Real.Interval.Mul.Cong using (*ℝ-cong)
 open import Real.Interval.Mul.Laws using (*ℝ-comm; *ℝ-distribˡ-+; *ℝ-distribʳ-+)
 open import Real.Interval.Mul.Order using
-  ( +ℝ-cong; *ℝ-≤-mono; *ℝ-nonNeg; ≈-neg; negℝ-*ℝ; ≈-<-respʳ )
+  (+ℝ-cong; *ℝ-neg; *ℝ-≤-mono; *ℝ-nonNeg; ≈-neg; negℝ-*ℝ; ≈-<-respʳ)
 open import Real.Interval.NegLaws using (negℝ-+-distrib)
 open import Real.Interval.Order using (_<ℝ_)
 open import Real.Interval.OrderLaws using (<-+mono)
 open import Real.Interval.OrderComplete.Base using (_≤ℝ_; ≤ℝ-trans)
 open import Real.Interval.OrderLe using
-  ( ≤ℝ-refl; <⇒≤ℝ; ≤ℝ-resp-≈; ≤ℝ-<trans; ≤ℝ-+-mono; ≤ℝ-+-monoˡ )
+  (≤ℝ-refl; <⇒≤ℝ; ≤ℝ-resp-≈; ≤ℝ-<trans; ≤ℝ-+-mono; ≤ℝ-+-monoˡ)
 
 ------------------------------------------------------------------------
 -- Bands
@@ -161,7 +160,7 @@ i-cong A B x y =
 
     tail : B *ℝ (x -ℝ y) ≈ℝ B *ℝ x +ℝ negℝ (B *ℝ y)
     tail = ≈ℝ-trans (*ℝ-distribˡ-+ B x (negℝ y))
-             (+ℝ-cong ≈ℝ-refl (mul-neg B y))
+             (+ℝ-cong ≈ℝ-refl (*ℝ-neg B y))
 
     fin : (A *ℝ x +ℝ A *ℝ y) +ℝ (B *ℝ x +ℝ negℝ (B *ℝ y))
         ≈ℝ A *ℝ (x +ℝ y) +ℝ B *ℝ (x -ℝ y)
@@ -241,7 +240,7 @@ i-shape A C B D =
 
     s3 : (A *ℝ C +ℝ A *ℝ C) +ℝ B *ℝ (negℝ (D +ℝ D))
        ≈ℝ (A *ℝ C +ℝ A *ℝ C) +ℝ negℝ (B *ℝ (D +ℝ D))
-    s3 = +ℝ-cong ≈ℝ-refl (mul-neg B (D +ℝ D))
+    s3 = +ℝ-cong ≈ℝ-refl (*ℝ-neg B (D +ℝ D))
 
     s4 : (A *ℝ C +ℝ A *ℝ C) +ℝ negℝ (B *ℝ (D +ℝ D))
        ≈ℝ (A *ℝ C +ℝ A *ℝ C) +ℝ negℝ (B *ℝ D +ℝ B *ℝ D)
@@ -386,7 +385,7 @@ band-scale c u U 0≤c (u≤U , 0-U≤u) = upper , lower
     s1 = *ℝ-cong ≈ℝ-refl (zero-sub U)
 
     s2 : c *ℝ (negℝ U) ≈ℝ negℝ (c *ℝ U)
-    s2 = mul-neg c U
+    s2 = *ℝ-neg c U
 
     s3 : negℝ (c *ℝ U) ≈ℝ 0ℝ -ℝ (c *ℝ U)
     s3 = ≈ℝ-sym (zero-sub (c *ℝ U))

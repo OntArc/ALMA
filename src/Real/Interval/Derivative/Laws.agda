@@ -18,7 +18,7 @@ open import Real.Interval.Arith using (0ℝ; _+ℝ_; _-ℝ_; negℝ)
 open import Real.Interval.ArithLaws using
   (+ℝ-assoc; +ℝ-comm; +ℝ-identityˡ; negℝ-negℝ; negℝ-0ℝ)
 open import Real.Interval.Derivative.Bounds using
-  (mul-neg; rat-above; rat-min; scale-cap; scale-upper; scale-lower)
+  (rat-above; rat-min; scale-cap; scale-upper; scale-lower)
 open import Real.Interval.Derivative.Domain using (DerivAtʳ-dom)
 open import Real.Interval.Derivative.Precision using (k1; halve-two)
 open import Real.Interval.Equiv using (_≈ℝ_; ≈ℝ-refl; ≈ℝ-sym; ≈ℝ-trans)
@@ -27,7 +27,7 @@ open import Real.Interval.Mul using (_*ℝ_)
 open import Real.Interval.Mul.Cong using (*ℝ-cong)
 open import Real.Interval.Mul.Laws using
   (*ℝ-distribʳ-+; *ℝ-distribˡ-+; *ℝ-assoc; *ℝ-comm)
-open import Real.Interval.Mul.Order using (+ℝ-cong; ≈-neg; negℝ-*ℝ)
+open import Real.Interval.Mul.Order using (+ℝ-cong; ≈-neg; *ℝ-neg; negℝ-*ℝ)
 open import Real.Interval.NegLaws using (negℝ-+-distrib)
 open import Real.Interval.Order using (_<ℝ_)
 open import Real.Interval.OrderComplete.Base using (_≤ℝ_; ≤ℝ-trans)
@@ -445,7 +445,7 @@ const-res : (c fa fb l h : RealI) →
 const-res c fa fb l h =
   let
     a : c *ℝ fa +ℝ negℝ (c *ℝ fb) ≈ℝ c *ℝ fa +ℝ c *ℝ (negℝ fb)
-    a = +ℝ-cong ≈ℝ-refl (≈ℝ-sym (mul-neg c fb))
+    a = +ℝ-cong ≈ℝ-refl (≈ℝ-sym (*ℝ-neg c fb))
 
     b : c *ℝ fa +ℝ c *ℝ (negℝ fb) ≈ℝ c *ℝ (fa +ℝ negℝ fb)
     b = ≈ℝ-sym (*ℝ-distribˡ-+ c fa (negℝ fb))
@@ -456,7 +456,7 @@ const-res c fa fb l h =
 
     s2 : c *ℝ (fa -ℝ fb) +ℝ negℝ (c *ℝ (l *ℝ h))
        ≈ℝ c *ℝ (fa -ℝ fb) +ℝ c *ℝ negℝ (l *ℝ h)
-    s2 = +ℝ-cong ≈ℝ-refl (≈ℝ-sym (mul-neg c (l *ℝ h)))
+    s2 = +ℝ-cong ≈ℝ-refl (≈ℝ-sym (*ℝ-neg c (l *ℝ h)))
 
     s3 : c *ℝ (fa -ℝ fb) +ℝ c *ℝ negℝ (l *ℝ h)
        ≈ℝ c *ℝ ((fa -ℝ fb) +ℝ negℝ (l *ℝ h))

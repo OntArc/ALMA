@@ -21,7 +21,7 @@ open import Real.Interval.ArithLaws using
   (+ℝ-assoc; +ℝ-comm; +ℝ-identityˡ; sub-add-cancelℝ; x-ℝx)
 open import Real.Interval.Continuity using (0<embedℚ; embedℚ-mono)
 open import Real.Interval.Derivative.Bounds using
-  (mul-neg; rat-above; rat-min; scale-cap; scale-upper; cap-mul; ≈⇒≤-l)
+  (rat-above; rat-min; scale-cap; scale-upper; cap-mul; ≈⇒≤-l)
 open import Real.Interval.Derivative.Domain using (DerivAtʳ-dom)
 open import Real.Interval.Derivative.Precision using (k1)
 open import Real.Interval.Derivative.Laws using (sum-sides)
@@ -32,7 +32,7 @@ open import Real.Interval.Mul using (_*ℝ_)
 open import Real.Interval.Mul.Cong using (*ℝ-cong)
 open import Real.Interval.Mul.Laws using
   (*ℝ-comm; *ℝ-assoc; *ℝ-distribˡ-+; *ℝ-distribʳ-+)
-open import Real.Interval.Mul.Order using (+ℝ-cong; ≈-neg; *ℝ-≤-mono)
+open import Real.Interval.Mul.Order using (+ℝ-cong; ≈-neg; *ℝ-neg; *ℝ-≤-mono)
 open import Real.Interval.Order using (_<ℝ_)
 open import Real.Interval.OrderComplete.Base using (_≤ℝ_; ≤ℝ-trans)
 open import Real.Interval.OrderLe using
@@ -111,7 +111,7 @@ gr-shape m kk l h =
     g1 = +ℝ-cong ≈ℝ-refl (≈-neg (*ℝ-assoc m l h))
 
     g2 : (m *ℝ kk) +ℝ negℝ (m *ℝ (l *ℝ h)) ≈ℝ (m *ℝ kk) +ℝ (m *ℝ negℝ (l *ℝ h))
-    g2 = +ℝ-cong ≈ℝ-refl (≈ℝ-sym (mul-neg m (l *ℝ h)))
+    g2 = +ℝ-cong ≈ℝ-refl (≈ℝ-sym (*ℝ-neg m (l *ℝ h)))
 
     g3 : (m *ℝ kk) +ℝ (m *ℝ negℝ (l *ℝ h)) ≈ℝ m *ℝ (kk +ℝ negℝ (l *ℝ h))
     g3 = ≈ℝ-sym (*ℝ-distribˡ-+ m kk (negℝ (l *ℝ h)))
@@ -312,7 +312,7 @@ gr-hitop-lower m kk l h ck jB 0≤m 0≤h capB bdg-l =
           ≈ℝ (0ℝ -ℝ (m *ℝ (embedℚ (ε jB) *ℝ h)))
     m-neg =
       ≈ℝ-trans (*ℝ-cong ≈ℝ-refl (+ℝ-identityˡ (negℝ (embedℚ (ε jB) *ℝ h))))
-        (≈ℝ-trans (mul-neg m (embedℚ (ε jB) *ℝ h))
+        (≈ℝ-trans (*ℝ-neg m (embedℚ (ε jB) *ℝ h))
           (≈ℝ-sym (+ℝ-identityˡ (negℝ (m *ℝ (embedℚ (ε jB) *ℝ h))))))
 
     n1 : (0ℝ -ℝ (e1 *ℝ h))

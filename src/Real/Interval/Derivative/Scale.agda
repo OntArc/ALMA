@@ -19,10 +19,9 @@ open import Real.Interval using (RealI; embedℚ)
 open import Real.Interval.Arith using (0ℝ; 1ℝ; _+ℝ_; _-ℝ_; negℝ)
 open import Real.Interval.ArithLaws using (+ℝ-identityˡ)
 open import Real.Interval.Continuity using (0<embedℚ; embedℚ-mono)
-open import Real.Interval.Derivative.Bounds using
-  (mul-neg; cap-mul; rat-above; scale-cap)
+open import Real.Interval.Derivative.Bounds using (cap-mul; rat-above; scale-cap)
 open import Real.Interval.Derivative.Domain using (DerivAtʳ-dom)
-open import Real.Interval.Derivative.Precision using (k4)
+open import Real.Interval.Derivative.Precision using (k3)
 open import Real.Interval.Derivative.Exp using (exp-deriv)
 open import Real.Interval.Derivative.ExpGeneral using (point-res; 0≤0+h)
 open import Real.Interval.Embed using (embedℚ-*)
@@ -36,7 +35,7 @@ open import Real.Interval.Mul using (_*ℝ_)
 open import Real.Interval.Mul.Cong using (*ℝ-cong)
 open import Real.Interval.Mul.Laws using (*ℝ-comm; *ℝ-assoc; *ℝ-distribˡ-+)
 open import Real.Interval.Mul.Order using
-  (+ℝ-cong; ≈-neg; *ℝ-≤-mono; *ℝ-nonNeg; pos*pos; ≈-<-respʳ)
+  (+ℝ-cong; ≈-neg; *ℝ-neg; *ℝ-≤-mono; *ℝ-nonNeg; pos*pos; ≈-<-respʳ)
 open import Real.Interval.Order using (_<ℝ_)
 open import Real.Interval.OrderComplete.Base using (_≤ℝ_; ≤ℝ-trans)
 open import Real.Interval.OrderLe using
@@ -105,7 +104,7 @@ scale-small-lower X a e E h 0≤h cap =
 
     mid : negℝ (X *ℝ t) ≈ℝ X *ℝ (0ℝ -ℝ t)
     mid =
-      ≈ℝ-trans (≈ℝ-sym (mul-neg X t))
+      ≈ℝ-trans (≈ℝ-sym (*ℝ-neg X t))
         (*ℝ-cong ≈ℝ-refl (≈ℝ-sym (+ℝ-identityˡ nt)))
   in
     ≤ℝ-resp-≈ (≈ℝ-sym (+ℝ-identityˡ (negℝ (E *ℝ h)))) mid
@@ -236,7 +235,7 @@ scale-sides X a h e E r o 0≤X 0≤h shape ob cap =
 scale-h : (x : RealI) (0≤x : 0ℝ ≤ℝ x) (a : RealI) (0<a : 0ℝ <ℝ a)
   (j k : ℕ)
   (h : RealI) (0<h : 0ℝ <ℝ h) (0≤x+h : 0ℝ ≤ℝ x +ℝ h)
-  (hp<r0 : a *ℝ h <ℝ embedℚ (ε (k4 j)))
+  (hp<r0 : a *ℝ h <ℝ embedℚ (ε (k3 j)))
   (cap : (expℝ (a *ℝ x) (0≤scale a 0<a x 0≤x) *ℝ a) *ℝ embedℚ (ε j)
          ≤ℝ embedℚ (ε k)) →
   (((expℝ (a *ℝ (x +ℝ h)) (0≤scale a 0<a (x +ℝ h) 0≤x+h)
@@ -383,10 +382,10 @@ exp-deriv-scale x 0≤x a 0<a k =
     cap≤ = proj₂ sc
 
     r0 : ℚ
-    r0 = ε (k4 j)
+    r0 = ε (k3 j)
 
     0<r0 : 0ℚ < r0
-    0<r0 = 0<ε (k4 j)
+    0<r0 = 0<ε (k3 j)
 
     sh : Σ ℕ (λ n → ε n * q < r0)
     sh = rat-shrink q 0≤q r0 0<r0

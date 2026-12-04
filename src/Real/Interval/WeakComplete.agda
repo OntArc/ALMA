@@ -31,29 +31,30 @@ open import Relation.Binary.PropositionalEquality using
 open ≡-Reasoning
 
 open import Real using
-  (CauchySeq; ε; half; embed; embed-suc-pos; reciprocal-cong; 0<embed; embed-+-hom)
-open import Real.Interval using (RealI)
+  (CauchySeq; ε; half; embed; embed-suc-pos; reciprocal-cong; 0<embed
+  ; embed-+-hom)
+open import Real.CauchyToInterval using
+  (cauchy→realI; centre-cauchy→realI; M; K; K≥k)
 open import Real.IntervalEquiv using (2m; centre)
+open import Real.Interval using (RealI)
 open import Real.Interval.Kit using (strict-recip; tri-diff)
-open import Real.CauchyToInterval using (cauchy→realI; centre-cauchy→realI; M; K; K≥k)
+open import Real.Interval.RegularRep using (reg; reg-reg)
 open import Real.Interval.WeakArith using
   (h; h-mono; h≡suc2c; h≥2k; h+1; h+1≡suc; h+1≥2*suc; 2ss; 2ss-nonZero
   ; εs-half; 2ss2a≡4a; recip-antitone-≤; base-bound; prod≤2^; embed-prod<
   ; *-1/-cancel; diff-neg)
-open import Real.Interval.RegularRep using (reg; reg-reg)
 
 ------------------------------------------------------------------------
 -- Weakest (full-metric) Cauchy condition
 --
+-- 最弱（全度量）柯西条件
+
 -- For every precision k there is an index N such that, for all n,m ≥ N,
 -- the regular representatives at the successor precision are within
 -- ε (suc k) / 2.
 --
--- 最弱（全度量）柯西条件
---
 -- 每个精度 k 存在索引 N，使得对所有 n,m ≥ N，在后继精度处的正则
 -- 代表落在给定半 ε 误差内。
-
 WeakCauchy : (ℕ → RealI) → Set
 WeakCauchy f = ∀ k → Σ ℕ (λ N →
   ∀ n m → n ≥N N → m ≥N N →
@@ -280,6 +281,13 @@ module _ {f : ℕ → RealI} (w : WeakCauchy f) where
   L : RealI
   L = cauchy→realI b-seq
 
+  -- The local notion regularizes the representative before comparing, so the
+  -- constant sequence stays inside the hypothesis; it is still a per-level
+  -- centre comparison and inherits the representative sensitivity of
+  -- `Real.Interval.Complete._⟶_`.
+  --
+  -- 此处的局部概念先取正则代表再比较，故常序列仍在假设之内；但它仍是逐层
+  -- 中心比较，因而继承了 `Real.Interval.Complete._⟶_` 对代表的敏感性。
   _⟶_ : (ℕ → RealI) → RealI → Set
   f ⟶ L = ∀ k → Σ ℕ (λ N → ∀ n → n ≥N N →
     ∣ reg (f n) (suc k) - centre L (suc k) ∣ < ε (suc k))

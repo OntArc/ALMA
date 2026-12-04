@@ -21,9 +21,9 @@ open import Real.Interval.ArithLaws using
   (+ℝ-assoc; +ℝ-comm; +ℝ-identityˡ; +ℝ-identityʳ; +ℝ-inverseˡ; +ℝ-inverseʳ)
 open import Real.Interval.Continuity using (0<embedℚ)
 open import Real.Interval.Derivative.Bounds using (lt-self-add)
+open import Real.Interval.Derivative.Local using (le-add-c)
 open import Real.Interval.Derivative.Domain using (DerivAtʳ-dom)
-open import Real.Interval.Derivative.Precision using
-  (k1; k3; k4; E0; E1; E4; halve-two; p2; p4; p16)
+open import Real.Interval.Derivative.Precision using (k2; k3; E0; E3; p2; p8)
 open import Real.Interval.DensityArch using (dense)
 open import Real.Interval.Elementary.Exp using (expℝ)
 open import Real.Interval.Elementary.ExpLaws using (expℝ-zero; expℝ-mono)
@@ -55,19 +55,19 @@ open import Real.Interval.Sqrt.Bounds using (embedℚ-reflect; embedℚ-≤)
 
 -- The cut at the origin is `expℝ 0ℝ` applied to the reflexivity proof
 -- spelled out literally, so that every statement below compares against
--- the very same term `expℝ-zero` is stated about
+-- the very same term `expℝ-zero` is stated about.
 --
 -- 原点处的割取 `expℝ 0ℝ` 作用于逐字写出的自反性证明，于是下文每一条陈述
--- 都与 `expℝ-zero` 所陈述的项逐字相合
+-- 都与 `expℝ-zero` 所陈述的项逐字相合。
 exp-at-zero : expℝ 0ℝ (≤ℝ-refl {0ℝ}) ≈ℝ 1ℝ
 exp-at-zero = expℝ-zero
 
--- A subtraction of a sum splits into two subtractions
+-- A subtraction of a sum splits into two subtractions.
 -- This is the negation law for addition read backwards, followed by
--- associativity
+-- associativity.
 --
--- 减去一个和分裂为两次减法
--- 这是加法取负律的逆向读法，再接结合律
+-- 减去一个和分裂为两次减法。
+-- 这是加法取负律的逆向读法，再接结合律。
 sub-frame : (A u v : RealI) → (A -ℝ (u +ℝ v)) ≈ℝ ((A -ℝ u) -ℝ v)
 sub-frame A u v =
   beginℝ
@@ -79,12 +79,12 @@ sub-frame A u v =
   ∎ℝ
 
 -- The residual at the origin replaces its two distinguished points by
--- `1ℝ` and by the increment itself
+-- `1ℝ` and by the increment itself.
 -- The zero point is rewritten inside the left operand of the outer sum,
--- so the two steps compose along one and the same intermediate term
+-- so the two steps compose along one and the same intermediate term.
 --
--- 原点处的残差把两个受注目的点分别换成 `1ℝ` 与增量本身
--- 零点在外层加法左操作数内部改写，故两步沿同一个中间项衔接
+-- 原点处的残差把两个受注目的点分别换成 `1ℝ` 与增量本身。
+-- 零点在外层加法左操作数内部改写，故两步沿同一个中间项衔接。
 res-rewrite : (A h : RealI) →
   ((A -ℝ 1ℝ) -ℝ h) ≈ℝ ((A -ℝ expℝ 0ℝ (≤ℝ-refl {0ℝ})) -ℝ (1ℝ *ℝ h))
 res-rewrite A h =
@@ -103,13 +103,13 @@ res-rewrite A h =
 
 -- The lower side needs no radius: as soon as the increment is positive,
 -- the linear prediction `1 + h` lies below the cut, so the residual sits
--- above `-ε k * h` for every level
+-- above `-ε k * h` for every level.
 -- The comparison is carried through the point `A` alone, so that the cut
--- itself is never unfolded inside the proof
+-- itself is never unfolded inside the proof.
 --
 -- 下侧不需要半径：只要增量是正的，线性预测 `1 + h` 就落在割之下，故残差在
--- 每个层级都位于 `-ε k * h` 之上
--- 整个比较只沿点 `A` 搬运，割本身在证明内部始终不被展开
+-- 每个层级都位于 `-ε k * h` 之上。
+-- 整个比较只沿点 `A` 搬运，割本身在证明内部始终不被展开。
 exp-lower-core : (k : ℕ) (h : RealI) (0<h : 0ℝ <ℝ h) (A : RealI)
                  (1+h≤A : (1ℝ +ℝ h) ≤ℝ A) →
   (0ℝ -ℝ (embedℚ (ε k) *ℝ h)) ≤ℝ
@@ -144,13 +144,13 @@ exp-lower-core k h 0<h A 1+h≤A =
   ≤ℝ∎
 
 -- At the origin the cut receives the increment through `0ℝ +ℝ h`, and
--- the linear prediction `1 + (0ℝ + ℝ h)` coincides with `1 + h`
+-- the linear prediction `1 + (0ℝ + ℝ h)` coincides with `1 + h`.
 -- The membership proof of the moved point stays a parameter of the
--- statement, so the cut keeps the shape of a named application
+-- statement, so the cut keeps the shape of a named application.
 --
 -- 在原点处，割经 `0ℝ +ℝ h` 收到增量，而线性预测 `1 + (0ℝ + ℝ h)` 与 `1 + h`
--- 相合
--- 被移动点的成员证明留在陈述里作参数，故割始终保持具名应用的外形
+-- 相合。
+-- 被移动点的成员证明留在陈述里作参数，故割始终保持具名应用的外形。
 exp-deriv-lower : (k : ℕ) (h : RealI) (0<h : 0ℝ <ℝ h)
                   (0≤0h : 0ℝ ≤ℝ 0ℝ +ℝ h) →
   (0ℝ -ℝ (embedℚ (ε k) *ℝ h)) ≤ℝ
@@ -165,16 +165,16 @@ exp-deriv-lower k h 0<h 0≤0h =
   in
     exp-lower-core k h 0<h (expℝ (0ℝ +ℝ h) 0≤0h) geq'
 
--- A common factor distributes over a sum of products
+-- A common factor distributes over a sum of products.
 --
--- 公因子对乘积之和的分配律
+-- 公因子对乘积之和的分配律。
 scale-sum : (x y h : RealI) → (x *ℝ h) +ℝ (y *ℝ h) ≈ℝ (x +ℝ y) *ℝ h
 scale-sum x y h = ≈ℝ-sym (*ℝ-distribʳ-+ h x y)
 
 -- The rational window above the increment: a rational point lying above
--- the increment and below it widened by its own square
+-- the increment and below it widened by its own square.
 --
--- 增量上方的有理窗：落在增量与按自身平方加宽的增量之间的有理点
+-- 增量上方的有理窗：落在增量与按自身平方加宽的增量之间的有理点。
 exp-window : (h : RealI) (0<h : 0ℝ <ℝ h) →
   Σ ℚ (λ q → (h <ℝ embedℚ q) × (embedℚ q <ℝ h +ℝ (h *ℝ h)))
 exp-window h 0<h =
@@ -185,9 +185,9 @@ exp-window h 0<h =
     dense (lt-self-add h (h *ℝ h) 0<hh)
 
 -- Eight copies of a product fold into the eight copies of the factor
--- multiplied by the same second argument
+-- multiplied by the same second argument.
 --
--- 乘积的八份归并为该因子的八份与同一第二参数的乘积
+-- 乘积的八份归并为该因子的八份与同一第二参数的乘积。
 scale-eight : (x h : RealI) →
   (((x *ℝ h) +ℝ (x *ℝ h)) +ℝ ((x *ℝ h) +ℝ (x *ℝ h)))
     +ℝ (((x *ℝ h) +ℝ (x *ℝ h)) +ℝ ((x *ℝ h) +ℝ (x *ℝ h)))
@@ -218,58 +218,28 @@ scale-eight x h =
     ((p +ℝ p) +ℝ (p +ℝ p)) *ℝ h
   ∎ℝ
 
--- Sixteen copies of a product fold into the sixteen copies of the factor
--- multiplied by the same second argument
+-- Eight copies of the squared increment stay below the top precision
+-- multiplied by the increment: each copy is below the third-level
+-- precision times the increment, and eight copies of the third-level
+-- precision are the top one.
 --
--- 乘积的十六份归并为该因子的十六份与同一第二参数的乘积
-scale-sixteen : (x h : RealI) →
-  ((((x *ℝ h) +ℝ (x *ℝ h)) +ℝ ((x *ℝ h) +ℝ (x *ℝ h)))
-    +ℝ (((x *ℝ h) +ℝ (x *ℝ h)) +ℝ ((x *ℝ h) +ℝ (x *ℝ h))))
-    +ℝ ((((x *ℝ h) +ℝ (x *ℝ h)) +ℝ ((x *ℝ h) +ℝ (x *ℝ h)))
-      +ℝ (((x *ℝ h) +ℝ (x *ℝ h)) +ℝ ((x *ℝ h) +ℝ (x *ℝ h))))
-  ≈ℝ ((((x +ℝ x) +ℝ (x +ℝ x)) +ℝ ((x +ℝ x) +ℝ (x +ℝ x)))
-       +ℝ (((x +ℝ x) +ℝ (x +ℝ x)) +ℝ ((x +ℝ x) +ℝ (x +ℝ x)))) *ℝ h
-scale-sixteen x h =
-  let
-    p : RealI
-    p = ((x +ℝ x) +ℝ (x +ℝ x)) +ℝ ((x +ℝ x) +ℝ (x +ℝ x))
-  in
-    ≈ℝ-trans
-      (+ℝ-cong (scale-eight x h) (scale-eight x h))
-      (scale-sum p p h)
-
--- Adding a nonnegative quantity leaves a point where it is or moves it
--- upwards
---
--- 加上非负量使点不动或向上移动
-pad-left : (x y : RealI) → 0ℝ ≤ℝ y → x ≤ℝ x +ℝ y
-pad-left x y 0≤y =
-  ≤ℝ-resp-≈ (+ℝ-identityʳ x) ≈ℝ-refl (≤ℝ-+-monoˡ {z = x} 0≤y)
-
--- Sixteen copies of the squared increment stay below the top precision
--- multiplied by the increment: each copy is below the deeper precision
--- times the increment, and sixteen copies of the deeper precision are
--- the top one
---
--- 增量平方的十六份合计不超过顶层精度乘以增量：每一份都不超过更深一层精度
--- 乘以增量，而更深精度的十六份即顶层精度
-sixteen-square :
-  (k : ℕ) (h : RealI) (0≤h : 0ℝ ≤ℝ h) (h≤d : h ≤ℝ E4 k) →
-  ((((h *ℝ h) +ℝ (h *ℝ h)) +ℝ ((h *ℝ h) +ℝ (h *ℝ h)))
-    +ℝ (((h *ℝ h) +ℝ (h *ℝ h)) +ℝ ((h *ℝ h) +ℝ (h *ℝ h))))
-    +ℝ ((((h *ℝ h) +ℝ (h *ℝ h)) +ℝ ((h *ℝ h) +ℝ (h *ℝ h)))
-      +ℝ (((h *ℝ h) +ℝ (h *ℝ h)) +ℝ ((h *ℝ h) +ℝ (h *ℝ h))))
+-- 增量平方的八份合计不超过顶层精度乘以增量：每一份都不超过第三层精度乘以
+-- 增量，而第三层精度的八份即顶层精度。
+eight-square :
+  (k : ℕ) (h : RealI) (0≤h : 0ℝ ≤ℝ h) (h≤d : h ≤ℝ E3 k) →
+  (((h *ℝ h) +ℝ (h *ℝ h)) +ℝ ((h *ℝ h) +ℝ (h *ℝ h)))
+    +ℝ (((h *ℝ h) +ℝ (h *ℝ h)) +ℝ ((h *ℝ h) +ℝ (h *ℝ h)))
   ≤ℝ (E0 k) *ℝ h
-sixteen-square k h 0≤h h≤d =
+eight-square k h 0≤h h≤d =
   let
     P : RealI
     P = h *ℝ h
 
     R : RealI
-    R = (E4 k) *ℝ h
+    R = (E3 k) *ℝ h
 
     leaf : P ≤ℝ R
-    leaf = *ℝ-≤-mono h (E4 k) h h≤d 0≤h
+    leaf = *ℝ-≤-mono h (E3 k) h h≤d 0≤h
 
     pair : P +ℝ P ≤ℝ R +ℝ R
     pair = ≤ℝ-trans (≤ℝ-+-monoˡ {z = P} leaf) (≤ℝ-+-mono {z = R} leaf)
@@ -287,32 +257,19 @@ sixteen-square k h 0≤h h≤d =
         (≤ℝ-+-monoˡ {z = (P +ℝ P) +ℝ (P +ℝ P)} quad)
         (≤ℝ-+-mono {z = (R +ℝ R) +ℝ (R +ℝ R)} quad)
 
-    six :
-      (((P +ℝ P) +ℝ (P +ℝ P)) +ℝ ((P +ℝ P) +ℝ (P +ℝ P)))
-        +ℝ (((P +ℝ P) +ℝ (P +ℝ P)) +ℝ ((P +ℝ P) +ℝ (P +ℝ P)))
-      ≤ℝ (((R +ℝ R) +ℝ (R +ℝ R)) +ℝ ((R +ℝ R) +ℝ (R +ℝ R)))
-        +ℝ (((R +ℝ R) +ℝ (R +ℝ R)) +ℝ ((R +ℝ R) +ℝ (R +ℝ R)))
-    six =
-      ≤ℝ-trans
-        (≤ℝ-+-monoˡ
-          {z = ((P +ℝ P) +ℝ (P +ℝ P)) +ℝ ((P +ℝ P) +ℝ (P +ℝ P))} oct)
-        (≤ℝ-+-mono
-          {z = ((R +ℝ R) +ℝ (R +ℝ R)) +ℝ ((R +ℝ R) +ℝ (R +ℝ R))} oct)
-
-    rtree≈ : (((R +ℝ R) +ℝ (R +ℝ R)) +ℝ ((R +ℝ R) +ℝ (R +ℝ R)))
-              +ℝ (((R +ℝ R) +ℝ (R +ℝ R)) +ℝ ((R +ℝ R) +ℝ (R +ℝ R)))
+    rtree≈ : ((R +ℝ R) +ℝ (R +ℝ R)) +ℝ ((R +ℝ R) +ℝ (R +ℝ R))
             ≈ℝ (E0 k) *ℝ h
     rtree≈ =
       ≈ℝ-trans
-        (scale-sixteen (E4 k) h)
-        (*ℝ-cong (p16 k) ≈ℝ-refl)
+        (scale-eight (E3 k) h)
+        (*ℝ-cong (p8 k) ≈ℝ-refl)
   in
-    ≤ℝ-resp-≈ ≈ℝ-refl rtree≈ six
+    ≤ℝ-resp-≈ ≈ℝ-refl rtree≈ oct
 
 -- Squaring a bound: a point below twice the increment has its square
--- below four copies of the squared increment
+-- below four copies of the squared increment.
 --
--- 平方保持界：不超过增量两倍的点，其平方不超过增量平方的四份
+-- 平方保持界：不超过增量两倍的点，其平方不超过增量平方的四份。
 square-four :
   (Q h : RealI) (Q≤2h : Q ≤ℝ h +ℝ h)
   (0≤Q : 0ℝ ≤ℝ Q) (0≤2h : 0ℝ ≤ℝ h +ℝ h) →
@@ -338,13 +295,14 @@ square-four Q h Q≤2h 0≤Q 0≤2h =
 
 -- Cost of the rational majorant: the linear prediction at the wanted
 -- point plus its square stays under the unadjusted prediction widened by
--- the top precision times the increment
+-- the top precision times the increment, as soon as the increment stays
+-- below the third-level precision.
 --
 -- 有理界的代价：所求点上的线性预测与其平方，合计不超过未调整的线性预测
--- 加上顶层精度乘以增量
+-- 加上顶层精度乘以增量，只要增量不超过第三层精度。
 cost-bound :
   (k : ℕ) (h : RealI) (Q : RealI)
-  (0≤h : 0ℝ ≤ℝ h) (h≤1 : h ≤ℝ 1ℝ) (h≤d : h ≤ℝ E4 k)
+  (0≤h : 0ℝ ≤ℝ h) (h≤1 : h ≤ℝ 1ℝ) (h≤d : h ≤ℝ E3 k)
   (0≤Q : 0ℝ ≤ℝ Q) (Q≤ : Q ≤ℝ h +ℝ (h *ℝ h)) →
   (1ℝ +ℝ Q) +ℝ (Q *ℝ Q)
   ≤ℝ (1ℝ +ℝ h) +ℝ (E0 k *ℝ h)
@@ -355,9 +313,6 @@ cost-bound k h Q 0≤h h≤1 h≤d 0≤Q Q≤ =
 
     four : RealI
     four = (P +ℝ P) +ℝ (P +ℝ P)
-
-    eight : RealI
-    eight = four +ℝ four
 
     0≤P : 0ℝ ≤ℝ P
     0≤P = *ℝ-nonNeg h h 0≤h 0≤h
@@ -370,42 +325,40 @@ cost-bound k h Q 0≤h h≤1 h≤d 0≤Q Q≤ =
     Q≤2h = ≤ℝ-trans Q≤ (≤ℝ-+-monoˡ {z = h} sq≤id)
 
     0≤2h : 0ℝ ≤ℝ h +ℝ h
-    0≤2h = ≤ℝ-trans 0≤h (pad-left h h 0≤h)
+    0≤2h = ≤ℝ-trans 0≤h (le-add-c h h 0≤h)
 
     p1 : P ≤ℝ P +ℝ P
-    p1 = pad-left P P 0≤P
+    p1 = le-add-c P P 0≤P
 
     p2 : P +ℝ P ≤ℝ four
-    p2 = pad-left (P +ℝ P) (P +ℝ P) (≤ℝ-trans 0≤P p1)
+    p2 = le-add-c (P +ℝ P) (P +ℝ P) (≤ℝ-trans 0≤P p1)
 
-    p3 : four ≤ℝ eight
-    p3 = pad-left four four (≤ℝ-trans (≤ℝ-trans 0≤P p1) p2)
-
-    P≤eight : P ≤ℝ eight
-    P≤eight = ≤ℝ-trans p1 (≤ℝ-trans p2 p3)
+    P≤four : P ≤ℝ four
+    P≤four = ≤ℝ-trans p1 p2
 
     t1 : 1ℝ +ℝ Q ≤ℝ (1ℝ +ℝ h) +ℝ P
     t1 = ≤ℝ-resp-≈ ≈ℝ-refl (≈ℝ-sym (+ℝ-assoc 1ℝ h P))
            (≤ℝ-+-monoˡ {z = 1ℝ} Q≤)
 
-    t2 : Q *ℝ Q ≤ℝ eight
-    t2 = ≤ℝ-trans (square-four Q h Q≤2h 0≤Q 0≤2h) p3
+    t2 : Q *ℝ Q ≤ℝ four
+    t2 = square-four Q h Q≤2h 0≤Q 0≤2h
   in
   beginℝ≤ (1ℝ +ℝ Q) +ℝ (Q *ℝ Q)
     ≤ℝ⟨ ≤ℝ-+-mono {z = Q *ℝ Q} t1 ⟩
       ((1ℝ +ℝ h) +ℝ P) +ℝ (Q *ℝ Q)
     ≤ℝ⟨ ≤ℝ-+-monoˡ {z = (1ℝ +ℝ h) +ℝ P} t2 ⟩
-      ((1ℝ +ℝ h) +ℝ P) +ℝ eight
-    ≤ℝ⟨ ≤ℝ-+-mono {z = eight}
-          (≤ℝ-+-monoˡ {z = 1ℝ +ℝ h} P≤eight) ⟩
-      ((1ℝ +ℝ h) +ℝ eight) +ℝ eight
-    ≈ℝ⟨ +ℝ-assoc (1ℝ +ℝ h) eight eight ⟩≤
-      (1ℝ +ℝ h) +ℝ (eight +ℝ eight)
+      ((1ℝ +ℝ h) +ℝ P) +ℝ four
+    ≤ℝ⟨ ≤ℝ-+-mono {z = four}
+          (≤ℝ-+-monoˡ {z = 1ℝ +ℝ h} P≤four) ⟩
+      ((1ℝ +ℝ h) +ℝ four) +ℝ four
+    ≈ℝ⟨ +ℝ-assoc (1ℝ +ℝ h) four four ⟩≤
+      (1ℝ +ℝ h) +ℝ (four +ℝ four)
     ≤ℝ⟨ ≤ℝ-+-monoˡ {z = 1ℝ +ℝ h}
-          (sixteen-square k h 0≤h h≤d) ⟩
+          (eight-square k h 0≤h h≤d) ⟩
       (1ℝ +ℝ h) +ℝ (E0 k *ℝ h)
   ≤ℝ∎
 
+------------------------------------------------------------------------
 -- The upper side of the residual at the origin
 --
 -- 原点处残差的上侧
@@ -413,13 +366,13 @@ cost-bound k h Q 0≤h h≤1 h≤d 0≤Q Q≤ =
 -- On the upper side the cut is first bounded by the rational majorant
 -- above the increment, then the rational point is charged to the
 -- increment itself: its excess over the increment is the squared
--- increment, which the top precision pays for through sixteen copies of
--- the deeper one
+-- increment, which the top precision pays for through eight copies of
+-- the third-level one.
 --
 -- 上侧先把割约束到增量上方的有理界，再把有理点记到增量本身：它超出增量的
--- 部分正是增量的平方，由顶层精度经更深一层的十六份支付
+-- 部分正是增量的平方，由顶层精度经第三层精度的八份支付。
 exp-deriv-upper :
-  (k : ℕ) (h : RealI) (0<h : 0ℝ <ℝ h) (h<d : h <ℝ E4 k)
+  (k : ℕ) (h : RealI) (0<h : 0ℝ <ℝ h) (h<d : h <ℝ E3 k)
   (0≤0h : 0ℝ ≤ℝ 0ℝ +ℝ h) →
   ((expℝ (0ℝ +ℝ h) 0≤0h -ℝ expℝ 0ℝ (≤ℝ-refl {0ℝ})) -ℝ (1ℝ *ℝ h))
   ≤ℝ embedℚ (ε k) *ℝ h
@@ -431,30 +384,30 @@ exp-deriv-upper k h 0<h h<d 0≤0h =
     0≤h : 0ℝ ≤ℝ h
     0≤h = <⇒≤ℝ 0<h
 
-    h≤d : h ≤ℝ E4 k
+    h≤d : h ≤ℝ E3 k
     h≤d = <⇒≤ℝ h<d
 
-    E4≤1 : E4 k ≤ℝ 1ℝ
-    E4≤1 = embedℚ-≤ (ε (k4 k)) 1ℚ (ε-≤-1 (k4 k))
+    E3≤1 : E3 k ≤ℝ 1ℝ
+    E3≤1 = embedℚ-≤ (ε (k3 k)) 1ℚ (ε-≤-1 (k3 k))
 
     h≤1 : h ≤ℝ 1ℝ
-    h≤1 = ≤ℝ-trans h≤d E4≤1
+    h≤1 = ≤ℝ-trans h≤d E3≤1
 
     sq≤id : h *ℝ h ≤ℝ h
     sq≤id = ≤ℝ-resp-≈ ≈ℝ-refl (*ℝ-identityˡ h) (*ℝ-≤-mono h 1ℝ h h≤1 0≤h)
 
-    two-E4 : (E4 k +ℝ E4 k) ≤ℝ 1ℝ
-    two-E4 = ≤ℝ-trans (≈⇒≤ℝ (p2 k))
-               (embedℚ-≤ (ε (k3 k)) 1ℚ (ε-≤-1 (k3 k)))
+    two-E3 : (E3 k +ℝ E3 k) ≤ℝ 1ℝ
+    two-E3 = ≤ℝ-trans (≈⇒≤ℝ (p2 k))
+               (embedℚ-≤ (ε (k2 k)) 1ℚ (ε-≤-1 (k2 k)))
 
-    hh≤two : (h +ℝ h) ≤ℝ (E4 k +ℝ E4 k)
+    hh≤two : (h +ℝ h) ≤ℝ (E3 k +ℝ E3 k)
     hh≤two =
       ≤ℝ-trans
         (≤ℝ-+-monoˡ {z = h} h≤d)
-        (≤ℝ-+-mono {z = E4 k} h≤d)
+        (≤ℝ-+-mono {z = E3 k} h≤d)
 
     hP≤1 : (h +ℝ (h *ℝ h)) ≤ℝ 1ℝ
-    hP≤1 = ≤ℝ-trans (≤ℝ-trans (≤ℝ-+-monoˡ {z = h} sq≤id) hh≤two) two-E4
+    hP≤1 = ≤ℝ-trans (≤ℝ-trans (≤ℝ-+-monoˡ {z = h} sq≤id) hh≤two) two-E3
 
     win : Σ ℚ (λ q → (h <ℝ embedℚ q) × (embedℚ q <ℝ h +ℝ (h *ℝ h)))
     win = exp-window h 0<h
@@ -545,11 +498,11 @@ exp-deriv-upper k h 0<h h<d 0≤0h =
     ≤ℝ-resp-≈ left≈ right≈ h1
 
 -- The right derivative of the cut at the origin is one: the radius is
--- the sixteenth of the tolerance, the lower side needs no radius at all
+-- the eighth of the tolerance, the lower side needs no radius at all.
 --
--- 割在原点处的右导数为壹：半径取容差的十六分之一，下侧并不需要半径
+-- 割在原点处的右导数为壹：半径取容差的八分之一，下侧并不需要半径。
 exp-deriv : DerivAtʳ-dom expℝ 0ℝ (≤ℝ-refl {0ℝ}) 1ℝ
-exp-deriv k = (ε (k4 k)) , (0<ε (k4 k)) ,
+exp-deriv k = (ε (k3 k)) , (0<ε (k3 k)) ,
   (λ h 0<h h<d 0≤0h →
     ( exp-deriv-upper k h 0<h h<d 0≤0h
     , exp-deriv-lower k h 0<h 0≤0h ))

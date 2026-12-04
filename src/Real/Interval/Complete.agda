@@ -9,67 +9,65 @@
 module Real.Interval.Complete where
 
 open import Data.Nat using (ℕ; _⊔_; _≥_) renaming (_≤_ to _≤ℕ_)
-open import Data.Nat.Properties using (m≤m⊔n; m≤n⊔m)
-  renaming (≤-refl to ≤ℕ-refl)
+open import Data.Nat.Properties using (m≤m⊔n; m≤n⊔m) renaming (≤-refl to ≤ℕ-refl)
 open import Data.Product using (Σ; _,_; _×_; proj₁; proj₂)
-open import Data.Rational using
-  (ℚ; 0ℚ; _+_; _-_; _*_; _<_; _≤_; ∣_∣; positive)
+open import Data.Rational using (ℚ; 0ℚ; _+_; _-_; _*_; _<_; _≤_; ∣_∣; positive)
 open import Data.Rational.Properties using
   (≤-<-trans; +-mono-<; <-trans; +-monoʳ-<; +-identityʳ; pos*pos⇒pos; positive⁻¹)
 open import Relation.Binary.PropositionalEquality using (_≡_; sym; subst)
 
 open import Real using (CauchySeq; half; ε; 0<ε)
-open import Real.Interval using (RealI)
-open import Real.IntervalEquiv using (width; centre; centre-diff)
 open import Real.CauchyToInterval using
   (cauchy→realI; M; centre-cauchy→realI; K; μ≤M; K≥k)
+open import Real.IntervalEquiv using (width; centre; centre-diff)
+open import Real.Interval using (RealI)
 open import Real.Interval.Kit using (0<half; two-half; tri-diff)
 open import Real.Interval.Reasoning.Nat using (beginℕ≤_; _≤ℕ⟨_⟩_; _≤ℕ∎)
 
 ------------------------------------------------------------------------
 -- ε-half
 --
--- For any precision index k, half of the tolerance ε k is strictly
--- less than ε k itself. This is used to split error bounds in the
--- completeness proof.
---
 -- ε 减半
---
--- 对任意精度索引 k，容差 ε k 的一半严格小于 ε k 本身。
--- 此引理用于在完备性证明中拆分误差界。
 
+-- Half of the tolerance is positive.
+--
+-- 容差的一半为正。
+ε-half-pos : ∀ k → 0ℚ < ε k * half
+ε-half-pos k = positive⁻¹ (ε k * half)
+  {{pos*pos⇒pos (ε k) {{positive (0<ε k)}} half {{positive 0<half}}}}
+
+-- A positive rational lies below its own double.
+--
+-- 正有理数严格小于自身加自身。
+pos-lt-double : (a : ℚ) → 0ℚ < a → a < a + a
+pos-lt-double a 0<a =
+  subst (λ z → z < a + a) (+-identityʳ a) (+-monoʳ-< a 0<a)
+
+-- Half of the tolerance is strictly below it, which splits error bounds in
+-- the completeness proof.
+--
+-- 容差的一半严格小于它本身，用于在完备性证明中拆分误差界。
 ε-half< : ∀ k → ε k * half < ε k
 ε-half< k =
-  let
-    a : ℚ
-    a = ε k * half
-
-    0<a : 0ℚ < a
-    0<a = positive⁻¹ a
-            {{pos*pos⇒pos (ε k) {{positive (0<ε k)}}
-                          half {{positive 0<half}}}}
-
-    a<a+a : a < a + a
-    a<a+a = subst (λ z → z < a + a) (+-identityʳ a)
-              (+-monoʳ-< a 0<a)
-
-    a+a≡ : a + a ≡ ε k
-    a+a≡ = two-half (ε k)
-  in subst (λ z → a < z) a+a≡ a<a+a
+  subst (λ z → ε k * half < z) (two-half (ε k))
+    (pos-lt-double (ε k * half) (ε-half-pos k))
 
 ------------------------------------------------------------------------
 -- Cauchy condition for RealI sequences
 --
--- A sequence of real intervals is Cauchy if there exists a modulus μ
--- such that beyond μ k, all intervals have width less than ε k / 2,
--- and their centres are mutually within ε k / 2.
---
 -- RealI 序列的柯西条件
---
--- 一个实数区间序列是柯西的，当且仅当存在模函数 μ，使得对于所有
--- 超过 μ k 的项，其区间宽度小于 ε k / 2，且它们的中心点之间的
--- 距离也小于 ε k / 2。
 
+-- A modulus-carrying condition on interval representatives: beyond μ k the
+-- intervals are narrower than ε k / 2 and their centres agree to ε k / 2.
+-- This is not the standard Cauchy condition on points, since at level 0 it
+-- demands widths below `half`, which the constant `0ℝ` sequence fails with
+-- `width 0ℝ 0 = 1`; `complete` is a statement about sequences meeting this
+-- hypothesis, not about every Cauchy sequence.
+--
+-- 区间代表上的带模条件：超过 μ k 的项宽度小于 ε k / 2，中心彼此在 ε k / 2 内。
+-- 这不是点上的标准柯西条件，因为第 0 层要求宽度小于 `half`，而常值 `0ℝ`
+-- 序列因 `width 0ℝ 0 = 1` 不满足；`complete` 是关于满足此假设的序列的陈述，
+-- 而非关于每个柯西序列。
 CauchyI : (ℕ → RealI) → Set
 CauchyI f = Σ (ℕ → ℕ) (λ μ →
               (∀ k → μ k ≥ k) ×
@@ -81,15 +79,14 @@ CauchyI f = Σ (ℕ → ℕ) (λ μ →
 ------------------------------------------------------------------------
 -- Converting a Cauchy RealI sequence to a CauchySeq
 --
--- Extracts the centre values from a Cauchy interval sequence to form
--- a standard rational Cauchy sequence, using ε-half< to satisfy the
--- Cauchy condition with full ε tolerance.
---
 -- 将柯西 RealI 序列转换为 CauchySeq
---
--- 从柯西区间序列中提取中心值以构成标准的有理数柯西序列，
--- 利用 ε-half< 确保满足完整 ε 容差下的柯西条件。
 
+-- Centre values are extracted from a Cauchy interval sequence to form a
+-- standard rational Cauchy sequence, and ε-half< supplies the Cauchy
+-- condition at full ε tolerance.
+--
+-- 从柯西区间序列中提取中心值，构成标准的有理数柯西序列；ε-half< 提供完整
+-- ε 容差下的柯西条件。
 toCauchy : (f : ℕ → RealI) → CauchyI f → CauchySeq
 toCauchy f cf = record
   { f      = λ n → centre (f n) n
@@ -102,30 +99,35 @@ toCauchy f cf = record
 ------------------------------------------------------------------------
 -- Limit construction
 --
--- The limit of a Cauchy interval sequence is defined by first
--- converting it to a Cauchy sequence and then applying the
--- cauchy→realI construction.
---
 -- 极限构造
---
--- 柯西区间序列的极限通过先将其转换为柯西序列，再应用
--- cauchy→realI 构造来定义。
 
+-- The limit converts the interval sequence to a Cauchy sequence and then
+-- applies the cauchy→realI construction.
+--
+-- 极限先化为柯西序列，再应用 cauchy→realI 构造。
 lim : (f : ℕ → RealI) → CauchyI f → RealI
 lim f cf = cauchy→realI (toCauchy f cf)
 
 ------------------------------------------------------------------------
 -- Convergence
 --
--- A sequence f converges to L if for every precision k, there exists
--- an index N such that for all n ≥ N, the centre of f n at precision k
--- is within ε k of the centre of L at precision k.
---
 -- 收敛性
---
--- 序列 f 收敛于 L，当且仅当对每个精度 k，存在索引 N，使得对所有
--- n ≥ N，f n 在精度 k 处的中心与 L 在精度 k 处的中心之差小于 ε k。
 
+-- Convergence is decided level by level on representatives: for every
+-- precision k there is an index beyond which the k-th centres of f n and of L
+-- differ by less than ε k. Comparing representatives makes the notion
+-- sensitive to the representative of the limit: `Countermodel.shifted` agrees
+-- with L from level one on and differs at level zero, so the constant sequence
+-- converges to L while its sum does not converge to L + L
+-- (`Countermodel.sum-goal-fails`). Limit algebra is not available on this
+-- relation; `LimitLaws` records only the constant, negation and uniqueness
+-- laws.
+--
+-- 收敛性逐层落在代表上判定：对每个精度 k，存在指标使 f n 与 L 的第 k 层中心
+-- 之差小于 ε k。由于比较的是代表，该概念对极限的代表敏感：`Countermodel.shifted`
+-- 自第一层起与 L 一致、第零层不同，故其常序列收敛到 L，而该常序列之和不收敛到
+-- L + L（`Countermodel.sum-goal-fails`）。极限代数不能建立在这一关系上；
+-- `LimitLaws` 只登记常序列、取负与唯一性三条。
 _⟶_ : (ℕ → RealI) → RealI → Set
 f ⟶ L = ∀ k → Σ ℕ (λ N → ∀ n → n ≥ N →
               ∣ centre (f n) k - centre L k ∣ < ε k)
@@ -133,17 +135,14 @@ f ⟶ L = ∀ k → Σ ℕ (λ N → ∀ n → n ≥ N →
 ------------------------------------------------------------------------
 -- Completeness
 --
--- Every Cauchy sequence of real intervals converges to its constructed
--- limit. The proof uses a triangle inequality argument splitting the
--- distance into: (1) approximation error within f n, and (2) Cauchy
--- closeness between f n and the limit representative f j.
---
 -- 完备性
---
--- 每个实数区间的柯西序列都收敛于其构造的极限。证明使用三角不等式，
--- 将距离拆分为：(1) f n 内部的逼近误差；(2) f n 与极限代表元 f j
--- 之间的柯西接近程度。
 
+-- A triangle inequality splits the distance into the approximation error
+-- inside f n and the Cauchy closeness between f n and the limit
+-- representative f j.
+--
+-- 三角不等式把距离拆成 f n 内部的逼近误差，以及 f n 同极限代表元 f j 之间的
+-- 柯西接近程度。
 complete : (f : ℕ → RealI) (cf : CauchyI f) → f ⟶ lim f cf
 complete f cf k = N , proof
   where

@@ -12,19 +12,18 @@ open import Real.Interval using (RealI)
 open import Real.Interval.Arith using (0ℝ; negℝ; _+ℝ_; _-ℝ_)
 open import Real.Interval.ArithLaws using (+ℝ-comm; negℝ-negℝ)
 open import Real.Interval.Derivative.Band using (InBand; band-neg)
-open import Real.Interval.Derivative.Bounds using (mul-neg)
 open import Real.Interval.Derivative.Domain using (DerivAtʳ-dom)
 open import Real.Interval.Derivative.Laws using
-  ( deriv-neg-dom; deriv-cong; deriv-fun-cong )
+  (deriv-neg-dom; deriv-cong; deriv-fun-cong)
 open import Real.Interval.Derivative.Mul using (deriv-mul-mono)
 open import Real.Interval.Derivative.Recip using
-  ( deriv-recip-mono; above-pos; recip-band )
+  (deriv-recip-mono; above-pos; recip-band)
 open import Real.Interval.Equiv using (_≈ℝ_; ≈ℝ-refl; ≈ℝ-sym; ≈ℝ-trans)
 open import Real.Interval.Mul using (_*ℝ_)
 open import Real.Interval.Mul.Cong using (*ℝ-cong)
 open import Real.Interval.Mul.Laws using (*ℝ-comm; *ℝ-assoc)
 open import Real.Interval.Mul.Order using
-  ( +ℝ-cong; negℝ-*ℝ; ≈-neg; pos*pos; ≈-<-respʳ )
+  (+ℝ-cong; negℝ-*ℝ; ≈-neg; *ℝ-neg; pos*pos; ≈-<-respʳ)
 open import Real.Interval.NegLaws using (negℝ-+-distrib)
 open import Real.Interval.Order using (_<ℝ_)
 open import Real.Interval.OrderComplete.Base using (_≤ℝ_)
@@ -159,7 +158,7 @@ deriv-div-mono f g x 0≤x l m 0<l 0<m Xb 0≤Xb bx M c bM 0≤M 0<c c≤g df dg
 
     pt : ∀ y p → negℝ (f y p *ℝ N y p) ≈ℝ Q y p
     pt y p =
-      ≈ℝ-trans (≈-neg (mul-neg (f y p) (Bg y p)))
+      ≈ℝ-trans (≈-neg (*ℝ-neg (f y p) (Bg y p)))
         (negℝ-negℝ (f y p *ℝ Bg y p))
 
     dQ2 : DerivAtʳ-dom Q x 0≤x (negℝ slopeP)

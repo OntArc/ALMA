@@ -47,6 +47,7 @@ open import Real.Interval.OrderLaws using (<-+mono; <-neg; <-sub; ≈-<-resp)
 open import Real.Interval.Rational using (sub-add; max-neg; min-neg)
 open import Real.Interval.Reasoning.Nat using
   (beginℕ≤_; _≤ℕ⟨_⟩_; _≤ℕ∎; beginℕ<_; _<ℕ⟨_⟩≤_)
+open import Real.Interval.Reasoning.Equiv using (beginℝ_; _≈ℝ⟨_⟩_; _∎ℝ)
 
 ------------------------------------------------------------------------
 -- Auxiliary lemmas
@@ -365,6 +366,21 @@ negℝ-*ℝ x y = ≈ℝ-of-eq _ _ centre-eq
     centre-eq : ∀ n → centre (negℝ (x *ℝ y)) n
                      ≡ centre ((negℝ x) *ℝ y) n
     centre-eq n = cong₂ (λ a b → (a + b) * half) (l-eq n) (u-eq n)
+
+-- A negated factor passes through the product on the right.
+--
+-- 右侧被取负的因子穿过乘积。
+*ℝ-neg : (x y : RealI) → x *ℝ negℝ y ≈ℝ negℝ (x *ℝ y)
+*ℝ-neg x y =
+  beginℝ
+    x *ℝ negℝ y
+      ≈ℝ⟨ *ℝ-comm x (negℝ y) ⟩
+    negℝ y *ℝ x
+      ≈ℝ⟨ ≈ℝ-sym (negℝ-*ℝ y x) ⟩
+    negℝ (y *ℝ x)
+      ≈ℝ⟨ ≈-neg (*ℝ-comm y x) ⟩
+    negℝ (x *ℝ y)
+  ∎ℝ
 
 ------------------------------------------------------------------------
 -- Addition is compatible with approximate equality

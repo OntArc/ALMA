@@ -25,9 +25,8 @@ open import Real.Interval.Derivative.Laws using
   (deriv-const-mul; deriv-diff-dom; deriv-sum-dom)
 open import Real.Interval.Derivative.Exp using (exp-deriv)
 open import Real.Interval.Derivative.Bounds using
-  (mul-neg; rat-above; scale-cap; scale-upper; scale-lower)
+  (rat-above; scale-cap; scale-upper; scale-lower)
 open import Real.Interval.Derivative.Local using (LipAt; deriv-lip)
-open import Real.Interval.Derivative.Affine using (deriv-add-const)
 open import Real.Interval.Derivative.Laws using
   (deriv-const-mul; deriv-const-mul-neg; deriv-fun-cong; deriv-cong)
 open import Real.Interval.Elementary.Exp using (expℝ)
@@ -40,7 +39,7 @@ open import Real.Interval.Mul.Cong using (*ℝ-cong)
 open import Real.Interval.Mul.Laws using
   (*ℝ-identityˡ; *ℝ-identityʳ; *ℝ-comm; *ℝ-assoc; *ℝ-distribˡ-+)
 open import Real.Interval.Mul.Order using
-  (+ℝ-cong; ≈-neg; *ℝ-≤-mono; *ℝ-nonNeg; negℝ-*ℝ; pos*pos)
+  (+ℝ-cong; ≈-neg; *ℝ-neg; *ℝ-≤-mono; *ℝ-nonNeg; negℝ-*ℝ; pos*pos)
 open import Real.Interval.Order using (_<ℝ_)
 open import Real.Interval.OrderComplete.Base using (_≤ℝ_; ≤ℝ-trans)
 open import Real.Interval.OrderLe using
@@ -105,7 +104,7 @@ point-res x h 0≤x 0≤h p 0≤0h =
     u1 = +ℝ-cong ≈ℝ-refl (≈-neg X≈XZ)
 
     u2 : X *ℝ H +ℝ negℝ (X *ℝ Z) ≈ℝ X *ℝ H +ℝ X *ℝ (negℝ Z)
-    u2 = +ℝ-cong ≈ℝ-refl (≈ℝ-sym (mul-neg X Z))
+    u2 = +ℝ-cong ≈ℝ-refl (≈ℝ-sym (*ℝ-neg X Z))
 
     u3 : X *ℝ H +ℝ X *ℝ (negℝ Z) ≈ℝ X *ℝ (H +ℝ negℝ Z)
     u3 = ≈ℝ-sym (*ℝ-distribˡ-+ X H (negℝ Z))
@@ -118,7 +117,7 @@ point-res x h 0≤x 0≤h p 0≤0h =
     abc = +ℝ-cong (≈ℝ-trans u1 (≈ℝ-trans u2 u3)) ≈ℝ-refl
 
     v1 : X *ℝ (H -ℝ Z) +ℝ negℝ (X *ℝ h) ≈ℝ X *ℝ (H -ℝ Z) +ℝ X *ℝ (negℝ h)
-    v1 = +ℝ-cong ≈ℝ-refl (≈ℝ-sym (mul-neg X h))
+    v1 = +ℝ-cong ≈ℝ-refl (≈ℝ-sym (*ℝ-neg X h))
 
     v2 : X *ℝ (H -ℝ Z) +ℝ X *ℝ (negℝ h) ≈ℝ X *ℝ ((H -ℝ Z) +ℝ negℝ h)
     v2 = ≈ℝ-sym (*ℝ-distribˡ-+ X (H -ℝ Z) (negℝ h))

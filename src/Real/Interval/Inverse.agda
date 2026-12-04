@@ -40,9 +40,8 @@ open import Real.Interval.Kit using
   (0≤half; *-mono-≤-nonNeg; recipPow2-bound; recip-antitone; tri-diff)
 open import Real.Interval.Mul using (_*ℝ_)
 open import Real.Interval.Mul.Core using (term1)
-open import Real.Interval.Mul.Laws using (*ℝ-comm)
 open import Real.Interval.Mul.Cong using (*ℝ-cong)
-open import Real.Interval.Mul.Order using (≈-neg; negℝ-*ℝ)
+open import Real.Interval.Mul.Order using (≈-neg; negℝ-*ℝ; *ℝ-neg)
 open import Real.Interval.Node using (centre-1ℝ; 0≤width-n; width-rec)
 open import Real.Interval.Order using (_<ℝ_)
 open import Real.Interval.OrderLaws using (≈-<-resp; <-neg)
@@ -51,7 +50,6 @@ open import Real.Interval.Recip using
   ; embed-n≥2b²; 2n*b²≤4^n; recip-modulus-≥2n)
 open import Real.Interval.Reasoning.Nat using (beginℕ≤_; _≤ℕ⟨_⟩_; _≤ℕ∎)
 open import Real.Interval.Reasoning using (begin≤_; _≈⟨_⟩_; _≤⟨_⟩_; _≤∎)
-open import Real.Interval.Reasoning.Equiv
 
 ------------------------------------------------------------------------
 -- Tail convergence engine
@@ -451,23 +449,6 @@ module ReciprocalSetup (x : RealI) (0<x : 0ℝ <ℝ x) where
 *ℝ-inverse-pos x 0<x = ≈ℝ-of-recN (x *ℝ R) 1ℝ N C 0≤C body
   where
     open ReciprocalSetup x 0<x
-
-------------------------------------------------------------------------
--- Multiplication with a negated factor
---
--- 取负因子的乘法
-
-*ℝ-neg : (x y : RealI) → x *ℝ negℝ y ≈ℝ negℝ (x *ℝ y)
-*ℝ-neg x y =
-  beginℝ
-    x *ℝ negℝ y
-      ≈ℝ⟨ *ℝ-comm x (negℝ y) ⟩
-    negℝ y *ℝ x
-      ≈ℝ⟨ ≈ℝ-sym (negℝ-*ℝ y x) ⟩
-    negℝ (y *ℝ x)
-      ≈ℝ⟨ ≈-neg (*ℝ-comm y x) ⟩
-    negℝ (x *ℝ y)
-  ∎ℝ
 
 ------------------------------------------------------------------------
 -- Non-zero multiplicative inverse

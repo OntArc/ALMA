@@ -13,20 +13,20 @@ open import Data.Sum using (_⊎_; inj₁; inj₂)
 
 open import Real.Interval using (RealI)
 open import Real.Interval.Arith using (0ℝ; 1ℝ; _+ℝ_; negℝ)
-open import Real.Interval.Mul using (_*ℝ_)
+open import Real.Interval.ArithLaws using (negℝ-0ℝ; negℝ-negℝ)
 open import Real.Interval.Equiv using (_≈ℝ_; ≈ℝ-refl; ≈ℝ-sym; ≈ℝ-trans)
-open import Real.Interval.Order using (_<ℝ_; <-irrefl; <-trans)
+open import Real.Interval.Embed using (0ℝ<ℝ1ℝ)
+open import Real.Interval.Inverse using (*ℝ-inverse)
+open import Real.Interval.Mul using (_*ℝ_)
 open import Real.Interval.Mul.Laws using
   (*ℝ-comm; *ℝ-assoc; *ℝ-identityˡ; *ℝ-identityʳ; *ℝ-zeroˡ; *ℝ-distribʳ-+)
 open import Real.Interval.Mul.Cong using (*ℝ-cong)
 open import Real.Interval.Mul.Order using
-  (negℝ-*ℝ; ≈-neg; ≈-<-respʳ; pos*pos; <-*mono)
-open import Real.Interval.ArithLaws using (negℝ-0ℝ; negℝ-negℝ)
+  (negℝ-*ℝ; ≈-neg; ≈-<-respʳ; pos*pos; <-*mono; *ℝ-neg)
+open import Real.Interval.Order using (_<ℝ_; <-irrefl; <-trans)
 open import Real.Interval.OrderLaws using (≈-<-resp; <-neg)
 open import Real.Interval.Recip using (recipℝ'; recipℝ)
-open import Real.Interval.Inverse using (*ℝ-inverse; *ℝ-neg)
 open import Real.Interval.RecipLaws using (recipℝ-1; recipℝ-cong)
-open import Real.Interval.Embed using (0ℝ<ℝ1ℝ)
 open import Real.Interval.Reasoning.Equiv
 
 ------------------------------------------------------------------------

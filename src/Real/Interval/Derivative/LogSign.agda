@@ -1,20 +1,17 @@
 ------------------------------------------------------------------------
--- The derivative of the logarithm at a positive point
+-- The obstruction to the point form and the sign below one
 --
--- 正点处的对数导数
+-- 点式的障碍与一以下的符号
 ------------------------------------------------------------------------
 
 {-# OPTIONS --safe --cubical-compatible --guardedness --exact-split --double-check #-}
 
-module Real.Interval.Derivative.LogPositive where
+module Real.Interval.Derivative.LogSign where
 
 open import Data.Empty using (⊥)
 
 open import Real.Interval using (RealI)
-open import Real.Interval.Arith using (0ℝ; 1ℝ; _+ℝ_)
-open import Real.Interval.Derivative.Domain using (DerivAtʳ-dom)
-open import Real.Interval.Derivative.LogArith using (pos-add)
-open import Real.Interval.Derivative.LogAny using (log-deriv-shift)
+open import Real.Interval.Arith using (0ℝ; 1ℝ)
 open import Real.Interval.Embed using (0ℝ<ℝ1ℝ)
 open import Real.Interval.Elementary.Log using (log-total-strict-mono)
 open import Real.Interval.Log.Full using (logℝ-total)
@@ -22,19 +19,6 @@ open import Real.Interval.Log.Order using (log-total-one)
 open import Real.Interval.Mul.Order using (≈-<-respʳ)
 open import Real.Interval.Order using (_<ℝ_; <-irrefl)
 open import Real.Interval.OrderComplete.Base using (_≤ℝ_)
-open import Real.Interval.OrderLe using (≤ℝ-refl)
-open import Real.Interval.Recip using (recipℝ)
-
-------------------------------------------------------------------------
--- The derivative at a positive point
---
--- 正点处的导数
-
-log-deriv-positive :
-  (y : RealI) (0<y : 0ℝ <ℝ y) →
-  DerivAtʳ-dom (λ x p → logℝ-total (y +ℝ x) (pos-add y x 0<y p))
-    0ℝ (≤ℝ-refl {0ℝ}) (recipℝ y 0<y)
-log-deriv-positive y 0<y = log-deriv-shift y 0<y
 
 ------------------------------------------------------------------------
 -- The point form is not inhabited
@@ -44,10 +28,10 @@ log-deriv-positive y 0<y = log-deriv-shift y 0<y
 -- A certificate whose function is the logarithm itself would need a
 -- positivity family over the whole non-negative axis, and zero would then
 -- be strictly positive, which the irreflexivity of the strict order
--- forbids. The certificate above therefore keeps the shifted function
+-- forbids.
 --
 -- 以对数本身为函数的证书，需要覆盖整条非负轴的正性族，而零于是必须严格为
--- 正，严格序的禁自反性禁止这一点。上面的证书因此保留平移后的函数。
+-- 正，严格序的禁自反性禁止这一点。
 no-global-pos : ((z : RealI) → 0ℝ ≤ℝ z → 0ℝ <ℝ z) → ⊥
 no-global-pos W' = <-irrefl 0ℝ (W' 0ℝ (<-irrefl 0ℝ))
 

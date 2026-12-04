@@ -8,40 +8,52 @@
 
 module Real.Interval.RecipLaws where
 
-open import Data.Nat using (ℕ; suc; _^_; _≥_; z≤n) renaming (_+_ to _+ℕ_; _<_ to _<ℕ_)
-open import Data.Nat.Properties using (m≤m+n; n<1+n) renaming (<-trans to <N-trans; ≤-<-trans to ≤N-<-trans)
+open import Data.Nat using (ℕ; suc; _^_; _≥_; z≤n)
+  renaming (_+_ to _+ℕ_; _<_ to _<ℕ_)
+open import Data.Nat.Properties using (m≤m+n; n<1+n)
+  renaming (<-trans to <N-trans; ≤-<-trans to ≤N-<-trans)
 open import Data.Product using (_,_; proj₁; proj₂)
 open import Data.Sum using (inj₂)
-open import Data.Rational using (ℚ; 0ℚ; 1ℚ; _+_; _-_; _*_; _<_; _≤_; NonZero; Positive; positive)
+open import Data.Rational using
+  (ℚ; 0ℚ; 1ℚ; _+_; _-_; _*_; _<_; _≤_; NonZero; Positive; positive)
 open import Data.Rational.Base using (1/_) renaming (-_ to neg)
-open import Data.Rational.Properties using (≤-trans; <⇒≤; ≤-<-trans; <-≤-trans; +-monoˡ-<; +-assoc; +-identityʳ ; +-inverseʳ; *-assoc; *-identityˡ; *-inverseʳ; pos⇒nonZero; pos*pos⇒pos ; ≤-reflexive; *-inverseˡ) renaming (<-trans to <-transQ)
+open import Data.Rational.Properties using
+  (≤-trans; <⇒≤; ≤-<-trans; <-≤-trans; +-monoˡ-<; +-assoc; +-identityʳ
+  ; +-inverseʳ; *-assoc; *-identityˡ; *-inverseʳ; pos⇒nonZero; pos*pos⇒pos
+  ; ≤-reflexive; *-inverseˡ) renaming (<-trans to <-transQ)
 open import Relation.Nullary using (¬_)
 open import Relation.Binary.PropositionalEquality using
   (_≡_; refl; sym; trans; cong; subst; subst₂; module ≡-Reasoning)
 open ≡-Reasoning
 
-open import Real using (CauchySeq; embed; embed-*-hom; embed-mono-<; embed-suc-pos; reciprocal-cong)
+open import Real using
+  (CauchySeq; embed; embed-*-hom; embed-mono-<; embed-suc-pos; reciprocal-cong)
 open CauchySeq renaming (f to seq-f)
 open import Real.CauchyToInterval using (cauchy→realI; M; node-go)
-open import Real.IntervalEquiv using (l; u; pp; centre; centre-u; u-mono; bound-w; n<2^n; realI→cauchy; node)
+open import Real.IntervalEquiv using
+  (l; u; pp; centre; centre-u; u-mono; bound-w; n<2^n; realI→cauchy; node)
 open import Real.Interval using (RealI; δ; δ-pos; embedℚ)
 open import Real.Interval.Arith using (0ℝ; 1ℝ; negℝ)
 open import Real.Interval.ArithLaws using (negℝ-0ℝ)
+open import Real.Interval.Continuity using (0<embedℚ)
 open import Real.Interval.Equiv using (_≈ℝ_; ≈ℝ-refl; ≈ℝ-sym; ≈ℝ-trans)
 open import Real.Interval.Embed using (0ℝ<ℝ1ℝ; embedℚ-*; embedℚ-cong)
-open import Real.Interval.Continuity using (0<embedℚ)
 open import Real.Interval.Inverse using (*ℝ-inverse-pos)
 open import Real.Interval.Kit using (add-self; recip-antitone; strict-recip)
 open import Real.Interval.Mul using (_*ℝ_)
-open import Real.Interval.Mul.Laws using (*ℝ-comm; *ℝ-assoc; *ℝ-identityˡ; *ℝ-identityʳ)
+open import Real.Interval.Mul.Laws using
+  (*ℝ-comm; *ℝ-assoc; *ℝ-identityˡ; *ℝ-identityʳ)
 open import Real.Interval.Mul.Cong using (*ℝ-cong)
-open import Real.Interval.Mul.Order using (pos*pos; <-*mono; ≈-<-respʳ; u-dyadic-0)
+open import Real.Interval.Mul.Uniqueness using (inverse-unique)
+open import Real.Interval.Mul.Order using
+  (pos*pos; <-*mono; ≈-<-respʳ; u-dyadic-0)
 open import Real.Interval.Order using (_<ℝ_; <-irrefl)
 open import Real.Interval.OrderLaws using (≈-<-resp; <-neg)
 open import Real.Interval.OrderComplete.Base using (_≤ℝ_)
 open import Real.Interval.Rational using (recip-*-hom)
 open import Real.Interval.Reasoning.Equiv
-open import Real.Interval.Recip using (recipℝ; recipℝ'; recipCauchy; realI→posCauchy; PosCauchy)
+open import Real.Interval.Recip using
+  (recipℝ; recipℝ'; recipCauchy; realI→posCauchy; PosCauchy)
 
 ------------------------------------------------------------------------
 -- Rational arithmetic helpers
@@ -73,7 +85,7 @@ add-cancel-< {a} {b} {c} s =
 -- 保号性：0 < recipℝ x
 
 -- The reciprocal Cauchy sequence has terms h k = 1 / g k, with g k
--- bounded above by U = u x 0 and below by b > 0. Hence h k ≥ 1 / U
+-- bounded above by U = u x 0 and below by b > 0. Hence h k ≥ 1 / U.
 -- Choosing n with 2 · δ n < 1 / U gives h (M cs n) - δ n > δ n.
 --
 -- 倒数 Cauchy 序列的项以某个正有理数为下界、以上界 U 为上界，
@@ -481,50 +493,18 @@ level-at x 0<x = PosCauchy.N₀ (realI→posCauchy x 0<x)
 --
 -- 嵌入保持倒数
 
--- a = embedℚ (1/s) and b = recipℝ (embedℚ s) both multiply the embedded
--- s to one: a * s ≈ embedℚ ((1/s) * s) ≡ 1 and b * s ≈ 1 by the defining
--- identity of the reciprocal. Regrouping alone then gives a ≈ b, with no
--- order argument:
---   a ≈ a * 1 ≈ a * (b * s) ≈ a * (s * b) ≈ (a * s) * b ≈ 1 * b ≈ b.
+-- embedℚ (1/s) and recipℝ (embedℚ s) both multiply embedℚ s to one, on
+-- opposite sides: the first through multiplicativity of the embedding and
+-- the rational inverse law, the second by the defining identity of the
+-- reciprocal. Uniqueness of the inverse then identifies them, with no order
+-- argument and no regrouping chain of its own.
 --
--- a = embedℚ (1/s) 与 b = recipℝ (embedℚ s) 与嵌入的 s 相乘都得 1：
--- a * s ≈ embedℚ ((1/s) * s) ≡ 1，b * s ≈ 1 由倒数的定义恒等式给出
--- 仅靠重结合即得 a ≈ b，全程不用序：
---   链条为 a ≈ a * 1 ≈ a * (b * s) ≈ a * (s * b) ≈ (a * s) * b ≈ 1 * b ≈ b。
+-- embedℚ (1/s) 与 recipℝ (embedℚ s) 分别在两侧与 embedℚ s 相乘都得一：
+-- 前者用嵌入的乘性与有理数逆律，后者用倒数的定义恒等式。
+-- 由逆的唯一性即得二者相等，全程不用序，也不再自带重结合链。
 embedℚ-recip : (s : ℚ) ⦃ nz : NonZero s ⦄ (0<s : 0ℚ < s)
              → embedℚ (1/_ s ⦃ nz ⦄) ≈ℝ recipℝ (embedℚ s) (0<embedℚ s 0<s)
 embedℚ-recip s ⦃ nz ⦄ 0<s =
-  let
-    h : 0ℝ <ℝ embedℚ s
-    h = 0<embedℚ s 0<s
-
-    a : RealI
-    a = embedℚ (1/_ s ⦃ nz ⦄)
-
-    b : RealI
-    b = recipℝ (embedℚ s) h
-
-    s0 : RealI
-    s0 = embedℚ s
-
-    h1 : a *ℝ s0 ≈ℝ 1ℝ
-    h1 = ≈ℝ-trans (≈ℝ-sym (embedℚ-* (1/_ s ⦃ nz ⦄) s)) (embedℚ-cong (*-inverseˡ s))
-
-    h2 : b *ℝ s0 ≈ℝ 1ℝ
-    h2 = ≈ℝ-trans (*ℝ-comm b s0) (*ℝ-inverse-pos s0 h)
-  in
-  beginℝ
-    a
-      ≈ℝ⟨ ≈ℝ-sym (*ℝ-identityʳ a) ⟩
-    a *ℝ 1ℝ
-      ≈ℝ⟨ *ℝ-cong ≈ℝ-refl (≈ℝ-sym h2) ⟩
-    a *ℝ (b *ℝ s0)
-      ≈ℝ⟨ *ℝ-cong ≈ℝ-refl (*ℝ-comm b s0) ⟩
-    a *ℝ (s0 *ℝ b)
-      ≈ℝ⟨ ≈ℝ-sym (*ℝ-assoc a s0 b) ⟩
-    (a *ℝ s0) *ℝ b
-      ≈ℝ⟨ *ℝ-cong h1 ≈ℝ-refl ⟩
-    1ℝ *ℝ b
-      ≈ℝ⟨ *ℝ-identityˡ b ⟩
-    b
-  ∎ℝ
+  inverse-unique (embedℚ (1/_ s ⦃ nz ⦄)) (recipℝ (embedℚ s) (0<embedℚ s 0<s)) (embedℚ s)
+    (≈ℝ-trans (≈ℝ-sym (embedℚ-* (1/_ s ⦃ nz ⦄) s)) (embedℚ-cong (*-inverseˡ s)))
+    (*ℝ-inverse-pos (embedℚ s) (0<embedℚ s 0<s))
