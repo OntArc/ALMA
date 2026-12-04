@@ -16,7 +16,7 @@ open import Real.Interval using (RealI)
 open import Real.Interval.Arith using (0ℝ; _+ℝ_)
 open import Real.Interval.ArithLaws using (+ℝ-comm; +ℝ-identityˡ)
 open import Real.Interval.Equiv using (≈ℝ-refl)
-open import Real.Interval.OrderLe using (≤ℝ-refl; ≤ℝ-resp-≈; ≤ℝ-+-mono)
+open import Real.Interval.OrderLe using (≤ℝ-refl; ≤ℝ-resp-≈; ≤ℝ-self-add)
 open import Real.Interval.OrderComplete.Base using (_≤ℝ_; ≤ℝ-trans)
 
 ------------------------------------------------------------------------
@@ -44,22 +44,6 @@ sum f zero    = 0ℝ
 sum f (suc n) = sum f n +ℝ f n
 
 ------------------------------------------------------------------------
--- Shifting a summand to the right of the addition
---
--- 把加数移到加法右侧
-
--- x ≤ x + y holds as soon as y is non-negative. The proof adds 0 on
--- the left and then uses commutativity twice: once to move the summand,
--- once to rewrite the left endpoint 0 + x as x.
---
--- 只要 y 非负就有 x ≤ x + y。证明先在左边加 0，再用两次交换律：
--- 一次移加数，一次把左端点 0 + x 换成 x。
-x≤x+y : (x y : RealI) → 0ℝ ≤ℝ y → x ≤ℝ x +ℝ y
-x≤x+y x y 0≤y =
-  ≤ℝ-resp-≈ (+ℝ-identityˡ x) (+ℝ-comm y x)
-    (≤ℝ-+-mono {x = 0ℝ} {y = y} {z = x} 0≤y)
-
-------------------------------------------------------------------------
 -- Partial sums of non-negative terms are non-negative
 --
 -- 非负项的部分和非负
@@ -70,7 +54,7 @@ sum-nonNeg f 0≤f zero    = ≤ℝ-refl
 sum-nonNeg f 0≤f (suc n) =
   ≤ℝ-trans (0≤f n)
     (≤ℝ-resp-≈ ≈ℝ-refl (+ℝ-comm (f n) (sum f n))
-      (x≤x+y (f n) (sum f n) (sum-nonNeg f 0≤f n)))
+      (≤ℝ-self-add (f n) (sum f n) (sum-nonNeg f 0≤f n)))
 
 ------------------------------------------------------------------------
 -- Non-negative terms make the partial sums increase
@@ -79,7 +63,7 @@ sum-nonNeg f 0≤f (suc n) =
 
 sum-mono-step : (f : ℕ → RealI) (0≤f : ∀ n → 0ℝ ≤ℝ f n) (n : ℕ)
               → sum f n ≤ℝ sum f (suc n)
-sum-mono-step f 0≤f n = x≤x+y (sum f n) (f n) (0≤f n)
+sum-mono-step f 0≤f n = ≤ℝ-self-add (sum f n) (f n) (0≤f n)
 
 -- Iterated monotonicity: adding d terms can only increase the sum.
 --
@@ -102,4 +86,4 @@ term-≤-sum : (f : ℕ → RealI) (0≤f : ∀ n → 0ℝ ≤ℝ f n) (n : ℕ)
            → f n ≤ℝ sum f (suc n)
 term-≤-sum f 0≤f n =
   ≤ℝ-resp-≈ ≈ℝ-refl (+ℝ-comm (f n) (sum f n))
-    (x≤x+y (f n) (sum f n) (sum-nonNeg f 0≤f n))
+    (≤ℝ-self-add (f n) (sum f n) (sum-nonNeg f 0≤f n))

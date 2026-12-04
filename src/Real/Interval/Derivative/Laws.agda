@@ -16,7 +16,8 @@ open import Real using (ε)
 open import Real.Interval using (RealI; embedℚ)
 open import Real.Interval.Arith using (0ℝ; _+ℝ_; _-ℝ_; negℝ)
 open import Real.Interval.ArithLaws using
-  (+ℝ-assoc; +ℝ-comm; +ℝ-identityˡ; negℝ-negℝ; negℝ-0ℝ)
+  (+ℝ-comm; +ℝ-identityˡ; negℝ-negℝ; negℝ-0ℝ)
+open import Real.Interval.Derivative.Band using (swap-mid)
 open import Real.Interval.Derivative.Bounds using
   (rat-above; rat-min; scale-cap; scale-upper; scale-lower)
 open import Real.Interval.Derivative.Domain using (DerivAtʳ-dom)
@@ -41,38 +42,8 @@ open import Real.Interval.Sqrt.Bounds using (embedℚ-reflect; embedℚ-≤)
 
 ------------------------------------------------------------------------
 -- The algebra of residuals
-
--- Swapping the two inner terms of a sum of two sums
--- The left bracket is opened first, the inner sum is turned around, and
--- the bracket is closed again on the new inner term
 --
--- 两个和相加时交换内层项
--- 先打开左括号，把内层和掉头，再在新的内层项上收拢括号
-swap-sum : (a b c d : RealI) →
-  (a +ℝ b) +ℝ (c +ℝ d) ≈ℝ (a +ℝ c) +ℝ (b +ℝ d)
-swap-sum a b c d =
-  let
-    inner : (a +ℝ b) +ℝ c ≈ℝ (a +ℝ c) +ℝ b
-    inner =
-      beginℝ
-        (a +ℝ b) +ℝ c
-      ≈ℝ⟨ +ℝ-assoc a b c ⟩
-        a +ℝ (b +ℝ c)
-      ≈ℝ⟨ +ℝ-cong ≈ℝ-refl (+ℝ-comm b c) ⟩
-        a +ℝ (c +ℝ b)
-      ≈ℝ⟨ ≈ℝ-sym (+ℝ-assoc a c b) ⟩
-        (a +ℝ c) +ℝ b
-      ∎ℝ
-  in
-  beginℝ
-    (a +ℝ b) +ℝ (c +ℝ d)
-  ≈ℝ⟨ ≈ℝ-sym (+ℝ-assoc (a +ℝ b) c d) ⟩
-    ((a +ℝ b) +ℝ c) +ℝ d
-  ≈ℝ⟨ +ℝ-cong inner ≈ℝ-refl ⟩
-    ((a +ℝ c) +ℝ b) +ℝ d
-  ≈ℝ⟨ +ℝ-assoc (a +ℝ c) b d ⟩
-    (a +ℝ c) +ℝ (b +ℝ d)
-  ∎ℝ
+-- 残差的代数
 
 -- The residual of a sum splits into the two residuals
 -- The subtracted predictions are merged first, then the negations are
@@ -105,14 +76,16 @@ sum-res fa fb ga gb lf lg h =
     ((fa +ℝ ga) +ℝ (nfb +ℝ ngb)) +ℝ negℝ ((lf +ℝ lg) *ℝ h)
   ≈ℝ⟨ +ℝ-cong ≈ℝ-refl a3 ⟩
     ((fa +ℝ ga) +ℝ (nfb +ℝ ngb)) +ℝ (nlf +ℝ nlg)
-  ≈ℝ⟨ +ℝ-cong (swap-sum fa ga nfb ngb) ≈ℝ-refl ⟩
+  ≈ℝ⟨ +ℝ-cong (swap-mid fa ga nfb ngb) ≈ℝ-refl ⟩
     ((fa +ℝ nfb) +ℝ (ga +ℝ ngb)) +ℝ (nlf +ℝ nlg)
-  ≈ℝ⟨ swap-sum (fa +ℝ nfb) (ga +ℝ ngb) nlf nlg ⟩
+  ≈ℝ⟨ swap-mid (fa +ℝ nfb) (ga +ℝ ngb) nlf nlg ⟩
     ((fa +ℝ nfb) +ℝ nlf) +ℝ ((ga +ℝ ngb) +ℝ nlg)
   ∎ℝ
 
 ------------------------------------------------------------------------
 -- Bounds with a named radius and a named level
+--
+-- 具名半径与具名层级的界
 
 -- The two bounds of a right derivative at one precision level, on a
 -- rectangle of increments with a fixed rational radius
@@ -142,6 +115,8 @@ narrow-bounds f x 0≤x l n r df le h 0<h h<r 0≤x+h =
 
 ------------------------------------------------------------------------
 -- The sum law
+--
+-- 和律
 
 -- Two halves of a precision at one level add up to the precision above
 --
@@ -287,6 +262,8 @@ deriv-sum f g x 0≤x lf lg rk 0<rk bf bg k =
 
 ------------------------------------------------------------------------
 -- Negation and the order, and the negation law
+--
+-- 取负与序，以及取负律
 
 -- The residual of a negated function is the negation of its residual
 -- Both sides are brought to the common form of the negated shift plus

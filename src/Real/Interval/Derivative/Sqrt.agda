@@ -29,7 +29,6 @@ open import Real.Interval.DensityArch using (dense)
 open import Real.Interval.Derivative.Core using (add-sub-self)
 open import Real.Interval.Derivative.Domain using (DerivAtʳ-dom)
 open import Real.Interval.Derivative.LogArith using (pos-add; pos-sum; diff-mul)
-open import Real.Interval.Derivative.Local using (le-add-c)
 open import Real.Interval.Derivative.Mul using (sub-cong)
 open import Real.Interval.Elementary.ExpRat using (embed-nonNeg)
 open import Real.Interval.Embed using (embedℚ-*; embedℚ-cong)
@@ -46,7 +45,7 @@ open import Real.Interval.Mul.Order using
 open import Real.Interval.NegLaws using (negℝ-+-distrib)
 open import Real.Interval.Order using (_<ℝ_; <-trans)
 open import Real.Interval.OrderLe using
-  (<⇒≤ℝ; ≤ℝ-refl; ≤ℝ-antisym; ≤ℝ-resp-≈; ≤ℝ-+-mono)
+  (<⇒≤ℝ; ≤ℝ-refl; ≤ℝ-antisym; ≤ℝ-resp-≈; ≤ℝ-+-mono; ≤ℝ-self-add)
 open import Real.Interval.OrderComplete.Base using (_≤ℝ_; ≤ℝ-trans)
 open import Real.Interval.OrderLaws using (≈-<-resp)
 open import Real.Interval.Recip using (recipℝ)
@@ -413,7 +412,7 @@ module SqrtDeriv (y : RealI) (0<y : 0ℝ <ℝ y) where
   er≤s = sqrt-upper y 0<y er (0≤er , rr<y)
 
   s≤twos : s ≤ℝ (s +ℝ s)
-  s≤twos = le-add-c s s 0≤s
+  s≤twos = ≤ℝ-self-add s s 0≤s
 
   er≤twos : er ≤ℝ (s +ℝ s)
   er≤twos = ≤ℝ-trans er≤s s≤twos
@@ -502,7 +501,7 @@ module SqrtDeriv (y : RealI) (0<y : 0ℝ <ℝ y) where
   s≤s' : (h : RealI) (0<h : 0ℝ <ℝ h) → s ≤ℝ s' h 0<h
   s≤s' h 0<h = sqrt-mono y (y +ℝ h) 0<y
     (pos-add y h 0<y (<⇒≤ℝ 0<h))
-    (le-add-c y h (<⇒≤ℝ 0<h))
+    (≤ℝ-self-add y h (<⇒≤ℝ 0<h))
 
   twos≤twos' : (h : RealI) (0<h : 0ℝ <ℝ h) → (s +ℝ s) ≤ℝ twos' h 0<h
   twos≤twos' h 0<h = ≤ℝ-+-mono {z = s} (s≤s' h 0<h)

@@ -21,7 +21,6 @@ open import Real.Interval.ArithLaws using
   (+ℝ-assoc; +ℝ-comm; +ℝ-identityˡ; +ℝ-identityʳ; +ℝ-inverseˡ; +ℝ-inverseʳ)
 open import Real.Interval.Continuity using (0<embedℚ)
 open import Real.Interval.Derivative.Bounds using (lt-self-add)
-open import Real.Interval.Derivative.Local using (le-add-c)
 open import Real.Interval.Derivative.Domain using (DerivAtʳ-dom)
 open import Real.Interval.Derivative.Precision using (k2; k3; E0; E3; p2; p8)
 open import Real.Interval.DensityArch using (dense)
@@ -41,8 +40,8 @@ open import Real.Interval.NegLaws using (negℝ-+-distrib)
 open import Real.Interval.Order using (_<ℝ_)
 open import Real.Interval.OrderComplete.Base using (_≤ℝ_; ≤ℝ-trans)
 open import Real.Interval.OrderLe using
-  (≤ℝ-resp-≈; ≤ℝ-+-mono; ≤ℝ-+-monoˡ; <⇒≤ℝ; ≤ℝ-refl; sub-pos-lt; ≈⇒≤ℝ
-  ; <-≤ℝ-trans)
+  (≤ℝ-resp-≈; ≤ℝ-+-mono; ≤ℝ-+-monoˡ; ≤ℝ-self-add; <⇒≤ℝ; ≤ℝ-refl; sub-pos-lt
+  ; ≈⇒≤ℝ; <-≤ℝ-trans)
 open import Real.Interval.Reasoning.Equiv using (beginℝ_; _≈ℝ⟨_⟩_; _∎ℝ)
 open import Real.Interval.Reasoning.Order using
   (beginℝ≤_; _≤ℝ⟨_⟩_; _≈ℝ⟨_⟩≤_; _≤ℝ∎; _≤ℝ⟨_⟩<[_])
@@ -52,15 +51,6 @@ open import Real.Interval.Sqrt.Bounds using (embedℚ-reflect; embedℚ-≤)
 -- The residual at the origin in the shape of the derivative
 --
 -- 原点处残差按导数的形状排列
-
--- The cut at the origin is `expℝ 0ℝ` applied to the reflexivity proof
--- spelled out literally, so that every statement below compares against
--- the very same term `expℝ-zero` is stated about.
---
--- 原点处的割取 `expℝ 0ℝ` 作用于逐字写出的自反性证明，于是下文每一条陈述
--- 都与 `expℝ-zero` 所陈述的项逐字相合。
-exp-at-zero : expℝ 0ℝ (≤ℝ-refl {0ℝ}) ≈ℝ 1ℝ
-exp-at-zero = expℝ-zero
 
 -- A subtraction of a sum splits into two subtractions.
 -- This is the negation law for addition read backwards, followed by
@@ -90,7 +80,7 @@ res-rewrite : (A h : RealI) →
 res-rewrite A h =
   beginℝ
     (A -ℝ 1ℝ) -ℝ h
-  ≈ℝ⟨ +ℝ-cong (+ℝ-cong ≈ℝ-refl (≈-neg (≈ℝ-sym exp-at-zero))) ≈ℝ-refl ⟩
+  ≈ℝ⟨ +ℝ-cong (+ℝ-cong ≈ℝ-refl (≈-neg (≈ℝ-sym expℝ-zero))) ≈ℝ-refl ⟩
     (A -ℝ expℝ 0ℝ (≤ℝ-refl {0ℝ})) -ℝ h
   ≈ℝ⟨ +ℝ-cong ≈ℝ-refl (≈ℝ-sym (≈-neg (*ℝ-identityˡ h))) ⟩
     (A -ℝ expℝ 0ℝ (≤ℝ-refl {0ℝ})) -ℝ (1ℝ *ℝ h)
@@ -325,13 +315,13 @@ cost-bound k h Q 0≤h h≤1 h≤d 0≤Q Q≤ =
     Q≤2h = ≤ℝ-trans Q≤ (≤ℝ-+-monoˡ {z = h} sq≤id)
 
     0≤2h : 0ℝ ≤ℝ h +ℝ h
-    0≤2h = ≤ℝ-trans 0≤h (le-add-c h h 0≤h)
+    0≤2h = ≤ℝ-trans 0≤h (≤ℝ-self-add h h 0≤h)
 
     p1 : P ≤ℝ P +ℝ P
-    p1 = le-add-c P P 0≤P
+    p1 = ≤ℝ-self-add P P 0≤P
 
     p2 : P +ℝ P ≤ℝ four
-    p2 = le-add-c (P +ℝ P) (P +ℝ P) (≤ℝ-trans 0≤P p1)
+    p2 = ≤ℝ-self-add (P +ℝ P) (P +ℝ P) (≤ℝ-trans 0≤P p1)
 
     P≤four : P ≤ℝ four
     P≤four = ≤ℝ-trans p1 p2

@@ -25,9 +25,9 @@ open import Real.Interval.Infimum using (≤ℝ-neg)
 open import Real.Interval.Kit using (≈ℝ-of-eq)
 open import Real.Interval.Mul.Order using (+ℝ-cong)
 open import Real.Interval.Node using (centre-add; centre-sub)
-open import Real.Interval.OrderLe using (≤ℝ-refl; ≤ℝ-resp-≈; ≤ℝ-+-mono; ≤ℝ-+-monoˡ)
+open import Real.Interval.OrderLe using (≤ℝ-refl; ≤ℝ-resp-≈; ≤ℝ-+-mono; ≤ℝ-+-monoˡ; ≤ℝ-self-add)
 open import Real.Interval.OrderComplete.Base using (_≤ℝ_; ≤ℝ-trans)
-open import Real.Interval.Series.Core using (sum; sum-nonNeg; x≤x+y)
+open import Real.Interval.Series.Core using (sum; sum-nonNeg)
 
 ------------------------------------------------------------------------
 -- Negation of a non-negative number is non-positive
@@ -124,7 +124,7 @@ pair-le a 0≤a n =
 alt-step-mono : (a : ℕ → RealI) (dec : ∀ n → a (suc n) ≤ℝ a n) (n : ℕ)
               → alt a n ≤ℝ alt a (suc (suc n))
 alt-step-mono a dec n =
-  x≤x+y (alt a n) (pair a n) (pair-nonNeg a dec n)
+  ≤ℝ-self-add (alt a n) (pair a n) (pair-nonNeg a dec n)
 
 ------------------------------------------------------------------------
 -- Differences telescope
@@ -332,6 +332,6 @@ alt-remainder-nonNeg : (a : ℕ → RealI) (dec : ∀ n → a (suc n) ≤ℝ a n
                      → alt a n ≤ℝ alt a (twice m n)
 alt-remainder-nonNeg a dec n m =
   ≤ℝ-resp-≈ ≈ℝ-refl (≈ℝ-sym (alt-split a n m))
-    (x≤x+y (alt a n) (sum (λ j → pair a (twice j n)) m)
+    (≤ℝ-self-add (alt a n) (sum (λ j → pair a (twice j n)) m)
            (sum-nonNeg (λ j → pair a (twice j n))
                        (λ j → pair-nonNeg a dec (twice j n)) m))

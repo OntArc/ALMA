@@ -16,7 +16,7 @@ open import Real.Archimedean using (ε-≤-1)
 open import Real.Interval using (RealI; embedℚ)
 open import Real.Interval.Arith using (0ℝ; 1ℝ; _+ℝ_; _-ℝ_; negℝ)
 open import Real.Interval.ArithLaws using
-  (+ℝ-comm; +ℝ-identityˡ; +ℝ-identityʳ; negℝ-negℝ; sub-add-cancelℝ)
+  (+ℝ-comm; +ℝ-identityˡ; negℝ-negℝ; sub-add-cancelℝ)
 open import Real.Interval.Derivative.Bounds using (rat-ceil; ≈⇒≤-l)
 open import Real.Interval.Derivative.Domain using (DerivAtʳ-dom)
 open import Real.Interval.Embed using (0ℝ<ℝ1ℝ)
@@ -29,7 +29,7 @@ open import Real.Interval.NegLaws using (negℝ-+-distrib)
 open import Real.Interval.Order using (_<ℝ_)
 open import Real.Interval.OrderComplete.Base using (_≤ℝ_; ≤ℝ-trans)
 open import Real.Interval.OrderLe using
-  (≤ℝ-resp-≈; <⇒≤ℝ; ≤ℝ-+-mono; ≤ℝ-+-monoˡ)
+  (≤ℝ-resp-≈; <⇒≤ℝ; ≤ℝ-+-mono; ≤ℝ-+-monoˡ; ≤ℝ-self-add)
 open import Real.Interval.Reasoning.Order using
   (beginℝ≤_; _≤ℝ⟨_⟩_; _≈ℝ⟨_⟩≤_; _≤ℝ∎)
 open import Real.Interval.Sqrt.Bounds using (embedℚ-≤)
@@ -52,23 +52,6 @@ LipAt f x 0≤x M r =
   (0≤x+h : 0ℝ ≤ℝ x +ℝ h) →
     ((f (x +ℝ h) 0≤x+h -ℝ f x 0≤x) ≤ℝ M *ℝ h)
     × ((0ℝ -ℝ M *ℝ h) ≤ℝ (f (x +ℝ h) 0≤x+h -ℝ f x 0≤x))
-
-------------------------------------------------------------------------
--- Adding a nonnegative quantity on the right
---
--- 在右侧加上非负量
-
--- A point lies below itself plus a nonnegative quantity
---
--- 点不超过自身加上非负量
-le-add-c : (x y : RealI) → 0ℝ ≤ℝ y → x ≤ℝ x +ℝ y
-le-add-c x y 0≤y =
-  beginℝ≤ x
-    ≈ℝ⟨ ≈ℝ-sym (+ℝ-identityʳ x) ⟩≤
-      x +ℝ 0ℝ
-    ≤ℝ⟨ ≤ℝ-+-monoˡ {x = 0ℝ} {y = y} {z = x} 0≤y ⟩
-      x +ℝ y
-  ≤ℝ∎
 
 ------------------------------------------------------------------------
 -- The two sides of the scaled residual
@@ -237,10 +220,10 @@ deriv-lip f x 0≤x l df =
     0≤1 = <⇒≤ℝ 0ℝ<ℝ1ℝ
 
     l≤M : l ≤ℝ M
-    l≤M = ≤ℝ-trans (<⇒≤ℝ l<C) (le-add-c (embedℚ C) 1ℝ 0≤1)
+    l≤M = ≤ℝ-trans (<⇒≤ℝ l<C) (≤ℝ-self-add (embedℚ C) 1ℝ 0≤1)
 
     nl≤M : negℝ l ≤ℝ M
-    nl≤M = ≤ℝ-trans (<⇒≤ℝ nl<C) (le-add-c (embedℚ C) 1ℝ 0≤1)
+    nl≤M = ≤ℝ-trans (<⇒≤ℝ nl<C) (≤ℝ-self-add (embedℚ C) 1ℝ 0≤1)
 
     nC≤l : negℝ (embedℚ C) ≤ℝ l
     nC≤l = ≤ℝ-resp-≈ ≈ℝ-refl (negℝ-negℝ l)

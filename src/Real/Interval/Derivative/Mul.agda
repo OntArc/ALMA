@@ -27,7 +27,6 @@ open import Real.Interval.Derivative.Bounds using
 open import Real.Interval.Derivative.Band using (InBand; nonNeg-add; band-weaken)
 open import Real.Interval.Derivative.Product using (prod-res; res-recover)
 open import Real.Interval.Derivative.ProductBand using (prod-band; mul-le-l)
-open import Real.Interval.Derivative.Local using (le-add-c)
 open import Real.Interval.Embed using (embedℚ-*)
 open import Real.Interval.Elementary.ExpRat using (embed-nonNeg)
 open import Real.Interval.Equiv using (_≈ℝ_; ≈ℝ-refl; ≈ℝ-sym; ≈ℝ-trans)
@@ -38,7 +37,7 @@ open import Real.Interval.Mul.Order using (*ℝ-≤-mono; *ℝ-nonNeg; +ℝ-cong
 open import Real.Interval.Order using (_<ℝ_)
 open import Real.Interval.OrderComplete.Base using (_≤ℝ_; ≤ℝ-trans)
 open import Real.Interval.OrderLe using
-  (≤ℝ-refl; <⇒≤ℝ; ≤ℝ-resp-≈; ≤ℝ-+-mono; ≤ℝ-+-monoˡ; ≤ℝ-<trans; <-≤ℝ-trans)
+  (≤ℝ-refl; <⇒≤ℝ; ≤ℝ-resp-≈; ≤ℝ-+-mono; ≤ℝ-+-monoˡ; ≤ℝ-self-add; ≤ℝ-<trans; <-≤ℝ-trans)
 open import Real.Interval.Sqrt.Bounds using (embedℚ-≤; embedℚ-reflect)
 
 ------------------------------------------------------------------------
@@ -64,7 +63,7 @@ pos-above c 0≤c =
 le-add-ℝˡ : (x y : RealI) → 0ℝ ≤ℝ x → y ≤ℝ x +ℝ y
 le-add-ℝˡ x y 0≤x =
   ≤ℝ-resp-≈ {x = y} {x' = y} {y = y +ℝ x} {y' = x +ℝ y}
-    ≈ℝ-refl (+ℝ-comm y x) (le-add-c y x 0≤x)
+    ≈ℝ-refl (+ℝ-comm y x) (≤ℝ-self-add y x 0≤x)
 
 -- Monotonicity of addition in both summands.
 --
@@ -110,7 +109,7 @@ mul-pad k h 0≤h =
           (≈ℝ-sym (*ℝ-distribʳ-+ h (E3 k +ℝ E3 k) ((E3 k +ℝ E3 k) +ℝ (E3 k +ℝ E3 k)))))
 
     step3 : ((E3 k +ℝ E3 k) +ℝ ((E3 k +ℝ E3 k) +ℝ (E3 k +ℝ E3 k))) ≤ℝ (((E3 k +ℝ E3 k) +ℝ (E3 k +ℝ E3 k)) +ℝ ((E3 k +ℝ E3 k) +ℝ (E3 k +ℝ E3 k)))
-    step3 = ≤ℝ-+-mono {x = (E3 k +ℝ E3 k)} {y = ((E3 k +ℝ E3 k) +ℝ (E3 k +ℝ E3 k))} {z = ((E3 k +ℝ E3 k) +ℝ (E3 k +ℝ E3 k))} (le-add-c (E3 k +ℝ E3 k) (E3 k +ℝ E3 k) (nonNeg-add (E3 k) (E3 k) (embed-nonNeg (ε (k3 k)) (<⇒≤ (0<ε (k3 k)))) (embed-nonNeg (ε (k3 k)) (<⇒≤ (0<ε (k3 k))))))
+    step3 = ≤ℝ-+-mono {x = (E3 k +ℝ E3 k)} {y = ((E3 k +ℝ E3 k) +ℝ (E3 k +ℝ E3 k))} {z = ((E3 k +ℝ E3 k) +ℝ (E3 k +ℝ E3 k))} (≤ℝ-self-add (E3 k +ℝ E3 k) (E3 k +ℝ E3 k) (nonNeg-add (E3 k) (E3 k) (embed-nonNeg (ε (k3 k)) (<⇒≤ (0<ε (k3 k)))) (embed-nonNeg (ε (k3 k)) (<⇒≤ (0<ε (k3 k))))))
 
     mon8 : ((E3 k +ℝ E3 k) +ℝ ((E3 k +ℝ E3 k) +ℝ (E3 k +ℝ E3 k))) *ℝ h ≤ℝ (((E3 k +ℝ E3 k) +ℝ (E3 k +ℝ E3 k)) +ℝ ((E3 k +ℝ E3 k) +ℝ (E3 k +ℝ E3 k))) *ℝ h
     mon8 = *ℝ-≤-mono ((E3 k +ℝ E3 k) +ℝ ((E3 k +ℝ E3 k) +ℝ (E3 k +ℝ E3 k))) (((E3 k +ℝ E3 k) +ℝ (E3 k +ℝ E3 k)) +ℝ ((E3 k +ℝ E3 k) +ℝ (E3 k +ℝ E3 k))) h step3 0≤h
@@ -320,15 +319,15 @@ mul-step f g x 0≤x l m 0<l 0<m k j Xb Yb 0≤Xb 0≤Yb bx by d 0<d df dg
     c4l = (l *ℝ m +ℝ l *ℝ el) +ℝ (el *ℝ m +ℝ el *ℝ el)
 
     lm≤c4 : (l *ℝ m) ≤ℝ c4l
-    lm≤c4 = ≤ℝ-trans (le-add-c (l *ℝ m) (l *ℝ el) 0≤lE)
-              (le-add-c (l *ℝ m +ℝ l *ℝ el) (el *ℝ m +ℝ el *ℝ el) 0≤me)
+    lm≤c4 = ≤ℝ-trans (≤ℝ-self-add (l *ℝ m) (l *ℝ el) 0≤lE)
+              (≤ℝ-self-add (l *ℝ m +ℝ l *ℝ el) (el *ℝ m +ℝ el *ℝ el) 0≤me)
 
     lE≤c4 : (l *ℝ el) ≤ℝ c4l
     lE≤c4 = ≤ℝ-trans (le-add-ℝˡ (l *ℝ m) (l *ℝ el) 0≤lm)
-              (le-add-c (l *ℝ m +ℝ l *ℝ el) (el *ℝ m +ℝ el *ℝ el) 0≤me)
+              (≤ℝ-self-add (l *ℝ m +ℝ l *ℝ el) (el *ℝ m +ℝ el *ℝ el) 0≤me)
 
     eM≤c4 : (el *ℝ m) ≤ℝ c4l
-    eM≤c4 = ≤ℝ-trans (le-add-c (el *ℝ m) (el *ℝ el) 0≤ee)
+    eM≤c4 = ≤ℝ-trans (≤ℝ-self-add (el *ℝ m) (el *ℝ el) 0≤ee)
               (le-add-ℝˡ (l *ℝ m +ℝ l *ℝ el) (el *ℝ m +ℝ el *ℝ el) 0≤ml)
 
     ee≤c4 : (el *ℝ el) ≤ℝ c4l

@@ -23,22 +23,22 @@ open import Relation.Binary.PropositionalEquality using
 open ≡-Reasoning
 
 open import Base.RationalRing using (neg-involutive)
-open import Real.Interval using (RealI; embedℚ)
-open import Real.Interval.DensityArch using (dense)
-open import Real.Interval.Sqrt.Bounds using (embedℚ-reflect)
-open import Real.Interval.Arith using (0ℝ; _+ℝ_; negℝ; _-ℝ_)
-open import Real.Interval.ArithLaws using (+ℝ-comm; +ℝ-identityʳ; negℝ-0ℝ)
-open import Real.Interval.Equiv using (_≈ℝ_; ≈ℝ-sym; ≈ℝ-trans)
 open import Real.IntervalEquiv using
   (l; u; centre; width; width-n; centre-l; centre-u; recipPow2)
-open import Real.Interval.Order using (_<ℝ_; <-irrefl; <-trans; <-cotrans)
-open import Real.Interval.OrderComplete.Base using (_≤ℝ_)
-open import Real.Interval.Node using (0≤width-n; centre-add; centre-neg)
+open import Real.Interval using (RealI; embedℚ)
+open import Real.Interval.Arith using (0ℝ; _+ℝ_; negℝ; _-ℝ_)
+open import Real.Interval.ArithLaws using (+ℝ-comm; +ℝ-identityʳ; negℝ-0ℝ)
+open import Real.Interval.DensityArch using (dense)
+open import Real.Interval.Equiv using (_≈ℝ_; ≈ℝ-sym; ≈ℝ-trans)
 open import Real.Interval.Kit using (≈ℝ-of-rec; ≈ℝ-of-eq)
-open import Real.Interval.OrderLaws using (≈-<-resp; <-sub; <-+mono; <-neg)
 open import Real.Interval.Mul using (sub-monoˡ)
 open import Real.Interval.Mul.Order using (≈-<-respʳ)
+open import Real.Interval.Node using (0≤width-n; centre-add; centre-neg)
+open import Real.Interval.Order using (_<ℝ_; <-irrefl; <-trans; <-cotrans)
+open import Real.Interval.OrderComplete.Base using (_≤ℝ_)
+open import Real.Interval.OrderLaws using (≈-<-resp; <-sub; <-+mono; <-neg)
 open import Real.Interval.Reasoning using (begin≤_; _≤⟨_⟩_; _≤∎)
+open import Real.Interval.Sqrt.Bounds using (embedℚ-reflect)
 
 ------------------------------------------------------------------------
 -- Rational arithmetic helpers
@@ -343,6 +343,15 @@ module AntisymAux (x y : RealI)
 ≤ℝ-+-monoˡ {x} {y} {z} x≤y =
   ≤ℝ-resp-≈ (+ℝ-comm x z) (+ℝ-comm y z)
     (≤ℝ-+-mono {x} {y} {z} x≤y)
+
+-- A point lies below itself plus a nonnegative term. The derivative and
+-- series subtrees both use it, so it sits with the additive laws.
+--
+-- 点不超过自身加上非负量。导数与级数两个子树都要用，故放在加法定律旁。
+≤ℝ-self-add : (x y : RealI) → 0ℝ ≤ℝ y → x ≤ℝ x +ℝ y
+≤ℝ-self-add x y 0≤y =
+  ≤ℝ-resp-≈ (≈ℝ-trans (+ℝ-comm 0ℝ x) (+ℝ-identityʳ x)) (+ℝ-comm y x)
+    (≤ℝ-+-mono {x = 0ℝ} {y = y} {z = x} 0≤y)
 
 ------------------------------------------------------------------------
 -- Shrinking by a positive quantity

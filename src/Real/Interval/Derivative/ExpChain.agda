@@ -10,8 +10,8 @@ module Real.Interval.Derivative.ExpChain where
 
 open import Real.Interval using (RealI)
 open import Real.Interval.Arith using (0ℝ; _+ℝ_; _-ℝ_)
-open import Real.Interval.ArithLaws using (+ℝ-identityˡ; +ℝ-comm)
 open import Real.Interval.Derivative.Domain using (DerivAtʳ-dom)
+open import Real.Interval.Derivative.Bounds using (lt-self-add)
 open import Real.Interval.Derivative.Chain using (deriv-chain-mono)
 open import Real.Interval.Derivative.ExpGeneral using (exp-deriv-any)
 open import Real.Interval.Elementary.Exp using (expℝ)
@@ -19,9 +19,7 @@ open import Real.Interval.Elementary.ExpLaws using
   (expℝ-cong; expℝ-pos; expℝ-strict-mono)
 open import Real.Interval.Elementary.ExpContinuous using (sub-pos-of-lt)
 open import Real.Interval.Mul using (_*ℝ_)
-open import Real.Interval.Mul.Order using (≈-<-respʳ)
 open import Real.Interval.Order using (_<ℝ_)
-open import Real.Interval.OrderLaws using (<-+mono; ≈-<-resp)
 open import Real.Interval.OrderComplete.Base using (_≤ℝ_)
 open import Real.Interval.OrderLe using (<⇒≤ℝ)
 
@@ -53,28 +51,6 @@ deriv-exp-comp g x 0≤x l 0<l 0≤g rise dg =
     0≤g rise dg (exp-deriv-any (g x 0≤x) (0≤g x 0≤x))
 
 ------------------------------------------------------------------------
--- Strict increase from a positive difference
---
--- 由正差得严格上升
-
--- Adding a positive difference on the right pushes a point strictly up.
---
--- 在右侧加正差，把点严格推高。
-lt-add-pos : (x h : RealI) → 0ℝ <ℝ h → x <ℝ x +ℝ h
-lt-add-pos x h 0<h =
-  let
-    s0 : 0ℝ +ℝ x <ℝ h +ℝ x
-    s0 = <-+mono 0ℝ h x 0<h
-
-    s1 : x <ℝ h +ℝ x
-    s1 = ≈-<-resp {x = 0ℝ +ℝ x} {y = x} (+ℝ-identityˡ x) s0
-
-    s2 : x <ℝ x +ℝ h
-    s2 = ≈-<-respʳ (+ℝ-comm h x) s1
-  in
-    s2
-
-------------------------------------------------------------------------
 -- The exponential as a nonnegative inner function
 --
 -- 以指数作为非负内层
@@ -95,7 +71,7 @@ exp-rise : (x : RealI) (0≤x : 0ℝ ≤ℝ x)
   → 0ℝ <ℝ (expℝ (x +ℝ h) 0≤x+h -ℝ expℝ x 0≤x)
 exp-rise x 0≤x h 0<h 0≤x+h =
   sub-pos-of-lt (expℝ x 0≤x) (expℝ (x +ℝ h) 0≤x+h)
-    (expℝ-strict-mono x (x +ℝ h) 0≤x 0≤x+h (lt-add-pos x h 0<h))
+    (expℝ-strict-mono x (x +ℝ h) 0≤x 0≤x+h (lt-self-add x h 0<h))
 
 ------------------------------------------------------------------------
 -- The exponential of the exponential
@@ -112,4 +88,3 @@ deriv-exp-exp : (x : RealI) (0≤x : 0ℝ ≤ℝ x) →
 deriv-exp-exp x 0≤x =
   deriv-exp-comp expℝ x 0≤x (expℝ x 0≤x) (expℝ-pos x 0≤x)
     expℝ-nonNeg (exp-rise x 0≤x) (exp-deriv-any x 0≤x)
-

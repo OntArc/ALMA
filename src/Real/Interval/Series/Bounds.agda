@@ -27,9 +27,9 @@ open import Real.Interval.Equiv using (_≈ℝ_; ≈ℝ-refl; ≈ℝ-sym; ≈ℝ
 open import Real.Interval.Kit using
   (recipPow2-mul; 0≤recipPow2; *-mono-≤-nonNeg; add-self; two-half)
 open import Real.Interval.Mul.Order using (+ℝ-cong)
-open import Real.Interval.OrderLe using (≤ℝ-refl; ≤ℝ-resp-≈)
+open import Real.Interval.OrderLe using (≤ℝ-refl; ≤ℝ-resp-≈; ≤ℝ-self-add)
 open import Real.Interval.OrderComplete.Base using (_≤ℝ_; ≤ℝ-trans)
-open import Real.Interval.Series.Core using (sum; x≤x+y)
+open import Real.Interval.Series.Core using (sum)
 
 ------------------------------------------------------------------------
 -- Tail sums
@@ -81,7 +81,7 @@ tail-nonNeg f 0≤f n zero    = ≤ℝ-refl
 tail-nonNeg f 0≤f n (suc d) =
   ≤ℝ-trans (0≤f (n +ℕ d))
     (≤ℝ-resp-≈ ≈ℝ-refl (+ℝ-comm (f (n +ℕ d)) (tail f n d))
-      (x≤x+y (f (n +ℕ d)) (tail f n d) (tail-nonNeg f 0≤f n d)))
+      (≤ℝ-self-add (f (n +ℕ d)) (tail f n d) (tail-nonNeg f 0≤f n d)))
 
 ------------------------------------------------------------------------
 -- Geometric partial sums over ℚ
