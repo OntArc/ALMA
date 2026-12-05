@@ -397,7 +397,16 @@ exp-deriv-upper k h 0<h h<d 0≤0h =
         (≤ℝ-+-mono {z = E3 k} h≤d)
 
     hP≤1 : (h +ℝ (h *ℝ h)) ≤ℝ 1ℝ
-    hP≤1 = ≤ℝ-trans (≤ℝ-trans (≤ℝ-+-monoˡ {z = h} sq≤id) hh≤two) two-E3
+    hP≤1 =
+      beginℝ≤
+        h +ℝ (h *ℝ h)
+          ≤ℝ⟨ ≤ℝ-+-monoˡ {z = h} sq≤id ⟩
+        h +ℝ h
+          ≤ℝ⟨ hh≤two ⟩
+        E3 k +ℝ E3 k
+          ≤ℝ⟨ two-E3 ⟩
+        1ℝ
+        ≤ℝ∎
 
     win : Σ ℚ (λ q → (h <ℝ embedℚ q) × (embedℚ q <ℝ h +ℝ (h *ℝ h)))
     win = exp-window h 0<h
@@ -478,7 +487,20 @@ exp-deriv-upper k h 0<h h<d 0≤0h =
     r5 = +ℝ-identityˡ (E *ℝ h)
 
     right≈ : ((1ℝ +ℝ h) +ℝ (E *ℝ h)) +ℝ negℝ (1ℝ +ℝ h) ≈ℝ E *ℝ h
-    right≈ = ≈ℝ-trans r1 (≈ℝ-trans r2 (≈ℝ-trans r3 (≈ℝ-trans r4 r5)))
+    right≈ =
+      beginℝ
+        ((1ℝ +ℝ h) +ℝ (E *ℝ h)) +ℝ negℝ (1ℝ +ℝ h)
+          ≈ℝ⟨ r1 ⟩
+        (1ℝ +ℝ h) +ℝ ((E *ℝ h) +ℝ negℝ (1ℝ +ℝ h))
+          ≈ℝ⟨ r2 ⟩
+        (1ℝ +ℝ h) +ℝ (negℝ (1ℝ +ℝ h) +ℝ (E *ℝ h))
+          ≈ℝ⟨ r3 ⟩
+        ((1ℝ +ℝ h) +ℝ negℝ (1ℝ +ℝ h)) +ℝ (E *ℝ h)
+          ≈ℝ⟨ r4 ⟩
+        0ℝ +ℝ (E *ℝ h)
+          ≈ℝ⟨ r5 ⟩
+        E *ℝ h
+        ∎ℝ
 
     left≈ : (expℝ (0ℝ +ℝ h) 0≤0h) +ℝ negℝ (1ℝ +ℝ h)
           ≈ℝ ((expℝ (0ℝ +ℝ h) 0≤0h -ℝ expℝ 0ℝ (≤ℝ-refl {0ℝ})) -ℝ (1ℝ *ℝ h))

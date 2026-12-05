@@ -14,20 +14,21 @@ open import Data.Nat using (ℕ; zero; suc; s≤s; z≤n; _⊔_; _≥_; _*_; _^_
 open import Data.Nat.Properties as ℕP using (≤-trans; m≤m+n; m≤m⊔n; m≤n⊔m; +-suc)
 open import Data.Product using (Σ; _,_)
 open import Data.Rational using (ℚ; _+_; _-_; _<_; _≤_; ∣_∣)
-open import Data.Rational.Properties using
-  (<⇒≤; ≤-<-trans; +-mono-<-≤) renaming (<-trans to ℚ<-trans)
+open import Data.Rational.Properties using (<⇒≤; ≤-<-trans; +-mono-<-≤)
+  renaming (<-trans to ℚ<-trans)
 open import Relation.Binary.PropositionalEquality using
-  (_≡_; refl; trans; subst; sym; cong)
+  (_≡_; refl; trans; subst; sym; cong; module ≡-Reasoning)
+open ≡-Reasoning
 
 open import Real using (CauchySeq; ε; 0<ε; embed; 0<embed; ε-half; embed-mono-<)
 open CauchySeq renaming (f to seq-f; μ to seq-μ; cauchy to seq-cauchy)
 open import Real.Convergence using (Converges)
-open import Real.Interval using (RealI)
-open import Real.IntervalEquiv using (node; centre; n<2^n)
-open import Real.Interval.Kit using (tri-diff; strict-recip)
-open import Real.Interval.Complete using (_⟶_)
 open import Real.CauchyToInterval using
   (cauchy→realI; M; K; μ≤M; point; centre-point; centre-cauchy→realI)
+open import Real.IntervalEquiv using (node; centre; n<2^n)
+open import Real.Interval using (RealI)
+open import Real.Interval.Complete using (_⟶_)
+open import Real.Interval.Kit using (tri-diff; strict-recip)
 
 -- ε is strictly antitone: a strictly larger index gives a strictly
 -- smaller tolerance.
@@ -100,9 +101,15 @@ centre-shift : (x : RealI) (n k : ℕ) →
   centre (node x n) k ≡ centre x (n +N k)
 centre-shift x zero k = refl
 centre-shift x (suc n) k =
-  trans (cong (λ r → centre r zero) (node-next (node x n) k))
-        (trans (centre-shift x n (suc k))
-               (cong (centre x) (+-suc n k)))
+  begin
+    centre (node x (suc n)) k
+      ≡⟨ cong (λ r → centre r zero) (node-next (node x n) k) ⟩
+    centre (node x n) (suc k)
+      ≡⟨ centre-shift x n (suc k) ⟩
+    centre x (n +N suc k)
+      ≡⟨ cong (centre x) (+-suc n k) ⟩
+    centre x (suc n +N k)
+      ∎
 
 
 -- The sequence of deeper-and-deeper nodes of the constructed real.

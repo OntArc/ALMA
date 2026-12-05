@@ -24,8 +24,8 @@ open import Data.Rational.Properties using
   ; neg-antimono-≤; 0≤∣p∣; ∣-p∣≡∣p∣; *-inverseˡ; ∣p∣≡p∨∣p∣≡-p
   ; 0≤p⇒∣p∣≡p; toℚᵘ-cancel-<; toℚᵘ-fromℚᵘ; p⊓q≤p; p⊓q≤q; p≤p⊔q; p≤q⊔p
   ; p≤q⇒p⊓q≡p; p≥q⇒p⊓q≡q; p≤q⇒p⊔q≡q; p≥q⇒p⊔q≡p; ⊓-glb; ⊔-lub; ⊓-sel; ⊔-sel
-  ; +-assoc; +-identityˡ; +-identityʳ; positive⁻¹; 1/pos⇒pos; pos*pos⇒pos; *-monoˡ-<-pos
-  ; *-distribʳ-+; pos⇒nonZero)
+  ; +-assoc; +-identityˡ; +-identityʳ; positive⁻¹; 1/pos⇒pos; pos*pos⇒pos
+  ; *-monoˡ-<-pos; *-distribʳ-+; pos⇒nonZero)
 open import Data.Rational.Unnormalised.Base using
   (ℚᵘ; mkℚᵘ; _≃_; *≡*; *<*) renaming (_<_ to _<ᵘ_)
 open import Data.Rational.Unnormalised.Properties using (<-respˡ-≃; <-respʳ-≃)
@@ -594,9 +594,11 @@ recip-lt-of-lt a b a<b =
     step2' = subst (λ z → z < (r-a * b) * r-b) (*-identityˡ r-b) step2
 
     right-eq : (r-a * b) * r-b ≡ r-a
-    right-eq =
-      trans (*-assoc r-a b r-b)
-        (trans (cong (r-a *_) (*-inverseʳ b {{pos⇒nonZero b}})) (*-identityʳ r-a))
+    right-eq = begin
+      (r-a * b) * r-b  ≡⟨ *-assoc r-a b r-b ⟩
+      r-a * (b * r-b)  ≡⟨ cong (r-a *_) (*-inverseʳ b {{pos⇒nonZero b}}) ⟩
+      r-a * 1ℚ         ≡⟨ *-identityʳ r-a ⟩
+      r-a              ∎
   in
     subst (λ z → r-b < z) right-eq step2'
 ------------------------------------------------------------------------

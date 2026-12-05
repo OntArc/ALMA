@@ -24,9 +24,11 @@ open import Real.Interval.Derivative.Precision using (k3; E3; E0; p8)
 open import Real.Interval.Derivative.Domain using (DerivAtʳ-dom)
 open import Real.Interval.Derivative.Bounds using
   (≈⇒≤-l; rat-above; scale-cap; rat-min)
-open import Real.Interval.Derivative.Band using (InBand; nonNeg-add; band-weaken)
+open import Real.Interval.Derivative.Band using
+  (InBand; nonNeg-add; band-weaken; band-pre)
 open import Real.Interval.Derivative.Product using (prod-res; res-recover)
-open import Real.Interval.Derivative.ProductBand using (prod-band; mul-le-l)
+open import Real.Interval.Derivative.ProductBand using
+  (prod-band; mul-le-l; band-self)
 open import Real.Interval.Embed using (embedℚ-*)
 open import Real.Interval.Elementary.ExpRat using (embed-nonNeg)
 open import Real.Interval.Equiv using (_≈ℝ_; ≈ℝ-refl; ≈ℝ-sym; ≈ℝ-trans)
@@ -37,7 +39,11 @@ open import Real.Interval.Mul.Order using (*ℝ-≤-mono; *ℝ-nonNeg; +ℝ-cong
 open import Real.Interval.Order using (_<ℝ_)
 open import Real.Interval.OrderComplete.Base using (_≤ℝ_; ≤ℝ-trans)
 open import Real.Interval.OrderLe using
-  (≤ℝ-refl; <⇒≤ℝ; ≤ℝ-resp-≈; ≤ℝ-+-mono; ≤ℝ-+-monoˡ; ≤ℝ-self-add; ≤ℝ-<trans; <-≤ℝ-trans)
+  (≤ℝ-refl; <⇒≤ℝ; ≤ℝ-resp-≈; ≤ℝ-+-mono; ≤ℝ-+-monoˡ; ≤ℝ-self-add; ≤ℝ-<trans
+  ; <-≤ℝ-trans)
+open import Real.Interval.Reasoning.Equiv using (beginℝ_; _≈ℝ⟨_⟩_; _∎ℝ)
+open import Real.Interval.Reasoning.Order using
+  (beginℝ≤_; _≤ℝ⟨_⟩_; _≈ℝ⟨_⟩≤_; _≤ℝ∎)
 open import Real.Interval.Sqrt.Bounds using (embedℚ-≤; embedℚ-reflect)
 
 ------------------------------------------------------------------------
@@ -81,13 +87,6 @@ sub-cong :
   (p p' q q' : RealI) → p ≈ℝ p' → q ≈ℝ q' → p -ℝ q ≈ℝ p' -ℝ q'
 sub-cong p p' q q' p≈ q≈ = +ℝ-cong p≈ (≈-neg q≈)
 
--- Replacing the value inside a band without moving its radius.
---
--- 在不改动半径的前提下替换带内的值。
-band-pre : (u u' U : RealI) → u ≈ℝ u' → InBand u U → InBand u' U
-band-pre u u' U u≈ (u≤U , lower) =
-  ≤ℝ-resp-≈ u≈ ≈ℝ-refl u≤U , ≤ℝ-resp-≈ ≈ℝ-refl u≈ lower
-
 -- Six copies of the squared-increment budget stay under the top precision.
 --
 -- 平方增量预算的六份不超过顶层精度。
@@ -104,9 +103,15 @@ mul-pad k h 0≤h =
 
     bte : (((E3 k *ℝ h) +ℝ (E3 k *ℝ h)) +ℝ (((E3 k *ℝ h) +ℝ (E3 k *ℝ h)) +ℝ ((E3 k *ℝ h) +ℝ (E3 k *ℝ h)))) ≈ℝ ((E3 k +ℝ E3 k) +ℝ ((E3 k +ℝ E3 k) +ℝ (E3 k +ℝ E3 k))) *ℝ h
     bte =
-      ≈ℝ-trans (+ℝ-cong d1 (+ℝ-cong d1 d1))
-        (≈ℝ-trans (+ℝ-cong ≈ℝ-refl e3)
-          (≈ℝ-sym (*ℝ-distribʳ-+ h (E3 k +ℝ E3 k) ((E3 k +ℝ E3 k) +ℝ (E3 k +ℝ E3 k)))))
+      beginℝ
+        ((E3 k *ℝ h) +ℝ (E3 k *ℝ h)) +ℝ (((E3 k *ℝ h) +ℝ (E3 k *ℝ h)) +ℝ ((E3 k *ℝ h) +ℝ (E3 k *ℝ h)))
+          ≈ℝ⟨ +ℝ-cong d1 (+ℝ-cong d1 d1) ⟩
+        (E3 k +ℝ E3 k) *ℝ h +ℝ (((E3 k +ℝ E3 k) *ℝ h) +ℝ ((E3 k +ℝ E3 k) *ℝ h))
+          ≈ℝ⟨ +ℝ-cong ≈ℝ-refl e3 ⟩
+        (E3 k +ℝ E3 k) *ℝ h +ℝ (((E3 k +ℝ E3 k) +ℝ (E3 k +ℝ E3 k)) *ℝ h)
+          ≈ℝ⟨ ≈ℝ-sym (*ℝ-distribʳ-+ h (E3 k +ℝ E3 k) ((E3 k +ℝ E3 k) +ℝ (E3 k +ℝ E3 k))) ⟩
+        ((E3 k +ℝ E3 k) +ℝ ((E3 k +ℝ E3 k) +ℝ (E3 k +ℝ E3 k))) *ℝ h
+        ∎ℝ
 
     step3 : ((E3 k +ℝ E3 k) +ℝ ((E3 k +ℝ E3 k) +ℝ (E3 k +ℝ E3 k))) ≤ℝ (((E3 k +ℝ E3 k) +ℝ (E3 k +ℝ E3 k)) +ℝ ((E3 k +ℝ E3 k) +ℝ (E3 k +ℝ E3 k)))
     step3 = ≤ℝ-+-mono {x = (E3 k +ℝ E3 k)} {y = ((E3 k +ℝ E3 k) +ℝ (E3 k +ℝ E3 k))} {z = ((E3 k +ℝ E3 k) +ℝ (E3 k +ℝ E3 k))} (≤ℝ-self-add (E3 k +ℝ E3 k) (E3 k +ℝ E3 k) (nonNeg-add (E3 k) (E3 k) (embed-nonNeg (ε (k3 k)) (<⇒≤ (0<ε (k3 k)))) (embed-nonNeg (ε (k3 k)) (<⇒≤ (0<ε (k3 k))))))
@@ -117,14 +122,18 @@ mul-pad k h 0≤h =
     p8h : (((E3 k +ℝ E3 k) +ℝ (E3 k +ℝ E3 k)) +ℝ ((E3 k +ℝ E3 k) +ℝ (E3 k +ℝ E3 k))) *ℝ h ≈ℝ E0 k *ℝ h
     p8h = *ℝ-cong (p8 k) ≈ℝ-refl
   in
-    ≤ℝ-trans
-      (≈⇒≤-l (((E3 k *ℝ h) +ℝ (E3 k *ℝ h))
-                 +ℝ (((E3 k *ℝ h) +ℝ (E3 k *ℝ h))
-                       +ℝ ((E3 k *ℝ h) +ℝ (E3 k *ℝ h))))
-              (((E3 k +ℝ E3 k) +ℝ ((E3 k +ℝ E3 k) +ℝ (E3 k +ℝ E3 k))) *ℝ h) bte)
-      (≤ℝ-trans mon8
-        (≈⇒≤-l ((((E3 k +ℝ E3 k) +ℝ (E3 k +ℝ E3 k))
-                   +ℝ ((E3 k +ℝ E3 k) +ℝ (E3 k +ℝ E3 k))) *ℝ h) (E0 k *ℝ h) p8h))
+    beginℝ≤
+      (((E3 k *ℝ h) +ℝ (E3 k *ℝ h))
+         +ℝ (((E3 k *ℝ h) +ℝ (E3 k *ℝ h))
+               +ℝ ((E3 k *ℝ h) +ℝ (E3 k *ℝ h))))
+        ≈ℝ⟨ bte ⟩≤
+      (((E3 k +ℝ E3 k) +ℝ ((E3 k +ℝ E3 k) +ℝ (E3 k +ℝ E3 k))) *ℝ h)
+        ≤ℝ⟨ mon8 ⟩
+      ((((E3 k +ℝ E3 k) +ℝ (E3 k +ℝ E3 k))
+          +ℝ ((E3 k +ℝ E3 k) +ℝ (E3 k +ℝ E3 k))) *ℝ h)
+        ≈ℝ⟨ p8h ⟩≤
+      E0 k *ℝ h
+        ≤ℝ∎
 
 -- A coefficient bounded by the aggregate coefficient keeps its squared term
 -- inside one top-level budget.
@@ -139,10 +148,16 @@ cap-sq c c4 e4 h jh 0≤c c≤c4 0≤h h≤jh agcap =
   ≤ℝ-trans (≈⇒≤-l (c *ℝ (h *ℝ h)) ((c *ℝ h) *ℝ h)
               (≈ℝ-sym (*ℝ-assoc c h h)))
     (*ℝ-≤-mono (c *ℝ h) e4 h
-      (≤ℝ-trans (mul-le-l c h (embedℚ (ε jh)) h≤jh 0≤c)
-        (≤ℝ-trans (*ℝ-≤-mono c c4 (embedℚ (ε jh)) c≤c4
-                     (embed-nonNeg (ε jh) (<⇒≤ (0<ε jh))))
-          agcap))
+      (beginℝ≤
+        c *ℝ h
+          ≤ℝ⟨ mul-le-l c h (embedℚ (ε jh)) h≤jh 0≤c ⟩
+        c *ℝ embedℚ (ε jh)
+          ≤ℝ⟨ *ℝ-≤-mono c c4 (embedℚ (ε jh)) c≤c4
+                 (embed-nonNeg (ε jh) (<⇒≤ (0<ε jh))) ⟩
+        c4 *ℝ embedℚ (ε jh)
+          ≤ℝ⟨ agcap ⟩
+        e4
+          ≤ℝ∎)
       0≤h)
 
 -- Six capped coefficients add up to the threefold double budget.
@@ -240,13 +255,16 @@ mul-cross-cap :
   Yb ≤ℝ embedℚ cy → (ε j * cy) ≤ ε kk →
   embedℚ (ε j) *ℝ Yb ≤ℝ embedℚ (ε kk)
 mul-cross-cap j Yb cy kk Yb≤cy εjcy≤ =
-  ≤ℝ-trans
-    (mul-le-l (embedℚ (ε j)) Yb (embedℚ cy) Yb≤cy
-      (embed-nonNeg (ε j) (<⇒≤ (0<ε j))))
-    (≤ℝ-trans
-      (≈⇒≤-l (embedℚ (ε j) *ℝ embedℚ cy) (embedℚ (ε j * cy))
-        (≈ℝ-sym (embedℚ-* (ε j) cy)))
-      (embedℚ-≤ (ε j * cy) (ε kk) εjcy≤))
+  beginℝ≤
+    embedℚ (ε j) *ℝ Yb
+      ≤ℝ⟨ mul-le-l (embedℚ (ε j)) Yb (embedℚ cy) Yb≤cy
+             (embed-nonNeg (ε j) (<⇒≤ (0<ε j))) ⟩
+    embedℚ (ε j) *ℝ embedℚ cy
+      ≈ℝ⟨ ≈ℝ-sym (embedℚ-* (ε j) cy) ⟩≤
+    embedℚ (ε j * cy)
+      ≤ℝ⟨ embedℚ-≤ (ε j * cy) (ε kk) εjcy≤ ⟩
+    embedℚ (ε kk)
+      ≤ℝ∎
 
 -- The same cap with the rational factor on the right.
 --
@@ -263,13 +281,16 @@ mul-cross-capˡ j Xb cx kk Xb≤cx εjcx≤ =
 
 -- The certificate step for the product rule, with every outer value passed
 -- as a variable so that no local definition unfolds during checking.
+-- The two slopes enter only through their bands, so their signs are free.
 --
 -- 乘积律的证书步，外部量一律以变量传入，检查时不会展开任何局部定义。
+-- 两个斜率只通过各自的带进入，故其符号不受限制。
 mul-step :
   (f : (y : RealI) → 0ℝ ≤ℝ y → RealI)
   (g : (y : RealI) → 0ℝ ≤ℝ y → RealI)
-  (x : RealI) (0≤x : 0ℝ ≤ℝ x) (l m : RealI)
-  (0<l : 0ℝ <ℝ l) (0<m : 0ℝ <ℝ m)
+  (x : RealI) (0≤x : 0ℝ ≤ℝ x) (l L m M : RealI)
+  (bl : InBand l L) (bm : InBand m M)
+  (0≤L : 0ℝ ≤ℝ L) (0≤M : 0ℝ ≤ℝ M)
   (k : ℕ) (j : ℕ)
   (Xb Yb : RealI) (0≤Xb : 0ℝ ≤ℝ Xb) (0≤Yb : 0ℝ ≤ℝ Yb)
   (bx : InBand (f x 0≤x) Xb) (by : InBand (g x 0≤x) Yb)
@@ -279,14 +300,14 @@ mul-step :
   (jh : ℕ) (d≤jh : d ≤ ε jh)
   (cx cy : ℚ) (Yb<cy : Yb <ℝ embedℚ cy) (Xb<cx : Xb <ℝ embedℚ cx)
   (εjcy≤ : (ε j * cy) ≤ ε (k3 k)) (εjcx≤ : (ε j * cx) ≤ ε (k3 k))
-  (agcap : (((l *ℝ m) +ℝ (l *ℝ embedℚ (ε j))) +ℝ ((embedℚ (ε j) *ℝ m) +ℝ (embedℚ (ε j) *ℝ embedℚ (ε j)))) *ℝ embedℚ (ε jh) ≤ℝ E3 k) →
+  (agcap : (((L *ℝ M) +ℝ (L *ℝ embedℚ (ε j))) +ℝ ((embedℚ (ε j) *ℝ M) +ℝ (embedℚ (ε j) *ℝ embedℚ (ε j)))) *ℝ embedℚ (ε jh) ≤ℝ E3 k) →
   (h : RealI) (0<h : 0ℝ <ℝ h) (h<dd : h <ℝ embedℚ d)
   (0≤x+h : 0ℝ ≤ℝ x +ℝ h) →
   InBand (((f (x +ℝ h) 0≤x+h *ℝ g (x +ℝ h) 0≤x+h)
               -ℝ f x 0≤x *ℝ g x 0≤x)
             -ℝ ((f x 0≤x *ℝ m +ℝ g x 0≤x *ℝ l) *ℝ h))
           (E0 k *ℝ h)
-mul-step f g x 0≤x l m 0<l 0<m k j Xb Yb 0≤Xb 0≤Yb bx by d 0<d df dg
+mul-step f g x 0≤x l L m M bl bm 0≤L 0≤M k j Xb Yb 0≤Xb 0≤Yb bx by d 0<d df dg
          d≤df d≤dg jh d≤jh cx cy Yb<cy Xb<cx εjcy≤ εjcx≤
          agcap
          h 0<h h<dd 0≤x+h =
@@ -297,42 +318,42 @@ mul-step f g x 0≤x l m 0<l 0<m k j Xb Yb 0≤Xb 0≤Yb bx by d 0<d df dg
     0≤el : 0ℝ ≤ℝ el
     0≤el = embed-nonNeg (ε j) (<⇒≤ (0<ε j))
 
-    0≤lm : 0ℝ ≤ℝ (l *ℝ m)
-    0≤lm = *ℝ-nonNeg l m (<⇒≤ℝ 0<l) (<⇒≤ℝ 0<m)
+    0≤LM : 0ℝ ≤ℝ (L *ℝ M)
+    0≤LM = *ℝ-nonNeg L M 0≤L 0≤M
 
-    0≤lE : 0ℝ ≤ℝ (l *ℝ el)
-    0≤lE = *ℝ-nonNeg l el (<⇒≤ℝ 0<l) 0≤el
+    0≤LE : 0ℝ ≤ℝ (L *ℝ el)
+    0≤LE = *ℝ-nonNeg L el 0≤L 0≤el
 
-    0≤eM : 0ℝ ≤ℝ (el *ℝ m)
-    0≤eM = *ℝ-nonNeg el m 0≤el (<⇒≤ℝ 0<m)
+    0≤eM : 0ℝ ≤ℝ (el *ℝ M)
+    0≤eM = *ℝ-nonNeg el M 0≤el 0≤M
 
     0≤ee : 0ℝ ≤ℝ (el *ℝ el)
     0≤ee = *ℝ-nonNeg el el 0≤el 0≤el
 
-    0≤me : 0ℝ ≤ℝ (el *ℝ m +ℝ el *ℝ el)
-    0≤me = nonNeg-add (el *ℝ m) (el *ℝ el) 0≤eM 0≤ee
+    0≤me : 0ℝ ≤ℝ (el *ℝ M +ℝ el *ℝ el)
+    0≤me = nonNeg-add (el *ℝ M) (el *ℝ el) 0≤eM 0≤ee
 
-    0≤ml : 0ℝ ≤ℝ (l *ℝ m +ℝ l *ℝ el)
-    0≤ml = nonNeg-add (l *ℝ m) (l *ℝ el) 0≤lm 0≤lE
+    0≤ml : 0ℝ ≤ℝ (L *ℝ M +ℝ L *ℝ el)
+    0≤ml = nonNeg-add (L *ℝ M) (L *ℝ el) 0≤LM 0≤LE
 
     c4l : RealI
-    c4l = (l *ℝ m +ℝ l *ℝ el) +ℝ (el *ℝ m +ℝ el *ℝ el)
+    c4l = (L *ℝ M +ℝ L *ℝ el) +ℝ (el *ℝ M +ℝ el *ℝ el)
 
-    lm≤c4 : (l *ℝ m) ≤ℝ c4l
-    lm≤c4 = ≤ℝ-trans (≤ℝ-self-add (l *ℝ m) (l *ℝ el) 0≤lE)
-              (≤ℝ-self-add (l *ℝ m +ℝ l *ℝ el) (el *ℝ m +ℝ el *ℝ el) 0≤me)
+    lm≤c4 : (L *ℝ M) ≤ℝ c4l
+    lm≤c4 = ≤ℝ-trans (≤ℝ-self-add (L *ℝ M) (L *ℝ el) 0≤LE)
+              (≤ℝ-self-add (L *ℝ M +ℝ L *ℝ el) (el *ℝ M +ℝ el *ℝ el) 0≤me)
 
-    lE≤c4 : (l *ℝ el) ≤ℝ c4l
-    lE≤c4 = ≤ℝ-trans (le-add-ℝˡ (l *ℝ m) (l *ℝ el) 0≤lm)
-              (≤ℝ-self-add (l *ℝ m +ℝ l *ℝ el) (el *ℝ m +ℝ el *ℝ el) 0≤me)
+    lE≤c4 : (L *ℝ el) ≤ℝ c4l
+    lE≤c4 = ≤ℝ-trans (le-add-ℝˡ (L *ℝ M) (L *ℝ el) 0≤LM)
+              (≤ℝ-self-add (L *ℝ M +ℝ L *ℝ el) (el *ℝ M +ℝ el *ℝ el) 0≤me)
 
-    eM≤c4 : (el *ℝ m) ≤ℝ c4l
-    eM≤c4 = ≤ℝ-trans (≤ℝ-self-add (el *ℝ m) (el *ℝ el) 0≤ee)
-              (le-add-ℝˡ (l *ℝ m +ℝ l *ℝ el) (el *ℝ m +ℝ el *ℝ el) 0≤ml)
+    eM≤c4 : (el *ℝ M) ≤ℝ c4l
+    eM≤c4 = ≤ℝ-trans (≤ℝ-self-add (el *ℝ M) (el *ℝ el) 0≤ee)
+              (le-add-ℝˡ (L *ℝ M +ℝ L *ℝ el) (el *ℝ M +ℝ el *ℝ el) 0≤ml)
 
     ee≤c4 : (el *ℝ el) ≤ℝ c4l
-    ee≤c4 = ≤ℝ-trans (le-add-ℝˡ (el *ℝ m) (el *ℝ el) 0≤eM)
-              (le-add-ℝˡ (l *ℝ m +ℝ l *ℝ el) (el *ℝ m +ℝ el *ℝ el) 0≤ml)
+    ee≤c4 = ≤ℝ-trans (le-add-ℝˡ (el *ℝ M) (el *ℝ el) 0≤eM)
+              (le-add-ℝˡ (L *ℝ M +ℝ L *ℝ el) (el *ℝ M +ℝ el *ℝ el) 0≤ml)
 
     e4 : RealI
     e4 = E3 k
@@ -381,16 +402,16 @@ mul-step f g x 0≤x l m 0<l 0<m k j Xb Yb 0≤Xb 0≤Yb bx by d 0<d df dg
 
     beg = dsg h 0<h h<dg' 0≤x+h
 
-    cap-lm : ((l *ℝ m) *ℝ (h *ℝ h)) ≤ℝ e4 *ℝ h
-    cap-lm = cap-sq (l *ℝ m) c4l
-               e4 h jh 0≤lm lm≤c4 0≤h' h≤jh agcap
+    cap-lm : ((L *ℝ M) *ℝ (h *ℝ h)) ≤ℝ e4 *ℝ h
+    cap-lm = cap-sq (L *ℝ M) c4l
+               e4 h jh 0≤LM lm≤c4 0≤h' h≤jh agcap
 
-    cap-lE : ((l *ℝ el) *ℝ (h *ℝ h)) ≤ℝ e4 *ℝ h
-    cap-lE = cap-sq (l *ℝ el) c4l
-               e4 h jh 0≤lE lE≤c4 0≤h' h≤jh agcap
+    cap-lE : ((L *ℝ el) *ℝ (h *ℝ h)) ≤ℝ e4 *ℝ h
+    cap-lE = cap-sq (L *ℝ el) c4l
+               e4 h jh 0≤LE lE≤c4 0≤h' h≤jh agcap
 
-    cap-eM : ((el *ℝ m) *ℝ (h *ℝ h)) ≤ℝ e4 *ℝ h
-    cap-eM = cap-sq (el *ℝ m) c4l
+    cap-eM : ((el *ℝ M) *ℝ (h *ℝ h)) ≤ℝ e4 *ℝ h
+    cap-eM = cap-sq (el *ℝ M) c4l
                e4 h jh 0≤eM eM≤c4 0≤h' h≤jh agcap
 
     cap-ee : ((el *ℝ el) *ℝ (h *ℝ h)) ≤ℝ e4 *ℝ h
@@ -410,13 +431,13 @@ mul-step f g x 0≤x l m 0<l 0<m k j Xb Yb 0≤Xb 0≤Yb bx by d 0<d df dg
 
     bt : RealI
     bt = ((Xb *ℝ el) *ℝ h +ℝ (el *ℝ Yb) *ℝ h)
-           +ℝ (((l *ℝ m) *ℝ (h *ℝ h) +ℝ (l *ℝ el) *ℝ (h *ℝ h))
-               +ℝ ((el *ℝ m) *ℝ (h *ℝ h) +ℝ (el *ℝ el) *ℝ (h *ℝ h)))
+           +ℝ (((L *ℝ M) *ℝ (h *ℝ h) +ℝ (L *ℝ el) *ℝ (h *ℝ h))
+               +ℝ ((el *ℝ M) *ℝ (h *ℝ h) +ℝ (el *ℝ el) *ℝ (h *ℝ h)))
 
     six : InBand sx bt
-    six = prod-band (f x 0≤x) (g x 0≤x) Xb Yb l m h ef eg el el
-            (<⇒≤ℝ 0<l) (<⇒≤ℝ 0<m) 0≤Xb 0≤Yb 0≤h' 0≤el 0≤el bx by
-            bef beg
+    six = prod-band (f x 0≤x) (g x 0≤x) Xb Yb l L m M h ef eg el el
+            0≤L 0≤M 0≤Xb 0≤Yb 0≤h' 0≤el 0≤el bx by
+            bef beg bl bm
 
     sum2 : RealI
     sum2 = e4 *ℝ h +ℝ e4 *ℝ h
@@ -425,8 +446,8 @@ mul-step f g x 0≤x l m 0<l 0<m k j Xb Yb 0≤Xb 0≤Yb bx by d 0<d df dg
     bt' = sum2 +ℝ (sum2 +ℝ sum2)
 
     b-weaken : bt ≤ℝ bt'
-    b-weaken = mul-bt-weaken (Xb *ℝ el) (el *ℝ Yb) (l *ℝ m) (l *ℝ el)
-                 (el *ℝ m) (el *ℝ el) e4 h
+    b-weaken = mul-bt-weaken (Xb *ℝ el) (el *ℝ Yb) (L *ℝ M) (L *ℝ el)
+                 (el *ℝ M) (el *ℝ el) e4 h
                  0≤h' cap-x cap-y cap-lm cap-lE cap-eM cap-ee
 
     b-fund : bt' ≤ℝ E0 k *ℝ h
@@ -593,17 +614,17 @@ mul-tight Xb Yb 0≤Xb 0≤Yb k =
                 (<⇒≤ shr-le)
   in j , cx , cy , Xb<cx , Yb<cy , εjcx≤ , εjcy≤
 
--- The aggregate coefficient of the six terms together with the level radius
--- that absorbs it.
+-- The aggregate coefficient of the six terms, read off the two slope radii,
+-- together with the level radius that absorbs it.
 --
--- 六项聚合系数连同吸收它的层级半径。
+-- 由两个斜率半径读出的六项聚合系数，连同吸收它的层级半径。
 mul-cap :
-  (l m : RealI) (0<l : 0ℝ <ℝ l) (0<m : 0ℝ <ℝ m) (j k : ℕ) →
+  (L M : RealI) (0≤L : 0ℝ ≤ℝ L) (0≤M : 0ℝ ≤ℝ M) (j k : ℕ) →
   Σ ℕ (λ jh →
-    (((l *ℝ m +ℝ l *ℝ embedℚ (ε j))
-      +ℝ (embedℚ (ε j) *ℝ m +ℝ embedℚ (ε j) *ℝ embedℚ (ε j))))
+    (((L *ℝ M +ℝ L *ℝ embedℚ (ε j))
+      +ℝ (embedℚ (ε j) *ℝ M +ℝ embedℚ (ε j) *ℝ embedℚ (ε j))))
       *ℝ embedℚ (ε jh) ≤ℝ E3 k)
-mul-cap l m 0<l 0<m j k =
+mul-cap L M 0≤L 0≤M j k =
   let
     el : RealI
     el = embedℚ (ε j)
@@ -612,20 +633,20 @@ mul-cap l m 0<l 0<m j k =
     0≤el = embed-nonNeg (ε j) (<⇒≤ (0<ε j))
 
     c4 : RealI
-    c4 = ((l *ℝ m +ℝ l *ℝ el) +ℝ (el *ℝ m +ℝ el *ℝ el))
+    c4 = ((L *ℝ M +ℝ L *ℝ el) +ℝ (el *ℝ M +ℝ el *ℝ el))
 
-    0≤me : 0ℝ ≤ℝ (el *ℝ m +ℝ el *ℝ el)
-    0≤me = nonNeg-add (el *ℝ m) (el *ℝ el)
-             (*ℝ-nonNeg el m 0≤el (<⇒≤ℝ 0<m))
+    0≤me : 0ℝ ≤ℝ (el *ℝ M +ℝ el *ℝ el)
+    0≤me = nonNeg-add (el *ℝ M) (el *ℝ el)
+             (*ℝ-nonNeg el M 0≤el 0≤M)
              (*ℝ-nonNeg el el 0≤el 0≤el)
 
-    0≤ml : 0ℝ ≤ℝ (l *ℝ m +ℝ l *ℝ el)
-    0≤ml = nonNeg-add (l *ℝ m) (l *ℝ el)
-             (*ℝ-nonNeg l m (<⇒≤ℝ 0<l) (<⇒≤ℝ 0<m))
-             (*ℝ-nonNeg l el (<⇒≤ℝ 0<l) 0≤el)
+    0≤ml : 0ℝ ≤ℝ (L *ℝ M +ℝ L *ℝ el)
+    0≤ml = nonNeg-add (L *ℝ M) (L *ℝ el)
+             (*ℝ-nonNeg L M 0≤L 0≤M)
+             (*ℝ-nonNeg L el 0≤L 0≤el)
 
     0≤c4 : 0ℝ ≤ℝ c4
-    0≤c4 = nonNeg-add (l *ℝ m +ℝ l *ℝ el) (el *ℝ m +ℝ el *ℝ el) 0≤ml 0≤me
+    0≤c4 = nonNeg-add (L *ℝ M +ℝ L *ℝ el) (el *ℝ M +ℝ el *ℝ el) 0≤ml 0≤me
 
     ag = pos-above c4 0≤c4
 
@@ -659,21 +680,25 @@ mul-cap l m 0<l 0<m j k =
 -- terms, pads the six copies to eight with `p8`, and pays for the squared
 -- increments by requiring the increment radius to sit under the level that
 -- absorbs the aggregate coefficient.
+-- The two slopes are only assumed to lie in their bands, so negative slopes
+-- are covered as well.
 --
 -- 两个可微函数之积可微，斜率是两个交叉乘积之和。
 -- 证书在残差六项上花第三层精度，用 `p8` 把六份补到八份，并通过要求增量
 -- 半径落在吸收聚合系数的那一层之下来支付平方增量。
+-- 两个斜率只假设落在各自的带内，故负斜率同样被覆盖。
 deriv-mul-mono :
   (f : (y : RealI) → 0ℝ ≤ℝ y → RealI)
   (g : (y : RealI) → 0ℝ ≤ℝ y → RealI)
-  (x : RealI) (0≤x : 0ℝ ≤ℝ x) (l m : RealI)
-  (0<l : 0ℝ <ℝ l) (0<m : 0ℝ <ℝ m)
+  (x : RealI) (0≤x : 0ℝ ≤ℝ x) (l L m M : RealI)
+  (bl : InBand l L) (bm : InBand m M)
+  (0≤L : 0ℝ ≤ℝ L) (0≤M : 0ℝ ≤ℝ M)
   (Xb Yb : RealI) (0≤Xb : 0ℝ ≤ℝ Xb) (0≤Yb : 0ℝ ≤ℝ Yb)
   (bx : InBand (f x 0≤x) Xb) (by : InBand (g x 0≤x) Yb)
   (dg : DerivAtʳ-dom g x 0≤x m) (df : DerivAtʳ-dom f x 0≤x l) →
   DerivAtʳ-dom (λ y p → f y p *ℝ g y p) x 0≤x
     (f x 0≤x *ℝ m +ℝ g x 0≤x *ℝ l)
-deriv-mul-mono f g x 0≤x l m 0<l 0<m Xb Yb 0≤Xb 0≤Yb bx by dg df k =
+deriv-mul-mono f g x 0≤x l L m M bl bm 0≤L 0≤M Xb Yb 0≤Xb 0≤Yb bx by dg df k =
   let
     tg = mul-tight Xb Yb 0≤Xb 0≤Yb k
 
@@ -703,12 +728,12 @@ deriv-mul-mono f g x 0≤x l m 0<l 0<m Xb Yb 0≤Xb 0≤Yb bx by dg df k =
     el : RealI
     el = embedℚ (ε j)
 
-    cs4 = mul-cap l m 0<l 0<m j k
+    cs4 = mul-cap L M 0≤L 0≤M j k
 
     jh : ℕ
     jh = proj₁ cs4
 
-    agcap : ((l *ℝ m +ℝ l *ℝ el) +ℝ (el *ℝ m +ℝ el *ℝ el))
+    agcap : ((L *ℝ M +ℝ L *ℝ el) +ℝ (el *ℝ M +ℝ el *ℝ el))
               *ℝ embedℚ (ε jh) ≤ℝ E3 k
     agcap = proj₂ cs4
 
@@ -729,7 +754,26 @@ deriv-mul-mono f g x 0≤x l m 0<l 0<m Xb Yb 0≤Xb 0≤Yb bx by dg df k =
     d≤jh : d ≤ ε jh
     d≤jh = proj₂ (proj₂ (proj₂ (proj₂ rad)))
 
-    step = mul-step f g x 0≤x l m 0<l 0<m k j Xb Yb 0≤Xb 0≤Yb bx by d 0<d df dg
+    step = mul-step f g x 0≤x l L m M bl bm 0≤L 0≤M k j Xb Yb 0≤Xb 0≤Yb bx by d 0<d df dg
              d≤df d≤dg jh d≤jh cx cy Yb<cy Xb<cx εjcy≤ εjcx≤
              agcap
   in d , 0<d , step
+
+-- The product rule for two slopes that are strictly positive, as a special
+-- case of the band form with the value itself as radius.
+--
+-- 两个斜率严格为正时的乘积律，即取自身为半径的带形式的特例。
+deriv-mul-pos :
+  (f : (y : RealI) → 0ℝ ≤ℝ y → RealI)
+  (g : (y : RealI) → 0ℝ ≤ℝ y → RealI)
+  (x : RealI) (0≤x : 0ℝ ≤ℝ x) (l m : RealI)
+  (0<l : 0ℝ <ℝ l) (0<m : 0ℝ <ℝ m)
+  (Xb Yb : RealI) (0≤Xb : 0ℝ ≤ℝ Xb) (0≤Yb : 0ℝ ≤ℝ Yb)
+  (bx : InBand (f x 0≤x) Xb) (by : InBand (g x 0≤x) Yb)
+  (dg : DerivAtʳ-dom g x 0≤x m) (df : DerivAtʳ-dom f x 0≤x l) →
+  DerivAtʳ-dom (λ y p → f y p *ℝ g y p) x 0≤x
+    (f x 0≤x *ℝ m +ℝ g x 0≤x *ℝ l)
+deriv-mul-pos f g x 0≤x l m 0<l 0<m Xb Yb 0≤Xb 0≤Yb bx by dg df =
+  deriv-mul-mono f g x 0≤x l l m m
+    (band-self l (<⇒≤ℝ 0<l)) (band-self m (<⇒≤ℝ 0<m))
+    (<⇒≤ℝ 0<l) (<⇒≤ℝ 0<m) Xb Yb 0≤Xb 0≤Yb bx by dg df

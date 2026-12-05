@@ -32,7 +32,8 @@ open import Real.CauchyToInterval using (point; centre-point; M; K; μ≤M)
 open import Real.IntervalEquiv using (centre; l; u)
 open import Real.Interval using (δ; δ-half; pos-pow)
 open import Real.Interval.Arith using (1ℝ)
-open import Real.Interval.ContinuityRecipBasic using (l-cauchy→realI; u-cauchy→realI)
+open import Real.Interval.ContinuityRecipBasic using
+  (l-cauchy→realI; u-cauchy→realI)
 open import Real.Interval.Complete using (_⟶_)
 open import Real.Interval.Equiv using (_≈ℝ_)
 open import Real.Interval.Exp.Core as ExpCore using
@@ -46,7 +47,8 @@ open import Real.Interval.LimitLaws using
 open import Real.Interval.Mul.Order using (δ-below)
 open import Real.Interval.Order using (_<ℝ_)
 open import Real.Interval.OrderComplete.Base using (_≤ℝ_)
-open import Real.Interval.Reasoning using (_≤⟨_⟩<[_]; _<⟨_⟩≤_)
+open import Real.Interval.Reasoning using
+  (begin<_; _≤⟨_⟩_; _≤⟨_⟩<_; _≤⟨_⟩<[_]; _<⟨_⟩≤_)
 
 ------------------------------------------------------------------------
 -- L3: monotonicity of expq
@@ -150,8 +152,16 @@ expq-mono q p 0≤q q≤p (j , gap) =
       u1 = add-right-< {x = aq - ε (K j)} {y = ap + ε (K j)}
              {z = ε (K j)} u0
       uL : (aq + neg (ε (K j))) + ε (K j) ≡ aq
-      uL = trans (+-assoc aq (neg (ε (K j))) (ε (K j)))
-             (trans (cong (aq +_) (+-inverseˡ (ε (K j)))) (+-identityʳ aq))
+      uL =
+        begin
+          (aq + neg (ε (K j))) + ε (K j)
+            ≡⟨ +-assoc aq (neg (ε (K j))) (ε (K j)) ⟩
+          aq + (neg (ε (K j)) + ε (K j))
+            ≡⟨ cong (aq +_) (+-inverseˡ (ε (K j))) ⟩
+          aq + 0ℚ
+            ≡⟨ +-identityʳ aq ⟩
+          aq
+        ∎
       uR : (ap + ε (K j)) + ε (K j) ≡ ap + (ε (K j) + ε (K j))
       uR = +-assoc ap (ε (K j)) (ε (K j))
       upper : aq < ap + (ε (K j) + ε (K j))
@@ -167,8 +177,16 @@ expq-mono q p 0≤q q≤p (j , gap) =
       gL : (ap + δ j) + δ j ≡ ap + (δ j + δ j)
       gL = +-assoc ap (δ j) (δ j)
       gR : (aq + neg (δ j)) + δ j ≡ aq
-      gR = trans (+-assoc aq (neg (δ j)) (δ j))
-             (trans (cong (aq +_) (+-inverseˡ (δ j))) (+-identityʳ aq))
+      gR =
+        begin
+          (aq + neg (δ j)) + δ j
+            ≡⟨ +-assoc aq (neg (δ j)) (δ j) ⟩
+          aq + (neg (δ j) + δ j)
+            ≡⟨ cong (aq +_) (+-inverseˡ (δ j)) ⟩
+          aq + 0ℚ
+            ≡⟨ +-identityʳ aq ⟩
+          aq
+        ∎
       g1 : ap + (δ j + δ j) < aq
       g1 = subst₂ (λ x y → x < y) gL gR gAdd
       sameL : ap + (δ j + δ j) < ap + (ε (K j) + ε (K j))
@@ -218,13 +236,25 @@ term-zero-suc k =
 
 expPartial-one : (m : ℕ) → expPartial 0ℚ (suc m) ≡ 1ℚ
 expPartial-one zero =
-  trans (expPartial-suc 0ℚ zero)
-    (trans (cong₂ _+_ (expPartial-zero 0ℚ) term-zero-0)
-           (+-identityˡ 1ℚ))
+  begin
+    expPartial 0ℚ (suc zero)
+      ≡⟨ expPartial-suc 0ℚ zero ⟩
+    expPartial 0ℚ zero + term 0ℚ zero
+      ≡⟨ cong₂ _+_ (expPartial-zero 0ℚ) term-zero-0 ⟩
+    1ℚ + 0ℚ
+      ≡⟨ +-identityˡ 1ℚ ⟩
+    1ℚ
+  ∎
 expPartial-one (suc m) =
-  trans (expPartial-suc 0ℚ (suc m))
-    (trans (cong₂ _+_ (expPartial-one m) (term-zero-suc m))
-           (+-identityʳ 1ℚ))
+  begin
+    expPartial 0ℚ (suc (suc m))
+      ≡⟨ expPartial-suc 0ℚ (suc m) ⟩
+    expPartial 0ℚ (suc m) + term 0ℚ (suc m)
+      ≡⟨ cong₂ _+_ (expPartial-one m) (term-zero-suc m) ⟩
+    1ℚ + 0ℚ
+      ≡⟨ +-identityʳ 1ℚ ⟩
+    1ℚ
+  ∎
 
 expPartial-one-le : (n : ℕ) → 1 ≤ℕ n → expPartial 0ℚ n ≡ 1ℚ
 expPartial-one-le zero ()
@@ -242,8 +272,16 @@ expq-zero-point k =
             e3 : expPartial 0ℚ n ≡ 1ℚ
             e3 = expPartial-one-le n n≥
             z : centre (point (expPartial 0ℚ n)) k - centre 1ℝ k ≡ 0ℚ
-            z = trans (cong₂ (λ a b → a - b) e1 e2)
-                  (trans (cong (λ a → a - 1ℚ) e3) (+-inverseʳ 1ℚ))
+            z =
+              begin
+                centre (point (expPartial 0ℚ n)) k - centre 1ℝ k
+                  ≡⟨ cong₂ (λ a b → a - b) e1 e2 ⟩
+                expPartial 0ℚ n - 1ℚ
+                  ≡⟨ cong (λ a → a - 1ℚ) e3 ⟩
+                1ℚ - 1ℚ
+                  ≡⟨ +-inverseʳ 1ℚ ⟩
+                0ℚ
+              ∎
         in subst (λ v → ∣ v ∣ < ε k) (sym z) (0<ε k)
   in N , h
 
@@ -390,7 +428,12 @@ expq-strict-mono q p 0≤q q<p =
       s2 : (anp - anq) - (ε (K j) + ε (K j)) < ap - aq
       s2 = subst (λ z → z < ap - aq) subSub s1
       twoδ<apq : δ j + δ j < ap - aq
-      twoδ<apq = ≤-<-trans (≤-trans δδ≤pqsub subMono) s2
+      twoδ<apq =
+        begin<
+          δ j + δ j
+            ≤⟨ δδ≤pqsub ⟩<
+          (p - q) - (ε (K j) + ε (K j))
+            ≤⟨ subMono ⟩<[ s2 ]
       addq : aq + (δ j + δ j) < aq + (ap - aq)
       addq = +-monoʳ-< aq twoδ<apq
       cancelq : aq + (ap - aq) ≡ ap

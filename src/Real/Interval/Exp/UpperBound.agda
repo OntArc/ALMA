@@ -37,7 +37,7 @@ open import Real.Interval.Kit using (*-mono-≤-nonNeg; 2ℚ*half≡1)
 open import Real.Interval.LimitLaws using (add-right-<)
 open import Real.Interval.Node using (u-dyadic)
 open import Real.Interval.OrderComplete.Base using (_≤ℝ_)
-open import Real.Interval.Reasoning using (_≈⟨_⟩_; _≤⟨_⟩_; _≤∎)
+open import Real.Interval.Reasoning using (begin≤_; _≈⟨_⟩_; _≤⟨_⟩_; _≤∎)
 open import Real.Interval.Series.Bounds using (0≤2ℚ; le-self-add)
 
 ------------------------------------------------------------------------
@@ -158,15 +158,20 @@ tail-two-geo : (h : ℚ) (0≤h : 0ℚ ≤ h) (h≤1 : h ≤ 1ℚ) (m : ℕ)
              → sumQ (λ i → term h (suc (suc i))) m
                ≤ 2ℚ * term h (suc (suc zero))
 tail-two-geo h 0≤h h≤1 m =
-  ≤-trans
-    (≤-reflexive (sym (sumQ-cong (λ i → term h (2 +ℕ (0 +ℕ i)))
-                                 (λ i → term h (suc (suc i)))
-                                 (λ i → cong (term h)
-                                          (trans (cong (2 +ℕ_) (zero-plus i))
-                                                 (two-plus-suc i)))
-                                 m)))
-    (≤-trans (exp-tail-geo h 0≤h 2 (two-h-below h 0≤h h≤1) 0 m)
-             (≤-reflexive (*-identityʳ (2ℚ * term h (suc (suc zero))))))
+  begin≤
+    sumQ (λ i → term h (suc (suc i))) m
+      ≈⟨ sym (sumQ-cong (λ i → term h (2 +ℕ (0 +ℕ i)))
+                        (λ i → term h (suc (suc i)))
+                        (λ i → cong (term h)
+                                 (trans (cong (2 +ℕ_) (zero-plus i))
+                                        (two-plus-suc i)))
+                        m) ⟩
+    sumQ (λ i → term h (2 +ℕ (0 +ℕ i))) m
+      ≤⟨ exp-tail-geo h 0≤h 2 (two-h-below h 0≤h h≤1) 0 m ⟩
+    (2ℚ * term h (suc (suc zero))) * 1ℚ
+      ≈⟨ *-identityʳ (2ℚ * term h (suc (suc zero))) ⟩
+    2ℚ * term h (suc (suc zero))
+      ≤∎
 
 ------------------------------------------------------------------------
 -- The transfer from partial sums
@@ -208,8 +213,16 @@ expq-le-of-partials q 0≤q C bound = λ (k , h) →
     stept = add-right-< {x = dk + C} {y = C + neg dk} {z = dk} moved
 
     cancel : (C + neg dk) + dk ≡ C
-    cancel = trans (+-assoc C (neg dk) dk)
-               (trans (cong (λ z → C + z) (+-inverseˡ dk)) (+-identityʳ C))
+    cancel =
+      begin
+        (C + neg dk) + dk
+          ≡⟨ +-assoc C (neg dk) dk ⟩
+        C + (neg dk + dk)
+          ≡⟨ cong (λ z → C + z) (+-inverseˡ dk) ⟩
+        C + 0ℚ
+          ≡⟨ +-identityʳ C ⟩
+        C
+        ∎
 
     below : (dk + C) + dk < C
     below = subst (λ z → (dk + C) + dk < z) cancel stept
@@ -272,9 +285,15 @@ tail-two-square-one h 0≤h h≤1 m =
 -- 右端非负。
 0≤near-one : (h : ℚ) → 0ℚ ≤ h → 0ℚ ≤ 1ℚ + h + (h * h)
 0≤near-one h 0≤h =
-  ≤-trans 0≤1
-    (≤-trans (le-add-right 1ℚ h 0≤h)
-      (le-add-right (1ℚ + h) (h * h) (0≤square h 0≤h)))
+  begin≤
+    0ℚ
+      ≤⟨ 0≤1 ⟩
+    1ℚ
+      ≤⟨ le-add-right 1ℚ h 0≤h ⟩
+    1ℚ + h
+      ≤⟨ le-add-right (1ℚ + h) (h * h) (0≤square h 0≤h) ⟩
+    (1ℚ + h) + (h * h)
+      ≤∎
 
 -- One sits below that right hand side.
 --

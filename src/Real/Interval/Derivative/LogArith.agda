@@ -17,7 +17,8 @@ open import Real.Archimedean using (ε-≤-1)
 open import Real.Interval using (RealI; embedℚ)
 open import Real.Interval.Arith using (0ℝ; 1ℝ; _+ℝ_; _-ℝ_; negℝ)
 open import Real.Interval.ArithLaws using
-  (+ℝ-comm; +ℝ-assoc; +ℝ-identityˡ; +ℝ-identityʳ; +ℝ-inverseˡ; +ℝ-inverseʳ; negℝ-negℝ)
+  (+ℝ-comm; +ℝ-assoc; +ℝ-identityˡ; +ℝ-identityʳ; +ℝ-inverseˡ; +ℝ-inverseʳ
+  ; negℝ-negℝ)
 open import Real.Interval.Derivative.Bounds using (lt-self-add)
 open import Real.Interval.Derivative.Precision using (E0; E1)
 open import Real.Interval.Equiv using (_≈ℝ_; ≈ℝ-refl; ≈ℝ-sym; ≈ℝ-trans)
@@ -30,12 +31,12 @@ open import Real.Interval.Mul.Order using
   (*ℝ-nonNeg; *ℝ-≤-mono; +ℝ-cong; ≈-<-respʳ; negℝ-*ℝ)
 open import Real.Interval.Order using (_<ℝ_; <-trans)
 open import Real.Interval.OrderComplete.Base using (_≤ℝ_; ≤ℝ-trans)
-open import Real.Interval.OrderLe using
-  (≤ℝ-+-mono; ≤ℝ-+-monoˡ; <-≤ℝ-trans; ≈⇒≤ℝ)
+open import Real.Interval.OrderLe using (≤ℝ-+-mono; ≤ℝ-+-monoˡ)
 open import Real.Interval.OrderLaws using (<-neg; <-+mono; ≈-<-resp)
 open import Real.Interval.Recip using (recipℝ)
 open import Real.Interval.Reasoning.Equiv using (beginℝ_; _≈ℝ⟨_⟩_; _∎ℝ)
-open import Real.Interval.Reasoning.Order using (beginℝ≤_; _≤ℝ⟨_⟩_; _≈ℝ⟨_⟩≤_; _≤ℝ∎)
+open import Real.Interval.Reasoning.Order using
+  (beginℝ≤_; beginℝ<_; _≤ℝ⟨_⟩_; _≈ℝ⟨_⟩≤_; _<ℝ⟨_⟩≤_; _≤ℝ∎)
 open import Real.Interval.Sqrt.Bounds using (embedℚ-≤)
 
 ------------------------------------------------------------------------
@@ -48,9 +49,14 @@ open import Real.Interval.Sqrt.Bounds using (embedℚ-≤)
 -- 正点加上非负增量仍为正。
 pos-add : (y x : RealI) (0<y : 0ℝ <ℝ y) (0≤x : 0ℝ ≤ℝ x) → 0ℝ <ℝ (y +ℝ x)
 pos-add y x 0<y 0≤x =
-  <-≤ℝ-trans 0<y
-    (≤ℝ-trans (≈⇒≤ℝ (≈ℝ-sym (+ℝ-identityʳ y)))
-      (≤ℝ-+-monoˡ {x = 0ℝ} {y = x} {z = y} 0≤x))
+  beginℝ< 0ℝ
+    <ℝ⟨ 0<y ⟩≤
+      y
+    ≈ℝ⟨ ≈ℝ-sym (+ℝ-identityʳ y) ⟩≤
+      y +ℝ 0ℝ
+    ≤ℝ⟨ ≤ℝ-+-monoˡ {x = 0ℝ} {y = x} {z = y} 0≤x ⟩
+      y +ℝ x
+    ≤ℝ∎
 
 -- A strictly smaller point leaves a positive gap.
 --

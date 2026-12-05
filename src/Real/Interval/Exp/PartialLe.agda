@@ -19,12 +19,13 @@ open import Data.Rational.Properties using
   (≤-refl; ≤-trans; ≤-reflexive; <⇒≤; <-≤-trans; <-trans; <-asym; +-mono-≤
   ; +-identityˡ; +-identityʳ; +-inverseˡ; +-assoc; +-comm; ≤-<-trans; positive⁻¹)
 open import Relation.Binary.PropositionalEquality using
-  (_≡_; sym; trans; cong; subst; subst₂)
+  (_≡_; sym; trans; cong; subst; subst₂; module ≡-Reasoning)
+open ≡-Reasoning
 
 open import Real using (ε; CauchySeq; embed; embed-mono-≤)
 open import Real.CauchyToInterval using (M; K; μ≤M)
-open import Real.Interval using (RealI; δ; δ-pos; pos-pow; embedℚ)
 open import Real.IntervalEquiv using (l; u)
+open import Real.Interval using (RealI; δ; δ-pos; pos-pow; embedℚ)
 open import Real.Interval.ContinuityRecipBasic using
   (l-cauchy→realI; u-cauchy→realI)
 open import Real.Interval.Exp.Order using (cancel-<-add)
@@ -92,11 +93,20 @@ expPartial-le-expq q 0≤q n (j , gap) =
     gL = +-assoc ap dj dj
 
     gR : (neg dj + a₀) + dj ≡ a₀
-    gR = trans (+-assoc (neg dj) a₀ dj)
-           (trans (cong (λ z → neg dj + z) (+-comm a₀ dj))
-             (trans (sym (+-assoc (neg dj) dj a₀))
-               (trans (cong (λ z → z + a₀) (+-inverseˡ dj))
-                 (+-identityˡ a₀))))
+    gR =
+      begin
+        (neg dj + a₀) + dj
+          ≡⟨ +-assoc (neg dj) a₀ dj ⟩
+        neg dj + (a₀ + dj)
+          ≡⟨ cong (λ z → neg dj + z) (+-comm a₀ dj) ⟩
+        neg dj + (dj + a₀)
+          ≡⟨ sym (+-assoc (neg dj) dj a₀) ⟩
+        (neg dj + dj) + a₀
+          ≡⟨ cong (λ z → z + a₀) (+-inverseˡ dj) ⟩
+        0ℚ + a₀
+          ≡⟨ +-identityˡ a₀ ⟩
+        a₀
+      ∎
 
     g1 : ap + (dj + dj) < a₀
     g1 = subst₂ (λ x y → x < y) gL gR gAdd

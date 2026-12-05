@@ -30,6 +30,7 @@ open import Real.Interval.Order using (_<ℝ_)
 open import Real.Interval.OrderComplete.Base using (_≤ℝ_; ≤ℝ-trans)
 open import Real.Interval.OrderLe using
   (≤ℝ-resp-≈; <⇒≤ℝ; ≤ℝ-+-mono; ≤ℝ-+-monoˡ; ≤ℝ-self-add)
+open import Real.Interval.Reasoning.Equiv using (beginℝ_; _≈ℝ⟨_⟩_; _∎ℝ)
 open import Real.Interval.Reasoning.Order using
   (beginℝ≤_; _≤ℝ⟨_⟩_; _≈ℝ⟨_⟩≤_; _≤ℝ∎)
 open import Real.Interval.Sqrt.Bounds using (embedℚ-≤)
@@ -138,7 +139,20 @@ lower-chain Δ res l C h 0≤h Δ≈ nC≤l ε0≤1 dnr =
                  (≈ℝ-sym (+ℝ-identityˡ (negℝ (1ℝ *ℝ h))))
 
     T≈AB : T ≈ℝ A +ℝ B
-    T≈AB = ≈ℝ-trans t1 (≈ℝ-trans t2 (≈ℝ-trans t3 (≈ℝ-trans t4 (+ℝ-comm B A))))
+    T≈AB =
+      beginℝ
+        T
+          ≈ℝ⟨ t1 ⟩
+        negℝ ((embedℚ C +ℝ 1ℝ) *ℝ h)
+          ≈ℝ⟨ t2 ⟩
+        negℝ ((embedℚ C *ℝ h) +ℝ (1ℝ *ℝ h))
+          ≈ℝ⟨ t3 ⟩
+        negℝ (embedℚ C *ℝ h) +ℝ negℝ (1ℝ *ℝ h)
+          ≈ℝ⟨ t4 ⟩
+        B +ℝ A
+          ≈ℝ⟨ +ℝ-comm B A ⟩
+        A +ℝ B
+        ∎ℝ
 
     mA : A ≤ℝ 0ℝ -ℝ embedℚ (ε 0) *ℝ h
     mA = ≤ℝ-resp-≈ (≈ℝ-sym (+ℝ-identityˡ (negℝ (1ℝ *ℝ h))))
@@ -156,8 +170,16 @@ lower-chain Δ res l C h 0≤h Δ≈ nC≤l ε0≤1 dnr =
     b3 = *ℝ-≤-mono (negℝ (embedℚ C)) l h nC≤l 0≤h
 
     mB : B ≤ℝ l *ℝ h
-    mB = ≤ℝ-trans (≈⇒≤-l B (negℝ (embedℚ C *ℝ h)) b1)
-           (≤ℝ-trans (≈⇒≤-l (negℝ (embedℚ C *ℝ h)) ((negℝ (embedℚ C)) *ℝ h) b2) b3)
+    mB =
+      beginℝ≤
+        B
+          ≈ℝ⟨ b1 ⟩≤
+        negℝ (embedℚ C *ℝ h)
+          ≈ℝ⟨ b2 ⟩≤
+        (negℝ (embedℚ C)) *ℝ h
+          ≤ℝ⟨ b3 ⟩
+        l *ℝ h
+        ≤ℝ∎
 
     s1 : A +ℝ B ≈ℝ B +ℝ A
     s1 = +ℝ-comm A B

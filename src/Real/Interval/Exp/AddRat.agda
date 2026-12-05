@@ -54,6 +54,8 @@ open import Real.Interval.OrderLaws using
   (halved-tolerance-pos; halved-tolerance-below; ≈-<-resp; <-+mono)
 open import Real.Interval.Reasoning.Nat using (beginℕ≤_; _≤ℕ⟨_⟩_; _≤ℕ∎)
 open import Real.Interval.Reasoning using (_≈⟨_⟩_; _≤⟨_⟩_; _≤∎)
+open import Real.Interval.Reasoning.Order using
+  (beginℝ≤_; _≈ℝ⟨_⟩≤_; _≤ℝ⟨_⟩_; _≤ℝ∎)
 open import Real.Interval.Sqrt.Bounds using (embedℚ-≤)
 
 ------------------------------------------------------------------------
@@ -188,10 +190,19 @@ expℝ-add-rat-le p q 0≤p 0≤q =
                                (≤ℝ-+-mono {x = embedℚ d} {y = embedℚ e} {z = L} d≤e)
 
             final : expPartialℝ epq k ≤ℝ L +ℝ embedℚ e
-            final = ≤ℝ-trans (≤ℝ-trans le₁ le₂)
-                      (≤ℝ-trans (<⇒≤ℝ ub)
-                        (≤ℝ-trans (≤ℝ-+-mono {z = embedℚ d} prod≤)
-                          shift))
+            final =
+              beginℝ≤ expPartialℝ epq k
+                ≤ℝ⟨ le₁ ⟩
+              expPartialℝ epq n
+                ≤ℝ⟨ le₂ ⟩
+              expPartialℝ epq nn
+                ≤ℝ⟨ <⇒≤ℝ ub ⟩
+              expPartialℝ ep n *ℝ expPartialℝ eq n +ℝ embedℚ d
+                ≤ℝ⟨ ≤ℝ-+-mono {z = embedℚ d} prod≤ ⟩
+              L +ℝ embedℚ d
+                ≤ℝ⟨ shift ⟩
+              L +ℝ embedℚ e
+                ≤ℝ∎
           in final)
   in
     ≤ℝ-of-slack C L hyp
@@ -370,8 +381,17 @@ add-rat-upper d e₁ n N₀ Np Nq ep eq epq 0≤ep 0≤eq 0≤epq
                 +ℝ (embedℚ (Kq * e₁) +ℝ embedℚ (e₁ * e₁)))
     s₃ = ≤ℝ-trans (≤ℝ-+-mono {z = P *ℝ E₁ +ℝ (E₁ *ℝ Q +ℝ E₁ *ℝ E₁)} b₁)
             (≤ℝ-+-monoˡ {z = C +ℝ embedℚ d} s₂)
-  in ≤ℝ-trans (≤ℝ-trans AB≤ (≈⇒≤ℝ expand))
-       (≤ℝ-trans (≈⇒≤ℝ assocR) s₃)
+  in
+    beginℝ≤ A *ℝ B
+      ≤ℝ⟨ AB≤ ⟩
+    (P +ℝ E₁) *ℝ (Q +ℝ E₁)
+      ≈ℝ⟨ expand ⟩≤
+    (P *ℝ Q +ℝ P *ℝ E₁) +ℝ (E₁ *ℝ Q +ℝ E₁ *ℝ E₁)
+      ≈ℝ⟨ assocR ⟩≤
+    P *ℝ Q +ℝ (P *ℝ E₁ +ℝ (E₁ *ℝ Q +ℝ E₁ *ℝ E₁))
+      ≤ℝ⟨ s₃ ⟩
+    (C +ℝ embedℚ d) +ℝ (embedℚ (Kp * e₁) +ℝ (embedℚ (Kq * e₁) +ℝ embedℚ (e₁ * e₁)))
+      ≤ℝ∎
 
 -- The tolerance is shrunk below a rational budget.
 --

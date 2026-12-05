@@ -13,16 +13,19 @@ open import Data.Nat using (ℕ; suc)
 open import Real.Interval using (RealI)
 open import Real.Interval.Arith using (0ℝ; 1ℝ; _+ℝ_; negℝ)
 open import Real.Interval.ArithLaws using (+ℝ-comm; +ℝ-identityʳ)
-open import Real.Interval.Derivative.Affine using (deriv-id-dom; deriv-add-const; shift-cancel)
-open import Real.Interval.Derivative.Chain using (deriv-chain-mono)
+open import Real.Interval.Derivative.Affine using
+  (deriv-id-dom; deriv-add-const; shift-cancel)
+open import Real.Interval.Derivative.Chain using (deriv-chain-pos)
 open import Real.Interval.Derivative.Core using (add-sub-self)
 open import Real.Interval.Derivative.Domain using (DerivAtʳ-dom)
 open import Real.Interval.Derivative.Laws using (deriv-cong)
 open import Real.Interval.Derivative.LogArith using (pos-add)
 open import Real.Interval.Derivative.Mul using (le-add-ℝˡ)
-open import Real.Interval.Derivative.Pow using (nℝ; nℝ-pos; pslope; deriv-pow-pos)
+open import Real.Interval.Derivative.Pow using (nℝ; nℝ-pos; pslope)
+open import Real.Interval.Derivative.PowDom using (deriv-pow-pos)
 open import Real.Interval.Derivative.ProductBand using (band-self; neg-nonPos)
-open import Real.Interval.Derivative.Recip using (above-pos; band-of-le; deriv-recip-mono)
+open import Real.Interval.Derivative.Recip using
+  (above-pos; band-of-le; deriv-recip-mono)
 open import Real.Interval.Embed using (0ℝ<ℝ1ℝ)
 open import Real.Interval.Equiv using (≈ℝ-refl; ≈ℝ-sym; ≈ℝ-trans)
 open import Real.Interval.Mul using (_*ℝ_)
@@ -30,7 +33,8 @@ open import Real.Interval.Mul.Laws using (*ℝ-identityʳ)
 open import Real.Interval.Mul.Order using (pos*pos; ≈-<-respʳ)
 open import Real.Interval.Order using (_<ℝ_)
 open import Real.Interval.OrderComplete.Base using (_≤ℝ_; ≤ℝ-trans)
-open import Real.Interval.OrderLe using (<⇒≤ℝ; ≈⇒≤ℝ; ≤ℝ-+-monoˡ; ≤ℝ-self-add; ≤ℝ-refl; ≤ℝ-resp-≈)
+open import Real.Interval.OrderLe using
+  (<⇒≤ℝ; ≈⇒≤ℝ; ≤ℝ-+-monoˡ; ≤ℝ-self-add; ≤ℝ-refl; ≤ℝ-resp-≈)
 open import Real.Interval.Pow using (_^ℝ_; ^ℝ-cong; ^ℝ-mono; ^ℝ-pos)
 open import Real.Interval.Recip using (recipℝ)
 
@@ -89,7 +93,7 @@ deriv-shift-pow c 0<c x 0≤x n =
   deriv-cong (λ y p → (y +ℝ c) ^ℝ suc n) x 0≤x
     (pslope (x +ℝ c) n *ℝ 1ℝ) (pslope (x +ℝ c) n)
     (*ℝ-identityʳ (pslope (x +ℝ c) n))
-    (deriv-chain-mono (λ z q → z ^ℝ suc n) (λ y p → y +ℝ c) x 0≤x 1ℝ
+    (deriv-chain-pos (λ z q → z ^ℝ suc n) (λ y p → y +ℝ c) x 0≤x 1ℝ
       (pslope (x +ℝ c) n)
       0ℝ<ℝ1ℝ
       (pos*pos (nℝ (suc n)) ((x +ℝ c) ^ℝ n) (nℝ-pos n)

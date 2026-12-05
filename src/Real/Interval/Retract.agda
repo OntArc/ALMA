@@ -9,22 +9,22 @@
 module Real.Interval.Retract where
 
 open import Data.Nat using () renaming (_≤_ to _≤N_)
-open import Data.Nat.Properties
-  renaming (≤-trans to ≤N-trans; ≤-refl to ≤N-refl)
+open import Data.Nat.Properties renaming (≤-trans to ≤N-trans; ≤-refl to ≤N-refl)
 open import Data.Rational using (ℚ; 0ℚ; _≤_; _-_; _*_; ∣_∣)
-open import Relation.Binary.PropositionalEquality using
-  (_≡_; refl; trans; cong)
+open import Relation.Binary.PropositionalEquality using (_≡_; refl; trans; cong)
 
 open import Real using (CauchySeq)
-open import Real.Interval using (RealI)
-open import Real.Interval.Equiv using (_≈ℝ_)
-open import Real.Interval.Node using (0≤width-n)
-open import Real.IntervalEquiv using
-  (realI→cauchy; μx-dom; centre; width; recipPow2; centre-diff≤)
+open CauchySeq renaming (μ to seq-μ)
 open import Real.CauchyToInterval using
   (cauchy→realI; M; K; μ≤M; K≥k; centre-cauchy→realI)
+open import Real.IntervalEquiv using
+  (realI→cauchy; μx-dom; centre; width; recipPow2; centre-diff≤)
+open import Real.Interval using (RealI)
+open import Real.Interval.Equiv using (_≈ℝ_)
 open import Real.Interval.Kit using (≈ℝ-of-rec)
+open import Real.Interval.Node using (0≤width-n)
 open import Real.Interval.Reasoning using (begin≤_; _≈⟨_⟩_; _≤⟨_⟩_; _≤∎)
+open import Real.Interval.Reasoning.Nat using (beginℕ≤_; _≤ℕ⟨_⟩_; _≤ℕ∎)
 
 ------------------------------------------------------------------------
 -- Interval side
@@ -58,8 +58,11 @@ cauchy→realI-retract x = ≈ℝ-of-rec y x w0 0≤w0 bound
 
   Mn≥n : ∀ n → n ≤N M r n
   Mn≥n n =
-    ≤N-trans (K≥k n)
-    (≤N-trans (μx-dom x (K n)) (μ≤M r n))
+    beginℕ≤ n
+      ≤ℕ⟨ K≥k n ⟩ K n
+      ≤ℕ⟨ μx-dom x (K n) ⟩ seq-μ r (K n)
+      ≤ℕ⟨ μ≤M r n ⟩ M r n
+      ≤ℕ∎
 
   eq : ∀ n → centre y n ≡ centre x (M r n)
   eq n = trans (centre-cauchy→realI r n) refl

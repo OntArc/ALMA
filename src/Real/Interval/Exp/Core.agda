@@ -24,7 +24,8 @@ open import Data.Rational.Properties using
   ; pos⇒nonZero; positive⁻¹)
 open import Data.Sum.Base using (inj₁; inj₂)
 open import Relation.Binary.PropositionalEquality using
-  (_≡_; refl; sym; trans; cong; cong₂; subst)
+  (_≡_; refl; sym; trans; cong; cong₂; subst; module ≡-Reasoning)
+open ≡-Reasoning
 
 open import Base.RationalRing using (neg-sub)
 open import Real using
@@ -33,13 +34,13 @@ open import Real.CauchyToInterval using (cauchy→realI)
 open import Real.IntervalEquiv using (bound-w; recipPow2)
 open import Real.Interval using (RealI)
 open import Real.Interval.Complete using (ε-half<)
+open import Real.Interval.ContinuityMul using (le-shift-sub)
 open import Real.Interval.Kit using
   (*-mono-≤-nonNeg; 2ℚ*half≡1; 0≤half; 0<half; 0≤recipPow2; recipPow2-mul
   ; tail-bound; 0≤diff)
+open import Real.Interval.Reasoning using (_≈⟨_⟩_; _≤⟨_⟩_; _≤∎)
 open import Real.Interval.Series.Bounds using
   (recipPow2-suc; geom; geom-le; geom-nonNeg; le-self-add)
-open import Real.Interval.ContinuityMul using (le-shift-sub)
-open import Real.Interval.Reasoning using (_≈⟨_⟩_; _≤⟨_⟩_; _≤∎)
 
 infix 4 _≤ℕ_
 _≤ℕ_ : ℕ → ℕ → Set
@@ -219,10 +220,20 @@ inv-s-mul : (s : ℚ) {{_ : Positive s}}
 inv-s-mul s =
   let nz = pos⇒nonZero s
       r  = 1/_ s {{nz}}
-  in trans (sym (*-assoc r 2ℚ s))
-  (trans (cong (λ z → z * s) (*-comm r 2ℚ))
-  (trans (*-assoc 2ℚ r s)
-  (trans (cong (2ℚ *_) (*-inverseˡ s {{nz}})) (*-identityʳ 2ℚ))))
+  in
+    begin
+      r * (2ℚ * s)
+        ≡⟨ sym (*-assoc r 2ℚ s) ⟩
+      (r * 2ℚ) * s
+        ≡⟨ cong (λ z → z * s) (*-comm r 2ℚ) ⟩
+      (2ℚ * r) * s
+        ≡⟨ *-assoc 2ℚ r s ⟩
+      2ℚ * (r * s)
+        ≡⟨ cong (2ℚ *_) (*-inverseˡ s {{nz}}) ⟩
+      2ℚ * 1ℚ
+        ≡⟨ *-identityʳ 2ℚ ⟩
+      2ℚ
+    ∎
 
 half-mul-two : half * 2ℚ ≡ 1ℚ
 half-mul-two = trans (*-comm half 2ℚ) 2ℚ*half≡1
@@ -233,11 +244,27 @@ div-le-half q s 2q≤s =
   let nz = pos⇒nonZero s
       r  = 1/_ s {{nz}}
       A : (q * r) * (2ℚ * s) ≡ 2ℚ * q
-      A = trans (*-assoc q r (2ℚ * s))
-            (trans (cong (q *_) (inv-s-mul s)) (*-comm q 2ℚ))
+      A =
+        begin
+          (q * r) * (2ℚ * s)
+            ≡⟨ *-assoc q r (2ℚ * s) ⟩
+          q * (r * (2ℚ * s))
+            ≡⟨ cong (q *_) (inv-s-mul s) ⟩
+          q * 2ℚ
+            ≡⟨ *-comm q 2ℚ ⟩
+          2ℚ * q
+        ∎
       B : half * (2ℚ * s) ≡ s
-      B = trans (sym (*-assoc half 2ℚ s))
-            (trans (cong (λ z → z * s) half-mul-two) (*-identityˡ s))
+      B =
+        begin
+          half * (2ℚ * s)
+            ≡⟨ sym (*-assoc half 2ℚ s) ⟩
+          (half * 2ℚ) * s
+            ≡⟨ cong (λ z → z * s) half-mul-two ⟩
+          1ℚ * s
+            ≡⟨ *-identityˡ s ⟩
+          s
+        ∎
   in *-cancelʳ-≤-pos (2ℚ * s) {{pos*pos⇒pos 2ℚ s}}
        (subst (λ z → z ≤ half * (2ℚ * s)) (sym A)
          (subst (λ z → 2ℚ * q ≤ z) (sym B) 2q≤s))
@@ -448,10 +475,18 @@ sumQ-split f n (suc d) =
       D : sumQ (λ i → f (n +ℕ i)) (suc d)
           ≡ sumQ (λ i → f (n +ℕ i)) d + f (n +ℕ d)
       D = refl
-  in trans A
-       (trans (cong₂ _+_ C refl)
-         (trans (+-assoc (sumQ f n) (sumQ (λ i → f (n +ℕ i)) d) (f (n +ℕ d)))
-           (cong (sumQ f n +_) (sym D))))
+  in
+    begin
+      sumQ f (n +ℕ suc d)
+        ≡⟨ A ⟩
+      sumQ f (suc (n +ℕ d))
+        ≡⟨ cong₂ _+_ C refl ⟩
+      (sumQ f n + sumQ (λ i → f (n +ℕ i)) d) + f (n +ℕ d)
+        ≡⟨ +-assoc (sumQ f n) (sumQ (λ i → f (n +ℕ i)) d) (f (n +ℕ d)) ⟩
+      sumQ f n + (sumQ (λ i → f (n +ℕ i)) d + f (n +ℕ d))
+        ≡⟨ cong (sumQ f n +_) (sym D) ⟩
+      sumQ f n + sumQ (λ i → f (n +ℕ i)) (suc d)
+    ∎
 
 expPartial-mono : (q : ℚ) (0≤q : 0ℚ ≤ q) (n d : ℕ)
                 → expPartial q n ≤ expPartial q (n +ℕ d)

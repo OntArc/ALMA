@@ -15,7 +15,8 @@ open import Data.Rational.Properties using
   (≤-refl; ≤-reflexive; ≤-trans; <⇒≤; +-mono-≤; +-assoc; +-comm; *-assoc
   ; *-identityʳ; *-distribˡ-+)
 open import Relation.Binary.PropositionalEquality using
-  (_≡_; sym; trans; cong; cong₂; subst)
+  (_≡_; sym; trans; cong; cong₂; subst; module ≡-Reasoning)
+open ≡-Reasoning
 
 open import Base.RationalRing using (0<1)
 open import Real using (embed; ε; 0<ε)
@@ -47,6 +48,8 @@ open import Real.Interval.OrderLe using
   (<⇒≤ℝ; ≈⇒≤ℝ; ≤ℝ-resp-≈; ≤ℝ-+-mono; ≤ℝ-+-monoˡ; ≤ℝ-<trans; ≤ℝ-antisym)
 open import Real.Interval.OrderLaws using (≈-<-resp; <-+mono)
 open import Real.Interval.Rational using (+rearrange)
+open import Real.Interval.Reasoning using (begin≤_; _≈⟨_⟩_; _≤⟨_⟩_; _≤∎)
+open import Real.Interval.Reasoning.Order using (beginℝ≤_; _≤ℝ⟨_⟩_; _≤ℝ∎)
 open import Real.Interval.Sqrt.Bounds using (embedℚ-≤; embedℚ-reflect)
 
 ------------------------------------------------------------------------
@@ -72,9 +75,15 @@ qshift a b h 0≤h =
 -- 两个窗相加，宽度是单窗的两倍。
 qdouble : (a b h : ℚ) → (a + h) + (b + h) ≡ (a + b) + (h + h)
 qdouble a b h =
-  trans (sym (+-assoc (a + h) b h))
-    (trans (cong (λ z → z + h) (+rearrange a h b))
-      (+-assoc (a + b) h h))
+  begin
+    (a + h) + (b + h)
+      ≡⟨ sym (+-assoc (a + h) b h) ⟩
+    ((a + h) + b) + h
+      ≡⟨ cong (λ z → z + h) (+rearrange a h b) ⟩
+    ((a + b) + h) + h
+      ≡⟨ +-assoc (a + b) h h ⟩
+    (a + b) + (h + h)
+  ∎
 
 -- The pair window stays below the point where the partial sums are bounded.
 --
@@ -82,8 +91,15 @@ qdouble a b h =
 qbelow : (a b h U V : ℚ) → h ≤ 1ℚ → a + 1ℚ ≤ U → b + 1ℚ ≤ V
        → (a + b) + (h + h) ≤ U + V
 qbelow a b h U V h≤1 a≤U b≤V =
-  ≤-trans (+-mono-≤ (≤-refl {a + b}) (+-mono-≤ h≤1 h≤1))
-    (≤-trans (≤-reflexive (sym (qdouble a b 1ℚ))) (+-mono-≤ a≤U b≤V))
+  begin≤
+    (a + b) + (h + h)
+      ≤⟨ +-mono-≤ (≤-refl {a + b}) (+-mono-≤ h≤1 h≤1) ⟩
+    (a + b) + (1ℚ + 1ℚ)
+      ≈⟨ sym (qdouble a b 1ℚ) ⟩
+    (a + 1ℚ) + (b + 1ℚ)
+      ≤⟨ +-mono-≤ a≤U b≤V ⟩
+    U + V
+      ≤∎
 
 -- The doubled width expressed against the tolerance.
 --
@@ -488,11 +504,17 @@ expℝ-add-real-le-of-tol x 0≤x y 0≤y e 0<e =
     P3 : XY +ℝ embedℚ d ≤ℝ XY +ℝ embedℚ e
     P3 = ≤ℝ-+-monoˡ {embedℚ d} {embedℚ e} {XY} (embedℚ-≤ d e d≤e)
   in
-    ≤ℝ-trans
-      (close-below d (expℝ (x +ℝ y) (0≤add x y 0≤x 0≤y)) (expℝ X0 0≤X0) cX0)
-      (≤ℝ-trans
-        (≤ℝ-+-mono {expℝ X0 0≤X0} {XY1} {embedℚ d} P0)
-        (≤ℝ-trans P2 P3))
+    beginℝ≤ expℝ (x +ℝ y) (0≤add x y 0≤x 0≤y)
+      ≤ℝ⟨ close-below d (expℝ (x +ℝ y) (0≤add x y 0≤x 0≤y))
+             (expℝ X0 0≤X0) cX0 ⟩
+    expℝ X0 0≤X0 +ℝ embedℚ d
+      ≤ℝ⟨ ≤ℝ-+-mono {expℝ X0 0≤X0} {XY1} {embedℚ d} P0 ⟩
+    XY1 +ℝ embedℚ d
+      ≤ℝ⟨ P2 ⟩
+    XY +ℝ embedℚ d
+      ≤ℝ⟨ P3 ⟩
+    XY +ℝ embedℚ e
+      ≤ℝ∎
 
 -- The lower half of the addition law.
 --
@@ -742,9 +764,16 @@ expℝ-add-real-ge-of-tol x 0≤x y 0≤y e 0<e =
     P3 = ≤ℝ-+-monoˡ {embedℚ d} {embedℚ e}
            {expℝ (x +ℝ y) (0≤add x y 0≤x 0≤y)} (embedℚ-≤ d e d≤e)
   in
-    ≤ℝ-trans
-      (≤ℝ-trans P1 P0)
-      (≤ℝ-trans P2 P3)
+    beginℝ≤ X *ℝ Y
+      ≤ℝ⟨ P1 ⟩
+    XY2
+      ≤ℝ⟨ P0 ⟩
+    expℝ X1 0≤X1
+      ≤ℝ⟨ P2 ⟩
+    expℝ (x +ℝ y) (0≤add x y 0≤x 0≤y) +ℝ embedℚ d
+      ≤ℝ⟨ P3 ⟩
+    expℝ (x +ℝ y) (0≤add x y 0≤x 0≤y) +ℝ embedℚ e
+      ≤ℝ∎
 
 -- The upper half of the addition law.
 --

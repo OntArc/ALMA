@@ -16,18 +16,20 @@ open import Data.Rational.Properties using
   (≤-refl; ≤-trans; +-mono-≤; <⇒≤; *-comm; +-assoc; +-comm; +-identityˡ
   ; +-inverseʳ; *-distribˡ-+)
 open import Relation.Binary.PropositionalEquality using
-  (_≡_; refl; sym; trans; cong; cong₂; subst; subst₂)
+  (_≡_; refl; sym; trans; cong; cong₂; subst; subst₂; module ≡-Reasoning)
+open ≡-Reasoning
 
 open import Base.RationalRing using (0<1)
 open import Real using (ε; 0<ε)
 open import Real.Archimedean using (rat-shrink)
-open import Real.Interval.Series.Bounds using (le-self-add)
-open import Real.Interval.Kit using (*-mono-≤-nonNeg)
 open import Real.Interval.Exp.Core using
   (term; sumQ; sumQ-split; sumQ-nonNeg; term-nonNeg; expPartial
   ; expPartial-mono; exp-bracket)
-open import Real.Interval.Exp.ProductBound using (partial-mul-≤; ≤-of-≡)
+open import Real.Interval.Exp.ProductBound using (partial-mul-≤)
 open import Real.Interval.Exp.ProductTail using (tail; partial-mul-upper)
+open import Real.Interval.Kit using (*-mono-≤-nonNeg)
+open import Real.Interval.Reasoning using (begin≤_; _≤⟨_⟩_; _≈⟨_⟩_; _≤∎)
+open import Real.Interval.Series.Bounds using (le-self-add)
 
 ------------------------------------------------------------------------
 -- Cancellation on the left of the order
@@ -41,15 +43,35 @@ open import Real.Interval.Exp.ProductTail using (tail; partial-mul-upper)
 add-cancel-≤ : (a t u : ℚ) → a + t ≤ a + u → t ≤ u
 add-cancel-≤ a t u h =
   let e1 : (a + t) + (- a) ≡ t
-      e1 = trans (+-assoc a t (- a))
-             (trans (cong (a +_) (+-comm t (- a)))
-               (trans (sym (+-assoc a (- a) t))
-                 (trans (cong (_+ t) (+-inverseʳ a)) (+-identityˡ t))))
+      e1 =
+        begin
+          (a + t) + (- a)
+            ≡⟨ +-assoc a t (- a) ⟩
+          a + (t + (- a))
+            ≡⟨ cong (a +_) (+-comm t (- a)) ⟩
+          a + ((- a) + t)
+            ≡⟨ sym (+-assoc a (- a) t) ⟩
+          (a + (- a)) + t
+            ≡⟨ cong (_+ t) (+-inverseʳ a) ⟩
+          0ℚ + t
+            ≡⟨ +-identityˡ t ⟩
+          t
+        ∎
       e2 : (a + u) + (- a) ≡ u
-      e2 = trans (+-assoc a u (- a))
-             (trans (cong (a +_) (+-comm u (- a)))
-               (trans (sym (+-assoc a (- a) u))
-                 (trans (cong (_+ u) (+-inverseʳ a)) (+-identityˡ u))))
+      e2 =
+        begin
+          (a + u) + (- a)
+            ≡⟨ +-assoc a u (- a) ⟩
+          a + (u + (- a))
+            ≡⟨ cong (a +_) (+-comm u (- a)) ⟩
+          a + ((- a) + u)
+            ≡⟨ sym (+-assoc a (- a) u) ⟩
+          (a + (- a)) + u
+            ≡⟨ cong (_+ u) (+-inverseʳ a) ⟩
+          0ℚ + u
+            ≡⟨ +-identityˡ u ⟩
+          u
+        ∎
       step : (a + t) + (- a) ≤ (a + u) + (- a)
       step = +-mono-≤ h (≤-refl { - a })
   in subst₂ (λ z w → z ≤ w) e1 e2 step
@@ -90,8 +112,16 @@ tail-of-bracket q 0≤q d 0<d N br n N≤n =
       mono = subst (λ z → expPartial q N ≤ expPartial q z)
                    (NatP.m+[n∸m]≡n N≤n) (expPartial-mono q 0≤q N (n ∸ N))
       ladder : expPartial q n + tail q n ≤ expPartial q n + d
-      ladder = ≤-trans (≤-of-≡ _ _ split)
-                 (≤-trans up (+-mono-≤ mono (≤-refl {d})))
+      ladder =
+        begin≤
+          expPartial q n + tail q n
+            ≈⟨ split ⟩
+          expPartial q (n +ℕ n)
+            ≤⟨ up ⟩
+          expPartial q N + d
+            ≤⟨ +-mono-≤ mono (≤-refl {d}) ⟩
+          expPartial q n + d
+        ≤∎
   in add-cancel-≤ (expPartial q n) (tail q n) d ladder
 
 ------------------------------------------------------------------------
@@ -162,8 +192,16 @@ corr-≤′ p q 0≤p 0≤q d Np₀ Nq₀ Np Nq j
                   + (expPartial q Nq₀ + 1ℚ))
     dist = trans (cong₂ _+_ (*-comm Gp (ε j)) refl)
                  (sym (*-distribˡ-+ (ε j) Gp Gq))
-  in ≤-trans (+-mono-≤ c1 c2)
-       (≤-trans (≤-of-≡ _ _ dist) (<⇒≤ shrink))
+  in
+    begin≤
+      expPartial p n * tail q n + tail p n * expPartial q n
+        ≤⟨ +-mono-≤ c1 c2 ⟩
+      Gp * (ε j) + (ε j) * Gq
+        ≈⟨ dist ⟩
+      (ε j) * ((expPartial p Np₀ + 1ℚ) + (expPartial q Nq₀ + 1ℚ))
+        ≤⟨ <⇒≤ shrink ⟩
+      d
+    ≤∎
 
 -- The two-sided half of the estimate.
 --
@@ -208,15 +246,22 @@ half′ p q 0≤p 0≤q d 0<d Np₀ Nq₀ Np Nq j
     Nq≤n = NatP.≤-trans Nq≤N N≤n
   in ≤-trans (partial-mul-≤ p q 0≤p 0≤q n)
        (le-self-add {p = expPartial (p + q) (n +ℕ n)} (<⇒≤ 0<d))
-   , ≤-trans (partial-mul-upper p q 0≤p 0≤q n)
-       (≤-trans (≤-of-≡ _ _
-                   (+-assoc (expPartial p n * expPartial q n)
-                            (expPartial p n * tail q n)
-                            (tail p n * expPartial q n)))
-         (+-mono-≤ (≤-refl {expPartial p n * expPartial q n})
-                   (corr-≤′ p q 0≤p 0≤q d Np₀ Nq₀ Np Nq j
-                            brp₀ brq₀ brp brq shrink n
-                            Np₀≤n Nq₀≤n Np≤n Nq≤n)))
+   , (begin≤
+        expPartial (p + q) (n +ℕ n)
+          ≤⟨ partial-mul-upper p q 0≤p 0≤q n ⟩
+        expPartial p n * expPartial q n + expPartial p n * tail q n
+          + tail p n * expPartial q n
+          ≈⟨ +-assoc (expPartial p n * expPartial q n)
+                     (expPartial p n * tail q n)
+                     (tail p n * expPartial q n) ⟩
+        expPartial p n * expPartial q n
+          + (expPartial p n * tail q n + tail p n * expPartial q n)
+          ≤⟨ +-mono-≤ (≤-refl {expPartial p n * expPartial q n})
+                      (corr-≤′ p q 0≤p 0≤q d Np₀ Nq₀ Np Nq j
+                               brp₀ brq₀ brp brq shrink n
+                               Np₀≤n Nq₀≤n Np≤n Nq≤n) ⟩
+        expPartial p n * expPartial q n + d
+      ≤∎)
 
 ------------------------------------------------------------------------
 -- The product is close to the doubled sum

@@ -31,14 +31,14 @@ open import Real.Interval.Mul.Laws using (*ℝ-zeroˡ)
 open import Real.Interval.Mul.Order using (u-prod-corner; u-nonNeg; δ-below)
 open import Real.Interval.Node using (l-dyadic)
 open import Real.Interval.Order using (_<ℝ_)
-open import Real.Interval.Rational using (pos-diff; plus-diff)
 open import Real.Interval.OrderComplete.Base using
   (Subset; Upper; Occupied; Located; _≤ℝ_)
 open import Real.Interval.OrderLe using (≤ℝ-refl; <⇒≤ℝ; <-≤ℝ-trans)
 open import Real.Interval.OrderLaws using (≈-<-resp; width-below-strict)
+open import Real.Interval.Rational using (pos-diff; plus-diff)
+open import Real.Interval.Reasoning using (begin<_; _≤⟨_⟩≤⟨_⟩<[_])
 open import Real.Interval.Sqrt.Bounds using
-  (sq-widen; decide-below; l-layer-≤; sq-<; sub-lt-swap
-  ; sq-gap-pos)
+  (sq-widen; decide-below; l-layer-≤; sq-<; sub-lt-swap; sq-gap-pos)
 
 module _ (y : RealI) (0<y : 0ℝ <ℝ y) where
 
@@ -163,7 +163,8 @@ module _ (y : RealI) (0<y : 0ℝ <ℝ y) where
       uyK≤uyk = u-mono y k≤K
 
       lyK<q2 : l y K < q * q
-      lyK<q2 = ≤-<-trans lyK≤uyK (≤-<-trans uyK≤uyk uyk<q2)
+      lyK<q2 = begin< (l y K)
+        ≤⟨ lyK≤uyK ⟩≤⟨ uyK≤uyk ⟩<[ uyk<q2 ]
 
       ------------------------------------------------------------------
       -- u x (2K)² < q * q
@@ -180,7 +181,8 @@ module _ (y : RealI) (0<y : 0ℝ <ℝ y) where
       lym≤lyK = l-mono y m≤K
 
       u2K²<lym : u x (2 ℕ* K) * u x (2 ℕ* K) < l y m
-      u2K²<lym = ≤-<-trans (≤-trans u2K²≤uxxK uxxK≤uxxm) uxxm<lym
+      u2K²<lym = begin< (u x (2 ℕ* K) * u x (2 ℕ* K))
+        ≤⟨ u2K²≤uxxK ⟩≤⟨ uxxK≤uxxm ⟩<[ uxxm<lym ]
 
       u2K²<lyK : u x (2 ℕ* K) * u x (2 ℕ* K) < l y K
       u2K²<lyK = <-≤-trans u2K²<lym lym≤lyK

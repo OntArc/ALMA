@@ -34,6 +34,7 @@ open import Real.Interval.NegLaws using (negℝ-+-distrib)
 open import Real.Interval.Order using (_<ℝ_)
 open import Real.Interval.OrderComplete.Base using (_≤ℝ_; ≤ℝ-trans)
 open import Real.Interval.OrderLe using (≤ℝ-resp-≈; ≤ℝ-refl; <⇒≤ℝ)
+open import Real.Interval.Reasoning.Equiv using (beginℝ_; _≈ℝ⟨_⟩_; _∎ℝ)
 
 ------------------------------------------------------------------------
 -- Shifting both ends of a difference
@@ -57,12 +58,28 @@ shift-cancel a b c =
 
     n4 : ((a +ℝ c) +ℝ negℝ c) +ℝ negℝ b ≈ℝ a +ℝ negℝ b
     n4 = +ℝ-cong
-           (≈ℝ-trans (+ℝ-assoc a c (negℝ c))
-             (≈ℝ-trans (+ℝ-cong ≈ℝ-refl (x-ℝx c))
-               (+ℝ-identityʳ a)))
+           (beginℝ
+             (a +ℝ c) +ℝ negℝ c
+               ≈ℝ⟨ +ℝ-assoc a c (negℝ c) ⟩
+             a +ℝ (c +ℝ negℝ c)
+               ≈ℝ⟨ +ℝ-cong ≈ℝ-refl (x-ℝx c) ⟩
+             a +ℝ 0ℝ
+               ≈ℝ⟨ +ℝ-identityʳ a ⟩
+             a
+             ∎ℝ)
            ≈ℝ-refl
   in
-    ≈ℝ-trans n1 (≈ℝ-trans n2 (≈ℝ-trans n3 n4))
+    beginℝ
+      (a +ℝ c) +ℝ negℝ (b +ℝ c)
+        ≈ℝ⟨ n1 ⟩
+      (a +ℝ c) +ℝ (negℝ b +ℝ negℝ c)
+        ≈ℝ⟨ n2 ⟩
+      (a +ℝ c) +ℝ (negℝ c +ℝ negℝ b)
+        ≈ℝ⟨ n3 ⟩
+      ((a +ℝ c) +ℝ negℝ c) +ℝ negℝ b
+        ≈ℝ⟨ n4 ⟩
+      a +ℝ negℝ b
+      ∎ℝ
 
 ------------------------------------------------------------------------
 -- Adding a constant to the function
@@ -120,10 +137,17 @@ lin-res c x h =
 
     b : ((c *ℝ x) +ℝ (c *ℝ h)) +ℝ negℝ (c *ℝ x) ≈ℝ c *ℝ h
     b =
-      ≈ℝ-trans (+ℝ-cong (+ℝ-comm (c *ℝ x) (c *ℝ h)) ≈ℝ-refl)
-        (≈ℝ-trans (+ℝ-assoc (c *ℝ h) (c *ℝ x) (negℝ (c *ℝ x)))
-          (≈ℝ-trans (+ℝ-cong ≈ℝ-refl (x-ℝx (c *ℝ x)))
-            (+ℝ-identityʳ (c *ℝ h))))
+      beginℝ
+        ((c *ℝ x) +ℝ (c *ℝ h)) +ℝ negℝ (c *ℝ x)
+          ≈ℝ⟨ +ℝ-cong (+ℝ-comm (c *ℝ x) (c *ℝ h)) ≈ℝ-refl ⟩
+        ((c *ℝ h) +ℝ (c *ℝ x)) +ℝ negℝ (c *ℝ x)
+          ≈ℝ⟨ +ℝ-assoc (c *ℝ h) (c *ℝ x) (negℝ (c *ℝ x)) ⟩
+        (c *ℝ h) +ℝ ((c *ℝ x) +ℝ negℝ (c *ℝ x))
+          ≈ℝ⟨ +ℝ-cong ≈ℝ-refl (x-ℝx (c *ℝ x)) ⟩
+        (c *ℝ h) +ℝ 0ℝ
+          ≈ℝ⟨ +ℝ-identityʳ (c *ℝ h) ⟩
+        c *ℝ h
+        ∎ℝ
   in
     ≈ℝ-trans (+ℝ-cong (≈ℝ-trans (+ℝ-cong a ≈ℝ-refl) b) ≈ℝ-refl)
       (x-ℝx (c *ℝ h))

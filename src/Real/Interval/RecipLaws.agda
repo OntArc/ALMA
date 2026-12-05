@@ -13,7 +13,6 @@ open import Data.Nat using (ℕ; suc; _^_; _≥_; z≤n)
 open import Data.Nat.Properties using (m≤m+n; n<1+n)
   renaming (<-trans to <N-trans; ≤-<-trans to ≤N-<-trans)
 open import Data.Product using (_,_; proj₁; proj₂)
-open import Data.Sum using (inj₂)
 open import Data.Rational using
   (ℚ; 0ℚ; 1ℚ; _+_; _-_; _*_; _<_; _≤_; NonZero; Positive; positive)
 open import Data.Rational.Base using (1/_) renaming (-_ to neg)
@@ -21,6 +20,7 @@ open import Data.Rational.Properties using
   (≤-trans; <⇒≤; ≤-<-trans; <-≤-trans; +-monoˡ-<; +-assoc; +-identityʳ
   ; +-inverseʳ; *-assoc; *-identityˡ; *-inverseʳ; pos⇒nonZero; pos*pos⇒pos
   ; ≤-reflexive; *-inverseˡ) renaming (<-trans to <-transQ)
+open import Data.Sum using (inj₂)
 open import Relation.Nullary using (¬_)
 open import Relation.Binary.PropositionalEquality using
   (_≡_; refl; sym; trans; cong; subst; subst₂; module ≡-Reasoning)
@@ -51,9 +51,10 @@ open import Real.Interval.Order using (_<ℝ_; <-irrefl)
 open import Real.Interval.OrderLaws using (≈-<-resp; <-neg)
 open import Real.Interval.OrderComplete.Base using (_≤ℝ_)
 open import Real.Interval.Rational using (recip-*-hom)
-open import Real.Interval.Reasoning.Equiv
 open import Real.Interval.Recip using
   (recipℝ; recipℝ'; recipCauchy; realI→posCauchy; PosCauchy)
+open import Real.Interval.Reasoning using (begin<_; _≤⟨_⟩<⟨_⟩≤[_])
+open import Real.Interval.Reasoning.Equiv
 
 ------------------------------------------------------------------------
 -- Rational arithmetic helpers
@@ -247,8 +248,8 @@ module RecipPosAux (x : RealI) (0<x : 0ℝ <ℝ x) where
   δn<lR : δ n < seq-f cs (M cs n) - δ n
   δn<lR =
     add-cancel-<
-      (≤-<-trans (≤-reflexive (add-self (δ n)))
-                (<-≤-trans 2δ< hn≥))
+      (begin< (δ n + δ n)
+        ≤⟨ ≤-reflexive (add-self (δ n)) ⟩<⟨ 2δ< ⟩≤[ hn≥ ])
 
   goal : u 0ℝ n < l (cauchy→realI cs) n
   goal = subst₂ _<_ (sym (u-dyadic-0 n)) (sym lR≡) δn<lR

@@ -18,7 +18,8 @@ open import Data.Rational.Properties using
   ; +-monoˡ-<; +-identityˡ; +-identityʳ; +-inverseˡ; +-inverseʳ; +-assoc
   ; +-monoˡ-≤; +-monoʳ-≤; neg-antimono-≤)
 open import Relation.Binary.PropositionalEquality using
-  (_≡_; refl; sym; trans; cong; cong₂; subst; subst₂)
+  (_≡_; refl; sym; trans; cong; cong₂; subst; subst₂; module ≡-Reasoning)
+open ≡-Reasoning
 
 open import Real using (ε; CauchySeq; half)
 open import Real.CauchyToInterval using
@@ -221,9 +222,17 @@ eps2≤half = ε-mono {1} {2} (s≤s z≤n)
 
 oneMinusHalf : 1ℚ + neg half ≡ half
 oneMinusHalf =
-  trans (cong (_+ neg half) (sym half+half≡1))
-    (trans (+-assoc half half (neg half))
-           (trans (cong (half +_) (+-inverseʳ half)) (+-identityʳ half)))
+  begin
+    1ℚ + neg half
+      ≡⟨ cong (_+ neg half) (sym half+half≡1) ⟩
+    (half + half) + neg half
+      ≡⟨ +-assoc half half (neg half) ⟩
+    half + (half + neg half)
+      ≡⟨ cong (half +_) (+-inverseʳ half) ⟩
+    half + 0ℚ
+      ≡⟨ +-identityʳ half ⟩
+    half
+  ∎
 
 half≤one-minus-ε2 : half ≤ 1ℚ - ε 2
 half≤one-minus-ε2 =

@@ -8,24 +8,24 @@
 
 module Real.ReciprocalConvergence where
 
+open import Data.Empty using (⊥)
+open import Data.Integer.Base using (0ℤ) renaming (∣_∣ to absℤ_)
 open import Data.Nat using (_⊔_; ≢-nonZero⁻¹)
 open import Data.Nat.Properties using (m≤m⊔n; m≤n⊔m)
   renaming (≤-trans to ≤-trans-ℕ)
+open import Data.Product using (_,_)
 open import Data.Rational using
   (ℚ; 0ℚ; 1ℚ; _+_; _-_; -_; _*_; _<_; _≤_; ∣_∣; ↥_; NonZero)
 open import Data.Rational.Base using
   (1/_; Positive; positive; nonNegative; ≢-nonZero; toℚᵘ)
 open import Data.Rational.Unnormalised.Base using () renaming (↥_ to ↥ᵘ_)
 open import Data.Rational.Properties using
-  (≤-refl; ≤-reflexive; ≤-trans; ≤-<-trans; <-≤-trans; <⇒≤; <-irrefl; +-mono-<-≤
-  ; +-monoʳ-<; +-comm; *-assoc; *-comm; *-identityˡ; *-identityʳ; *-inverseʳ
-  ; *-monoˡ-<-pos; *-monoʳ-<-pos; *-monoˡ-≤-nonNeg; pos*pos⇒pos; positive⁻¹
-  ; 1/pos⇒pos; pos⇒nonZero; 0≤∣p∣; ∣p*q∣≡∣p∣*∣q∣; ∣p+q∣≤∣p∣+∣q∣
-  ; ∣p∣≡0⇒p≡0; ∣p∣≡p∨∣p∣≡-p; 0≤p⇒∣p∣≡p; ∣-p∣≡∣p∣; nonNeg∧nonZero⇒pos
+  (≤-refl; ≤-trans; ≤-<-trans; <-≤-trans; <⇒≤; <-irrefl; +-mono-<-≤; +-monoʳ-<
+  ; +-comm; *-assoc; *-comm; *-identityˡ; *-identityʳ; *-inverseʳ; *-monoˡ-<-pos
+  ; *-monoʳ-<-pos; *-monoˡ-≤-nonNeg; pos*pos⇒pos; positive⁻¹; 1/pos⇒pos
+  ; pos⇒nonZero; 0≤∣p∣; ∣p*q∣≡∣p∣*∣q∣; ∣p+q∣≤∣p∣+∣q∣; ∣p∣≡0⇒p≡0
+  ; ∣p∣≡p∨∣p∣≡-p; 0≤p⇒∣p∣≡p; ∣-p∣≡∣p∣; nonNeg∧nonZero⇒pos
   ; p*q≡0⇒p≡0∨q≡0; p≡0⇒↥p≡0; ↥ᵘ-toℚᵘ; neg-injective)
-open import Data.Empty using (⊥)
-open import Data.Integer.Base using (0ℤ) renaming (∣_∣ to absℤ_)
-open import Data.Product using (_,_)
 open import Data.Sum using (inj₁; inj₂)
 open import Function using (case_of_)
 open import Relation.Binary.PropositionalEquality using
@@ -38,6 +38,7 @@ open import Real.Convergence using (Converges)
 open import Real.Interval.Kit using (two-half; strict-recip; 0<half; abs-swap)
 open import Real.Interval.Mul using (cancel-z; cancelʳ)
 open import Real.Interval.Rational using (recip-*-hom)
+open import Real.Interval.Reasoning using (begin<_; _≤⟨_⟩<_; _≤⟨_⟩≤⟨_⟩<[_])
 
 ------------------------------------------------------------------------
 -- Uniqueness of a reciprocal
@@ -325,7 +326,9 @@ recip-converges {g} {l} b 0<b b≤l nz cg e 0<e =
         up : gn + ∣ g n - l ∣ < gn + hb
         up = +-monoʳ-< gn d1
         b< : b < gn + hb
-        b< = ≤-<-trans (≤-trans b≤l tri') up
+        b< =
+          begin< b
+            ≤⟨ b≤l ⟩≤⟨ tri' ⟩<[ up ]
 
         shifted : b - hb < (gn + hb) - hb
         shifted = +-mono-<-≤ b< (≤-refl { - hb })
@@ -417,6 +420,7 @@ recip-converges {g} {l} b 0<b b≤l nz cg e 0<e =
 
         goal : ∣ ig - il ∣ < e
         goal = subst (λ z → ∣ ig - il ∣ < z) cancelD
-                 (≤-<-trans (≤-reflexive main-eq)
-                            (≤-<-trans s1 s2))
+                 (subst (λ z → z < t * (1/_ D ⦃ D-nz ⦄)) (sym main-eq)
+                   (begin< ∣ g n - l ∣ * (1/_ q ⦃ q-nz ⦄)
+                      ≤⟨ s1 ⟩< s2))
     in goal

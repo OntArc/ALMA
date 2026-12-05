@@ -44,6 +44,8 @@ open import Real.Interval.OrderComplete.Base using (_≤ℝ_; ≤ℝ-trans)
 open import Real.Interval.OrderLe using
   (≈⇒≤ℝ; <-≤ℝ-trans; ≤ℝ-<trans; <⇒≤ℝ; ≤ℝ-antisym; ≤ℝ-refl)
 open import Real.Interval.OrderComplete.Limit using (sup-≤-of-limit)
+open import Real.Interval.Reasoning.Equiv using (beginℝ_; _≈ℝ⟨_⟩_; _∎ℝ)
+open import Real.Interval.Reasoning.Order using (beginℝ≤_; _≤ℝ⟨_⟩_; _≤ℝ∎)
 open import Real.Interval.Sqrt.Bounds using (embedℚ-≤; embedℚ-reflect)
 
 ------------------------------------------------------------------------
@@ -432,10 +434,18 @@ expℝ-log-le y 0<y 1<y =
         total≤y = expq-le-of-lt-log y 0<y q q<log
 
         er≤y : embedℚ r ≤ℝ y
-        er≤y = ≤ℝ-trans er≤partq
-                 (≤ℝ-trans partq≤rat
-                   (≤ℝ-trans rat≤expq
-                     (≤ℝ-trans expq≤total total≤y)))
+        er≤y = beginℝ≤ (embedℚ r)
+          ≤ℝ⟨ er≤partq ⟩
+          expPartialℝ (embedℚ q) n
+          ≤ℝ⟨ partq≤rat ⟩
+          embedℚ (expPartial q n)
+          ≤ℝ⟨ rat≤expq ⟩
+          expq q 0≤q
+          ≤ℝ⟨ expq≤total ⟩
+          expq-total q
+          ≤ℝ⟨ total≤y ⟩
+          y
+          ≤ℝ∎
       in
         er≤y y<er
   in
@@ -527,7 +537,14 @@ log-total-injective y z 0<y 0<z 1<y 1<z h =
     E'≈z : expℝ x' 0≤x' ≈ℝ z
     E'≈z = exp-log-roundtrip z 0<z 1<z
   in
-    ≈ℝ-trans y≈E (≈ℝ-trans E≈ E'≈z)
+    beginℝ y
+      ≈ℝ⟨ y≈E ⟩
+      expℝ x 0≤x
+      ≈ℝ⟨ E≈ ⟩
+      expℝ x' 0≤x'
+      ≈ℝ⟨ E'≈z ⟩
+      z
+      ∎ℝ
 
 ------------------------------------------------------------------------
 -- The logarithm is strictly monotone

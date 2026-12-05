@@ -17,7 +17,8 @@ open import Data.Rational.Properties using
   (≤-refl; ≤-trans; ≤-<-trans; <⇒≤; +-mono-≤; *-identityʳ; *-distribˡ-+
   ; +-assoc; +-comm; +-identityˡ; <-trans; ≤-total; +-monoˡ-<; positive⁻¹)
 open import Relation.Binary.PropositionalEquality using
-  (_≡_; sym; subst; cong; trans)
+  (_≡_; sym; subst; cong; trans; module ≡-Reasoning)
+open ≡-Reasoning
 
 open import Base.RationalRing using (0≤1; 0<1)
 open import Real using (ε; 0<ε; half)
@@ -110,8 +111,11 @@ exp-budget h h₀ e B 0≤h 0≤B h≤h₀ e≤h₀ k budget =
     sum≤ = +-mono-≤ h-term e-term
 
     shift : B' + 1ℚ ≡ (1ℚ + 1ℚ) + B
-    shift = trans (+-assoc 1ℚ B 1ℚ)
-              (trans (cong (1ℚ +_) (+-comm B 1ℚ)) (sym (+-assoc 1ℚ 1ℚ B)))
+    shift = begin
+      (1ℚ + B) + 1ℚ   ≡⟨ +-assoc 1ℚ B 1ℚ ⟩
+      1ℚ + (B + 1ℚ)   ≡⟨ cong (1ℚ +_) (+-comm B 1ℚ) ⟩
+      1ℚ + (1ℚ + B)   ≡⟨ sym (+-assoc 1ℚ 1ℚ B) ⟩
+      (1ℚ + 1ℚ) + B   ∎
 
     reassoc : h₀ * B' + h₀ * 1ℚ ≡ h₀ * ((1ℚ + 1ℚ) + B)
     reassoc = trans (sym (*-distribˡ-+ h₀ B' 1ℚ)) (cong (h₀ *_) shift)

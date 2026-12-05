@@ -14,9 +14,9 @@ open import Data.Nat using (ℕ; zero; suc; _∸_; _^_; z≤n; s≤s)
 open import Data.Nat.Properties using (m≤m⊔n; m≤n⊔m; *-suc; ^-monoʳ-≤)
   renaming (<⇒≤ to ℕ<⇒≤)
 open import Data.Product using (Σ; _×_; _,_)
-open import Data.Sum using (_⊎_; inj₁; inj₂; [_,_]′)
 open import Data.Rational using
-  (ℚ; 0ℚ; 1ℚ; _+_; _-_; _*_; _<_; _≤_; _⊓_; ∣_∣; _÷_; 1/_) renaming (-_ to neg)
+  (ℚ; 0ℚ; 1ℚ; _+_; _-_; _*_; _<_; _≤_; _⊓_; ∣_∣; _÷_; 1/_)
+  renaming (-_ to neg)
 open import Data.Rational.Base using (positive; nonNegative; Positive; NonZero)
 open import Data.Rational.Properties using
   (+-identityˡ; +-identityʳ; +-inverseˡ; +-inverseʳ; +-comm; +-assoc; ≤-trans
@@ -27,6 +27,7 @@ open import Data.Rational.Properties using
   ; neg-antimono-≤; *-monoʳ-≤-nonNeg; <-trans; <-irrefl; ≤-reflexive
   ; ≤-<-trans; <-≤-trans; p⊓q≤p; p⊓q≤q; <-cmp; 1/pos⇒pos; pos⇒nonNeg
   ; pos⇒nonZero; positive⁻¹; pos*pos⇒pos)
+open import Data.Sum using (_⊎_; inj₁; inj₂; [_,_]′)
 open import Function.Base using (case_of_)
 open import Relation.Binary.PropositionalEquality using
   (_≡_; refl; cong; cong₂; sym; trans; subst; subst₂; module ≡-Reasoning)
@@ -55,7 +56,8 @@ open import Real.Interval.Node using
   (l-dyadic; u-dyadic; l-hom; u-hom; node-*ℝ; l-neg; u-neg; 0≤width-n)
 open import Real.Interval.Order using (_<ℝ_; l-mono'; u-mono')
 open import Real.Interval.Rational using (r≤|r|; pos-diff; negsub; suc∸1)
-open import Real.Interval.Reasoning using (begin≤_; _≈⟨_⟩_; _≤⟨_⟩_; _≤∎; _<⟨_⟩≤⟨_⟩≤[_])
+open import Real.Interval.Reasoning using
+  (begin≤_; _≈⟨_⟩_; _≤⟨_⟩_; _≤∎; _<⟨_⟩≤⟨_⟩≤[_])
 
 ------------------------------------------------------------------------
 -- Layer commutation of multiplication
@@ -291,9 +293,7 @@ l≥centre-width r n =
         ≤∎
       step2 : c + neg w ≤ c + neg wh
       step2 = +-mono-≤ (≤-refl {c}) (neg-antimono-≤ wh≤w)
-  in ≤-trans
-       (≤-trans (≤-reflexive refl) step2)
-       (≤-reflexive (centre-half r n))
+  in ≤-trans step2 (≤-reflexive (centre-half r n))
 
 ------------------------------------------------------------------------
 -- The dyadic tolerance shrinks to zero
@@ -394,9 +394,15 @@ pow2-arch q q>0 =
       wk' : δ k + q < neg (δ k) + embed n
       wk' = subst₂ _<_ uq le wk
       t3 : δ k + (neg (δ k) + embed n) ≡ embed n
-      t3 = trans (sym (+-assoc (δ k) (neg (δ k)) (embed n)))
-           (trans (cong (_+ embed n) (+-inverseʳ (δ k)))
-                  (+-identityˡ (embed n)))
+      t3 = begin
+        δ k + (neg (δ k) + embed n)
+          ≡⟨ sym (+-assoc (δ k) (neg (δ k)) (embed n)) ⟩
+        (δ k + neg (δ k)) + embed n
+          ≡⟨ cong (_+ embed n) (+-inverseʳ (δ k)) ⟩
+        0ℚ + embed n
+          ≡⟨ +-identityˡ (embed n) ⟩
+        embed n
+        ∎
       s1 : (δ k + δ k) + q < embed n
       s1 = subst₂ _<_ (sym (+-assoc (δ k) (δ k) q)) t3
              (+-monoʳ-< (δ k) wk')

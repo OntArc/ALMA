@@ -32,6 +32,7 @@ open import Real using
   ; reciprocal-cong; embed-mono-<; embed-mono-≤; embed-+-hom)
 open import Real.IntervalEquiv using (2m; recipPow2; n<2^n; 1≤2^n)
 open import Real.Interval.Kit using (add-self; strict-recip)
+open import Real.Interval.Reasoning.Nat using (beginℕ≤_; _≤ℕ⟨_⟩_; _≈ℕ⟨_⟩_; _≤ℕ∎)
 
 ------------------------------------------------------------------------
 -- Product of reciprocals and cancellation
@@ -715,7 +716,11 @@ prod≤2^ (suc k) =
           ≡⟨ sym (2m (a *ℕ b)) ⟩
         2 *ℕ (a *ℕ b)
           ∎
-  in ≤N-trans (≤N-trans p1 (≤N-reflexive step1)) p3
+  in beginℕ≤ (b *ℕ c)
+       ≤ℕ⟨ p1 ⟩ b *ℕ (2 *ℕ a)
+       ≈ℕ⟨ step1 ⟩ 2 *ℕ (a *ℕ b)
+       ≤ℕ⟨ p3 ⟩ 2 *ℕ (2 ^ b)
+       ≤ℕ∎
 
 embed-prod< : ∀ a b c → a *ℕ b <N c → embed a * embed b < embed c
 embed-prod< a b c ab<c =

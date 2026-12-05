@@ -291,7 +291,16 @@ res-neg fa fb l h =
 
     left : ((negℝ fa) +ℝ negℝ (negℝ fb)) +ℝ negℝ ((negℝ l) *ℝ h)
          ≈ℝ ((negℝ fa) +ℝ fb) +ℝ (l *ℝ h)
-    left = ≈ℝ-trans c1 (≈ℝ-trans (+ℝ-cong ≈ℝ-refl c2) c3)
+    left =
+      beginℝ
+        ((negℝ fa) +ℝ negℝ (negℝ fb)) +ℝ negℝ ((negℝ l) *ℝ h)
+          ≈ℝ⟨ c1 ⟩
+        ((negℝ fa) +ℝ fb) +ℝ negℝ ((negℝ l) *ℝ h)
+          ≈ℝ⟨ +ℝ-cong ≈ℝ-refl c2 ⟩
+        ((negℝ fa) +ℝ fb) +ℝ negℝ (negℝ (l *ℝ h))
+          ≈ℝ⟨ c3 ⟩
+        ((negℝ fa) +ℝ fb) +ℝ (l *ℝ h)
+        ∎ℝ
 
     d1 : negℝ ((fa +ℝ negℝ fb) +ℝ negℝ (l *ℝ h))
        ≈ℝ negℝ (fa +ℝ negℝ fb) +ℝ negℝ (negℝ (l *ℝ h))
@@ -348,10 +357,18 @@ neg-bounds f x 0≤x l n r bf h 0<h h<r 0≤x+h =
     same = res-neg fa fb l h
 
     negn0 : negℝ n0 ≈ℝ ef
-    negn0 = ≈ℝ-trans (negℝ-+-distrib 0ℝ (negℝ ef))
-              (≈ℝ-trans (+ℝ-cong ≈ℝ-refl (negℝ-negℝ ef))
-                (≈ℝ-trans (+ℝ-cong negℝ-0ℝ ≈ℝ-refl)
-                  (+ℝ-identityˡ ef)))
+    negn0 =
+      beginℝ
+        negℝ n0
+          ≈ℝ⟨ negℝ-+-distrib 0ℝ (negℝ ef) ⟩
+        negℝ 0ℝ +ℝ negℝ (negℝ ef)
+          ≈ℝ⟨ +ℝ-cong ≈ℝ-refl (negℝ-negℝ ef) ⟩
+        negℝ 0ℝ +ℝ ef
+          ≈ℝ⟨ +ℝ-cong negℝ-0ℝ ≈ℝ-refl ⟩
+        0ℝ +ℝ ef
+          ≈ℝ⟨ +ℝ-identityˡ ef ⟩
+        ef
+        ∎ℝ
 
     upper : resg ≤ℝ ef
     upper =

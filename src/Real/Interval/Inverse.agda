@@ -13,7 +13,6 @@ open import Data.Nat using (ℕ; _⊔_; _^_; _≥_)
 open import Data.Nat.Properties as ℕP using (m≤m⊔n; m≤n⊔m; m≤m+n; m≤n+m)
   renaming (≤-refl to ≤ℕ-refl)
 open import Data.Product using (_,_; proj₁; proj₂)
-open import Data.Sum using (_⊎_; inj₁; inj₂)
 open import Data.Rational using
   (ℚ; 0ℚ; 1ℚ; _+_; _-_; _*_; _<_; _≤_; ∣_∣; NonZero; Positive; NonNegative
   ; positive; nonNegative)
@@ -23,6 +22,7 @@ open import Data.Rational.Properties using
   ; *-inverseʳ; *-monoˡ-≤-nonNeg; positive⁻¹; 1/pos⇒pos; pos⇒nonZero
   ; pos⇒nonNeg; 0≤∣p∣; ∣p*q∣≡∣p∣*∣q∣; 0≤p⇒∣p∣≡p; *-distribʳ-+
   ; neg-distribˡ-*; nonNeg*nonNeg⇒nonNeg; nonNeg+nonNeg⇒nonNeg; nonNegative⁻¹)
+open import Data.Sum using (_⊎_; inj₁; inj₂)
 open import Relation.Binary.PropositionalEquality using
   (_≡_; cong; sym; module ≡-Reasoning)
 open ≡-Reasoning
@@ -49,6 +49,7 @@ open import Real.Interval.Recip using
   (recipℝ; recipℝ'; recipCauchy; realI→posCauchy; PosCauchy; recip-modulus
   ; embed-n≥2b²; 2n*b²≤4^n; recip-modulus-≥2n)
 open import Real.Interval.Reasoning.Nat using (beginℕ≤_; _≤ℕ⟨_⟩_; _≤ℕ∎)
+open import Real.Interval.Reasoning.Equiv using (beginℝ_; _≈ℝ⟨_⟩_; _∎ℝ)
 open import Real.Interval.Reasoning using (begin≤_; _≈⟨_⟩_; _≤⟨_⟩_; _≤∎)
 
 ------------------------------------------------------------------------
@@ -495,7 +496,15 @@ module ReciprocalSetup (x : RealI) (0<x : 0ℝ <ℝ x) where
     step5 : negℝ (negℝ 1ℝ) ≈ℝ 1ℝ
     step5 = negℝ-negℝ 1ℝ
   in
-    ≈ℝ-trans step1
-      (≈ℝ-trans step2
-        (≈ℝ-trans step3
-          (≈ℝ-trans step4 step5)))
+    beginℝ x *ℝ negℝ rnx
+      ≈ℝ⟨ step1 ⟩
+    negℝ (x *ℝ rnx)
+      ≈ℝ⟨ step2 ⟩
+    negℝ (negℝ nx *ℝ rnx)
+      ≈ℝ⟨ step3 ⟩
+    negℝ (negℝ (nx *ℝ rnx))
+      ≈ℝ⟨ step4 ⟩
+    negℝ (negℝ 1ℝ)
+      ≈ℝ⟨ step5 ⟩
+    1ℝ
+      ∎ℝ

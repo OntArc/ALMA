@@ -10,7 +10,6 @@ module Real.Interval.Mul where
 
 open import Data.Empty using (⊥-elim)
 open import Data.Product using (_,_; proj₁; proj₂)
-open import Data.Sum using (inj₁; inj₂)
 open import Data.Rational using
   (ℚ; 0ℚ; 1ℚ; _⊓_; _⊔_; _+_; _-_; _*_; _≤_; _<_; ∣_∣; positive
   ; nonNegative; nonPositive)
@@ -25,6 +24,7 @@ open import Data.Rational.Properties using
   ; 0≤p⇒∣p∣≡p; 1/pos⇒pos; p⊓q≤p; p⊓q≤q; p≤p⊔q; p≤q⊔p; p≤q⇒p⊔q≡q
   ; p≥q⇒p⊔q≡p; ⊓-glb; ⊔-lub; ⊔-mono-≤)
   renaming (<-irrefl to <-irreflℚ)
+open import Data.Sum using (inj₁; inj₂)
 open import Relation.Binary.PropositionalEquality using
   (_≡_; refl; cong; cong₂; sym; trans; subst; module ≡-Reasoning)
 open ≡-Reasoning
@@ -32,8 +32,8 @@ open import Relation.Nullary.Negation using (¬_)
 open import Relation.Binary.Definitions using (tri<; tri≈; tri>)
 
 open import Real using (embed; 2ℚ; embed-suc-pos)
-open import Real.Interval using (RealI)
 open import Real.IntervalEquiv using (bounded-diff; mono-half)
+open import Real.Interval using (RealI)
 open import Real.Interval.Kit using (add-self; 0≤diff)
 open import Real.Interval.Rational using
   (pos-diff; sub-add; negsub; mag; mag-≤; r≤|r|)
@@ -558,9 +558,15 @@ module Corner (lx ux ly uy : ℚ) (lx≤ux : lx ≤ ux) (ly≤uy : ly ≤ uy) wh
             ≈⟨ cong (λ z → z * (uy - ly))
                     (p≥q⇒p⊔q≡p {p = ∣ lx ∣} {q = ∣ ux ∣} |ux|≤|lx|) ⟩
           ∣ lx ∣ * (uy - ly)
-            ≈⟨ sym (trans (cong ∣_∣ c1-c2≡)
-                    (trans (∣p*q∣≡∣p∣*∣q∣ lx (ly - uy))
-                           (cong (∣ lx ∣ *_) abs-lo-hi))) ⟩
+            ≈⟨ sym (begin
+                     ∣ c1 - c2 ∣
+                       ≡⟨ cong ∣_∣ c1-c2≡ ⟩
+                     ∣ lx * (ly - uy) ∣
+                       ≡⟨ ∣p*q∣≡∣p∣*∣q∣ lx (ly - uy) ⟩
+                     ∣ lx ∣ * ∣ ly - uy ∣
+                       ≡⟨ cong (∣ lx ∣ *_) abs-lo-hi ⟩
+                     ∣ lx ∣ * (uy - ly)
+                   ∎) ⟩
           ∣ c1 - c2 ∣
             ≤⟨ bounded-diff lo4≤c1 c1≤hi4 lo4≤c2 c2≤hi4 ⟩
           hi4 - lo4
@@ -571,9 +577,15 @@ module Corner (lx ux ly uy : ℚ) (lx≤ux : lx ≤ ux) (ly≤uy : ly ≤ uy) wh
             ≈⟨ cong (λ z → z * (uy - ly))
                     (p≤q⇒p⊔q≡q {p = ∣ lx ∣} {q = ∣ ux ∣} |lx|≤|ux|) ⟩
           ∣ ux ∣ * (uy - ly)
-            ≈⟨ sym (trans (cong ∣_∣ c3-c4≡)
-                    (trans (∣p*q∣≡∣p∣*∣q∣ ux (ly - uy))
-                           (cong (∣ ux ∣ *_) abs-lo-hi))) ⟩
+            ≈⟨ sym (begin
+                     ∣ c3 - c4 ∣
+                       ≡⟨ cong ∣_∣ c3-c4≡ ⟩
+                     ∣ ux * (ly - uy) ∣
+                       ≡⟨ ∣p*q∣≡∣p∣*∣q∣ ux (ly - uy) ⟩
+                     ∣ ux ∣ * ∣ ly - uy ∣
+                       ≡⟨ cong (∣ ux ∣ *_) abs-lo-hi ⟩
+                     ∣ ux ∣ * (uy - ly)
+                   ∎) ⟩
           ∣ c3 - c4 ∣
             ≤⟨ bounded-diff lo4≤c3 c3≤hi4 lo4≤c4 c4≤hi4 ⟩
           hi4 - lo4
@@ -591,9 +603,15 @@ module Corner (lx ux ly uy : ℚ) (lx≤ux : lx ≤ ux) (ly≤uy : ly ≤ uy) wh
                            (p≥q⇒p⊔q≡p {p = ∣ ly ∣} {q = ∣ uy ∣} |uy|≤|ly|))
                      (*-comm ∣ ly ∣ (ux - lx)) ⟩
           (ux - lx) * ∣ ly ∣
-            ≈⟨ sym (trans (cong ∣_∣ c1-c3≡)
-                    (trans (∣p*q∣≡∣p∣*∣q∣ (lx - ux) ly)
-                           (cong (_* ∣ ly ∣) abs-hi-lo))) ⟩
+            ≈⟨ sym (begin
+                     ∣ c1 - c3 ∣
+                       ≡⟨ cong ∣_∣ c1-c3≡ ⟩
+                     ∣ (lx - ux) * ly ∣
+                       ≡⟨ ∣p*q∣≡∣p∣*∣q∣ (lx - ux) ly ⟩
+                     ∣ lx - ux ∣ * ∣ ly ∣
+                       ≡⟨ cong (_* ∣ ly ∣) abs-hi-lo ⟩
+                     (ux - lx) * ∣ ly ∣
+                   ∎) ⟩
           ∣ c1 - c3 ∣
             ≤⟨ bounded-diff lo4≤c1 c1≤hi4 lo4≤c3 c3≤hi4 ⟩
           hi4 - lo4
@@ -605,9 +623,15 @@ module Corner (lx ux ly uy : ℚ) (lx≤ux : lx ≤ ux) (ly≤uy : ly ≤ uy) wh
                            (p≤q⇒p⊔q≡q {p = ∣ ly ∣} {q = ∣ uy ∣} |ly|≤|uy|))
                      (*-comm ∣ uy ∣ (ux - lx)) ⟩
           (ux - lx) * ∣ uy ∣
-            ≈⟨ sym (trans (cong ∣_∣ c2-c4≡)
-                    (trans (∣p*q∣≡∣p∣*∣q∣ (lx - ux) uy)
-                           (cong (_* ∣ uy ∣) abs-hi-lo))) ⟩
+            ≈⟨ sym (begin
+                     ∣ c2 - c4 ∣
+                       ≡⟨ cong ∣_∣ c2-c4≡ ⟩
+                     ∣ (lx - ux) * uy ∣
+                       ≡⟨ ∣p*q∣≡∣p∣*∣q∣ (lx - ux) uy ⟩
+                     ∣ lx - ux ∣ * ∣ uy ∣
+                       ≡⟨ cong (_* ∣ uy ∣) abs-hi-lo ⟩
+                     (ux - lx) * ∣ uy ∣
+                   ∎) ⟩
           ∣ c2 - c4 ∣
             ≤⟨ bounded-diff lo4≤c2 c2≤hi4 lo4≤c4 c4≤hi4 ⟩
           hi4 - lo4
@@ -872,15 +896,25 @@ RealI.nest (x *ℝ y) = nest1 , nest2 , nest3
 
     wX'≤ : wX' ≤ wX * (h * h)
     wX'≤ =
-      ≤-trans (≤-trans (proj₂ (proj₂ (RealI.nest (RealI.next x))))
-                       (mono-half (proj₂ (proj₂ (RealI.nest x)))))
-              (≤-reflexive (*-assoc wX h h))
+      begin≤ wX'
+        ≤⟨ proj₂ (proj₂ (RealI.nest (RealI.next x))) ⟩
+        _
+        ≤⟨ mono-half (proj₂ (proj₂ (RealI.nest x))) ⟩
+        _
+        ≤⟨ ≤-reflexive (*-assoc wX h h) ⟩
+        wX * (h * h)
+      ≤∎
 
     wY'≤ : wY' ≤ wY * (h * h)
     wY'≤ =
-      ≤-trans (≤-trans (proj₂ (proj₂ (RealI.nest (RealI.next y))))
-                       (mono-half (proj₂ (proj₂ (RealI.nest y)))))
-              (≤-reflexive (*-assoc wY h h))
+      begin≤ wY'
+        ≤⟨ proj₂ (proj₂ (RealI.nest (RealI.next y))) ⟩
+        _
+        ≤⟨ mono-half (proj₂ (proj₂ (RealI.nest y))) ⟩
+        _
+        ≤⟨ ≤-reflexive (*-assoc wY h h) ⟩
+        wY * (h * h)
+      ≤∎
 
     double-h : ∀ W → (W + W) * (h * h) ≡ W * h
     double-h W = begin

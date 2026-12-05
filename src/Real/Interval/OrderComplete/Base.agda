@@ -20,15 +20,15 @@ open import Data.Rational.Properties using
   (≤-reflexive; ≤-trans; <-≤-trans; +-mono-≤; +-monoˡ-<; +-monoʳ-<; +-comm
   ; +-assoc; *-assoc; *-identityˡ; *-identityʳ; *-distribˡ-+; +-identityˡ
   ; +-identityʳ; pos⇒nonNeg; *-monoʳ-≤-nonNeg; *-monoˡ-≤-nonNeg; neg-antimono-≤
-  ; +-monoˡ-≤; pos*pos⇒pos; positive⁻¹)
+  ; +-monoˡ-≤; pos*pos⇒pos; positive⁻¹; module ≤-Reasoning)
   renaming (+-inverseʳ to +-invʳ; +-inverseˡ to +-invˡ)
+open ≤-Reasoning hiding (step-≡-⟩; step-≡-⟨; step-≡-∣)
+  renaming (_∎ to _∎≤; begin_ to begin≤_)
 open import Data.Sum using (_⊎_; inj₁; inj₂)
 open import Relation.Binary.PropositionalEquality using
   (_≡_; refl; cong; cong₂; sym; trans; subst; subst₂; module ≡-Reasoning)
 open ≡-Reasoning
 open import Relation.Nullary.Negation using (¬_)
-open Data.Rational.Properties.≤-Reasoning hiding (step-≡-⟩; step-≡-⟨; step-≡-∣)
-  renaming (_∎ to _∎≤; begin_ to begin≤_)
 
 open import Base.RationalRing using (neg-involutive)
 open import Real using (embed; half; embed-mono-≤; 0<embed)
@@ -141,9 +141,15 @@ emb< {p} {q} p<q =
       step1 : (δ k + δ k) + p < (q - p) + p
       step1 = +-monoˡ-< p rad<d
       rhs≡ : (q - p) + p ≡ q
-      rhs≡ =
-        trans (+-assoc q (- p) p)
-        (trans (cong (q +_) (+-invˡ p)) (+-identityʳ q))
+      rhs≡ = begin
+        (q - p) + p
+          ≡⟨ +-assoc q (- p) p ⟩
+        q + ((- p) + p)
+          ≡⟨ cong (q +_) (+-invˡ p) ⟩
+        q + 0ℚ
+          ≡⟨ +-identityʳ q ⟩
+        q
+          ∎
       lhs≡ : (δ k + δ k) + p ≡ (δ k + p) + δ k
       lhs≡ =
         begin
@@ -160,10 +166,15 @@ emb< {p} {q} p<q =
         subst (λ z → z < q) lhs≡
           (subst (λ z → (δ k + δ k) + p < z) rhs≡ step1)
       simplL : ((δ k + p) + δ k) + (- δ k) ≡ δ k + p
-      simplL =
-        trans (+-assoc (δ k + p) (δ k) (- δ k))
-        (trans (cong ((δ k + p) +_) (+-invʳ (δ k)))
-               (+-identityʳ (δ k + p)))
+      simplL = begin
+        ((δ k + p) + δ k) + (- δ k)
+          ≡⟨ +-assoc (δ k + p) (δ k) (- δ k) ⟩
+        (δ k + p) + (δ k + (- δ k))
+          ≡⟨ cong ((δ k + p) +_) (+-invʳ (δ k)) ⟩
+        (δ k + p) + 0ℚ
+          ≡⟨ +-identityʳ (δ k + p) ⟩
+        δ k + p
+          ∎
       step3a : ((δ k + p) + δ k) + (- δ k) < q + (- δ k)
       step3a = +-monoˡ-< (- δ k) step2
       step3 : δ k + p < q + (- δ k)

@@ -22,7 +22,8 @@ open import Data.Rational.Properties using
   renaming (+-comm to +ℚ-comm)
 open import Data.Sum using (inj₁; inj₂)
 open import Relation.Binary.PropositionalEquality using
-  (_≡_; refl; sym; subst; cong; trans)
+  (_≡_; refl; sym; subst; cong; trans; module ≡-Reasoning)
+open ≡-Reasoning
 
 open import Base.RationalRing using (neg-involutive; neg-0; lt-add; lt-shift)
 open import Real using (CauchySeq; ε; half; embed)
@@ -790,9 +791,11 @@ sample-sides d W x 0<x x' 0<x' m n hm hwj hwj' hwq 0≤W 0≤d mn =
 -- 减法恒等式与采样中心的有界位移
 
 neg-sub-eq : (a b : ℚ) → - (a - b) ≡ b - a
-neg-sub-eq a b =
-  trans (neg-distrib-+ a (- b))
-        (trans (cong (λ z → (- a) + z) (neg-involutive b)) (+ℚ-comm (- a) b))
+neg-sub-eq a b = begin
+  - (a - b)          ≡⟨ neg-distrib-+ a (- b) ⟩
+  (- a) + (- (- b))  ≡⟨ cong (λ z → (- a) + z) (neg-involutive b) ⟩
+  (- a) + b          ≡⟨ +ℚ-comm (- a) b ⟩
+  b - a              ∎
 
 ------------------------------------------------------------------------
 -- The two one-sided bounds of sample-sides combine into one radius

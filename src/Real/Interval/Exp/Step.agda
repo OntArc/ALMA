@@ -43,6 +43,7 @@ open import Real.Interval.Kit using (half+half≡1; 0<half)
 open import Real.Interval.LimitLaws using (ε-mono; abs<⇒upper)
 open import Real.Interval.Node using (l-dyadic; add2-nonNeg)
 open import Real.Interval.OrderComplete.Base using (_≤ℝ_)
+open import Real.Interval.Reasoning using (begin≤_; _≤⟨_⟩_; _≤∎)
 
 ------------------------------------------------------------------------
 -- L9: the parameter step lemma expq-step-up
@@ -237,7 +238,16 @@ expq-step-ceiling p 0≤p h 0≤h h≤1 C Cb 0≤ph k₂ A Mr≤A N≤A =
       c3 : (expPartial p A + h * (1ℚ + C)) + δ k₂ ≤ T
       c3 = +-monoˡ-≤ (δ k₂) (+-monoˡ-≤ (h * (1ℚ + C)) s3)
       cAll : expPartial (p + h) Mr + δ k₂ ≤ T
-      cAll = ≤-trans c1 (≤-trans c2 c3)
+      cAll =
+        begin≤
+          expPartial (p + h) Mr + δ k₂
+            ≤⟨ c1 ⟩
+          expPartial (p + h) A + δ k₂
+            ≤⟨ c2 ⟩
+          (expPartial p A + h * (1ℚ + C)) + δ k₂
+            ≤⟨ c3 ⟩
+          T
+            ≤∎
   in subst (λ z → z ≤ T) (sym (expq-u (p + h) 0≤ph k₂)) cAll
 
 ------------------------------------------------------------------------
@@ -588,13 +598,25 @@ neg-δ+m<m k m =
 δ-triple : (e : ℚ) (k : ℕ)
          → (e + (δ k + δ k)) + neg (δ k) ≡ e + δ k
 δ-triple e k =
-  trans (+-assoc e (δ k + δ k) (neg (δ k)))
-    (trans (cong (e +_) cancel) refl)
+  begin
+    (e + (δ k + δ k)) + neg (δ k)
+      ≡⟨ +-assoc e (δ k + δ k) (neg (δ k)) ⟩
+    e + ((δ k + δ k) + neg (δ k))
+      ≡⟨ cong (e +_) cancel ⟩
+    e + δ k
+  ∎
   where
   cancel : (δ k + δ k) + neg (δ k) ≡ δ k
-  cancel = trans (+-assoc (δ k) (δ k) (neg (δ k)))
-             (trans (cong (δ k +_) (+-inverseʳ (δ k)))
-                    (+-identityʳ (δ k)))
+  cancel =
+    begin
+      (δ k + δ k) + neg (δ k)
+        ≡⟨ +-assoc (δ k) (δ k) (neg (δ k)) ⟩
+      δ k + (δ k + neg (δ k))
+        ≡⟨ cong (δ k +_) (+-inverseʳ (δ k)) ⟩
+      δ k + 0ℚ
+        ≡⟨ +-identityʳ (δ k) ⟩
+      δ k
+    ∎
 
 ----------------------------------------------------------------------
 -- embedℚ m ≤ expq m: linear growth read at the level of layers

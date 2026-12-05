@@ -10,8 +10,10 @@ module Real.Interval.RetractCauchy where
 
 open import Data.Nat using (ℕ; suc; _⊔_; _^_; s≤s)
   renaming (_≤_ to _≤N_; _≥_ to _≥N_; _*_ to _*ℕ_; _<_ to _<N_)
-open import Data.Nat.Properties using (m≤m⊔n; m≤n⊔m; m≤m+n; m≤n+m; n<1+n; ^-monoʳ-≤)
+open import Data.Nat.Properties using
+  (m≤m⊔n; m≤n⊔m; m≤m+n; m≤n+m; n<1+n; ^-monoʳ-≤)
   renaming (≤-trans to ≤N-trans; ≤-<-trans to ≤N-<-trans; <-≤-trans to <N-≤-trans)
+open import Data.Product using (_,_)
 open import Data.Rational using
   (ℚ; 0ℚ; 1ℚ; _+_; _-_; -_; _*_; _<_; _≤_; ∣_∣; 1/_; positive; Positive
   ; NonZero; NonNegative; nonNegative)
@@ -21,7 +23,6 @@ open import Data.Rational.Properties using
   ; positive⁻¹; *-inverseʳ; *-inverseˡ; 0≤p⇒∣p∣≡p; *-identityʳ; *-assoc
   ; *-comm; *-monoˡ-≤-nonNeg; *-monoʳ-<-pos; +-assoc; +-comm)
   renaming (1/pos⇒pos to pos-recip)
-open import Data.Product using (_,_)
 open import Data.Sum using (inj₁; inj₂)
 open import Relation.Binary.PropositionalEquality using
   (_≡_; refl; cong; sym; trans; module ≡-Reasoning)
@@ -31,14 +32,16 @@ open import Base.RationalRing using (telescope)
 open import Real using
   (CauchySeq; ε; 0<ε; embed; _s≈_; _≈_; embed-mono-≤; ε-half; embed-mono-<)
 open Real.CauchySeq using (f; μ; cauchy)
-open import Real.Interval.Equiv using (_≈ℝ_)
-open import Real.IntervalEquiv using (realI→cauchy; centre; n<2^n)
 open import Real.CauchyToInterval using
   (cauchy→realI; M; K; centre-cauchy→realI; μ≤M; K≥k)
-open import Real.Interval.Kit using (npos⇒∣p∣≡neg)
+open import Real.IntervalEquiv using (realI→cauchy; centre; n<2^n)
 open import Real.Regular using (regularize; μr; μr≥k; μr-mono≤)
+open import Real.Interval.Equiv using (_≈ℝ_)
+open import Real.Interval.Kit using (npos⇒∣p∣≡neg)
 open import Real.Interval.Rational using (r≤|r|; negsub)
-open import Real.Interval.Reasoning using (begin≤_; _≈⟨_⟩_; _≤⟨_⟩_; _≤∎)
+open import Real.Interval.Reasoning using
+  (begin≤_; begin<_; _≤⟨_⟩_; _≤⟨_⟩<_; _≤⟨_⟩<[_]; _<⟨_⟩<_; _<⟨_⟩≤[_]; _≤⟨_⟩<⟨_⟩<[_]
+  ; _≈⟨_⟩_; _≤∎)
 
 -- Generic reassociation: a + b + c ≡ b + (a + c), with abstract
 -- operands so no rational normal form is forced.
@@ -101,9 +104,13 @@ realI→cauchy-cong {x} {y} p k =
         -- so ∣r2∣ ≡ ∣q∣, which d bounds strictly.
         r2 = centre y n - centre x n
         bwd : r2 < ε k
-        bwd = ≤-<-trans (r≤|r| r2)
-                (≤-<-trans (≤-reflexive (sym (cong ∣_∣ (negsub (centre x n) (centre y n)))))
-                  (≤-<-trans (≤-reflexive (∣-p∣≡∣p∣ q)) d))
+        bwd =
+          begin< r2
+            ≤⟨ r≤|r| r2 ⟩<
+            ∣ r2 ∣
+            ≤⟨ ≤-reflexive (sym (cong ∣_∣ (negsub (centre x n) (centre y n)))) ⟩<
+            ∣ - q ∣
+            ≤⟨ ≤-reflexive (∣-p∣≡∣p∣ q) ⟩<[ d ]
     in (fwd , bwd)
 
 ------------------------------------------------------------------------
@@ -142,9 +149,13 @@ regular-retract x k = μr x k , body
         fwd = ≤-<-trans (r≤|r| q) d
         r2 = f z n - f z (M z n)
         bwd : r2 < ε k
-        bwd = ≤-<-trans (r≤|r| r2)
-                (≤-<-trans (≤-reflexive (sym (cong ∣_∣ (negsub (f z (M z n)) (f z n)))))
-                  (≤-<-trans (≤-reflexive (∣-p∣≡∣p∣ q)) d))
+        bwd =
+          begin< r2
+            ≤⟨ r≤|r| r2 ⟩<
+            ∣ r2 ∣
+            ≤⟨ ≤-reflexive (sym (cong ∣_∣ (negsub (f z (M z n)) (f z n)))) ⟩<
+            ∣ - q ∣
+            ≤⟨ ≤-reflexive (∣-p∣≡∣p∣ q) ⟩<[ d ]
     in (fwd , bwd)
 
 ------------------------------------------------------------------------
@@ -233,8 +244,10 @@ private
           ip * 1ℚ
             ≡⟨ *-identityʳ ip ⟩
           ip ∎
-    in ≤-<-trans (≤-reflexive lhs)
-         (<-≤-trans s2 (≤-reflexive rhs))
+    in begin< iq
+         ≤⟨ ≤-reflexive lhs ⟩<
+         ip * (iq * p)
+         <⟨ s2 ⟩≤[ ≤-reflexive rhs ]
 
 ε≤ : ∀ a b → b ≤N a → ε a ≤ ε b
 ε≤ a b b≤a =
@@ -293,8 +306,12 @@ both<⇒abs< q e fwd bwd with Data.Rational.Properties.≤-total q 0ℚ
         es ∎
       e3 : es < ε k
       e3 = ε< s k (≤N-trans (n<1+n k) (s≤s (m≤m+n k (1 *ℕ k))))
-  in ≤-<-trans (≤-reflexive e1)
-       (<-trans (<-≤-trans strict (≤-reflexive e2)) e3)
+  in begin< (en + er + en)
+       ≤⟨ ≤-reflexive e1 ⟩<
+       er + (en + en)
+       <⟨ strict ⟩<
+       er + er
+       ≤⟨ ≤-reflexive e2 ⟩<[ e3 ]
 
 ------------------------------------------------------------------------
 -- cauchy→realI respects ≈
@@ -383,9 +400,9 @@ cauchy→realI-cong {x} {y} p k = Nth , body
         total = ε3<εk r k (K n) half2 refl
         -- The target difference is (a + b) + d.
         goal : ∣ f x (M x n) - f y (M y n) ∣ < ε k
-        goal = ≤-<-trans
-          (≤-reflexive (cong ∣_∣ (sym abd-eq)))
-          (<-trans tri total)
+        goal =
+          begin< (∣ f x (M x n) - f y (M y n) ∣)
+            ≤⟨ ≤-reflexive (cong ∣_∣ (sym abd-eq)) ⟩<⟨ tri ⟩<[ total ]
     in goal
   body : ∀ n → n ≥N Nth →
     ∣ centre (cauchy→realI x) n - centre (cauchy→realI y) n ∣ < ε k

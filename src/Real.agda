@@ -10,7 +10,7 @@ module Real where
 
 open import Agda.Primitive using (lzero)
 open import Data.Empty using (⊥-elim)
-open import Data.Integer.Base using (+_; +<+; +≤+) renaming (_*_ to _ℤ*_; _+_ to _ℤ+_)
+open import Data.Integer.Base using (+_; +<+; +≤+) renaming (_*_ to _ℤ*_; _+_ to _ℤ+_; _<_ to _ℤ<_; _≤_ to _ℤ≤_)
 open import Data.Integer.Properties using (pos-+; pos-*)
   renaming (*-identityʳ to ℤ*-identityʳ; ≤-<-trans to ℤ≤-<-trans
   ; ≤-trans to ℤ≤-trans; <-≤-trans to ℤ<-≤-trans; ≤-reflexive to ℤ≤-reflexive)
@@ -469,22 +469,24 @@ embed-pos→≥1 (suc m) _  = s≤s z≤n
 -- Monotonicity of the embedding for strict and non-strict order.
 --
 -- 嵌入对严格序与非严格序单调。
+-- The numerators are compared before normalisation; splitting this step
+-- off keeps every transposition below two steps long.
+--
+-- 规范化之前先比较分子；把这步拆出来，使下面各处传递都不超过两步。
+embed-num-< : ∀ {m n} → m <ℕ n → (+ m ℤ* + 1) ℤ< (+ n)
+embed-num-< {m} h =
+  ℤ≤-<-trans (ℤ≤-reflexive (ℤ*-identityʳ (+ m))) (+<+ h)
+
 embed-mono-< : ∀ {m n} → m <ℕ n → embed m < embed n
 embed-mono-< {m} {n} h =
-  *<* (ℤ<-≤-trans
-       (ℤ≤-<-trans
-          (ℤ≤-reflexive
-             (ℤ*-identityʳ (+ m)))
-          (+<+ h))
-       (ℤ≤-reflexive
-          (sym (ℤ*-identityʳ (+ n)))))
+  *<* (ℤ<-≤-trans (embed-num-< h)
+       (ℤ≤-reflexive (sym (ℤ*-identityʳ (+ n)))))
+
+embed-num-≤ : ∀ {m n} → m ≤ℕ n → (+ m ℤ* + 1) ℤ≤ (+ n)
+embed-num-≤ {m} h =
+  ℤ≤-trans (ℤ≤-reflexive (ℤ*-identityʳ (+ m))) (+≤+ h)
 
 embed-mono-≤ : ∀ {m n} → m ≤ℕ n → embed m ≤ embed n
 embed-mono-≤ {m} {n} h =
-  *≤* (ℤ≤-trans
-       (ℤ≤-reflexive
-          (ℤ*-identityʳ (+ m)))
-       (ℤ≤-trans
-          (+≤+ h)
-          (ℤ≤-reflexive
-             (sym (ℤ*-identityʳ (+ n))))))
+  *≤* (ℤ≤-trans (embed-num-≤ h)
+       (ℤ≤-reflexive (sym (ℤ*-identityʳ (+ n)))))

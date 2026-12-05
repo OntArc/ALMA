@@ -51,6 +51,9 @@ open import Real.Interval.Rational using
   (pos-diff; plus-diff; ÷-cancel; ÷-pos; *-<-mono-right; recip-add-lt-one)
 open import Real.Interval.Series.Core using (sum-mono-tail)
 open import Real.Interval.Series.Bounds using (le-self-add)
+open import Real.Interval.Reasoning using (begin<_; _≤⟨_⟩<⟨_⟩≤[_])
+open import Real.Interval.Reasoning.Order using
+  (beginℝ≤_; beginℝ<_; _≤ℝ⟨_⟩_; _≤ℝ⟨_⟩<_; _≤ℝ⟨_⟩<[_]; _≤ℝ∎)
 open import Real.Interval.Sqrt.Bounds using
   (embedℚ-≤; embedℚ-reflect; l-layer-≤; u-layer-≤)
 
@@ -309,7 +312,15 @@ module _ (x : RealI) (0≤x : 0ℝ ≤ℝ x) where
       eB≤eB₀ = embedℚ-≤ (expPartial U₀ n) B₀ (bnd₀ n)
 
       eq≤eB₀ : embedℚ q ≤ℝ embedℚ B₀
-      eq≤eB₀ = ≤ℝ-trans q≤p (≤ℝ-trans p≤eB eB≤eB₀)
+      eq≤eB₀ =
+        beginℝ≤ (embedℚ q)
+          ≤ℝ⟨ q≤p ⟩
+          expPartialℝ x n
+          ≤ℝ⟨ p≤eB ⟩
+          embedℚ (expPartial U₀ n)
+          ≤ℝ⟨ eB≤eB₀ ⟩
+          embedℚ B₀
+        ≤ℝ∎
 
       q≤B₀ : q ≤ B₀
       q≤B₀ = ≮⇒≥ (λ B<q → eq≤eB₀ (embedℚ-mono B₀ q B<q))
@@ -416,12 +427,20 @@ module _ (x : RealI) (0≤x : 0ℝ ≤ℝ x) where
                     (+-monoʳ-< p dW<A)
 
           mid : embedℚ q₀ ≤ℝ embedℚ (p + (d + W))
-          mid = ≤ℝ-trans q₀≤n
-                  (≤ℝ-trans (upWin n)
-                    (embedℚ-≤ (expPartial m n + W) (p + (d + W)) sum≤))
+          mid =
+            beginℝ≤ (embedℚ q₀)
+              ≤ℝ⟨ q₀≤n ⟩
+              expPartialℝ x n
+              ≤ℝ⟨ upWin n ⟩
+              embedℚ (expPartial m n + W)
+              ≤ℝ⟨ embedℚ-≤ (expPartial m n + W) (p + (d + W)) sum≤ ⟩
+              embedℚ (p + (d + W))
+            ≤ℝ∎
         in
-          ≤ℝ-<trans (≤ℝ-trans (≈⇒≤ℝ r≈) mid)
-            (embedℚ-mono (p + (d + W)) q pdW<q)
+          beginℝ< r
+            ≤ℝ⟨ ≈⇒≤ℝ r≈ ⟩<
+            embedℚ q₀
+            ≤ℝ⟨ mid ⟩<[ embedℚ-mono (p + (d + W)) q pdW<q ]
 
       order : (p < expPartial m N) ⊎ (expPartial m N ≤ p)
       order = lt-split p (expPartial m N) (<-cmp p (expPartial m N))
@@ -482,8 +501,7 @@ module _ (x : RealI) (0≤x : 0ℝ ≤ℝ x) where
       C≤dv = ≤-trans C≤dbl dbl≤dv
 
       2<dv : (1ℚ + 1ℚ) < dv
-      2<dv = <-≤-trans (≤-<-trans (+-mono-≤ 1≤C 1≤C) dbl<K)
-                (embed-mono-≤ K≤sucK)
+      2<dv = begin< (1ℚ + 1ℚ) ≤⟨ +-mono-≤ 1≤C 1≤C ⟩<⟨ dbl<K ⟩≤[ embed-mono-≤ K≤sucK ]
 
       r : ℚ
       r = 1/_ dv {{pos⇒nonZero dv}}
@@ -630,7 +648,11 @@ module _ (x : RealI) (0≤x : 0ℝ ≤ℝ x) where
                       → expℝ ≤ℝ v
   expℝ-le-of-partials v bound =
     expℝ-least v (λ z (q , (z≈q , (n , q≤part))) →
-      ≤ℝ-trans {x = z} {y = embedℚ q} {z = v}
-        (≈⇒≤ℝ z≈q)
-        (≤ℝ-trans {x = embedℚ q} {y = expPartialℝ x n} {z = v}
-          q≤part (bound n)))
+      beginℝ≤ z
+        ≤ℝ⟨ ≈⇒≤ℝ z≈q ⟩
+        embedℚ q
+        ≤ℝ⟨ q≤part ⟩
+        expPartialℝ x n
+        ≤ℝ⟨ bound n ⟩
+        v
+      ≤ℝ∎)

@@ -47,6 +47,7 @@ open import Real.Interval.OrderLaws using (≈-<-resp; <-+mono)
 open import Real.Interval.OrderComplete.Base using (_≤ℝ_; ≤ℝ-trans; x<x+)
 open import Real.Interval.OrderLe using
   (≈⇒≤ℝ; ≤ℝ-+-mono; ≤ℝ-<trans; <-+mono-reflect)
+open import Real.Interval.Reasoning.Order using (beginℝ≤_; _≤ℝ⟨_⟩_; _≤ℝ∎)
 open import Real.Interval.Sqrt.Bounds using (embedℚ-≤)
 
 ------------------------------------------------------------------------
@@ -74,8 +75,15 @@ nat-suc-eq k = trans (NatP.+-suc (suc k) zero) (cong suc (NatP.+-identityʳ (suc
 
 embed-suc-eq : (k : ℕ) → embed (suc (suc k)) ≡ embed (suc k) + 1ℚ
 embed-suc-eq k =
-  trans (sym (cong embed (nat-suc-eq k)))
-    (trans (embed-+-hom (suc k) 1) (cong (λ z → embed (suc k) + z) embed-1))
+  begin
+    embed (suc (suc k))
+      ≡⟨ sym (cong embed (nat-suc-eq k)) ⟩
+    embed (suc k +ℕ 1)
+      ≡⟨ embed-+-hom (suc k) 1 ⟩
+    embed (suc k) + embed 1
+      ≡⟨ cong (λ z → embed (suc k) + z) embed-1 ⟩
+    embed (suc k) + 1ℚ
+  ∎
 
 ------------------------------------------------------------------------
 -- (x * E) / E = x
@@ -195,16 +203,30 @@ term-lip-suc q h 0≤q 0≤h (suc k) =
       Ar'r = *-distribˡ-+ Ar' q h
       ArE : Ar * E ≡ (Ar' * q + Ar' * h) + Ar
       ArE =
-        trans (cong (λ z → Ar * z) E-suc)
-          (trans (*-distribˡ-+ Ar E₁ 1ℚ)
-            (trans (cong (λ z → Ar * E₁ + z) (*-identityʳ Ar))
-              (trans (cong (λ z → z + Ar) ArE₁)
-                (cong (λ z → z + Ar) Ar'r))))
+        begin
+          Ar * E
+            ≡⟨ cong (λ z → Ar * z) E-suc ⟩
+          Ar * (E₁ + 1ℚ)
+            ≡⟨ *-distribˡ-+ Ar E₁ 1ℚ ⟩
+          Ar * E₁ + Ar * 1ℚ
+            ≡⟨ cong (λ z → Ar * E₁ + z) (*-identityʳ Ar) ⟩
+          Ar * E₁ + Ar
+            ≡⟨ cong (λ z → z + Ar) ArE₁ ⟩
+          Ar' * r + Ar
+            ≡⟨ cong (λ z → z + Ar) Ar'r ⟩
+          Ar' * q + Ar' * h + Ar
+        ∎
       sum-shift : (Ar' * q + Ar) + Ar' * h ≡ (Ar' * q + Ar' * h) + Ar
       sum-shift =
-        trans (+-assoc (Ar' * q) Ar (Ar' * h))
-          (trans (cong (λ z → (Ar' * q) + z) (+-comm Ar (Ar' * h)))
-                 (sym (+-assoc (Ar' * q) (Ar' * h) Ar)))
+        begin
+          (Ar' * q + Ar) + Ar' * h
+            ≡⟨ +-assoc (Ar' * q) Ar (Ar' * h) ⟩
+          Ar' * q + (Ar + Ar' * h)
+            ≡⟨ cong (λ z → (Ar' * q) + z) (+-comm Ar (Ar' * h)) ⟩
+          Ar' * q + (Ar' * h + Ar)
+            ≡⟨ sym (+-assoc (Ar' * q) (Ar' * h) Ar) ⟩
+          (Ar' * q + Ar' * h) + Ar
+        ∎
       sum-le : Ar' * q + Ar ≤ Ar * E
       sum-le =
         subst (λ z → Ar' * q + Ar ≤ z) (sym ArE)
@@ -214,15 +236,31 @@ term-lip-suc q h 0≤q 0≤h (suc k) =
       cA = trans (*-assoc h Ar' (q * inv))
              (cong (λ z → h * z) (sym (*-assoc Ar' q inv)))
       cC : Ar * (h * inv) ≡ h * (Ar * inv)
-      cC = trans (sym (*-assoc Ar h inv))
-             (trans (cong (λ z → z * inv) (*-comm Ar h))
-                    (*-assoc h Ar inv))
+      cC =
+        begin
+          Ar * (h * inv)
+            ≡⟨ sym (*-assoc Ar h inv) ⟩
+          (Ar * h) * inv
+            ≡⟨ cong (λ z → z * inv) (*-comm Ar h) ⟩
+          (h * Ar) * inv
+            ≡⟨ *-assoc h Ar inv ⟩
+          h * (Ar * inv)
+        ∎
       cD : h * ((Ar' * q) * inv) + h * (Ar * inv) ≡ h * ((Ar' * q) * inv + Ar * inv)
       cD = sym (*-distribˡ-+ h ((Ar' * q) * inv) (Ar * inv))
       cE : (Ar' * q) * inv + Ar * inv ≡ (Ar' * q + Ar) * inv
       cE = sym (*-distribʳ-+ inv (Ar' * q) Ar)
       key-eq : (h * Ar') * (q * inv) + Ar * (h * inv) ≡ h * ((Ar' * q + Ar) * inv)
-      key-eq = trans (cong₂ _+_ cA cC) (trans cD (cong (λ z → h * z) cE))
+      key-eq =
+        begin
+          (h * Ar') * (q * inv) + Ar * (h * inv)
+            ≡⟨ cong₂ _+_ cA cC ⟩
+          h * ((Ar' * q) * inv) + h * (Ar * inv)
+            ≡⟨ cD ⟩
+          h * ((Ar' * q) * inv + Ar * inv)
+            ≡⟨ cong (λ z → h * z) cE ⟩
+          h * ((Ar' * q + Ar) * inv)
+        ∎
       key-ineq : (Ar' * q + Ar) * inv ≤ (Ar * E) * inv
       key-ineq = *-monoʳ-≤-nonNeg inv {{nonNegative 0≤inv}} sum-le
       inner : (Ar' * q + Ar) * inv ≤ Ar
@@ -423,7 +461,15 @@ expq-lip p h 0≤p 0≤h 0≤p+h B bnd =
         step : embedℚ ((P₁ + H) + d) ≤ℝ (expq p 0≤p +ℝ embedℚ H) +ℝ embedℚ d
         step = ≤ℝ-trans (≈⇒≤ℝ ex2) (≤ℝ-+-mono {z = embedℚ d} fin)
       in
-        ≤ℝ-trans high (≤ℝ-trans embq step)
+        beginℝ≤
+          expq (p + h) 0≤p+h
+            ≤ℝ⟨ high ⟩
+          embedℚ (P₂ + d)
+            ≤ℝ⟨ embq ⟩
+          embedℚ ((P₁ + H) + d)
+            ≤ℝ⟨ step ⟩
+          (expq p 0≤p +ℝ embedℚ H) +ℝ embedℚ d
+        ≤ℝ∎
   in
     ≤ℝ-of-slack (expq (p + h) 0≤p+h)
       (expq p 0≤p +ℝ embedℚ H) body

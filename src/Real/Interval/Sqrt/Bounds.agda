@@ -38,7 +38,8 @@ open import Real.Interval.Order using (_<ℝ_)
 open import Real.Interval.OrderComplete.Base using (_≤ℝ_)
 open import Real.Interval.Rational using (pos-diff; plus-diff)
 open import Real.Interval.Reasoning using
-  (begin≤_; _≈⟨_⟩_; _≤⟨_⟩_; _≤∎; _<⟨_⟩≤⟨_⟩≤[_])
+  (begin<_; _<⟨_⟩<_; begin≤_; _≈⟨_⟩_; _≤⟨_⟩_; _≤∎; _<⟨_⟩≤⟨_⟩≤[_])
+
 ------------------------------------------------------------------------
 -- Rational endpoints
 --
@@ -229,7 +230,9 @@ sub-lt-swap u d q d<q-u = subst₂ _<_ lhs≡ rhs≡ step₂
 --
 -- 两个有理数的嵌入若严格有序，则有理数本身亦然。
 embedℚ-reflect : (p t : ℚ) → embedℚ p <ℝ embedℚ t → p < t
-embedℚ-reflect p t (n , h) = <-trans p<δp (<-trans h' negδt<t)
+embedℚ-reflect p t (n , h) = begin< p
+  <⟨ p<δp ⟩< (δ n + p)
+  <⟨ h' ⟩< negδt<t
   where
   h' : δ n + p < (- δ n) + t
   h' = subst₂ _<_ (u-dyadic p n) (l-dyadic t n) h

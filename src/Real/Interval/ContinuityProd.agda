@@ -42,7 +42,7 @@ open import Real.Interval.Mul.Cong using (≤+1)
 open import Real.Interval.Rational using (negsub)
 open import Real.Interval.Reasoning.Nat using
   (beginℕ≤_; _≤ℕ⟨_⟩_; _≤ℕ∎; beginℕ<_; _<ℕ⟨_⟩≤_)
-open import Real.Interval.Reasoning using (_≤⟨_⟩_; _≤∎)
+open import Real.Interval.Reasoning using (begin≤_; _≈⟨_⟩_; _≤⟨_⟩_; _≤∎)
 
 ------------------------------------------------------------------------
 -- Symmetry of the absolute difference
@@ -684,9 +684,14 @@ module MultiplicationModulus (x y : RealI) (k : ℕ) where
               j₁≤n h₁₂ h₀₁ wyL wxL
 
       e₀≤ek : ε j₀ ≤ ε k
-      e₀≤ek = ≤-trans (≤-reflexive (sym (+-identityʳ (ε j₀))))
-                (≤-trans (+-mono-≤ (≤-refl {ε j₀}) (<⇒≤ (0<ε j₀)))
-                  (≤-reflexive hk))
+      e₀≤ek = begin≤ (ε j₀)
+        ≈⟨ sym (+-identityʳ (ε j₀)) ⟩
+        ε j₀ + 0ℚ
+        ≤⟨ +-mono-≤ (≤-refl {ε j₀}) (<⇒≤ (0<ε j₀)) ⟩
+        ε j₀ + ε j₀
+        ≤⟨ ≤-reflexive hk ⟩
+        ε k
+        ≤∎
 
       bf : Gf + δ n < ε k
       bf = <-≤ℚ-trans bf₀ e₀≤ek

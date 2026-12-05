@@ -10,15 +10,16 @@ module Real.Interval.ContinuityProdBudget where
 
 open import Data.Nat using (ℕ; suc; _^_; _∸_; s≤s; z≤n)
   renaming (_+_ to _+ℕ_; _*_ to _*ℕ_; _≤_ to _≤ℕ_; _<_ to _<N_)
-open import Data.Rational using (ℚ; 0ℚ; 1ℚ; _+_; _-_; _*_; _≤_; _<_; nonNegative)
-  renaming (-_ to neg)
+open import Data.Rational using
+  (ℚ; 0ℚ; 1ℚ; _+_; _-_; _*_; _≤_; _<_; nonNegative) renaming (-_ to neg)
 open import Data.Rational.Properties using
   (≤-trans; ≤-refl; ≤-<-trans; +-mono-≤; +-monoʳ-<; +-monoˡ-<; <-trans; <-≤-trans
   ; <⇒≤; *-monoʳ-≤-nonNeg; 1/pos⇒pos; positive⁻¹; ≤-reflexive; *-monoˡ-≤-nonNeg
   ; *-assoc; *-distribʳ-+; *-comm; *-identityˡ; +-assoc; +-comm; +-identityʳ
   ; *-distribˡ-+)
 open import Relation.Binary.PropositionalEquality using
-  (_≡_; sym; trans; cong; cong₂; subst)
+  (_≡_; sym; trans; cong; cong₂; subst; module ≡-Reasoning)
+open ≡-Reasoning
 
 open import Base.RationalRing using (0<1; +interchange)
 open import Real using
@@ -33,7 +34,8 @@ open import Real.Interval.LimitLaws using (ε-mono)
 open import Real.Interval.Mul.Order using (δ≤ε)
 open import Real.Interval.OrderLe using (sub-mono)
 open import Real.Interval.Rational using (negsub)
-open import Real.Interval.Reasoning using (_≈⟨_⟩_; _≤⟨_⟩_; _≤⟨_⟩≤⟨_⟩<[_]; _≤∎)
+open import Real.Interval.Reasoning using
+  (begin≤_; _≈⟨_⟩_; _≤⟨_⟩_; _≤⟨_⟩≤⟨_⟩<[_]; _≤∎)
 
 ------------------------------------------------------------------------
 -- Bounding a sum of two values by one embedded natural
@@ -321,14 +323,27 @@ term-width-le Mx My d wx wy wx' wy' 0≤Mx 0≤My hx' hy' =
 
             l2 : Ax + (P + (R + (Q + S))) ≡ Ax + (P + (Q + (R + S)))
             l2 = cong (Ax +_) (cong (P +_)
-                   (trans (sym (+-assoc R Q S))
-                     (trans (cong (_+ S) (+-comm R Q)) (+-assoc Q R S))))
+                   (begin
+                      R + (Q + S) ≡⟨ sym (+-assoc R Q S) ⟩
+                      (R + Q) + S ≡⟨ cong (_+ S) (+-comm R Q) ⟩
+                      (Q + R) + S ≡⟨ +-assoc Q R S ⟩
+                      Q + (R + S)
+                    ∎))
 
             l3 : Ax + (P + (Q + (R + S))) ≡ (Ax + (P + Q)) + (R + S)
-            l3 = trans (sym (+-assoc Ax P (Q + (R + S))))
-                   (trans (sym (+-assoc (Ax + P) Q (R + S)))
-                     (cong (_+ (R + S)) (+-assoc Ax P Q)))
-        in trans l1 (trans l2 l3)
+            l3 =
+              begin
+                Ax + (P + (Q + (R + S))) ≡⟨ sym (+-assoc Ax P (Q + (R + S))) ⟩
+                (Ax + P) + (Q + (R + S)) ≡⟨ sym (+-assoc (Ax + P) Q (R + S)) ⟩
+                ((Ax + P) + Q) + (R + S) ≡⟨ cong (_+ (R + S)) (+-assoc Ax P Q) ⟩
+                (Ax + (P + Q)) + (R + S)
+              ∎
+        in begin
+             Ax + ((P + R) + (Q + S)) ≡⟨ l1 ⟩
+             Ax + (P + (R + (Q + S))) ≡⟨ l2 ⟩
+             Ax + (P + (Q + (R + S))) ≡⟨ l3 ⟩
+             (Ax + (P + Q)) + (R + S)
+           ∎
 
       step2 : Ax + ((P + R) + (Q + S)) ≤ (Ax + (P + Q)) + (R + S)
       step2 = ≤-reflexive perm
@@ -426,9 +441,10 @@ gap-budget-rev x y Mx My d N k j₀ j₁ j₂ T n
       0≤e₁ = <⇒≤ (0<ε j₁)
 
       e₁≤e₀ : ε j₁ ≤ ε j₀
-      e₁≤e₀ = ≤-trans (≤-reflexive (sym (+-identityʳ (ε j₁))))
-                (≤-trans (+-mono-≤ (≤-refl {ε j₁}) 0≤e₁)
-                  (≤-reflexive h₁₀))
+      e₁≤e₀ = begin≤ ε j₁ ≈⟨ sym (+-identityʳ (ε j₁)) ⟩
+                (ε j₁ + 0ℚ) ≤⟨ +-mono-≤ (≤-refl {ε j₁}) 0≤e₁ ⟩
+                (ε j₁ + ε j₁) ≈⟨ h₁₀ ⟩
+                ε j₀ ≤∎
 
       slack : ε j₀ + ε j₁ ≤ ε j₀ + ε j₀
       slack = +-mono-≤ (≤-refl {ε j₀}) e₁≤e₀
@@ -475,9 +491,13 @@ width-shift lo hi lo' hi' d hhi hlo =
              (≤-refl {hi + d}) (minus-shift lo lo' d hlo)
 
       s3 : (hi + d) - (lo - d) ≡ (hi - lo) + (d + d)
-      s3 = trans (cong ((hi + d) +_) (negsub lo d))
-             (trans (cong ((hi + d) +_) (+-comm d (neg lo)))
-               (+interchange hi d (neg lo) d))
+      s3 =
+        begin
+          (hi + d) - (lo - d) ≡⟨ cong ((hi + d) +_) (negsub lo d) ⟩
+          (hi + d) + (d - lo) ≡⟨ cong ((hi + d) +_) (+-comm d (neg lo)) ⟩
+          (hi + d) + (neg lo + d) ≡⟨ +interchange hi d (neg lo) d ⟩
+          (hi - lo) + (d + d)
+        ∎
   in
     hi' - lo'
       ≤⟨ s1 ⟩ (hi + d) - lo'
@@ -538,7 +558,13 @@ width-close-le lo hi lo' hi' A r 1≤A 0≤r hw hhi hlo =
       a4 = sym (+-assoc (A * r) (A * r) (A * r))
 
       w3 : A * r + (A * r + A * r) ≡ ((A + A) + A) * r
-      w3 = trans a4 (trans (sym a3) (sym a1))
+      w3 =
+        begin
+          A * r + (A * r + A * r) ≡⟨ a4 ⟩
+          (A * r + A * r) + A * r ≡⟨ sym a3 ⟩
+          (A + A) * r + A * r ≡⟨ sym a1 ⟩
+          ((A + A) + A) * r
+        ∎
   in
     hi' - lo'
       ≤⟨ w1 ⟩ (hi - lo) + (r + r)

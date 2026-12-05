@@ -21,7 +21,8 @@ open import Data.Rational.Properties using
   ; *-comm; *-identityʳ; *-distribˡ-+; *-zeroˡ; pos*pos⇒pos; positive⁻¹; <-cmp)
 open import Data.Sum.Base using (_⊎_; inj₁; inj₂)
 open import Relation.Binary.PropositionalEquality using
-  (_≡_; refl; sym; cong; trans; subst)
+  (_≡_; refl; sym; cong; trans; subst; module ≡-Reasoning)
+open ≡-Reasoning
 open import Relation.Binary.Definitions using (Tri; tri<; tri≈; tri>)
 
 open import Base.RationalRing using (0<1; 0≤1; neg-0)
@@ -222,10 +223,18 @@ expq-cross-of-d r₁ r₂ d 1≤r₁ r₁<r₂ 0<d gap-eq =
     heq' = trans heq (cong (_* recipPow2 n) (p-0 r₁))
 
     hL-eq : h * L ≡ C * recipPow2 n
-    hL-eq = trans (cong (_* L) heq')
-              (trans (*-assoc r₁ (recipPow2 n) L)
-                (trans (cong (r₁ *_) (*-comm (recipPow2 n) L))
-                  (sym (*-assoc r₁ L (recipPow2 n)))))
+    hL-eq =
+      begin
+        h * L
+          ≡⟨ cong (_* L) heq' ⟩
+        (r₁ * recipPow2 n) * L
+          ≡⟨ *-assoc r₁ (recipPow2 n) L ⟩
+        r₁ * (recipPow2 n * L)
+          ≡⟨ cong (r₁ *_) (*-comm (recipPow2 n) L) ⟩
+        r₁ * (L * recipPow2 n)
+          ≡⟨ sym (*-assoc r₁ L (recipPow2 n)) ⟩
+        (r₁ * L) * recipPow2 n
+        ∎
 
     hL<d : h * L < d
     hL<d = subst (λ z → z < d) (sym hL-eq) (hn n NatP.≤-refl)
@@ -257,8 +266,16 @@ expq-cross-of-d r₁ r₂ d 1≤r₁ r₁<r₂ 0<d gap-eq =
     step2 = +-monoˡ-< d (+-monoʳ-< r₁ hL<d)
 
     step3 : (r₁ + d) + d ≡ r₂
-    step3 = trans (+-assoc r₁ d d)
-              (trans (cong (r₁ +_) gap-eq) (plus-diff r₁ r₂))
+    step3 =
+      begin
+        (r₁ + d) + d
+          ≡⟨ +-assoc r₁ d d ⟩
+        r₁ + (d + d)
+          ≡⟨ cong (r₁ +_) gap-eq ⟩
+        r₁ + (r₂ - r₁)
+          ≡⟨ plus-diff r₁ r₂ ⟩
+        r₂
+        ∎
 
     arith : expPartial bh N + d < r₂
     arith = subst (λ z → expPartial bh N + d < z) step3 (≤-<-trans step1 step2)
@@ -319,7 +336,15 @@ expq-cross-above r₁ r₂ 1≤r₁ r₁<r₂ =
             ⦃ pos*pos⇒pos gap ⦃ positive 0<gap ⦄ half ⦃ positive 0<half ⦄ ⦄
 
     gap-eq : d + d ≡ r₂ - r₁
-    gap-eq = trans (sym (*-distribˡ-+ gap half half))
-               (trans (cong (gap *_) half+half≡1) (*-identityʳ gap))
+    gap-eq =
+      begin
+        d + d
+          ≡⟨ sym (*-distribˡ-+ gap half half) ⟩
+        gap * (half + half)
+          ≡⟨ cong (gap *_) half+half≡1 ⟩
+        gap * 1ℚ
+          ≡⟨ *-identityʳ gap ⟩
+        gap
+        ∎
   in
     expq-cross-of-d r₁ r₂ d 1≤r₁ r₁<r₂ 0<d gap-eq

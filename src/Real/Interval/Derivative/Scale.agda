@@ -22,6 +22,7 @@ open import Real.Interval.Continuity using (0<embedℚ; embedℚ-mono)
 open import Real.Interval.Derivative.Bounds using (cap-mul; rat-above; scale-cap)
 open import Real.Interval.Derivative.Domain using (DerivAtʳ-dom)
 open import Real.Interval.Derivative.Precision using (k3)
+open import Real.Interval.Derivative.Product using (mul3-shift)
 open import Real.Interval.Derivative.Exp using (exp-deriv)
 open import Real.Interval.Derivative.ExpGeneral using (point-res; 0≤0+h)
 open import Real.Interval.Embed using (embedℚ-*)
@@ -40,6 +41,7 @@ open import Real.Interval.Order using (_<ℝ_)
 open import Real.Interval.OrderComplete.Base using (_≤ℝ_; ≤ℝ-trans)
 open import Real.Interval.OrderLe using
   (≤ℝ-resp-≈; <⇒≤ℝ; ≤ℝ-<trans; <-≤ℝ-trans; ≤ℝ-refl)
+open import Real.Interval.Reasoning.Equiv using (beginℝ_; _≈ℝ⟨_⟩_; _∎ℝ)
 open import Real.Interval.Sqrt.Bounds using (embedℚ-reflect)
 
 ------------------------------------------------------------------------
@@ -53,15 +55,6 @@ open import Real.Interval.Sqrt.Bounds using (embedℚ-reflect)
 0≤scale : (a : RealI) (0<a : 0ℝ <ℝ a) (y : RealI)
   (0≤y : 0ℝ ≤ℝ y) → 0ℝ ≤ℝ a *ℝ y
 0≤scale a 0<a y 0≤y = *ℝ-nonNeg a y (<⇒≤ℝ 0<a) 0≤y
-
--- Swapping the middle factor of a product to the front keeps the product.
---
--- 把乘积的中间因子换到最前，乘积不变。
-mul3-comm : (X e a : RealI) → (X *ℝ e) *ℝ a ≈ℝ (X *ℝ a) *ℝ e
-mul3-comm X e a =
-  ≈ℝ-trans (*ℝ-assoc X e a)
-    (≈ℝ-trans (*ℝ-cong ≈ℝ-refl (*ℝ-comm e a))
-      (≈ℝ-sym (*ℝ-assoc X a e)))
 
 ------------------------------------------------------------------------
 -- Squeezing a scaled tolerance
@@ -78,9 +71,15 @@ scale-small X a e E h 0≤h cap =
   let
     A≈B : X *ℝ (e *ℝ (a *ℝ h)) ≈ℝ ((X *ℝ a) *ℝ e) *ℝ h
     A≈B =
-      ≈ℝ-trans (≈ℝ-sym (*ℝ-assoc X e (a *ℝ h)))
-        (≈ℝ-trans (≈ℝ-sym (*ℝ-assoc (X *ℝ e) a h))
-          (*ℝ-cong (mul3-comm X e a) ≈ℝ-refl))
+      beginℝ
+        X *ℝ (e *ℝ (a *ℝ h))
+          ≈ℝ⟨ ≈ℝ-sym (*ℝ-assoc X e (a *ℝ h)) ⟩
+        (X *ℝ e) *ℝ (a *ℝ h)
+          ≈ℝ⟨ ≈ℝ-sym (*ℝ-assoc (X *ℝ e) a h) ⟩
+        ((X *ℝ e) *ℝ a) *ℝ h
+          ≈ℝ⟨ *ℝ-cong (mul3-shift X e a) ≈ℝ-refl ⟩
+        ((X *ℝ a) *ℝ e) *ℝ h
+        ∎ℝ
   in
     ≤ℝ-resp-≈ (≈ℝ-sym A≈B) ≈ℝ-refl
       (*ℝ-≤-mono ((X *ℝ a) *ℝ e) E h cap 0≤h)

@@ -31,6 +31,7 @@ open import Real.Interval.Order using (_<ℝ_)
 open import Real.Interval.OrderLe using (<⇒≤ℝ; ≤ℝ-refl)
 open import Real.Interval.Recip using (recipℝ)
 open import Real.Interval.RecipLaws using (recipℝ-pos; embedℚ-recip)
+open import Real.Interval.Reasoning.Equiv using (beginℝ_; _≈ℝ⟨_⟩_; _∎ℝ)
 open import Real.Interval.Series.Alternating using (sum-mono)
 open import Real.Interval.Series.Core using (sum; sum-nonNeg; sum-mono-step; sum-mono-tail)
 open import Real.Interval.Sqrt.Bounds using (embedℚ-reflect)
@@ -163,8 +164,15 @@ embedℚ-term-suc-shape q k =
         (*ℝ-cong ≈ℝ-refl
           (embedℚ-recip (embed (suc k)) ⦃ sucNonZero k ⦄ (0<embed k)))
   in
-    ≈ℝ-trans (≈ℝ-trans step (*ℝ-cong ≈ℝ-refl inner))
-      (≈ℝ-sym (*ℝ-assoc A m r))
+    beginℝ
+      embedℚ (term q k * _÷_ q (embed (suc k)) {{sucNonZero k}})
+        ≈ℝ⟨ step ⟩
+      A *ℝ embedℚ (_÷_ q (embed (suc k)) {{sucNonZero k}})
+        ≈ℝ⟨ *ℝ-cong ≈ℝ-refl inner ⟩
+      A *ℝ (m *ℝ r)
+        ≈ℝ⟨ ≈ℝ-sym (*ℝ-assoc A m r) ⟩
+      (A *ℝ m) *ℝ r
+    ∎ℝ
 ------------------------------------------------------------------------
 -- The terms are dominated by the terms of a rational majorant
 --

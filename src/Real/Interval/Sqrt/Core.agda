@@ -29,8 +29,9 @@ open import Real.Interval.Order using (_<ℝ_; <-trans; <-irrefl)
 open import Real.Interval.OrderLaws using (width-below-strict)
 open import Real.Interval.OrderComplete using (sup; sup-upper; sup-least)
 open import Real.Interval.OrderComplete.Base using (_≤ℝ_)
-open import Real.Interval.Sqrt.Located using (P; P-0; located)
 open import Real.Interval.Reasoning.Nat using (beginℕ<_; _<ℕ⟨_⟩<[_])
+open import Real.Interval.Reasoning.Order using (beginℝ<_; _<ℝ⟨_⟩<_)
+open import Real.Interval.Sqrt.Located using (P; P-0; located)
 
 module _ (y : RealI) (0<y : 0ℝ <ℝ y) where
 
@@ -113,8 +114,9 @@ module _ (y : RealI) (0<y : 0ℝ <ℝ y) where
       y<rq² : y <ℝ rq *ℝ rq
       y<rq² = ≈-<-respʳ (embedℚ-* q q) y<eqq
 
-      rq²<rq² : rq *ℝ rq <ℝ rq *ℝ rq
-      rq²<rq² = <-trans rq²<x² (<-trans xx<y y<rq²)
+      rq²<rq² = beginℝ< (rq *ℝ rq)
+        <ℝ⟨ rq²<x² ⟩< x *ℝ x
+        <ℝ⟨ xx<y ⟩< y<rq²
     in
       <-irrefl (rq *ℝ rq) rq²<rq²
 

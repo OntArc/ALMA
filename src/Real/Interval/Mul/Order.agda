@@ -45,6 +45,7 @@ open import Real.Interval.Order using (_<ℝ_)
 open import Real.Interval.OrderComplete.Base using (_≤ℝ_; ≤ℝ-trans)
 open import Real.Interval.OrderLaws using (<-+mono; <-neg; <-sub; ≈-<-resp)
 open import Real.Interval.Rational using (sub-add; max-neg; min-neg)
+open import Real.Interval.Reasoning using (_≤⟨_⟩≤⟨_⟩<[_])
 open import Real.Interval.Reasoning.Nat using
   (beginℕ≤_; _≤ℕ⟨_⟩_; _≤ℕ∎; beginℕ<_; _<ℕ⟨_⟩≤_)
 open import Real.Interval.Reasoning.Equiv using (beginℝ_; _≈ℝ⟨_⟩_; _∎ℝ)
@@ -520,10 +521,14 @@ pos*pos a b (n , δn<lan) (m , δm<lbm) = K , goal
 mul-sub-distrib : (a b c : RealI) →
   (a -ℝ b) *ℝ c ≈ℝ a *ℝ c -ℝ b *ℝ c
 mul-sub-distrib a b c =
-  ≈ℝ-trans (*ℝ-distribʳ-+ c a (negℝ b))
-  (≈ℝ-trans
-    (+ℝ-cong (≈ℝ-refl {a *ℝ c}) (≈ℝ-sym (negℝ-*ℝ b c)))
-    (≈ℝ-sym (≈ℝ-refl {a *ℝ c -ℝ b *ℝ c})))
+  beginℝ (a -ℝ b) *ℝ c
+    ≈ℝ⟨ *ℝ-distribʳ-+ c a (negℝ b) ⟩
+    a *ℝ c +ℝ negℝ b *ℝ c
+    ≈ℝ⟨ +ℝ-cong (≈ℝ-refl {a *ℝ c}) (≈ℝ-sym (negℝ-*ℝ b c)) ⟩
+    a *ℝ c -ℝ b *ℝ c
+    ≈ℝ⟨ ≈ℝ-sym (≈ℝ-refl {a *ℝ c -ℝ b *ℝ c}) ⟩
+    a *ℝ c -ℝ b *ℝ c
+  ∎ℝ
 
 ------------------------------------------------------------------------
 -- Strict order is preserved by multiplication
@@ -553,11 +558,14 @@ mul-sub-distrib a b c =
 
     right-eq : (y *ℝ z -ℝ x *ℝ z) +ℝ (x *ℝ z) ≈ℝ y *ℝ z
     right-eq =
-      ≈ℝ-trans
-        (+ℝ-assoc (y *ℝ z) (negℝ (x *ℝ z)) (x *ℝ z))
-        (≈ℝ-trans
-          (+ℝ-cong (≈ℝ-refl {y *ℝ z}) (+ℝ-inverseˡ (x *ℝ z)))
-          (+ℝ-identityʳ (y *ℝ z)))
+      beginℝ (y *ℝ z -ℝ x *ℝ z) +ℝ (x *ℝ z)
+        ≈ℝ⟨ +ℝ-assoc (y *ℝ z) (negℝ (x *ℝ z)) (x *ℝ z) ⟩
+        y *ℝ z +ℝ (negℝ (x *ℝ z) +ℝ (x *ℝ z))
+        ≈ℝ⟨ +ℝ-cong (≈ℝ-refl {y *ℝ z}) (+ℝ-inverseˡ (x *ℝ z)) ⟩
+        y *ℝ z +ℝ 0ℝ
+        ≈ℝ⟨ +ℝ-identityʳ (y *ℝ z) ⟩
+        y *ℝ z
+      ∎ℝ
   in ≈-<-trans-helper (≈ℝ-sym left-eq) added right-eq
 
 ------------------------------------------------------------------------
@@ -576,7 +584,7 @@ mul-sub-distrib a b c =
     m = k ⊔ℕ n
     k≤m = m≤m⊔n k n
     n≤m = m≤n⊔m k n
-  in m , k≤m , ≤-<-trans (δ-mono n≤m) (≤-<-trans (δ≤ε n) εn<g)
+  in m , k≤m , _≤⟨_⟩≤⟨_⟩<[_] (δ m) (δ-mono n≤m) (δ≤ε n) εn<g
 
 -- The largest corner at level zero bounds the product's upper endpoint.
 --
@@ -684,10 +692,14 @@ u-nonNeg x x≥0 k =
   let
     sum-to-y : (y -ℝ x) +ℝ x ≈ℝ y
     sum-to-y =
-      ≈ℝ-trans (+ℝ-assoc y (negℝ x) x)
-      (≈ℝ-trans
-        (+ℝ-cong (≈ℝ-refl {y}) (+ℝ-inverseˡ x))
-        (+ℝ-identityʳ y))
+      beginℝ (y -ℝ x) +ℝ x
+        ≈ℝ⟨ +ℝ-assoc y (negℝ x) x ⟩
+        y +ℝ (negℝ x +ℝ x)
+        ≈ℝ⟨ +ℝ-cong (≈ℝ-refl {y}) (+ℝ-inverseˡ x) ⟩
+        y +ℝ 0ℝ
+        ≈ℝ⟨ +ℝ-identityʳ y ⟩
+        y
+      ∎ℝ
     0≤d : 0ℝ ≤ℝ (y -ℝ x)
     0≤d h =
       x≤y (≈-<-trans-helper (≈ℝ-sym sum-to-y)

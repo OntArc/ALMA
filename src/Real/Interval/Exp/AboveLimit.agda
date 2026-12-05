@@ -16,7 +16,8 @@ open import Data.Rational.Properties using
   (≤-refl; ≤-trans; ≤-reflexive; <⇒≤; +-identityˡ; +-identityʳ; +-inverseʳ
   ; +-inverseˡ; +-assoc; +-comm; +-mono-≤; ≤-<-trans; <-≤-trans)
 open import Relation.Binary.PropositionalEquality using
-  (_≡_; sym; trans; cong; subst; subst₂)
+  (_≡_; sym; trans; cong; subst; subst₂; module ≡-Reasoning)
+open ≡-Reasoning
 
 open import Real using (CauchySeq)
 open import Real.CauchyToInterval using (M)
@@ -28,6 +29,7 @@ open import Real.Interval.LimitLaws using (add-right-<)
 open import Real.Interval.Node using (u-dyadic)
 open import Real.Interval.Order using (_<ℝ_)
 open import Real.Interval.Series.Bounds using (le-self-add)
+open import Real.Interval.Reasoning using (begin<_; _≤⟨_⟩<_; _≤⟨_⟩<[_])
 
 ------------------------------------------------------------------------
 -- The lemma
@@ -73,13 +75,26 @@ expq-above q 0≤q p (k , h) =
     step = add-right-< {x = dk + p} {y = ap + neg dk} {z = dk} h'
 
     eA : (ap + neg dk) + dk ≡ ap
-    eA = trans (+-assoc ap (neg dk) dk)
-           (trans (cong (λ z → ap + z) (+-inverseˡ dk)) (+-identityʳ ap))
+    eA =
+      begin
+        (ap + neg dk) + dk
+          ≡⟨ +-assoc ap (neg dk) dk ⟩
+        ap + (neg dk + dk)
+          ≡⟨ cong (λ z → ap + z) (+-inverseˡ dk) ⟩
+        ap + 0ℚ
+          ≡⟨ +-identityʳ ap ⟩
+        ap
+        ∎
 
     lt : (dk + p) + dk < ap
     lt = subst (λ y → (dk + p) + dk < y) eA step
 
     p<ap : p < ap
-    p<ap = ≤-<-trans left (≤-<-trans left₂ lt)
+    p<ap =
+      begin<
+        p
+          ≤⟨ left ⟩<
+        dk + p
+          ≤⟨ left₂ ⟩<[ lt ]
   in
     M cs k , <⇒≤ p<ap

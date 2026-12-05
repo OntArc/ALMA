@@ -17,7 +17,8 @@ open import Data.Rational.Properties using
   ; *-identityʳ; *-distribˡ-+; *-distribʳ-+)
 open import Data.Sum using (_⊎_; [_,_])
 open import Relation.Binary.PropositionalEquality using
-  (_≡_; sym; trans; cong; cong₂; subst)
+  (_≡_; sym; trans; cong; cong₂; subst; module ≡-Reasoning)
+open ≡-Reasoning
 
 open import Base.RationalRing using (0<1; 0≤1)
 open import Real using (embed; half; ε; 0<ε; 0<embed)
@@ -49,6 +50,8 @@ open import Real.Interval.OrderLe using
   (<⇒≤ℝ; ≈⇒≤ℝ; ≤ℝ-refl; ≤ℝ-resp-≈; ≤ℝ-+-mono; ≤ℝ-+-monoˡ; ≤ℝ-antisym
   ; ≤ℝ-<trans; <-≤ℝ-trans)
 open import Real.Interval.OrderLaws using (≈-<-resp; <-+mono)
+open import Real.Interval.Reasoning.Equiv using (_≈ℝ⟨_⟩_)
+open import Real.Interval.Reasoning.Order using (beginℝ≤_; _≤ℝ⟨_⟩_; _≈ℝ⟨_⟩≤_; _≤ℝ∎)
 open import Real.Interval.Sqrt.Bounds using (embedℚ-≤; embedℚ-reflect)
 
 ------------------------------------------------------------------------
@@ -156,9 +159,15 @@ rat-window-nonNeg x 0≤x hh 0<hh =
 0≤shift : (x : RealI) (0≤x : 0ℝ ≤ℝ x) (q : ℚ) (0≤q : 0ℚ ≤ q)
         → 0ℝ ≤ℝ x +ℝ embedℚ q
 0≤shift x 0≤x q 0≤q =
-  ≤ℝ-trans (≤ℝ-trans (embedℚ-≤ 0ℚ q 0≤q)
-             (≈⇒≤ℝ (≈ℝ-sym (+ℝ-identityˡ (embedℚ q)))))
-    (≤ℝ-+-mono {0ℝ} {x} {embedℚ q} 0≤x)
+  beginℝ≤
+    0ℝ
+      ≤ℝ⟨ embedℚ-≤ 0ℚ q 0≤q ⟩
+    embedℚ q
+      ≈ℝ⟨ ≈ℝ-sym (+ℝ-identityˡ (embedℚ q)) ⟩≤
+    0ℝ +ℝ embedℚ q
+      ≤ℝ⟨ ≤ℝ-+-mono {0ℝ} {x} {embedℚ q} 0≤x ⟩
+    x +ℝ embedℚ q
+    ≤ℝ∎
 
 ------------------------------------------------------------------------
 -- The assembly of the two estimates at a window endpoint
@@ -248,7 +257,16 @@ expℝ-add-shift-tail x 0≤x q 0≤q e 0<e hh 0<hh 0≤hh hh≤1 p 0≤p p≤x 
     re₂ = sym (+-assoc p hh q)
 
     re : (p + q) + hh ≡ (p + hh) + q
-    re = trans re₀ (trans re₁ re₂)
+    re =
+      begin
+        (p + q) + hh
+          ≡⟨ re₀ ⟩
+        p + (q + hh)
+          ≡⟨ re₁ ⟩
+        p + (hh + q)
+          ≡⟨ re₂ ⟩
+        (p + hh) + q
+      ∎
 
     pqh≤phq : (p + q) + hh ≤ (p + hh) + q
     pqh≤phq = ≤-reflexive re
@@ -412,13 +430,26 @@ expℝ-add-shift-tail x 0≤x q 0≤q e 0<e hh 0<hh 0≤hh hh≤1 p 0≤p p≤x 
             (embedℚ-≤ ((dv * Nq) + dv) e bud')
 
     le-part : Cx ≤ℝ X *ℝ Q +ℝ embedℚ e
-    le-part = ≤ℝ-trans ch1
-                (≤ℝ-trans ch2
-                  (≤ℝ-trans ch3
-                    (≤ℝ-trans ch4
-                      (≤ℝ-trans ch5
-                        (≤ℝ-trans (≈⇒≤ℝ ch6)
-                          (≤ℝ-trans (≈⇒≤ℝ ch7) ch8))))))
+    le-part =
+      beginℝ≤
+        Cx
+          ≤ℝ⟨ ch1 ⟩
+        PQ +ℝ embedℚ dv
+          ≤ℝ⟨ ch2 ⟩
+        ep *ℝ Q +ℝ embedℚ dv
+          ≤ℝ⟨ ch3 ⟩
+        ((X +ℝ embedℚ dv) *ℝ Q) +ℝ embedℚ dv
+          ≤ℝ⟨ ch4 ⟩
+        (X *ℝ Q +ℝ embedℚ dv *ℝ Q) +ℝ embedℚ dv
+          ≤ℝ⟨ ch5 ⟩
+        (X *ℝ Q +ℝ embedℚ dv *ℝ embedℚ Nq) +ℝ embedℚ dv
+          ≈ℝ⟨ ch6 ⟩≤
+        (X *ℝ Q +ℝ embedℚ (dv * Nq)) +ℝ embedℚ dv
+          ≈ℝ⟨ ch7 ⟩≤
+        X *ℝ Q +ℝ embedℚ ((dv * Nq) + dv)
+          ≤ℝ⟨ ch8 ⟩
+        X *ℝ Q +ℝ embedℚ e
+        ≤ℝ∎
 
     -- The upper estimate `X * Q ≤ C + e`.
     --
@@ -464,15 +495,30 @@ expℝ-add-shift-tail x 0≤x q 0≤q e 0<e hh 0<hh 0≤hh hh≤1 p 0≤p p≤x 
             (embedℚ-≤ ((dv * Nq) + dv) e bud')
 
     ge-part : X *ℝ Q ≤ℝ Cx +ℝ embedℚ e
-    ge-part = ≤ℝ-trans g1
-                (≤ℝ-trans (≈⇒≤ℝ g2)
-                  (≤ℝ-trans g3
-                    (≤ℝ-trans g4
-                      (≤ℝ-trans (≈⇒≤ℝ g5)
-                        (≤ℝ-trans (≈⇒≤ℝ g6)
-                          (≤ℝ-trans g7
-                            (≤ℝ-trans (≈⇒≤ℝ g8)
-                              (≤ℝ-trans (≈⇒≤ℝ g9) g10))))))))
+    ge-part =
+      beginℝ≤
+        X *ℝ Q
+          ≤ℝ⟨ g1 ⟩
+        (ep +ℝ embedℚ dv) *ℝ Q
+          ≈ℝ⟨ g2 ⟩≤
+        ep *ℝ Q +ℝ embedℚ dv *ℝ Q
+          ≤ℝ⟨ g3 ⟩
+        PQ +ℝ embedℚ dv *ℝ Q
+          ≤ℝ⟨ g4 ⟩
+        (Cx +ℝ embedℚ dv) +ℝ embedℚ dv *ℝ Q
+          ≈ℝ⟨ g5 ⟩≤
+        Cx +ℝ (embedℚ dv +ℝ embedℚ dv *ℝ Q)
+          ≈ℝ⟨ g6 ⟩≤
+        Cx +ℝ (embedℚ dv *ℝ Q +ℝ embedℚ dv)
+          ≤ℝ⟨ g7 ⟩
+        Cx +ℝ (embedℚ dv *ℝ embedℚ Nq +ℝ embedℚ dv)
+          ≈ℝ⟨ g8 ⟩≤
+        Cx +ℝ (embedℚ (dv * Nq) +ℝ embedℚ dv)
+          ≈ℝ⟨ g9 ⟩≤
+        Cx +ℝ embedℚ ((dv * Nq) + dv)
+          ≤ℝ⟨ g10 ⟩
+        Cx +ℝ embedℚ e
+        ≤ℝ∎
   in
     le-part , ge-part
 
@@ -557,7 +603,16 @@ expℝ-add-shift-tail-le x 0≤x q 0≤q e 0<e hh 0<hh 0≤hh hh≤1 p 0≤p p�
     re₂ = sym (+-assoc p hh q)
 
     re : (p + q) + hh ≡ (p + hh) + q
-    re = trans re₀ (trans re₁ re₂)
+    re =
+      begin
+        (p + q) + hh
+          ≡⟨ re₀ ⟩
+        p + (q + hh)
+          ≡⟨ re₁ ⟩
+        p + (hh + q)
+          ≡⟨ re₂ ⟩
+        (p + hh) + q
+      ∎
 
     pqh≤phq : (p + q) + hh ≤ (p + hh) + q
     pqh≤phq = ≤-reflexive re
@@ -707,13 +762,26 @@ expℝ-add-shift-tail-le x 0≤x q 0≤q e 0<e hh 0<hh 0≤hh hh≤1 p 0≤p p�
             (embedℚ-≤ ((dv * Nq) + dv) e bud')
 
     le-part : Cx ≤ℝ X *ℝ Q +ℝ embedℚ e
-    le-part = ≤ℝ-trans ch1
-                (≤ℝ-trans ch2
-                  (≤ℝ-trans ch3
-                    (≤ℝ-trans ch4
-                      (≤ℝ-trans ch5
-                        (≤ℝ-trans (≈⇒≤ℝ ch6)
-                          (≤ℝ-trans (≈⇒≤ℝ ch7) ch8))))))
+    le-part =
+      beginℝ≤
+        Cx
+          ≤ℝ⟨ ch1 ⟩
+        PQ +ℝ embedℚ dv
+          ≤ℝ⟨ ch2 ⟩
+        ep *ℝ Q +ℝ embedℚ dv
+          ≤ℝ⟨ ch3 ⟩
+        ((X +ℝ embedℚ dv) *ℝ Q) +ℝ embedℚ dv
+          ≤ℝ⟨ ch4 ⟩
+        (X *ℝ Q +ℝ embedℚ dv *ℝ Q) +ℝ embedℚ dv
+          ≤ℝ⟨ ch5 ⟩
+        (X *ℝ Q +ℝ embedℚ dv *ℝ embedℚ Nq) +ℝ embedℚ dv
+          ≈ℝ⟨ ch6 ⟩≤
+        (X *ℝ Q +ℝ embedℚ (dv * Nq)) +ℝ embedℚ dv
+          ≈ℝ⟨ ch7 ⟩≤
+        X *ℝ Q +ℝ embedℚ ((dv * Nq) + dv)
+          ≤ℝ⟨ ch8 ⟩
+        X *ℝ Q +ℝ embedℚ e
+        ≤ℝ∎
 
   in
     le-part
@@ -798,7 +866,16 @@ expℝ-add-shift-tail-ge x 0≤x q 0≤q e 0<e hh 0<hh 0≤hh hh≤1 p 0≤p p�
     re₂ = sym (+-assoc p hh q)
 
     re : (p + q) + hh ≡ (p + hh) + q
-    re = trans re₀ (trans re₁ re₂)
+    re =
+      begin
+        (p + q) + hh
+          ≡⟨ re₀ ⟩
+        p + (q + hh)
+          ≡⟨ re₁ ⟩
+        p + (hh + q)
+          ≡⟨ re₂ ⟩
+        (p + hh) + q
+      ∎
 
     pqh≤phq : (p + q) + hh ≤ (p + hh) + q
     pqh≤phq = ≤-reflexive re
@@ -951,15 +1028,30 @@ expℝ-add-shift-tail-ge x 0≤x q 0≤q e 0<e hh 0<hh 0≤hh hh≤1 p 0≤p p�
             (embedℚ-≤ ((dv * Nq) + dv) e bud')
 
     ge-part : X *ℝ Q ≤ℝ Cx +ℝ embedℚ e
-    ge-part = ≤ℝ-trans g1
-                (≤ℝ-trans (≈⇒≤ℝ g2)
-                  (≤ℝ-trans g3
-                    (≤ℝ-trans g4
-                      (≤ℝ-trans (≈⇒≤ℝ g5)
-                        (≤ℝ-trans (≈⇒≤ℝ g6)
-                          (≤ℝ-trans g7
-                            (≤ℝ-trans (≈⇒≤ℝ g8)
-                              (≤ℝ-trans (≈⇒≤ℝ g9) g10))))))))
+    ge-part =
+      beginℝ≤
+        X *ℝ Q
+          ≤ℝ⟨ g1 ⟩
+        (ep +ℝ embedℚ dv) *ℝ Q
+          ≈ℝ⟨ g2 ⟩≤
+        ep *ℝ Q +ℝ embedℚ dv *ℝ Q
+          ≤ℝ⟨ g3 ⟩
+        PQ +ℝ embedℚ dv *ℝ Q
+          ≤ℝ⟨ g4 ⟩
+        (Cx +ℝ embedℚ dv) +ℝ embedℚ dv *ℝ Q
+          ≈ℝ⟨ g5 ⟩≤
+        Cx +ℝ (embedℚ dv +ℝ embedℚ dv *ℝ Q)
+          ≈ℝ⟨ g6 ⟩≤
+        Cx +ℝ (embedℚ dv *ℝ Q +ℝ embedℚ dv)
+          ≤ℝ⟨ g7 ⟩
+        Cx +ℝ (embedℚ dv *ℝ embedℚ Nq +ℝ embedℚ dv)
+          ≈ℝ⟨ g8 ⟩≤
+        Cx +ℝ (embedℚ (dv * Nq) +ℝ embedℚ dv)
+          ≈ℝ⟨ g9 ⟩≤
+        Cx +ℝ embedℚ ((dv * Nq) + dv)
+          ≤ℝ⟨ g10 ⟩
+        Cx +ℝ embedℚ e
+        ≤ℝ∎
   in
     ge-part
 
@@ -1001,7 +1093,16 @@ exp-add-shift-budget hh B Nq e lt =
 
     total : (a + hh) * Nq + (a + hh)
           ≡ hh * (((1ℚ + B) + 1ℚ) * (1ℚ + Nq))
-    total = trans step₂ (trans step₃ step₄)
+    total =
+      begin
+        (a + hh) * Nq + (a + hh)
+          ≡⟨ step₂ ⟩
+        u * Nq + u
+          ≡⟨ step₃ ⟩
+        u * (Nq + 1ℚ)
+          ≡⟨ step₄ ⟩
+        hh * (((1ℚ + B) + 1ℚ) * (1ℚ + Nq))
+      ∎
   in
     ≤-trans (≤-reflexive total) (<⇒≤ lt)
 

@@ -15,28 +15,30 @@ open import Data.Rational using
   (ℚ; 0ℚ; 1ℚ; _+_; _-_; _*_; _<_; _>_; _≤_; _≥_; ∣_∣)
 open import Data.Rational.Base using (positive; -_)
 open import Data.Rational.Properties using
-  (≤-trans; ≤-refl; ≤-reflexive; <-≤-trans; ≤-<-trans; <-trans; +-mono-≤; +-monoˡ-<
-  ; +-assoc; +-identityˡ; +-identityʳ; +-inverseˡ; *-assoc; *-identityˡ
-  ; *-identityʳ; *-comm; *-distribˡ-+; *-distribʳ-+; pos⇒nonNeg; 0≤∣p∣
-  ; neg-antimono-≤; neg-distribˡ-*; +-comm; +-inverseʳ; *-monoˡ-<-pos
+  (≤-trans; ≤-refl; ≤-reflexive; <-≤-trans; ≤-<-trans; <-trans; +-mono-≤
+  ; +-monoˡ-<; +-assoc; +-identityˡ; +-identityʳ; +-inverseˡ; *-assoc
+  ; *-identityˡ; *-identityʳ; *-comm; *-distribˡ-+; *-distribʳ-+; pos⇒nonNeg
+  ; 0≤∣p∣; neg-antimono-≤; neg-distribˡ-*; +-comm; +-inverseʳ; *-monoˡ-<-pos
   ; *-monoʳ-≤-nonNeg; +-monoʳ-<)
 open import Relation.Binary.PropositionalEquality using
   (_≡_; refl; trans; sym; cong; cong₂; subst; module ≡-Reasoning)
 open ≡-Reasoning
 
-open import Real using (embed; half; embed-+-hom)
 open import Base.RationalRing using (neg-involutive)
+open import Real using (embed; half; embed-+-hom)
+open import Real.IntervalEquiv using (l; u; width; bound-w; l-mono; u-mono)
 open import Real.Interval using (RealI; embedℚ; δ; δ-pos; sub-cancel)
 open import Real.Interval.Arith using (_+ℝ_)
-open import Real.IntervalEquiv using (l; u; width; bound-w; l-mono; u-mono)
-open import Real.Interval.Node using (l-dyadic; u-dyadic; u-hom)
 open import Real.Interval.Kit using
   (0<half; half+half≡1; add-self; 2ℚ*half≡1; two-half)
+open import Real.Interval.Node using (l-dyadic; u-dyadic; u-hom)
 open import Real.Interval.Order using (_<ℝ_)
-open import Real.Interval.OrderLaws using (width-below-strict; halved-tolerance-pos)
+open import Real.Interval.OrderLaws using
+  (width-below-strict; halved-tolerance-pos)
 open import Real.Interval.OrderComplete.Base using (_≤ℝ_)
 open import Real.Interval.Rational using (r≤|r|; pos-diff; plus-diff; cancel-plus)
-open import Real.Interval.Reasoning using (begin≤_; _≤∎; _≈⟨_⟩_; _≤⟨_⟩_; _<⟨_⟩≤[_])
+open import Real.Interval.Reasoning using
+  (begin≤_; begin<_; _≈⟨_⟩_; _≤⟨_⟩_; _≤⟨_⟩<⟨_⟩≤[_]; _<⟨_⟩≤[_]; _≤∎)
 
 ------------------------------------------------------------------------
 -- Shared rational arithmetic
@@ -262,9 +264,15 @@ midpoint-u a b = begin
   ∎
   where
   b-double : b * half + b * half ≡ b
-  b-double =
-    trans (sym (*-distribˡ-+ b half half))
-    (trans (cong (b *_) half+half≡1) (*-identityʳ b))
+  b-double = begin
+    b * half + b * half
+      ≡⟨ sym (*-distribˡ-+ b half half) ⟩
+    b * (half + half)
+      ≡⟨ cong (b *_) half+half≡1 ⟩
+    b * 1ℚ
+      ≡⟨ *-identityʳ b ⟩
+    b
+    ∎
 
 -- Density of the rationals.
 --
@@ -419,9 +427,9 @@ dense {x} {y} (k , uxk<lyk) = q , ((m , x<q) , (m , q<y))
 
   raw1 : uxm < q - δ m
   raw1 =
-    ≤-<-trans (≤-reflexive (sym cancel-l))
-      (<-≤-trans (+-monoʳ-< (- δ m) inner)
-                 (≤-reflexive (+-comm (- δ m) q)))
+    begin< uxm
+      ≤⟨ ≤-reflexive (sym cancel-l) ⟩<⟨ +-monoʳ-< (- δ m) inner ⟩≤[
+      ≤-reflexive (+-comm (- δ m) q) ]
 
   x<q : u x m < l (embedℚ q) m
   x<q =

@@ -8,26 +8,25 @@
 
 module Real.Interval.Exp.Bisect where
 
+open import Data.Empty using (⊥)
 open import Data.Nat using (ℕ; zero; suc)
 open import Data.Product using (Σ; _×_; _,_; proj₁; proj₂)
 open import Data.Rational using (ℚ; 0ℚ; 1ℚ; _≤_; _<_; _+_; _*_)
 open import Data.Rational.Base using (_-_; -_; nonNegative)
 open import Data.Rational.Properties using
-  ( ≤-refl; <⇒≤  )
-open import Data.Empty using (⊥)
-open import Data.Sum.Base using (_⊎_; inj₁; inj₂)
-open import Relation.Binary.PropositionalEquality using
-  (_≡_; refl; sym; cong; cong₂; trans; subst)
-open import Data.Rational.Properties using
   ( ≤-trans; +-assoc; +-comm; +-inverseʳ; +-identityˡ; +-identityʳ
   ; *-assoc; *-comm; *-identityˡ; *-identityʳ; *-zeroʳ; *-distribʳ-+
-  ; +-monoˡ-≤; +-monoʳ-≤; *-monoˡ-≤-nonNeg)
+  ; +-monoˡ-≤; +-monoʳ-≤; *-monoˡ-≤-nonNeg; ≤-refl; <⇒≤)
+open import Data.Sum.Base using (_⊎_; inj₁; inj₂)
+open import Relation.Binary.PropositionalEquality using
+  (_≡_; refl; sym; cong; cong₂; trans; subst; module ≡-Reasoning)
+open ≡-Reasoning
 
 open import Real using (half)
 open import Real.IntervalEquiv using (recipPow2)
-open import Real.Interval.Rational using (plus-diff)
 open import Real.Interval.Kit using
   (0≤half; half≤1; half+half≡1; *-mono-≤-nonNeg; 0≤diff)
+open import Real.Interval.Rational using (plus-diff)
 open import Real.Interval.Series.Bounds using
   (le-self-add; recipPow2-0; recipPow2-suc)
 
@@ -78,9 +77,17 @@ left-below-right P a b k (x , h , br) =
 -- h * half + h * half ≡ h，即两个半宽重新合成整宽。
 half-add : (h : ℚ) → h * half + h * half ≡ h
 half-add h =
-  trans (cong₂ _+_ (*-comm h half) (*-comm h half))
-    (trans (sym (*-distribʳ-+ h half half))
-      (trans (cong (_* h) half+half≡1) (*-identityˡ h)))
+  begin
+    h * half + h * half
+      ≡⟨ cong₂ _+_ (*-comm h half) (*-comm h half) ⟩
+    half * h + half * h
+      ≡⟨ sym (*-distribʳ-+ h half half) ⟩
+    (half + half) * h
+      ≡⟨ cong (_* h) half+half≡1 ⟩
+    1ℚ * h
+      ≡⟨ *-identityˡ h ⟩
+    h
+  ∎
 
 -- (x + h * half) + h * half ≡ x + h, the halving step of the left end.
 --
@@ -153,9 +160,16 @@ bisect P split a b a<b Pa nb (suc k) =
     ge-hh = 0≤hh h 0≤h
 
     heq-hh : hh ≡ (b - a) * recipPow2 (suc k)
-    heq-hh = trans (cong (_* half) heq)
-               (trans (*-assoc (b - a) (recipPow2 k) half)
-                 (cong ((b - a) *_) (sym (recipPow2-suc k))))
+    heq-hh =
+      begin
+        hh
+          ≡⟨ cong (_* half) heq ⟩
+        ((b - a) * recipPow2 k) * half
+          ≡⟨ *-assoc (b - a) (recipPow2 k) half ⟩
+        (b - a) * (recipPow2 k * half)
+          ≡⟨ cong ((b - a) *_) (sym (recipPow2-suc k)) ⟩
+        (b - a) * recipPow2 (suc k)
+        ∎
   in
     sum-branch (split (x + h * half))
       (λ Pm →

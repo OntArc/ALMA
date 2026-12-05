@@ -12,7 +12,7 @@ open import Real.Interval using (RealI)
 open import Real.Interval.Arith using (0ℝ; _+ℝ_; _-ℝ_)
 open import Real.Interval.Derivative.Domain using (DerivAtʳ-dom)
 open import Real.Interval.Derivative.Bounds using (lt-self-add)
-open import Real.Interval.Derivative.Chain using (deriv-chain-mono)
+open import Real.Interval.Derivative.Chain using (deriv-chain-pos)
 open import Real.Interval.Derivative.ExpGeneral using (exp-deriv-any)
 open import Real.Interval.Elementary.Exp using (expℝ)
 open import Real.Interval.Elementary.ExpLaws using
@@ -45,7 +45,7 @@ deriv-exp-comp :
   DerivAtʳ-dom (λ y p → expℝ (g y p) (0≤g y p)) x 0≤x
     (expℝ (g x 0≤x) (0≤g x 0≤x) *ℝ l)
 deriv-exp-comp g x 0≤x l 0<l 0≤g rise dg =
-  deriv-chain-mono expℝ g x 0≤x l (expℝ (g x 0≤x) (0≤g x 0≤x))
+  deriv-chain-pos expℝ g x 0≤x l (expℝ (g x 0≤x) (0≤g x 0≤x))
     0<l (expℝ-pos (g x 0≤x) (0≤g x 0≤x))
     (λ y y' p q y≈ → expℝ-cong y y' p q y≈)
     0≤g rise dg (exp-deriv-any (g x 0≤x) (0≤g x 0≤x))

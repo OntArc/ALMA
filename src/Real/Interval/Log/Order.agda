@@ -33,6 +33,7 @@ open import Real.Interval.Order using (_<ℝ_; <-irrefl)
 open import Real.Interval.OrderComplete.Base using (_≤ℝ_)
 open import Real.Interval.OrderLe using
   (≤ℝ-resp-≈; ≤ℝ-antisym; ≈⇒≤ℝ; <-≤ℝ-trans; ≤ℝ-<trans; <⇒≤ℝ)
+open import Real.Interval.Reasoning.Order using (beginℝ<_; _≤ℝ⟨_⟩<ℝ⟨_⟩≤ℝ[_])
 open import Real.Interval.Sqrt.Bounds using (embedℚ-reflect)
 
 ------------------------------------------------------------------------
@@ -77,8 +78,8 @@ log-total-le-rat y 0<y q y≤eq =
         nle : ¬ (q ≤ r)
         nle q≤r =
           <-irrefl (expq-total q)
-            (≤ℝ-<trans (expq-total-mono q r q≤r)
-              (<-≤ℝ-trans er<y y≤eq))
+            (beginℝ< (expq-total q)
+              ≤ℝ⟨ expq-total-mono q r q≤r ⟩<ℝ⟨ er<y ⟩≤ℝ[ y≤eq ])
 
         r<q : r < q
         r<q = not-le-strict r q (<-cmp r q) nle

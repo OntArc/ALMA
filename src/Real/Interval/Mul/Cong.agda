@@ -42,7 +42,8 @@ open import Real.Interval.Kit using
 open import Real.Interval.Mul using (_*ℝ_)
 open import Real.Interval.Mul.Core using (term1; sub-distribˡ)
 open import Real.Interval.Node using (0≤width-n)
-open import Real.Interval.Reasoning using (_≤⟨_⟩_; _≤∎)
+open import Real.Interval.Reasoning using
+  (begin≤_; begin<_; _≤⟨_⟩_; _≤⟨_⟩<⟨_⟩<[_]; _≤∎)
 open import Real.Interval.Reasoning.Nat using (_≤ℕ⟨_⟩_)
 
 private
@@ -130,7 +131,7 @@ mul-cong-final : (k : ℕ) (p1 p2 Q Q' εL : ℚ) →
   (∣ (p1 - p2) ∣) ≤ εL + εL + εL →
   (∣ (p1 - p2) ∣) < ε k
 mul-cong-final k p1 p2 Q Q' εL εL<4 bound-total =
-  ≤-<-trans bound-total (<-trans step1 step2)
+  begin< (∣ (p1 - p2) ∣) ≤⟨ bound-total ⟩<⟨ step1 ⟩<[ step2 ]
   where
   q : ℚ
   q = (ε k) ÷ embed 4
@@ -310,9 +311,15 @@ mul-cong-ε k = subst (λ z → ε (4 ℕ* suc k) < z) (sym εk4≡) raw
 --
 -- 对正 a，除以 6 不增大原值。
 ÷6≤ : (a : ℚ) → 0ℚ < a → a ÷ embed 6 ≤ a
-÷6≤ a 0<a = ≤-trans (≤-reflexive (*-comm a inv6))
-  (≤-trans (*-monoʳ-≤-nonNeg a {{pos⇒nonNeg a {{positive 0<a}}}} 1/6≤1)
-           (≤-reflexive (*-identityˡ a)))
+÷6≤ a 0<a =
+  begin≤ a * inv6
+    ≤⟨ ≤-reflexive (*-comm a inv6) ⟩
+    inv6 * a
+    ≤⟨ *-monoʳ-≤-nonNeg a {{pos⇒nonNeg a {{positive 0<a}}}} 1/6≤1 ⟩
+    1ℚ * a
+    ≤⟨ ≤-reflexive (*-identityˡ a) ⟩
+    a
+  ≤∎
   where
   6-nz : NonZero (embed 6)
   6-nz = pos⇒nonZero (embed 6) {{positive 0<6}}
@@ -531,19 +538,31 @@ mul-cong-ε k = subst (λ z → ε (4 ℕ* suc k) < z) (sym εk4≡) raw
     t1 = ∣_∣ cx * ∣_∣ (cy - cy')
     t2 = ∣_∣ cy' * ∣_∣ (cx - cx')
     c1≤ : t1 ≤ (ε L) ÷ embed 6
-    c1≤ = ≤-trans
-      (*-mono-≤-nonNeg (0≤∣p∣ cx) (∣cx∣≤Mx nn)
-                        (0≤∣p∣ (cy - cy')) (<⇒≤ cy-close))
-      (≤-trans (≤-reflexive (*-comm Mx (ε my)))
-        (≤-trans (*-monoˡ-≤-nonNeg (ε my) (≤+1 Mx))
-                 my-bound))
+    c1≤ =
+      begin≤ t1
+        ≤⟨ *-mono-≤-nonNeg (0≤∣p∣ cx) (∣cx∣≤Mx nn)
+                            (0≤∣p∣ (cy - cy')) (<⇒≤ cy-close) ⟩
+        Mx * (ε my)
+        ≤⟨ ≤-reflexive (*-comm Mx (ε my)) ⟩
+        (ε my) * Mx
+        ≤⟨ *-monoˡ-≤-nonNeg (ε my) (≤+1 Mx) ⟩
+        (ε my) * (Mx + 1ℚ)
+        ≤⟨ my-bound ⟩
+        (ε L) ÷ embed 6
+      ≤∎
     c2≤ : t2 ≤ (ε L) ÷ embed 6
-    c2≤ = ≤-trans
-      (*-mono-≤-nonNeg (0≤∣p∣ cy') (∣cyp∣≤Myp nn)
-                       (0≤∣p∣ (cx - cx')) (<⇒≤ cx-close))
-      (≤-trans (≤-reflexive (*-comm Myp (ε mx)))
-        (≤-trans (*-monoˡ-≤-nonNeg (ε mx) (≤+1 Myp))
-                 mx-bound))
+    c2≤ =
+      begin≤ t2
+        ≤⟨ *-mono-≤-nonNeg (0≤∣p∣ cy') (∣cyp∣≤Myp nn)
+                            (0≤∣p∣ (cx - cx')) (<⇒≤ cx-close) ⟩
+        Myp * (ε mx)
+        ≤⟨ ≤-reflexive (*-comm Myp (ε mx)) ⟩
+        (ε mx) * Myp
+        ≤⟨ *-monoˡ-≤-nonNeg (ε mx) (≤+1 Myp) ⟩
+        (ε mx) * (Myp + 1ℚ)
+        ≤⟨ mx-bound ⟩
+        (ε L) ÷ embed 6
+      ≤∎
 
     cross-≤ : ∣_∣ (Q - Q') ≤ t1 + t2
     cross-≤ = cross nn

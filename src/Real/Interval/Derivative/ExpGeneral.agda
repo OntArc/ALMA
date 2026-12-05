@@ -44,6 +44,7 @@ open import Real.Interval.Order using (_<ℝ_)
 open import Real.Interval.OrderComplete.Base using (_≤ℝ_; ≤ℝ-trans)
 open import Real.Interval.OrderLe using
   (≤ℝ-resp-≈; <⇒≤ℝ; ≈⇒≤ℝ; <-≤ℝ-trans; ≤ℝ-<trans; ≤ℝ-refl)
+open import Real.Interval.Reasoning.Equiv using (beginℝ_; _≈ℝ⟨_⟩_; _∎ℝ)
 open import Real.Interval.Sqrt.Bounds using (embedℚ-reflect; embedℚ-≤)
 
 ------------------------------------------------------------------------
@@ -114,7 +115,17 @@ point-res x h 0≤x 0≤h p 0≤0h =
 
     abc : ((X *ℝ H -ℝ X) -ℝ (X *ℝ h))
         ≈ℝ (X *ℝ (H -ℝ Z) -ℝ (X *ℝ h))
-    abc = +ℝ-cong (≈ℝ-trans u1 (≈ℝ-trans u2 u3)) ≈ℝ-refl
+    abc = +ℝ-cong
+            (beginℝ
+              X *ℝ H +ℝ negℝ X
+                ≈ℝ⟨ u1 ⟩
+              X *ℝ H +ℝ negℝ (X *ℝ Z)
+                ≈ℝ⟨ u2 ⟩
+              X *ℝ H +ℝ X *ℝ (negℝ Z)
+                ≈ℝ⟨ u3 ⟩
+              X *ℝ (H +ℝ negℝ Z)
+              ∎ℝ)
+            ≈ℝ-refl
 
     v1 : X *ℝ (H -ℝ Z) +ℝ negℝ (X *ℝ h) ≈ℝ X *ℝ (H -ℝ Z) +ℝ X *ℝ (negℝ h)
     v1 = +ℝ-cong ≈ℝ-refl (≈ℝ-sym (*ℝ-neg X h))
@@ -137,7 +148,19 @@ point-res x h 0≤x 0≤h p 0≤0h =
     last : X *ℝ ((P -ℝ Z) -ℝ h) ≈ℝ X *ℝ ((P -ℝ Z) -ℝ (1ℝ *ℝ h))
     last = *ℝ-cong ≈ℝ-refl (+ℝ-cong ≈ℝ-refl (≈-neg h≈1h))
   in
-    ≈ℝ-trans outer (≈ℝ-trans abc (≈ℝ-trans v (≈ℝ-trans w last)))
+    beginℝ
+      (Y -ℝ X) -ℝ (X *ℝ h)
+        ≈ℝ⟨ outer ⟩
+      (X *ℝ H -ℝ X) -ℝ (X *ℝ h)
+        ≈ℝ⟨ abc ⟩
+      X *ℝ (H -ℝ Z) -ℝ (X *ℝ h)
+        ≈ℝ⟨ v ⟩
+      X *ℝ ((H -ℝ Z) -ℝ h)
+        ≈ℝ⟨ w ⟩
+      X *ℝ ((P -ℝ Z) -ℝ h)
+        ≈ℝ⟨ last ⟩
+      X *ℝ ((P -ℝ Z) -ℝ (1ℝ *ℝ h))
+      ∎ℝ
 
 ------------------------------------------------------------------------
 -- The derivative at a general point

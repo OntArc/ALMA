@@ -22,9 +22,10 @@ open import Relation.Binary.Structures using (IsEquivalence)
 
 open import Base.RationalRing using (telescope)
 open import Real using (ε; 0<ε; ε-half)
-open import Real.Interval using (RealI)
 open import Real.IntervalEquiv using (centre)
+open import Real.Interval using (RealI)
 open import Real.Interval.Rational using (negsub)
+open import Real.Interval.Reasoning using (begin<_; _<⟨_⟩≈[_])
 
 ------------------------------------------------------------------------
 -- Real equivalence
@@ -107,19 +108,15 @@ x ≈ℝ y = ∀ k → Σ ℕ (λ N → ∀ n → n ≥ N →
 
         cc : c + c ≡ ε k
         cc = ε-half k
-    in <-≤-trans
-         (≤-<-trans
-           (begin
-              ∣ centre x n - centre z n ∣
-                ≡⟨ cong ∣_∣ (sym sum-eq) ⟩
-              ∣ a + b ∣
-            ∎)
-           abs-sum<)
-         (begin
-            c + c
-              ≡⟨ cc ⟩
-            ε k
-          ∎)
+    in begin<
+         ∣ centre x n - centre z n ∣
+           <⟨ ≤-<-trans
+                (begin
+                   ∣ centre x n - centre z n ∣
+                     ≡⟨ cong ∣_∣ (sym sum-eq) ⟩
+                   ∣ a + b ∣
+                 ∎)
+                abs-sum< ⟩≈[ cc ]
 
 ------------------------------------------------------------------------
 -- Equivalence relation

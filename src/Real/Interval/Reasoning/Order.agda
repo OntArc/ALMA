@@ -9,9 +9,9 @@
 module Real.Interval.Reasoning.Order where
 
 open import Real.Interval using (RealI)
+open import Real.Interval.Equiv using (_≈ℝ_)
 open import Real.Interval.Order using (_<ℝ_; <-trans)
 open import Real.Interval.OrderComplete.Base using (_≤ℝ_; ≤ℝ-trans)
-open import Real.Interval.Equiv using (_≈ℝ_)
 open import Real.Interval.OrderLe using (≤ℝ-refl; <-≤ℝ-trans; ≤ℝ-<trans; ≈⇒≤ℝ)
 
 infix 1 beginℝ≤_ beginℝ<_
@@ -112,7 +112,7 @@ _≤ℝ⟨_⟩<[_] x p q = _≤ℝ⟨_⟩<_ x p q
 -- 两步非严格、一步严格收尾的链终点。
 _≤ℝ⟨_⟩≤ℝ⟨_⟩<[_] : (x : RealI) {y z w : RealI}
   → x ≤ℝ y → y ≤ℝ z → z <ℝ w → x <ℝ w
-_≤ℝ⟨_⟩≤ℝ⟨_⟩<[_] x p q r = ≤ℝ-<trans (≤ℝ-trans p q) r
+_≤ℝ⟨_⟩≤ℝ⟨_⟩<[_] x p q r = _≤ℝ⟨_⟩<_ x (_≤ℝ⟨_⟩_ x p q) r
 
 -- Terminal of a chain with a non-strict step, a strict step and a
 -- non-strict step: the closing pair is given in brackets.
@@ -120,7 +120,7 @@ _≤ℝ⟨_⟩≤ℝ⟨_⟩<[_] x p q r = ≤ℝ-<trans (≤ℝ-trans p q) r
 -- 一步非严格、一步严格、一步非严格收尾的链终点：收尾两步写在方括号里。
 _≤ℝ⟨_⟩<ℝ⟨_⟩≤ℝ[_] : (x : RealI) {y z w : RealI}
   → x ≤ℝ y → y <ℝ z → z ≤ℝ w → x <ℝ w
-_≤ℝ⟨_⟩<ℝ⟨_⟩≤ℝ[_] x p q r = <-≤ℝ-trans (≤ℝ-<trans p q) r
+_≤ℝ⟨_⟩<ℝ⟨_⟩≤ℝ[_] x p q r = _<ℝ⟨_⟩≤_ x (_≤ℝ⟨_⟩<_ x p q) r
 
 -- Terminal of a chain opening strict and closing with two non-strict steps:
 -- the closing pair is given in brackets.
@@ -128,7 +128,7 @@ _≤ℝ⟨_⟩<ℝ⟨_⟩≤ℝ[_] x p q r = <-≤ℝ-trans (≤ℝ-<trans p q) 
 -- 以严格步开头、以两步非严格收尾的链终点：收尾的两步写在方括号里。
 _<ℝ⟨_⟩≤ℝ⟨_⟩≤[_] : (x : RealI) {y z w : RealI}
   → x <ℝ y → y ≤ℝ z → z ≤ℝ w → x <ℝ w
-_<ℝ⟨_⟩≤ℝ⟨_⟩≤[_] x p q r = <-≤ℝ-trans (<-≤ℝ-trans p q) r
+_<ℝ⟨_⟩≤ℝ⟨_⟩≤[_] x p q r = _<ℝ⟨_⟩≤_ x (_<ℝ⟨_⟩≤_ x p q) r
 
 -- Terminal of a strict chain closed by an equality: the equality is given
 -- in brackets, and the end point is read off from it.

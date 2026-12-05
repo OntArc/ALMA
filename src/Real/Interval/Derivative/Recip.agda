@@ -23,9 +23,10 @@ open import Real.Interval.Derivative.Precision using (k1; E1; E0; halve-two)
 open import Real.Interval.Derivative.Bounds using (scale-cap; rat-min; ≈⇒≤-l)
 open import Real.Interval.Derivative.ProductBand using (mul-le-l; band-self)
 open import Real.Interval.Derivative.Band using
-  (InBand; zero-sub; nonNeg-add; band-neg; band-add; band-mul; band-weaken)
+  (InBand; zero-sub; nonNeg-add; band-neg; band-add; band-mul; band-weaken;
+   band-pre)
 open import Real.Interval.Derivative.Domain using (DerivAtʳ-dom)
-open import Real.Interval.Derivative.Mul using (sub-cong; pos-above; band-pre)
+open import Real.Interval.Derivative.Mul using (sub-cong; pos-above)
 open import Real.Interval.Embed using (embedℚ-*)
 open import Real.Interval.Equiv using (_≈ℝ_; ≈ℝ-refl; ≈ℝ-sym; ≈ℝ-trans)
 open import Real.Interval.Elementary.ExpRat using (embed-nonNeg)
@@ -41,6 +42,8 @@ open import Real.Interval.Order using (_<ℝ_)
 open import Real.Interval.OrderComplete.Base using (_≤ℝ_; ≤ℝ-trans)
 open import Real.Interval.OrderLe using
   ( <⇒≤ℝ; ≤ℝ-resp-≈; <-≤ℝ-trans; ≤ℝ-+-mono; ≤ℝ-+-monoˡ; ≤ℝ-<trans )
+open import Real.Interval.Reasoning.Equiv using (beginℝ_; _≈ℝ⟨_⟩_; _∎ℝ)
+open import Real.Interval.Reasoning.Order using (beginℝ≤_; _≤ℝ⟨_⟩_; _≈ℝ⟨_⟩≤_; _≤ℝ∎)
 open import Real.Interval.Recip using (recipℝ)
 open import Real.Interval.RecipLaws using (recipℝ-pos; recipℝ-mul)
 open import Real.Interval.RecipOrder using (inv-right; recipℝ-antitone)
@@ -85,7 +88,18 @@ recip-diff-scaled u v 0<u 0<v =
     a4 = *ℝ-identityˡ u
 
     aP≈u : A *ℝ P ≈ℝ u
-    aP≈u = ≈ℝ-trans a1 (≈ℝ-trans a2 (≈ℝ-trans a3 a4))
+    aP≈u =
+      beginℝ
+        A *ℝ (u *ℝ v)
+          ≈ℝ⟨ a1 ⟩
+        A *ℝ (v *ℝ u)
+          ≈ℝ⟨ a2 ⟩
+        (A *ℝ v) *ℝ u
+          ≈ℝ⟨ a3 ⟩
+        1ℝ *ℝ u
+          ≈ℝ⟨ a4 ⟩
+        u
+        ∎ℝ
 
     b1 : B *ℝ (u *ℝ v) ≈ℝ (B *ℝ u) *ℝ v
     b1 = ≈ℝ-sym (*ℝ-assoc B u v)
@@ -97,7 +111,16 @@ recip-diff-scaled u v 0<u 0<v =
     b3 = *ℝ-identityˡ v
 
     bP≈v : B *ℝ P ≈ℝ v
-    bP≈v = ≈ℝ-trans b1 (≈ℝ-trans b2 b3)
+    bP≈v =
+      beginℝ
+        B *ℝ (u *ℝ v)
+          ≈ℝ⟨ b1 ⟩
+        (B *ℝ u) *ℝ v
+          ≈ℝ⟨ b2 ⟩
+        1ℝ *ℝ v
+          ≈ℝ⟨ b3 ⟩
+        v
+        ∎ℝ
 
     sides : A *ℝ P -ℝ B *ℝ P ≈ℝ u -ℝ v
     sides = sub-cong (A *ℝ P) u (B *ℝ P) v aP≈u bP≈v
@@ -149,7 +172,17 @@ recip-diff u v 0<u 0<v =
     e4 : (S *ℝ P) *ℝ Q ≈ℝ (u -ℝ v) *ℝ Q
     e4 = *ℝ-cong scaled ≈ℝ-refl
   in
-    ≈ℝ-trans e1 (≈ℝ-trans e2 (≈ℝ-trans e3 e4))
+    beginℝ
+      S
+        ≈ℝ⟨ e1 ⟩
+      S *ℝ 1ℝ
+        ≈ℝ⟨ e2 ⟩
+      S *ℝ (P *ℝ Q)
+        ≈ℝ⟨ e3 ⟩
+      (S *ℝ P) *ℝ Q
+        ≈ℝ⟨ e4 ⟩
+      (u -ℝ v) *ℝ Q
+      ∎ℝ
 
 ------------------------------------------------------------------------
 -- The residual of the reciprocal
@@ -189,9 +222,16 @@ recip-res-form G G' m h 0<G 0<G' =
            (*ℝ-cong (negℝ-negℝ (m *ℝ R)) ≈ℝ-refl)
 
     x2 : (m *ℝ R) *ℝ h ≈ℝ mh *ℝ R
-    x2 = ≈ℝ-trans (*ℝ-assoc m R h)
-           (≈ℝ-trans (*ℝ-cong ≈ℝ-refl (*ℝ-comm R h))
-             (≈ℝ-sym (*ℝ-assoc m h R)))
+    x2 =
+      beginℝ
+        (m *ℝ R) *ℝ h
+          ≈ℝ⟨ *ℝ-assoc m R h ⟩
+        m *ℝ (R *ℝ h)
+          ≈ℝ⟨ *ℝ-cong ≈ℝ-refl (*ℝ-comm R h) ⟩
+        m *ℝ (h *ℝ R)
+          ≈ℝ⟨ ≈ℝ-sym (*ℝ-assoc m h R) ⟩
+        (m *ℝ h) *ℝ R
+        ∎ℝ
 
     x3 : negℝ lh ≈ℝ mh *ℝ R
     x3 = ≈ℝ-trans x1 x2
@@ -224,9 +264,23 @@ recip-res-form G G' m h 0<G 0<G' =
            ≈ℝ (((G -ℝ G') +ℝ mh) *ℝ Q) +ℝ (mh *ℝ (R -ℝ Q))
     s6 = +ℝ-cong (≈ℝ-sym (*ℝ-distribʳ-+ Q (G -ℝ G') mh)) ≈ℝ-refl
   in
-    ≈ℝ-trans s0
-      (≈ℝ-trans s1
-        (≈ℝ-trans s2 (≈ℝ-trans s3 (≈ℝ-trans s4 (≈ℝ-trans s5 s6)))))
+    beginℝ
+      (recipℝ G' 0<G' -ℝ recipℝ G 0<G) -ℝ lh
+        ≈ℝ⟨ s0 ⟩
+      (recipℝ G' 0<G' -ℝ recipℝ G 0<G) +ℝ (mh *ℝ R)
+        ≈ℝ⟨ s1 ⟩
+      ((G -ℝ G') *ℝ Q) +ℝ (mh *ℝ R)
+        ≈ℝ⟨ s2 ⟩
+      ((G -ℝ G') *ℝ Q) +ℝ (mh *ℝ ((R -ℝ Q) +ℝ Q))
+        ≈ℝ⟨ s3 ⟩
+      ((G -ℝ G') *ℝ Q) +ℝ ((mh *ℝ (R -ℝ Q)) +ℝ (mh *ℝ Q))
+        ≈ℝ⟨ s4 ⟩
+      ((G -ℝ G') *ℝ Q) +ℝ ((mh *ℝ Q) +ℝ (mh *ℝ (R -ℝ Q)))
+        ≈ℝ⟨ s5 ⟩
+      (((G -ℝ G') *ℝ Q) +ℝ (mh *ℝ Q)) +ℝ (mh *ℝ (R -ℝ Q))
+        ≈ℝ⟨ s6 ⟩
+      (((G -ℝ G') +ℝ mh) *ℝ Q) +ℝ (mh *ℝ (R -ℝ Q))
+      ∎ℝ
 
 ------------------------------------------------------------------------
 -- The sign of the increment error
@@ -256,7 +310,15 @@ recip-en G G' mh =
     e3 : (negℝ G' +ℝ G) +ℝ mh ≈ℝ (G +ℝ negℝ G') +ℝ mh
     e3 = +ℝ-cong (+ℝ-comm (negℝ G') G) ≈ℝ-refl
   in
-    ≈ℝ-sym (≈ℝ-trans e1 (≈ℝ-trans e2 e3))
+    beginℝ
+      (G -ℝ G') +ℝ mh
+        ≈ℝ⟨ ≈ℝ-sym e3 ⟩
+      (negℝ G' +ℝ G) +ℝ mh
+        ≈ℝ⟨ ≈ℝ-sym e2 ⟩
+      negℝ (G' +ℝ negℝ G) +ℝ negℝ (negℝ mh)
+        ≈ℝ⟨ ≈ℝ-sym e1 ⟩
+      negℝ ((G' +ℝ negℝ G) +ℝ negℝ mh)
+      ∎ℝ
 
 ------------------------------------------------------------------------
 -- Order helpers for the reciprocal
@@ -268,9 +330,15 @@ recip-en G G' mh =
 -- 减法的取负就是反向的减法
 neg-sub : (x y : RealI) → negℝ (x -ℝ y) ≈ℝ y -ℝ x
 neg-sub x y =
-  ≈ℝ-trans (negℝ-+-distrib x (negℝ y))
-    (≈ℝ-trans (+ℝ-cong ≈ℝ-refl (negℝ-negℝ y))
-      (+ℝ-comm (negℝ x) y))
+  beginℝ
+    negℝ (x -ℝ y)
+      ≈ℝ⟨ negℝ-+-distrib x (negℝ y) ⟩
+    negℝ x +ℝ negℝ (negℝ y)
+      ≈ℝ⟨ +ℝ-cong ≈ℝ-refl (negℝ-negℝ y) ⟩
+    negℝ x +ℝ y
+      ≈ℝ⟨ +ℝ-comm (negℝ x) y ⟩
+    y -ℝ x
+    ∎ℝ
 
 -- A value above a positive one is positive
 --
@@ -322,7 +390,13 @@ recip-band G U 0<U U≤G = upper , lower
 sq-le :
   (c G G' : RealI) (0<c : 0ℝ <ℝ c) (c≤G : c ≤ℝ G) (c≤G' : c ≤ℝ G') →
   (c *ℝ c) ≤ℝ (G *ℝ G')
-sq-le c G G' 0<c c≤G c≤G' = ≤ℝ-trans s1 (≤ℝ-trans s2 (≤ℝ-trans s3 s4))
+sq-le c G G' 0<c c≤G c≤G' =
+  beginℝ≤
+    c *ℝ c ≤ℝ⟨ s1 ⟩
+    G *ℝ c ≤ℝ⟨ s2 ⟩
+    c *ℝ G ≤ℝ⟨ s3 ⟩
+    G' *ℝ G ≤ℝ⟨ s4 ⟩
+    G *ℝ G' ≤ℝ∎
   where
     0≤c : 0ℝ ≤ℝ c
     0≤c = <⇒≤ℝ 0<c
@@ -384,7 +458,11 @@ scale-le j n P 0≤P p p≤P εjP =
     s3 : embedℚ (ε j * P) ≤ℝ embedℚ (ε n)
     s3 = embedℚ-≤ (ε j * P) (ε n) εjP
   in
-    ≤ℝ-trans s1 (≤ℝ-trans s2 s3)
+    beginℝ≤
+      embedℚ (ε j) *ℝ p ≤ℝ⟨ s1 ⟩
+      embedℚ (ε j) *ℝ embedℚ P ≤ℝ⟨ s2 ⟩
+      embedℚ (ε j * P) ≤ℝ⟨ s3 ⟩
+      embedℚ (ε n) ≤ℝ∎
 
 -- The level factor of an increment bound moves past the two reciprocal
 -- bounds
@@ -397,9 +475,16 @@ star-exchange :
 star-exchange A B C D E =
   let
     t1 : (B *ℝ E) *ℝ C ≈ℝ (B *ℝ C) *ℝ E
-    t1 = ≈ℝ-trans (*ℝ-assoc B E C)
-           (≈ℝ-trans (*ℝ-cong ≈ℝ-refl (*ℝ-comm E C))
-             (≈ℝ-sym (*ℝ-assoc B C E)))
+    t1 =
+      beginℝ
+        (B *ℝ E) *ℝ C
+          ≈ℝ⟨ *ℝ-assoc B E C ⟩
+        B *ℝ (E *ℝ C)
+          ≈ℝ⟨ *ℝ-cong ≈ℝ-refl (*ℝ-comm E C) ⟩
+        B *ℝ (C *ℝ E)
+          ≈ℝ⟨ ≈ℝ-sym (*ℝ-assoc B C E) ⟩
+        (B *ℝ C) *ℝ E
+        ∎ℝ
 
     t2 : A *ℝ (((B *ℝ E) *ℝ C) *ℝ D) ≈ℝ A *ℝ (((B *ℝ C) *ℝ E) *ℝ D)
     t2 = *ℝ-cong ≈ℝ-refl (*ℝ-cong t1 ≈ℝ-refl)
@@ -420,11 +505,30 @@ star-exchange A B C D E =
     t7 = *ℝ-cong (*ℝ-cong t6 ≈ℝ-refl) ≈ℝ-refl
 
     t8 : (((A *ℝ B) *ℝ C) *ℝ E) *ℝ D ≈ℝ (((A *ℝ B) *ℝ C) *ℝ D) *ℝ E
-    t8 = ≈ℝ-trans (*ℝ-assoc ((A *ℝ B) *ℝ C) E D)
-           (≈ℝ-trans (*ℝ-cong ≈ℝ-refl (*ℝ-comm E D))
-             (≈ℝ-sym (*ℝ-assoc ((A *ℝ B) *ℝ C) D E)))
+    t8 =
+      beginℝ
+        (((A *ℝ B) *ℝ C) *ℝ E) *ℝ D
+          ≈ℝ⟨ *ℝ-assoc ((A *ℝ B) *ℝ C) E D ⟩
+        ((A *ℝ B) *ℝ C) *ℝ (E *ℝ D)
+          ≈ℝ⟨ *ℝ-cong ≈ℝ-refl (*ℝ-comm E D) ⟩
+        ((A *ℝ B) *ℝ C) *ℝ (D *ℝ E)
+          ≈ℝ⟨ ≈ℝ-sym (*ℝ-assoc ((A *ℝ B) *ℝ C) D E) ⟩
+        (((A *ℝ B) *ℝ C) *ℝ D) *ℝ E
+        ∎ℝ
   in
-    ≈ℝ-trans t2 (≈ℝ-trans t3 (≈ℝ-trans t5 (≈ℝ-trans t7 t8)))
+    beginℝ
+      A *ℝ (((B *ℝ E) *ℝ C) *ℝ D)
+        ≈ℝ⟨ t2 ⟩
+      A *ℝ (((B *ℝ C) *ℝ E) *ℝ D)
+        ≈ℝ⟨ t3 ⟩
+      (A *ℝ ((B *ℝ C) *ℝ E)) *ℝ D
+        ≈ℝ⟨ t5 ⟩
+      ((A *ℝ (B *ℝ C)) *ℝ E) *ℝ D
+        ≈ℝ⟨ t7 ⟩
+      (((A *ℝ B) *ℝ C) *ℝ E) *ℝ D
+        ≈ℝ⟨ t8 ⟩
+      (((A *ℝ B) *ℝ C) *ℝ D) *ℝ E
+      ∎ℝ
 
 -- A level together with a rational bound above the reciprocal of the square
 -- of the lower bound
@@ -603,7 +707,16 @@ recip-step G G' R Rg Rg' Q Qc Rgc m M 0<G 0<G'
     rq2 = *ℝ-cong (≈-neg dRG) ≈ℝ-refl
 
     rq : (R -ℝ Q) ≈ℝ ((negℝ ((G -ℝ G') *ℝ Q)) *ℝ Rg)
-    rq = ≈ℝ-trans rq0 (≈ℝ-trans rq1 rq2)
+    rq =
+      beginℝ
+        R -ℝ Q
+          ≈ℝ⟨ rq0 ⟩
+        (Rg -ℝ Rg') *ℝ Rg
+          ≈ℝ⟨ rq1 ⟩
+        (negℝ (Rg' -ℝ Rg)) *ℝ Rg
+          ≈ℝ⟨ rq2 ⟩
+        (negℝ ((G -ℝ G') *ℝ Q)) *ℝ Rg
+        ∎ℝ
 
     bP : InBand ((negℝ ((G -ℝ G') *ℝ Q)) *ℝ Rg) W
     bP = band-mul (negℝ ((G -ℝ G') *ℝ Q)) (σh *ℝ Qc) Rg Rgc
@@ -634,27 +747,44 @@ recip-step G G' R Rg Rg' Q Qc Rgc m M 0<G 0<G'
            (*ℝ-≤-mono σh ((el +ℝ M) *ℝ embedℚ (ε jh)) Qc σh≤ 0≤Qc) 0≤Rgc
 
     capW : M *ℝ W ≤ℝ E1 k
-    capW = ≤ℝ-trans (mul-le-l M W ((((el +ℝ M) *ℝ embedℚ (ε jh)) *ℝ Qc) *ℝ Rgc)
-                       W≤ 0≤M)
-             (≤ℝ-trans
-               (≈⇒≤-l (M *ℝ ((((el +ℝ M) *ℝ embedℚ (ε jh)) *ℝ Qc) *ℝ Rgc))
-                 ((((M *ℝ (el +ℝ M)) *ℝ Qc) *ℝ Rgc) *ℝ embedℚ (ε jh))
-                 (star-exchange M (el +ℝ M) Qc Rgc (embedℚ (ε jh))))
-               capB)
+    capW = beginℝ≤
+             M *ℝ W
+               ≤ℝ⟨ mul-le-l M W ((((el +ℝ M) *ℝ embedℚ (ε jh)) *ℝ Qc) *ℝ Rgc)
+                      W≤ 0≤M ⟩
+             M *ℝ ((((el +ℝ M) *ℝ embedℚ (ε jh)) *ℝ Qc) *ℝ Rgc)
+               ≈ℝ⟨ star-exchange M (el +ℝ M) Qc Rgc (embedℚ (ε jh)) ⟩≤
+             ((((M *ℝ (el +ℝ M)) *ℝ Qc) *ℝ Rgc) *ℝ embedℚ (ε jh))
+               ≤ℝ⟨ capB ⟩
+             E1 k
+               ≤ℝ∎
 
     c1 : ((el *ℝ h) *ℝ Qc) ≈ℝ ((el *ℝ Qc) *ℝ h)
-    c1 = ≈ℝ-trans (*ℝ-assoc el h Qc)
-           (≈ℝ-trans (*ℝ-cong ≈ℝ-refl (*ℝ-comm h Qc))
-             (≈ℝ-sym (*ℝ-assoc el Qc h)))
+    c1 =
+      beginℝ
+        (el *ℝ h) *ℝ Qc
+          ≈ℝ⟨ *ℝ-assoc el h Qc ⟩
+        el *ℝ (h *ℝ Qc)
+          ≈ℝ⟨ *ℝ-cong ≈ℝ-refl (*ℝ-comm h Qc) ⟩
+        el *ℝ (Qc *ℝ h)
+          ≈ℝ⟨ ≈ℝ-sym (*ℝ-assoc el Qc h) ⟩
+        (el *ℝ Qc) *ℝ h
+        ∎ℝ
 
     r1≤ : ((el *ℝ h) *ℝ Qc) ≤ℝ E1 k *ℝ h
     r1≤ = ≤ℝ-resp-≈ (≈ℝ-sym c1) ≈ℝ-refl
             (*ℝ-≤-mono (el *ℝ Qc) (E1 k) h capQ 0≤h)
 
     c2 : Mh *ℝ W ≈ℝ (M *ℝ W) *ℝ h
-    c2 = ≈ℝ-trans (*ℝ-assoc M h W)
-           (≈ℝ-trans (*ℝ-cong ≈ℝ-refl (*ℝ-comm h W))
-             (≈ℝ-sym (*ℝ-assoc M W h)))
+    c2 =
+      beginℝ
+        (M *ℝ h) *ℝ W
+          ≈ℝ⟨ *ℝ-assoc M h W ⟩
+        M *ℝ (h *ℝ W)
+          ≈ℝ⟨ *ℝ-cong ≈ℝ-refl (*ℝ-comm h W) ⟩
+        M *ℝ (W *ℝ h)
+          ≈ℝ⟨ ≈ℝ-sym (*ℝ-assoc M W h) ⟩
+        (M *ℝ W) *ℝ h
+        ∎ℝ
 
     r2≤ : Mh *ℝ W ≤ℝ E1 k *ℝ h
     r2≤ = ≤ℝ-resp-≈ (≈ℝ-sym c2) ≈ℝ-refl

@@ -19,7 +19,8 @@ open import Data.Rational.Properties using
   ; *-distribˡ-+; neg-antimono-<; pos⇒nonZero; positive⁻¹; 1/pos⇒pos)
 open import Data.Sum.Base using (_⊎_; [_,_]′)
 open import Relation.Binary.PropositionalEquality using
-  (_≡_; cong; cong₂; sym; trans; subst)
+  (_≡_; cong; cong₂; sym; trans; subst; module ≡-Reasoning)
+open ≡-Reasoning
 
 open import Base.RationalRing using (0<1; neg-0; neg-involutive)
 open import Real.Interval using (RealI; embedℚ)
@@ -42,6 +43,8 @@ open import Real.Interval.Rational using (÷-pos; *-<-mono-right)
 open import Real.Interval.Recip using (recipℝ)
 open import Real.Interval.RecipOrder using (recipℝ-antitone-of)
 open import Real.Interval.RecipLaws using (embedℚ-recip)
+open import Real.Interval.Reasoning.Order using
+  (beginℝ≤_; _≤ℝ⟨_⟩_; _≤ℝ∎; _≤ℝ⟨_⟩<ℝ⟨_⟩≤ℝ[_]; _<ℝ⟨_⟩≤ℝ⟨_⟩≤[_])
 open import Real.Interval.Sqrt.Bounds using (embedℚ-≤)
 
 ------------------------------------------------------------------------
@@ -93,7 +96,7 @@ expq-unbounded B =
         h₃ : expq q 0≤q ≤ℝ expq-total q
         h₃ = ≈⇒≤ℝ (≈ℝ-sym (expq-total-nonNeg q 0≤q))
       in
-        q , <-≤ℝ-trans eb<e1q (≤ℝ-trans h₂ h₃)
+        q , _<ℝ⟨_⟩≤ℝ⟨_⟩≤[_] (embedℚ B) eb<e1q h₂ h₃
 
     nonpos : B ≤ 0ℚ → Σ ℚ (λ q → embedℚ B <ℝ expq-total q)
     nonpos B≤0 =
@@ -104,7 +107,7 @@ expq-unbounded B =
         h₂ : 1ℝ ≤ℝ expq-total 1ℚ
         h₂ = expq-total-ge-one 1ℚ (<⇒≤ 0<1)
       in
-        1ℚ , <-≤ℝ-trans (≤ℝ-<trans h₁ 0ℝ<ℝ1ℝ) h₂
+        1ℚ , _≤ℝ⟨_⟩<ℝ⟨_⟩≤ℝ[_] (embedℚ B) h₁ 0ℝ<ℝ1ℝ h₂
   in
     [ pos , nonpos ]′ order
 
@@ -167,8 +170,12 @@ expq-small e 0<e =
     1N-lo = trans (*-comm (1ℚ + N) lo) (*-inverseˡ (1ℚ + N) {{nz-1N}})
 
     rhs≡ : (e * (1ℚ + N)) * lo ≡ e
-    rhs≡ = trans (*-assoc e (1ℚ + N) lo)
-             (trans (cong (e *_) 1N-lo) (*-identityʳ e))
+    rhs≡ =
+      begin
+        (e * (1ℚ + N)) * lo ≡⟨ *-assoc e (1ℚ + N) lo ⟩
+        e * ((1ℚ + N) * lo) ≡⟨ cong (e *_) 1N-lo ⟩
+        e * 1ℚ              ≡⟨ *-identityʳ e ⟩
+        e                   ∎
 
     lo<e : lo < e
     lo<e = subst (λ z → lo < z) rhs≡
@@ -208,7 +215,10 @@ expq-small e 0<e =
     h4 = ≈ℝ-sym (embedℚ-recip (1ℚ + N) {{nz-1N}} 0<1N)
 
     le : expq-total q ≤ℝ embedℚ lo
-    le = ≤ℝ-trans (≈⇒≤ℝ a) (≤ℝ-trans mono (≈⇒≤ℝ h4))
+    le = beginℝ≤ expq-total q ≤ℝ⟨ ≈⇒≤ℝ a ⟩
+           recipℝ (expq (neg q) pN) (expq-pos (neg q) pN) ≤ℝ⟨ mono ⟩
+           recipℝ (embedℚ (1ℚ + N)) buff ≤ℝ⟨ ≈⇒≤ℝ h4 ⟩
+           embedℚ lo ≤ℝ∎
 
     h5 : embedℚ lo <ℝ embedℚ e
     h5 = embedℚ-mono lo e lo<e

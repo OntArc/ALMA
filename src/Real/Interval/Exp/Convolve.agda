@@ -19,13 +19,13 @@ open import Relation.Binary.PropositionalEquality using
 open ≡-Reasoning
 
 open import Real using (ε)
-open import Real.Interval.Rational using (powQ)
 open import Real.Interval.Exp.Core using (term; sumQ; sumQ-cong; expPartial)
 open import Real.Interval.Exp.Factorial using (invProd; invProd-suc; coeff-step)
 open import Real.Interval.Exp.Diag using (diag; diag-correct; step-split; term-suc-step)
 open import Real.Interval.Exp.Conv using (*-sumQʳ)
 open import Real.Interval.Exp.Splice using (head0; splice; sumQ-cong-upto)
 open import Real.Interval.Exp.Lipschitz using (sumQ-add)
+open import Real.Interval.Rational using (powQ)
 
 ------------------------------------------------------------------------
 -- Index arithmetic for the diagonal
@@ -83,8 +83,15 @@ invProd-∸ i k i<k =
 -- 精度指标是两个拆分指标之和。
 ε-∸ : (i k : ℕ) → i < k → ε k ≡ ε (i +ℕ suc (k ∸ suc i))
 ε-∸ i k i<k =
-  cong ε (sym (trans (cong (λ z → i +ℕ z) (sym (∸-split i k i<k)))
-                     (trans (+-comm i (k ∸ i)) (m∸n+n≡m (<⇒≤ i<k)))))
+  cong ε (begin
+    k
+      ≡⟨ sym (m∸n+n≡m (<⇒≤ i<k)) ⟩
+    (k ∸ i) +ℕ i
+      ≡⟨ +-comm (k ∸ i) i ⟩
+    i +ℕ (k ∸ i)
+      ≡⟨ cong (λ z → i +ℕ z) (∸-split i k i<k) ⟩
+    i +ℕ suc (k ∸ suc i)
+    ∎)
 
 ------------------------------------------------------------------------
 -- Pairing the two halves against one next-level summand
@@ -215,8 +222,15 @@ pointwise : (p q : ℚ) (k j : ℕ) → j < suc k
           → head0 (halfˡ p q k) j + halfʳ p q k j
             ≡ term p j * term q (suc k ∸ j)
 pointwise p q k zero j<sk =
-  trans (+-identityˡ (halfʳ p q k 0))
-        (trans (zero-diag p q k) (sym (diag-correct p q (suc k) 0)))
+  begin
+    head0 (halfˡ p q k) 0 + halfʳ p q k 0
+      ≡⟨ +-identityˡ (halfʳ p q k 0) ⟩
+    halfʳ p q k 0
+      ≡⟨ zero-diag p q k ⟩
+    diag p q (suc k) 0
+      ≡⟨ sym (diag-correct p q (suc k) 0) ⟩
+    term p 0 * term q (suc k ∸ 0)
+    ∎
 pointwise p q k (suc i) i<sk =
   trans (pair-diag p q k i (≤-pred i<sk))
         (sym (diag-correct p q (suc k) (suc i)))

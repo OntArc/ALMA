@@ -22,6 +22,9 @@ open import Real.Interval.ArithLaws using
 open import Real.Interval.Continuity using (0<embedℚ; embedℚ-mono)
 open import Real.Interval.Derivative.Bounds using
   (rat-above; rat-min; scale-cap; scale-upper; cap-mul; ≈⇒≤-l)
+open import Real.Interval.Derivative.Band using
+  (InBand; band-mul; band-weaken; band-pre)
+open import Real.Interval.Derivative.ProductBand using (band-self)
 open import Real.Interval.Derivative.Domain using (DerivAtʳ-dom)
 open import Real.Interval.Derivative.Precision using (k1)
 open import Real.Interval.Derivative.Laws using (sum-sides)
@@ -32,12 +35,13 @@ open import Real.Interval.Mul using (_*ℝ_)
 open import Real.Interval.Mul.Cong using (*ℝ-cong)
 open import Real.Interval.Mul.Laws using
   (*ℝ-comm; *ℝ-assoc; *ℝ-distribˡ-+; *ℝ-distribʳ-+)
-open import Real.Interval.Mul.Order using (+ℝ-cong; ≈-neg; *ℝ-neg; *ℝ-≤-mono)
+open import Real.Interval.Mul.Order using
+  (+ℝ-cong; ≈-neg; *ℝ-neg; *ℝ-≤-mono; *ℝ-nonNeg)
 open import Real.Interval.Order using (_<ℝ_)
 open import Real.Interval.OrderComplete.Base using (_≤ℝ_; ≤ℝ-trans)
 open import Real.Interval.OrderLe using
   (≤ℝ-resp-≈; <⇒≤ℝ; ≤ℝ-<trans; <-≤ℝ-trans; ≤ℝ-refl; ≤ℝ-+-mono)
-open import Real.Interval.Reasoning.Equiv using (_≈ℝ⟨_⟩_)
+open import Real.Interval.Reasoning.Equiv using (beginℝ_; _≈ℝ⟨_⟩_; _∎ℝ)
 open import Real.Interval.Reasoning.Order using
   (beginℝ≤_; _≤ℝ⟨_⟩_; _≈ℝ⟨_⟩≤_; _≤ℝ∎; _≤ℝ⟨_⟩<[_])
 open import Real.Interval.Sqrt.Bounds using (embedℚ-reflect; embedℚ-≤)
@@ -98,7 +102,17 @@ split-two u mk tH =
     s4 : u +ℝ (0ℝ +ℝ negℝ tH) ≈ℝ u +ℝ negℝ tH
     s4 = +ℝ-cong ≈ℝ-refl (+ℝ-identityˡ (negℝ tH))
   in
-    ≈ℝ-sym (≈ℝ-trans s1 (≈ℝ-trans s2 (≈ℝ-trans s3 s4)))
+    beginℝ
+      u +ℝ negℝ tH
+        ≈ℝ⟨ ≈ℝ-sym s4 ⟩
+      u +ℝ (0ℝ +ℝ negℝ tH)
+        ≈ℝ⟨ ≈ℝ-sym s3 ⟩
+      u +ℝ ((negℝ mk +ℝ mk) +ℝ negℝ tH)
+        ≈ℝ⟨ ≈ℝ-sym s2 ⟩
+      u +ℝ (negℝ mk +ℝ (mk +ℝ negℝ tH))
+        ≈ℝ⟨ ≈ℝ-sym s1 ⟩
+      (u +ℝ negℝ mk) +ℝ (mk +ℝ negℝ tH)
+      ∎ℝ
 
 -- The second part is the inner residual scaled by the outer slope.
 --
@@ -116,7 +130,15 @@ gr-shape m kk l h =
     g3 : (m *ℝ kk) +ℝ (m *ℝ negℝ (l *ℝ h)) ≈ℝ m *ℝ (kk +ℝ negℝ (l *ℝ h))
     g3 = ≈ℝ-sym (*ℝ-distribˡ-+ m kk (negℝ (l *ℝ h)))
   in
-    ≈ℝ-trans g1 (≈ℝ-trans g2 g3)
+    beginℝ
+      (m *ℝ kk) +ℝ negℝ ((m *ℝ l) *ℝ h)
+        ≈ℝ⟨ g1 ⟩
+      (m *ℝ kk) +ℝ negℝ (m *ℝ (l *ℝ h))
+        ≈ℝ⟨ g2 ⟩
+      (m *ℝ kk) +ℝ (m *ℝ negℝ (l *ℝ h))
+        ≈ℝ⟨ g3 ⟩
+      m *ℝ (kk +ℝ negℝ (l *ℝ h))
+      ∎ℝ
 
 -- The first part is insensitive to which representative of the shifted
 -- inner value the outer function receives.
@@ -160,6 +182,16 @@ kk-rise l h kk eεB bdg-u =
                    (*ℝ-cong (+ℝ-comm eεB l) ≈ℝ-refl) ⟩≤
       (l +ℝ eεB) *ℝ h
   ≤ℝ∎
+
+-- The inner increment stays under the radius read off the slope band.
+--
+-- 内层增量不越过由斜率带读出的半径。
+kk-rise-band : (l L h kk eεB : RealI) →
+  0ℝ ≤ℝ h → l ≤ℝ L → 0ℝ ≤ℝ eεB →
+  (kk -ℝ (l *ℝ h) ≤ℝ eεB *ℝ h) → kk ≤ℝ (L +ℝ eεB) *ℝ h
+kk-rise-band l L h kk eεB 0≤h l≤L 0≤eεB bdg-u =
+  ≤ℝ-trans (kk-rise l h kk eεB bdg-u)
+    (*ℝ-≤-mono (l +ℝ eεB) (L +ℝ eεB) h (≤ℝ-+-mono l≤L) 0≤h)
 
 -- A ceiling on the inner increment keeps it strictly under the outer
 -- radius once the increment is small enough.
@@ -263,82 +295,40 @@ fr-hitop-lower f X gh gx kk m h e1 eεA Lh pgH pAdd 0≤eεA 0≤Lh 0≤h
       ((f gh pgH -ℝ X) -ℝ (m *ℝ kk))
   ≤ℝ∎
 
--- The inner bracket inherits the inner residual bound scaled by the
--- outer slope, on the upper side.
+-- The inner bracket lies in a band read from the inner residual band and
+-- the band of the outer slope, so neither slope needs a sign.
 --
--- 内层那一段在上侧继承内层残差的界，并乘上外层斜率。
-gr-hitop :
-  (m kk l h : RealI) (ck jB : ℕ)
-  (0≤m : 0ℝ ≤ℝ m) (0≤h : 0ℝ ≤ℝ h)
-  (capB : m *ℝ embedℚ (ε jB) ≤ℝ embedℚ (ε ck))
-  (bdg-u : (kk -ℝ (l *ℝ h)) ≤ℝ embedℚ (ε jB) *ℝ h) →
-  ((m *ℝ kk) -ℝ ((m *ℝ l) *ℝ h)) ≤ℝ embedℚ (ε ck) *ℝ h
-gr-hitop m kk l h ck jB 0≤m 0≤h capB bdg-u =
+-- 内层那一段落在由内层残差带与外层斜率带读出的带内，两个斜率都不必带符号。
+gr-band :
+  (m M kk l h : RealI) (ck jB : ℕ)
+  (bm : InBand m M) (0≤M : 0ℝ ≤ℝ M) (0≤h : 0ℝ ≤ℝ h)
+  (capB : M *ℝ embedℚ (ε jB) ≤ℝ embedℚ (ε ck)) →
+  InBand (kk -ℝ (l *ℝ h)) (embedℚ (ε jB) *ℝ h) →
+  InBand ((m *ℝ kk) -ℝ ((m *ℝ l) *ℝ h)) (embedℚ (ε ck) *ℝ h)
+gr-band m M kk l h ck jB bm 0≤M 0≤h capB bin =
   let
-    up0 : m *ℝ (kk -ℝ (l *ℝ h)) ≤ℝ embedℚ (ε ck) *ℝ h
-    up0 = scale-upper m 0≤m ck jB h (kk -ℝ (l *ℝ h)) 0≤h capB bdg-u
-  in
-  beginℝ≤ ((m *ℝ kk) -ℝ ((m *ℝ l) *ℝ h))
-    ≈ℝ⟨ gr-shape m kk l h ⟩≤
-      m *ℝ (kk -ℝ (l *ℝ h))
-    ≤ℝ⟨ up0 ⟩
-      embedℚ (ε ck) *ℝ h
-  ≤ℝ∎
-
--- The same on the lower side, where the two negations have to be
--- carried across the slope.
---
--- 下侧同理，只是两处取负要跨过斜率搬运。
-gr-hitop-lower :
-  (m kk l h : RealI) (ck jB : ℕ)
-  (0≤m : 0ℝ ≤ℝ m) (0≤h : 0ℝ ≤ℝ h)
-  (capB : m *ℝ embedℚ (ε jB) ≤ℝ embedℚ (ε ck))
-  (bdg-l : (0ℝ -ℝ (embedℚ (ε jB) *ℝ h)) ≤ℝ (kk -ℝ (l *ℝ h))) →
-  (0ℝ -ℝ (embedℚ (ε ck) *ℝ h))
-  ≤ℝ ((m *ℝ kk) -ℝ ((m *ℝ l) *ℝ h))
-gr-hitop-lower m kk l h ck jB 0≤m 0≤h capB bdg-l =
-  let
-    e1 : RealI
-    e1 = embedℚ (ε ck)
-
     0≤eεB : 0ℝ ≤ℝ embedℚ (ε jB)
     0≤eεB = <⇒≤ℝ (0<embedℚ (ε jB) (0<ε jB))
 
-    m-cap : m *ℝ (embedℚ (ε jB) *ℝ h) ≤ℝ e1 *ℝ h
-    m-cap = scale-up-mul m (embedℚ (ε jB)) e1 (embedℚ (ε jB) *ℝ h) h
-              0≤m 0≤eεB 0≤h capB (≤ℝ-refl {embedℚ (ε jB) *ℝ h})
+    prod : InBand (m *ℝ (kk -ℝ (l *ℝ h)))
+                  (M *ℝ (embedℚ (ε jB) *ℝ h))
+    prod = band-mul m M (kk -ℝ (l *ℝ h)) (embedℚ (ε jB) *ℝ h)
+             0≤M (*ℝ-nonNeg (embedℚ (ε jB)) h 0≤eεB 0≤h) bm bin
 
-    m-neg : m *ℝ (0ℝ -ℝ (embedℚ (ε jB) *ℝ h))
-          ≈ℝ (0ℝ -ℝ (m *ℝ (embedℚ (ε jB) *ℝ h)))
-    m-neg =
-      ≈ℝ-trans (*ℝ-cong ≈ℝ-refl (+ℝ-identityˡ (negℝ (embedℚ (ε jB) *ℝ h))))
-        (≈ℝ-trans (*ℝ-neg m (embedℚ (ε jB) *ℝ h))
-          (≈ℝ-sym (+ℝ-identityˡ (negℝ (m *ℝ (embedℚ (ε jB) *ℝ h))))))
+    cap : M *ℝ (embedℚ (ε jB) *ℝ h) ≤ℝ embedℚ (ε ck) *ℝ h
+    cap = ≤ℝ-trans
+            (≈⇒≤-l (M *ℝ (embedℚ (ε jB) *ℝ h))
+              ((M *ℝ embedℚ (ε jB)) *ℝ h)
+              (≈ℝ-sym (*ℝ-assoc M (embedℚ (ε jB)) h)))
+            (*ℝ-≤-mono (M *ℝ embedℚ (ε jB)) (embedℚ (ε ck)) h capB 0≤h)
 
-    n1 : (0ℝ -ℝ (e1 *ℝ h))
-        ≤ℝ (0ℝ -ℝ (m *ℝ (embedℚ (ε jB) *ℝ h)))
-    n1 = ≤ℝ-resp-≈ (≈ℝ-sym (+ℝ-identityˡ (negℝ (e1 *ℝ h))))
-           (≈ℝ-sym (+ℝ-identityˡ (negℝ (m *ℝ (embedℚ (ε jB) *ℝ h)))))
-           (≤ℝ-neg m-cap)
-
-    lo2 : m *ℝ (0ℝ -ℝ (embedℚ (ε jB) *ℝ h))
-        ≤ℝ m *ℝ (kk -ℝ (l *ℝ h))
-    lo2 =
-      ≤ℝ-resp-≈ (*ℝ-comm (0ℝ -ℝ (embedℚ (ε jB) *ℝ h)) m)
-        (*ℝ-comm (kk -ℝ (l *ℝ h)) m)
-        (*ℝ-≤-mono (0ℝ -ℝ (embedℚ (ε jB) *ℝ h)) (kk -ℝ (l *ℝ h)) m
-          bdg-l 0≤m)
+    back : m *ℝ (kk -ℝ (l *ℝ h)) ≈ℝ ((m *ℝ kk) -ℝ ((m *ℝ l) *ℝ h))
+    back = ≈ℝ-sym (gr-shape m kk l h)
   in
-  beginℝ≤ (0ℝ -ℝ (embedℚ (ε ck) *ℝ h))
-    ≤ℝ⟨ n1 ⟩
-      (0ℝ -ℝ (m *ℝ (embedℚ (ε jB) *ℝ h)))
-    ≈ℝ⟨ ≈ℝ-sym m-neg ⟩≤
-      m *ℝ (0ℝ -ℝ (embedℚ (ε jB) *ℝ h))
-    ≤ℝ⟨ lo2 ⟩
-      m *ℝ (kk -ℝ (l *ℝ h))
-    ≈ℝ⟨ ≈ℝ-sym (gr-shape m kk l h) ⟩≤
-      ((m *ℝ kk) -ℝ ((m *ℝ l) *ℝ h))
-  ≤ℝ∎
+    band-pre (m *ℝ (kk -ℝ (l *ℝ h)))
+      ((m *ℝ kk) -ℝ ((m *ℝ l) *ℝ h)) (embedℚ (ε ck) *ℝ h) back
+      (band-weaken (m *ℝ (kk -ℝ (l *ℝ h)))
+        (M *ℝ (embedℚ (ε jB) *ℝ h)) (embedℚ (ε ck) *ℝ h) cap prod)
 
 ------------------------------------------------------------------------
 -- The two bounds of the composite residual
@@ -376,7 +366,8 @@ chain-body f g 0≤g x 0≤x l m k d =
 chain-at :
   (f g : (y : RealI) → 0ℝ ≤ℝ y → RealI)
   (x : RealI) (0≤x : 0ℝ ≤ℝ x)
-  (l m : RealI) (0<l : 0ℝ <ℝ l) (0<m : 0ℝ <ℝ m)
+  (l L m M : RealI) (bl : InBand l L) (bm : InBand m M)
+  (0≤L : 0ℝ ≤ℝ L) (0≤M : 0ℝ ≤ℝ M)
   (f-ext : ∀ (y y' : RealI) (p : 0ℝ ≤ℝ y) (q : 0ℝ ≤ℝ y') →
              y ≈ℝ y' → f y p ≈ℝ f y' q)
   (0≤g : ∀ (y : RealI) (p : 0ℝ ≤ℝ y) → 0ℝ ≤ℝ g y p)
@@ -386,27 +377,21 @@ chain-at :
   (df : DerivAtʳ-dom f (g x 0≤x) (0≤g x 0≤x) m)
   (k jA jB n : ℕ) (qL : ℚ)
   (εnqL<dF : ε n * qL < proj₁ (df jA))
-  (Lh<qL : l +ℝ embedℚ (ε jB) <ℝ embedℚ qL)
-  (capA′ : embedℚ (ε jA) *ℝ (l +ℝ embedℚ (ε jB)) ≤ℝ embedℚ (ε (k1 k)))
-  (capB≤ : m *ℝ embedℚ (ε jB) ≤ℝ embedℚ (ε (k1 k))) →
+  (Lh<qL : L +ℝ embedℚ (ε jB) <ℝ embedℚ qL)
+  (capA′ : embedℚ (ε jA) *ℝ (L +ℝ embedℚ (ε jB)) ≤ℝ embedℚ (ε (k1 k)))
+  (capB≤ : M *ℝ embedℚ (ε jB) ≤ℝ embedℚ (ε (k1 k))) →
   Σ ℚ (λ d → (0ℚ < d) × chain-body f g 0≤g x 0≤x l m k d)
-chain-at f g x 0≤x l m 0<l 0<m f-ext 0≤g rise dg df
+chain-at f g x 0≤x l L m M bl bm 0≤L 0≤M f-ext 0≤g rise dg df
   k jA jB n qL εnqL<dF Lh<qL capA′ capB≤ =
   let
-    0≤l : 0ℝ ≤ℝ l
-    0≤l = <⇒≤ℝ 0<l
-
-    0≤m : 0ℝ ≤ℝ m
-    0≤m = <⇒≤ℝ 0<m
-
     Lh : RealI
-    Lh = l +ℝ embedℚ (ε jB)
+    Lh = L +ℝ embedℚ (ε jB)
 
     0≤eεB : 0ℝ ≤ℝ embedℚ (ε jB)
     0≤eεB = <⇒≤ℝ (0<embedℚ (ε jB) (0<ε jB))
 
     0≤Lh : 0ℝ ≤ℝ Lh
-    0≤Lh = 0≤add l (embedℚ (ε jB)) 0≤l 0≤eεB
+    0≤Lh = 0≤add L (embedℚ (ε jB)) 0≤L 0≤eεB
 
     Lh≤qL : Lh ≤ℝ embedℚ qL
     Lh≤qL = <⇒≤ℝ Lh<qL
@@ -496,7 +481,8 @@ chain-at f g x 0≤x l m 0<l 0<m f-ext 0≤g rise dg df
           bdg = bDG h 0<h h<dG 0≤x+h
 
           kk≤Lh : kk ≤ℝ Lh *ℝ h
-          kk≤Lh = kk-rise l h kk (embedℚ (ε jB)) (proj₁ bdg)
+          kk≤Lh = kk-rise-band l L h kk (embedℚ (ε jB)) 0≤h (proj₁ bl)
+                    0≤eεB (proj₁ bdg)
 
           kk<dF : kk <ℝ embedℚ dF
           kk<dF = kk-le-dF qL dF n h kk Lh 0≤Lh 0≤h h≤εn Lh≤qL
@@ -513,12 +499,16 @@ chain-at f g x 0≤x l m 0<l 0<m f-ext 0≤g rise dg df
           fr-lo = fr-hitop-lower f (f gx pgx) gh gx kk m h e1 eεA Lh
                     pgH pAdd 0≤eεA 0≤Lh 0≤h f-ext arg≈ capA′ kk≤Lh (proj₂ bdf)
 
+          grb : InBand ((m *ℝ kk) -ℝ ((m *ℝ l) *ℝ h)) (e1 *ℝ h)
+          grb = gr-band m M kk l h (k1 k) jB bm 0≤M 0≤h capB≤
+                  (proj₁ bdg , proj₂ bdg)
+
           gr≤ : ((m *ℝ kk) -ℝ ((m *ℝ l) *ℝ h)) ≤ℝ e1 *ℝ h
-          gr≤ = gr-hitop m kk l h (k1 k) jB 0≤m 0≤h capB≤ (proj₁ bdg)
+          gr≤ = proj₁ grb
 
           gr-lo : (0ℝ -ℝ (e1 *ℝ h))
                   ≤ℝ ((m *ℝ kk) -ℝ ((m *ℝ l) *ℝ h))
-          gr-lo = gr-hitop-lower m kk l h (k1 k) jB 0≤m 0≤h capB≤ (proj₂ bdg)
+          gr-lo = proj₂ grb
 
           res : RealI
           res = (f gh pgH -ℝ f gx pgx) -ℝ ((m *ℝ l) *ℝ h)
@@ -546,7 +536,8 @@ chain-at f g x 0≤x l m 0<l 0<m f-ext 0≤g rise dg df
 deriv-chain-mono :
   (f g : (y : RealI) → 0ℝ ≤ℝ y → RealI)
   (x : RealI) (0≤x : 0ℝ ≤ℝ x)
-  (l m : RealI) (0<l : 0ℝ <ℝ l) (0<m : 0ℝ <ℝ m)
+  (l L m M : RealI) (bl : InBand l L) (bm : InBand m M)
+  (0≤L : 0ℝ ≤ℝ L) (0≤M : 0ℝ ≤ℝ M)
   (f-ext : ∀ (y y' : RealI) (p : 0ℝ ≤ℝ y) (q : 0ℝ ≤ℝ y') →
              y ≈ℝ y' → f y p ≈ℝ f y' q)
   (0≤g : ∀ (y : RealI) (p : 0ℝ ≤ℝ y) → 0ℝ ≤ℝ g y p)
@@ -555,39 +546,36 @@ deriv-chain-mono :
   (dg : DerivAtʳ-dom g x 0≤x l) →
   (df : DerivAtʳ-dom f (g x 0≤x) (0≤g x 0≤x) m) →
   DerivAtʳ-dom (λ y p → f (g y p) (0≤g y p)) x 0≤x (m *ℝ l)
-deriv-chain-mono f g x 0≤x l m 0<l 0<m f-ext 0≤g rise dg df k =
+deriv-chain-mono f g x 0≤x l L m M bl bm 0≤L 0≤M f-ext 0≤g rise dg df k =
   let
-    qb : Σ ℚ (λ q → m <ℝ embedℚ q)
-    qb = rat-above m
+    qb : Σ ℚ (λ q → M <ℝ embedℚ q)
+    qb = rat-above M
 
     qm : ℚ
     qm = proj₁ qb
 
-    m<qm : m <ℝ embedℚ qm
-    m<qm = proj₂ qb
+    M<qm : M <ℝ embedℚ qm
+    M<qm = proj₂ qb
 
     0<qm : 0ℚ < qm
-    0<qm = embedℚ-reflect 0ℚ qm (≤ℝ-<trans (<⇒≤ℝ 0<m) m<qm)
+    0<qm = embedℚ-reflect 0ℚ qm (≤ℝ-<trans 0≤M M<qm)
 
-    capB = scale-cap m (k1 k) qm 0<qm (<⇒≤ℝ m<qm)
+    capB = scale-cap M (k1 k) qm 0<qm (<⇒≤ℝ M<qm)
 
     jB : ℕ
     jB = proj₁ capB
 
-    capB≤ : m *ℝ embedℚ (ε jB) ≤ℝ embedℚ (ε (k1 k))
+    capB≤ : M *ℝ embedℚ (ε jB) ≤ℝ embedℚ (ε (k1 k))
     capB≤ = proj₂ capB
 
     Lh : RealI
-    Lh = l +ℝ embedℚ (ε jB)
+    Lh = L +ℝ embedℚ (ε jB)
 
     0≤eεB : 0ℝ ≤ℝ embedℚ (ε jB)
     0≤eεB = <⇒≤ℝ (0<embedℚ (ε jB) (0<ε jB))
 
-    0≤l : 0ℝ ≤ℝ l
-    0≤l = <⇒≤ℝ 0<l
-
     0≤Lh : 0ℝ ≤ℝ Lh
-    0≤Lh = 0≤add l (embedℚ (ε jB)) 0≤l 0≤eεB
+    0≤Lh = 0≤add L (embedℚ (ε jB)) 0≤L 0≤eεB
 
     qLb = rat-above Lh
 
@@ -630,5 +618,26 @@ deriv-chain-mono f g x 0≤x l m 0<l 0<m f-ext 0≤g rise dg df k =
     εnqL<dF : ε n * qL < dF
     εnqL<dF = proj₂ sh
   in
-    chain-at f g x 0≤x l m 0<l 0<m f-ext 0≤g rise dg df
+    chain-at f g x 0≤x l L m M bl bm 0≤L 0≤M f-ext 0≤g rise dg df
       k jA jB n qL εnqL<dF Lh<qL capA′ capB≤
+
+-- The chain rule for two slopes that are strictly positive, as a special
+-- case of the band form with the value itself as radius.
+--
+-- 两个斜率严格为正时的链式律，即取自身为半径的带形式的特例。
+deriv-chain-pos :
+  (f g : (y : RealI) → 0ℝ ≤ℝ y → RealI)
+  (x : RealI) (0≤x : 0ℝ ≤ℝ x)
+  (l m : RealI) (0<l : 0ℝ <ℝ l) (0<m : 0ℝ <ℝ m)
+  (f-ext : ∀ (y y' : RealI) (p : 0ℝ ≤ℝ y) (q : 0ℝ ≤ℝ y') →
+             y ≈ℝ y' → f y p ≈ℝ f y' q)
+  (0≤g : ∀ (y : RealI) (p : 0ℝ ≤ℝ y) → 0ℝ ≤ℝ g y p)
+  (rise : ∀ (h : RealI) (0<h : 0ℝ <ℝ h) (0≤x+h : 0ℝ ≤ℝ x +ℝ h) →
+            0ℝ <ℝ (g (x +ℝ h) 0≤x+h -ℝ g x 0≤x)) →
+  (dg : DerivAtʳ-dom g x 0≤x l) →
+  (df : DerivAtʳ-dom f (g x 0≤x) (0≤g x 0≤x) m) →
+  DerivAtʳ-dom (λ y p → f (g y p) (0≤g y p)) x 0≤x (m *ℝ l)
+deriv-chain-pos f g x 0≤x l m 0<l 0<m f-ext 0≤g rise dg df =
+  deriv-chain-mono f g x 0≤x l l m m
+    (band-self l (<⇒≤ℝ 0<l)) (band-self m (<⇒≤ℝ 0<m))
+    (<⇒≤ℝ 0<l) (<⇒≤ℝ 0<m) f-ext 0≤g rise dg df

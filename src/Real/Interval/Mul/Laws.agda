@@ -22,22 +22,22 @@ open ≡-Reasoning
 
 open import Base.RationalRing using (*ʳ-sub)
 open import Real using (half)
+open import Real.IntervalEquiv using
+  (centre; width; width-n; centre-diff; recipPow2)
 open import Real.Interval using (RealI)
 open import Real.Interval.Arith using (0ℝ; 1ℝ; _+ℝ_)
+open import Real.Interval.Equiv using (_≈ℝ_; ≈ℝ-trans)
+open import Real.Interval.Kit using
+  (≈ℝ-of-rec; half-drop; tri-diff; abs-swap; 2*2n≡4n; recipPow2-n≤1; n≤2n
+  ; 2n≤4n; 0≤recipPow2; two-half; *-mono-≤-nonNeg)
 open import Real.Interval.Mul using (_*ℝ_; le-addˡ; le-addʳ)
 open import Real.Interval.Mul.Core using
   (centre-*ℝ≤; centre-mag; tri-add; add3-eq; mul-shift; sub-distribˡ; telesc2)
-open import Real.IntervalEquiv using
-  (centre; width; width-n; centre-diff; recipPow2)
-open import Real.Interval.Equiv using (_≈ℝ_; ≈ℝ-trans)
 open import Real.Interval.Node using
   (centre-add; centre-0ℝ; centre-1ℝ; width-rec; width-rec4; width-prod
   ; width-sum-rec; width-x-sum; prod-rec; mul-nonNeg; add2-nonNeg
   ; 0≤width-n)
-open import Real.Interval.Kit using
-  (≈ℝ-of-rec; half-drop; tri-diff; abs-swap; 2*2n≡4n; recipPow2-n≤1
-  ; n≤2n; 2n≤4n; 0≤recipPow2; two-half; *-mono-≤-nonNeg)
-open import Real.Interval.Reasoning using (begin≤_; _≤⟨_⟩_; _≤∎)
+open import Real.Interval.Reasoning using (begin≤_; _≈⟨_⟩_; _≤⟨_⟩_; _≤∎)
 
 ------------------------------------------------------------------------
 -- Commutativity: auxiliary lemmas
@@ -645,10 +645,13 @@ module AssocCore (x y z : RealI) where
 
   mB-l3 : ∀ n → ∣ cx2 n * (cz2 n - cz4 n) ∣ ≤ Mx * width z (2 ℕ* n)
   mB-l3 n =
-    ≤-trans (≤-reflexive (∣p*q∣≡∣p∣*∣q∣ (cx2 n) (cz2 n - cz4 n)))
-            (≤-trans (*-mono-≤-nonNeg (0≤∣p∣ (cx2 n)) (≤Mx (2 ℕ* n))
-                      (0≤∣p∣ (cz2 n - cz4 n)) (mB-d3 n))
-                    (≤-refl {Mx * width z (2 ℕ* n)}))
+    begin≤ ∣ cx2 n * (cz2 n - cz4 n) ∣
+      ≈⟨ ∣p*q∣≡∣p∣*∣q∣ (cx2 n) (cz2 n - cz4 n) ⟩
+    ∣ cx2 n ∣ * ∣ cz2 n - cz4 n ∣
+      ≤⟨ *-mono-≤-nonNeg (0≤∣p∣ (cx2 n)) (≤Mx (2 ℕ* n))
+           (0≤∣p∣ (cz2 n - cz4 n)) (mB-d3 n) ⟩
+    Mx * width z (2 ℕ* n)
+      ≤∎
 
   mB-inner : ∀ n → ∣ cx4 n * cz2 n - cx2 n * cz4 n ∣
                    ≤ Mz * width x (2 ℕ* n) + Mx * width z (2 ℕ* n)

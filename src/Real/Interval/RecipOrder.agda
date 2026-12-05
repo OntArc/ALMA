@@ -194,7 +194,13 @@ recipℝ-strict-antitone-of x y 0<x 0<y x<y =
     s5 = *ℝ-identityˡ Rx
 
     yRxRy≈Rx : (y *ℝ Rx) *ℝ Ry ≈ℝ Rx
-    yRxRy≈Rx = ≈ℝ-trans s1 (≈ℝ-trans s2 (≈ℝ-trans s3 (≈ℝ-trans s4 s5)))
+    yRxRy≈Rx = beginℝ (y *ℝ Rx) *ℝ Ry
+      ≈ℝ⟨ s1 ⟩ y *ℝ (Rx *ℝ Ry)
+      ≈ℝ⟨ s2 ⟩ y *ℝ (Ry *ℝ Rx)
+      ≈ℝ⟨ s3 ⟩ (y *ℝ Ry) *ℝ Rx
+      ≈ℝ⟨ s4 ⟩ 1ℝ *ℝ Rx
+      ≈ℝ⟨ s5 ⟩ Rx
+      ∎ℝ
   in
     ≈-<-respʳ yRxRy≈Rx (≈-<-resp (*ℝ-identityˡ Ry) Ry<yRxRy)
 

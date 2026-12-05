@@ -9,14 +9,18 @@
 module Real.Interval.Derivative.Precision where
 
 open import Data.Nat using (ℕ; suc; _*_)
+open import Data.Rational.Properties using (<⇒≤)
 open import Relation.Binary.PropositionalEquality using (cong; subst)
 
-open import Real using (ε; ε-half)
+open import Real using (ε; 0<ε; ε-half)
 open import Real.Interval using (RealI; embedℚ)
-open import Real.Interval.Arith using (_+ℝ_)
+open import Real.Interval.Arith using (0ℝ; _+ℝ_)
 open import Real.Interval.Embed using (embedℚ-+)
 open import Real.Interval.Equiv using (_≈ℝ_; ≈ℝ-refl; ≈ℝ-sym; ≈ℝ-trans)
+open import Real.Interval.Elementary.ExpRat using (embed-nonNeg)
 open import Real.Interval.Mul.Order using (+ℝ-cong)
+open import Real.Interval.OrderComplete.Base using (_≤ℝ_; ≤ℝ-trans)
+open import Real.Interval.OrderLe using (≤ℝ-refl; ≤ℝ-resp-≈; ≤ℝ-self-add)
 
 ------------------------------------------------------------------------
 -- The halving chain of the precision, at the real level
@@ -78,3 +82,14 @@ p8 : (k : ℕ) →
   ((E3 k +ℝ E3 k) +ℝ (E3 k +ℝ E3 k))
     +ℝ ((E3 k +ℝ E3 k) +ℝ (E3 k +ℝ E3 k)) ≈ℝ E0 k
 p8 k = ≈ℝ-trans (+ℝ-cong (p4 k) (p4 k)) (halve-two k)
+
+-- One halving rung is monotone: the first-level precision lies below the
+-- top one.
+--
+-- 一次折半是单调的：第一层精度低于顶层精度。
+E1≤E0 : (k : ℕ) → E1 k ≤ℝ E0 k
+E1≤E0 k =
+  ≤ℝ-trans
+    (≤ℝ-self-add (E1 k) (E1 k)
+      (embed-nonNeg (ε (k1 k)) (<⇒≤ (0<ε (k1 k)))))
+    (≤ℝ-resp-≈ ≈ℝ-refl (halve-two k) (≤ℝ-refl {E1 k +ℝ E1 k}))

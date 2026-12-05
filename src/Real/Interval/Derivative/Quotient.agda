@@ -15,7 +15,7 @@ open import Real.Interval.Derivative.Band using (InBand; band-neg)
 open import Real.Interval.Derivative.Domain using (DerivAtʳ-dom)
 open import Real.Interval.Derivative.Laws using
   (deriv-neg-dom; deriv-cong; deriv-fun-cong)
-open import Real.Interval.Derivative.Mul using (deriv-mul-mono)
+open import Real.Interval.Derivative.Mul using (deriv-mul-pos)
 open import Real.Interval.Derivative.Recip using
   (deriv-recip-mono; above-pos; recip-band)
 open import Real.Interval.Equiv using (_≈ℝ_; ≈ℝ-refl; ≈ℝ-sym; ≈ℝ-trans)
@@ -30,6 +30,7 @@ open import Real.Interval.OrderComplete.Base using (_≤ℝ_)
 open import Real.Interval.OrderLe using (<⇒≤ℝ)
 open import Real.Interval.Recip using (recipℝ)
 open import Real.Interval.RecipLaws using (recipℝ-pos)
+open import Real.Interval.Reasoning.Equiv using (beginℝ_; _≈ℝ⟨_⟩_; _∎ℝ)
 
 ------------------------------------------------------------------------
 -- The pieces of the quotient certificate
@@ -148,7 +149,7 @@ deriv-div-mono f g x 0≤x l m 0<l 0<m Xb 0≤Xb bx M c bM 0≤M 0<c c≤g df dg
     slopeP = f x 0≤x *ℝ lN +ℝ N x 0≤x *ℝ l
 
     dP : DerivAtʳ-dom (λ y p → f y p *ℝ N y p) x 0≤x slopeP
-    dP = deriv-mul-mono f N x 0≤x l lN 0<l 0<lN Xb Rgc 0≤Xb 0≤Rgc bx bN dN df
+    dP = deriv-mul-pos f N x 0≤x l lN 0<l 0<lN Xb Rgc 0≤Xb 0≤Rgc bx bN dN df
 
     dQ1 : DerivAtʳ-dom (λ y p → negℝ (f y p *ℝ N y p)) x 0≤x (negℝ slopeP)
     dQ1 = deriv-neg-dom (λ y p → f y p *ℝ N y p) x 0≤x slopeP dP
@@ -199,12 +200,23 @@ deriv-div-mono f g x 0≤x l m 0<l 0<m Xb 0≤Xb bx M c bM 0≤M 0<c c≤g df dg
     slope≈ : negℝ slopeP
            ≈ℝ (l *ℝ Rg) -ℝ ((f x 0≤x *ℝ m) *ℝ R)
     slope≈ =
-      ≈ℝ-trans s1
-        (≈ℝ-trans s2
-          (≈ℝ-trans (+ℝ-cong s3 s5)
-            (≈ℝ-trans (+ℝ-cong s4 ≈ℝ-refl)
-              (≈ℝ-trans s6
-                (≈ℝ-trans s7 s8)))))
+      beginℝ
+        negℝ (f x 0≤x *ℝ lN +ℝ N x 0≤x *ℝ l)
+          ≈ℝ⟨ s1 ⟩
+        negℝ (f x 0≤x *ℝ mR +ℝ (negℝ Rg) *ℝ l)
+          ≈ℝ⟨ s2 ⟩
+        negℝ (f x 0≤x *ℝ mR) +ℝ negℝ ((negℝ Rg) *ℝ l)
+          ≈ℝ⟨ +ℝ-cong s3 s5 ⟩
+        negℝ ((f x 0≤x *ℝ m) *ℝ R) +ℝ Rg *ℝ l
+          ≈ℝ⟨ +ℝ-cong s4 ≈ℝ-refl ⟩
+        (negℝ (f x 0≤x *ℝ m)) *ℝ R +ℝ Rg *ℝ l
+          ≈ℝ⟨ s6 ⟩
+        (negℝ (f x 0≤x *ℝ m)) *ℝ R +ℝ l *ℝ Rg
+          ≈ℝ⟨ s7 ⟩
+        l *ℝ Rg +ℝ (negℝ (f x 0≤x *ℝ m)) *ℝ R
+          ≈ℝ⟨ s8 ⟩
+        l *ℝ Rg +ℝ negℝ ((f x 0≤x *ℝ m) *ℝ R)
+        ∎ℝ
 
     dQ3 : DerivAtʳ-dom Q x 0≤x
             ((l *ℝ Rg) -ℝ ((f x 0≤x *ℝ m) *ℝ R))

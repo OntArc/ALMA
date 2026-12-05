@@ -20,15 +20,16 @@ open import Data.Rational.Properties using
   ; positive⁻¹; pos*pos⇒pos; ∣p+q∣≤∣p∣+∣q∣; ∣-p∣≡∣p∣; 0≤∣p∣; ≤⇒≯
   ; ∣p∣≡0⇒p≡0; <-cmp; neg-distrib-+)
 open import Relation.Binary.PropositionalEquality using
-  (_≡_; refl; sym; trans; cong; subst)
+  (_≡_; refl; sym; trans; cong; subst; module ≡-Reasoning)
+open ≡-Reasoning
 open import Relation.Nullary.Negation using (¬_)
 open import Relation.Binary.Definitions using (tri<; tri≈; tri>)
 
 open import Base.RationalRing using (neg-involutive)
 open import Real using (half)
 open import Real.Interval.Kit using (0<half; tri-diff; two-half; abs-swap)
-open import Real.Interval.Rational using (sub-add)
 open import Real.Interval.Mul using (cancelʳ)
+open import Real.Interval.Rational using (sub-add)
 
 ------------------------------------------------------------------------
 -- Convergence of a raw rational sequence
@@ -120,8 +121,15 @@ unique {g} {l} {m} cl cm =
   where
   sub-eq : ∀ a b → a - b ≡ 0ℚ → a ≡ b
   sub-eq a b h =
-    trans (sym (cancelʳ a b))
-      (trans (cong (_+ b) h) (+-identityˡ b))
+    begin
+      a
+        ≡⟨ sym (cancelʳ a b) ⟩
+      (a - b) + b
+        ≡⟨ cong (_+ b) h ⟩
+      0ℚ + b
+        ≡⟨ +-identityˡ b ⟩
+      b
+    ∎
 
 ------------------------------------------------------------------------
 -- Constant sequences

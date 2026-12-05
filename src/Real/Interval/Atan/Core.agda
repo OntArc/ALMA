@@ -32,9 +32,11 @@ open import Base.RationalRing using
 open import Real using (embed; 0<embed; embed-mono-≤; embed-mono-<; ε; CauchySeq)
 open import Real.CauchyToInterval using (cauchy→realI)
 open import Real.Interval using (RealI)
-open import Real.Interval.Series.Bounds using (le-self-add)
 open import Real.Interval.Kit using
   (*-mono-≤-nonNeg; recip-antitone; strict-recip; 0≤diff)
+open import Real.Interval.Reasoning using
+  (begin≤_; begin<_; _≈⟨_⟩_; _≤⟨_⟩_; _≤⟨_⟩≤⟨_⟩<[_]; _≤∎)
+open import Real.Interval.Series.Bounds using (le-self-add)
 
 ------------------------------------------------------------------------
 -- Powers of a rational
@@ -336,9 +338,15 @@ altSum-step a dec 0≤a d IH with sign-eq d
     D  = proj₂ (proj₂ (proj₂ IH))
     bp = a d
     b  = a (suc d)
-    negTimes = trans (cong (λ z → z * bp) e2)
-                 (trans (sym (neg-distribˡ-* 1ℚ bp))
-                   (cong neg (*-identityˡ bp)))
+    negTimes = begin
+      sign d * bp
+        ≡⟨ cong (λ z → z * bp) e2 ⟩
+      (neg 1ℚ) * bp
+        ≡⟨ sym (neg-distribˡ-* 1ℚ bp) ⟩
+      neg (1ℚ * bp)
+        ≡⟨ cong neg (*-identityˡ bp) ⟩
+      neg bp
+      ∎
     step = trans (altSum-suc a d) (cong (λ z → altSum a d + z) negTimes)
     negb≤0 : neg bp ≤ 0ℚ
     negb≤0 = subst (λ z → neg bp ≤ z) (sym neg-0)
@@ -347,11 +355,15 @@ altSum-step a dec 0≤a d IH with sign-eq d
     subL = ≤-trans (+-monoʳ-≤ (altSum a d) negb≤0)
              (≤-reflexive (+-identityʳ (altSum a d)))
     leftEq : (altSum a d + neg bp) + bp ≤ altSum a d
-    leftEq = ≤-trans
-               (≤-reflexive (+-assoc (altSum a d) (neg bp) bp))
-               (≤-trans
-                 (+-monoʳ-≤ (altSum a d) (≤-reflexive (+-inverseˡ bp)))
-                 (≤-reflexive (+-identityʳ (altSum a d))))
+    leftEq = begin≤
+      (altSum a d + neg bp) + bp
+        ≈⟨ +-assoc (altSum a d) (neg bp) bp ⟩
+      altSum a d + (neg bp + bp)
+        ≤⟨ +-monoʳ-≤ (altSum a d) (≤-reflexive (+-inverseˡ bp)) ⟩
+      altSum a d + 0ℚ
+        ≈⟨ +-identityʳ (altSum a d) ⟩
+      altSum a d
+      ≤∎
     leftPart : (altSum a d + neg bp) + b ≤ altSum a d
     leftPart = ≤-trans (+-monoʳ-≤ (altSum a d + neg bp) (dec d)) leftEq
     A' = subst (λ z → 0ℚ ≤ z) (sym step)
@@ -463,11 +475,19 @@ altSum-tail a dec 0≤a n d =
                 (sign n * altSum (λ j → a (n +ℕ j)) d))
     absEq : ∣ altSum a (n +ℕ d) - altSum a n ∣
             ≡ altSum (λ j → a (n +ℕ j)) d
-    absEq = trans (cong ∣_∣ tailEq)
-              (trans (∣p*q∣≡∣p∣*∣q∣ (sign n) (altSum (λ j → a (n +ℕ j)) d))
-                (trans (cong (_* ∣ altSum (λ j → a (n +ℕ j)) d ∣) (sign-abs n))
-                  (trans (*-identityˡ ∣ altSum (λ j → a (n +ℕ j)) d ∣)
-                    (0≤p⇒∣p∣≡p (proj₁ I)))))
+    absEq = begin
+      ∣ altSum a (n +ℕ d) - altSum a n ∣
+        ≡⟨ cong ∣_∣ tailEq ⟩
+      ∣ sign n * altSum (λ j → a (n +ℕ j)) d ∣
+        ≡⟨ ∣p*q∣≡∣p∣*∣q∣ (sign n) (altSum (λ j → a (n +ℕ j)) d) ⟩
+      ∣ sign n ∣ * ∣ altSum (λ j → a (n +ℕ j)) d ∣
+        ≡⟨ cong (_* ∣ altSum (λ j → a (n +ℕ j)) d ∣) (sign-abs n) ⟩
+      1ℚ * ∣ altSum (λ j → a (n +ℕ j)) d ∣
+        ≡⟨ *-identityˡ ∣ altSum (λ j → a (n +ℕ j)) d ∣ ⟩
+      ∣ altSum (λ j → a (n +ℕ j)) d ∣
+        ≡⟨ 0≤p⇒∣p∣≡p (proj₁ I) ⟩
+      altSum (λ j → a (n +ℕ j)) d
+      ∎
     bound : altSum (λ j → a (n +ℕ j)) d ≤ a n
     bound = subst (λ z → altSum (λ j → a (n +ℕ j)) d ≤ z)
               (cong (λ k → a k) (NP.+-identityʳ n)) (proj₂ I)
@@ -518,8 +538,8 @@ atan-pair q 0≤q q≤1 k n m n≥ m≥ with NP.≤-total n m
     atM = subst (λ z → ∣ z - altSum (atanTerm q) n ∣ ≤ atanTerm q n)
             (cong (altSum (atanTerm q)) e) tail
     left : ∣ altSum (atanTerm q) m - altSum (atanTerm q) n ∣ < ε k
-    left = ≤-<-trans atM
-             (≤-<-trans (atanTerm-bound q 0≤q q≤1 n) (atanInv-lt-ε k n n≥))
+    left = begin< (∣ altSum (atanTerm q) m - altSum (atanTerm q) n ∣)
+      ≤⟨ atM ⟩≤⟨ atanTerm-bound q 0≤q q≤1 n ⟩<[ atanInv-lt-ε k n n≥ ]
     absEq : ∣ altSum (atanTerm q) m - altSum (atanTerm q) n ∣
             ≡ ∣ altSum (atanTerm q) n - altSum (atanTerm q) m ∣
     absEq = trans
@@ -535,10 +555,10 @@ atan-pair q 0≤q q≤1 k n m n≥ m≥ with NP.≤-total n m
            ≤ atanTerm q m
     tail = altSum-tail (atanTerm q) (atanTerm-dec q 0≤q q≤1)
              (atanTerm-nonNeg q 0≤q) m (n ∸ m)
-  in ≤-<-trans
-       (subst (λ z → ∣ z - altSum (atanTerm q) m ∣ ≤ atanTerm q m)
-              (cong (altSum (atanTerm q)) e) tail)
-       (≤-<-trans (atanTerm-bound q 0≤q q≤1 m) (atanInv-lt-ε k m m≥))
+  in begin< (∣ altSum (atanTerm q) n - altSum (atanTerm q) m ∣)
+       ≤⟨ subst (λ z → ∣ z - altSum (atanTerm q) m ∣ ≤ atanTerm q m)
+              (cong (altSum (atanTerm q)) e) tail ⟩≤⟨
+       atanTerm-bound q 0≤q q≤1 m ⟩<[ atanInv-lt-ε k m m≥ ]
 
 atan-cauchy : (q : ℚ) (0≤q : 0ℚ ≤ q) (q≤1 : q ≤ 1ℚ) (k : ℕ)
             → Σ ℕ (λ N → ∀ n m → N NB.≤ n → N NB.≤ m

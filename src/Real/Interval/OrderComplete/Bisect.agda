@@ -10,8 +10,6 @@ module Real.Interval.OrderComplete.Bisect where
 
 open import Data.Nat using (ℕ; zero; suc; z≤n)
 open import Data.Product using (Σ; _,_; proj₁; proj₂; _×_)
-open import Data.Sum using (_⊎_; inj₁; inj₂)
-open import Function using (_∘_)
 open import Data.Rational using
   (ℚ; 0ℚ; 1ℚ; _+_; _-_; _*_; _<_; _≤_; NonNegative; positive)
 open import Data.Rational.Base using (-_; nonNegative)
@@ -21,22 +19,25 @@ open import Data.Rational.Properties using
   ; +-identityʳ; pos⇒nonNeg; *-monoˡ-<-pos; neg-distrib-+; *-monoʳ-≤-nonNeg
   ; *-monoˡ-≤-nonNeg; +-monoˡ-≤; +-monoʳ-≤; ≮⇒≥)
   renaming (+-inverseʳ to +-invʳ)
+open import Data.Sum using (_⊎_; inj₁; inj₂)
+open import Function using (_∘_)
 open import Relation.Binary.PropositionalEquality using
   (_≡_; cong; cong₂; sym; trans; subst; module ≡-Reasoning)
 open ≡-Reasoning
 
 open import Real using (embed; half; 0<embed)
-open import Real.Interval using (RealI; δ; δ-half; δ-pos; sub-cancel)
 open import Real.IntervalEquiv using (l; u; u-mono; width; recipPow2)
-open import Real.Interval.OrderLaws using (width-below-strict)
-open import Real.Interval.Node using (u-dyadic; l-dyadic)
+open import Real.Interval using (RealI; δ; δ-half; δ-pos; sub-cancel)
 open import Real.Interval.Kit using (0<half; 0≤half; half+half≡1)
+open import Real.Interval.Node using (u-dyadic; l-dyadic)
 open import Real.Interval.Order renaming (<-trans to <-transR)
-open import Real.Interval.Rational using (pos-diff; plus-diff)
+open import Real.Interval.OrderLaws using (width-below-strict)
 open import Real.Interval.OrderComplete.Base using
-  (_≤ℝ_; x<x+; emb<; δ-dec; Subset; Upper; Occupied; Located; Bracket
-  ; mkB; quarter; 0<quarter; qq≡h; 3/4; cube≤half; recipPow2-step)
-open import Real.Interval.Reasoning using (begin≤_; _≈⟨_⟩_; _≤⟨_⟩_; _≤∎)
+  (_≤ℝ_; x<x+; emb<; δ-dec; Subset; Upper; Occupied; Located; Bracket; mkB
+  ; quarter; 0<quarter; qq≡h; 3/4; cube≤half; recipPow2-step)
+open import Real.Interval.Rational using (pos-diff; plus-diff)
+open import Real.Interval.Reasoning using
+  (begin<_; _<⟨_⟩<_; _≤⟨_⟩<_; begin≤_; _≈⟨_⟩_; _≤⟨_⟩_; _≤∎)
 
 ------------------------------------------------------------------------
 -- NonNegative half instance
@@ -398,7 +399,9 @@ module _ {P : Subset} where
 
       a<lx = subst (a <_) a+1≡lx (x<x+ a 0<1ℚ)
       uu<b = x<x+ uu 0<1ℚ
-      a<b  = <-trans a<lx (≤-<-trans lx≤uu uu<b)
+      a<b  = begin< a
+        <⟨ a<lx ⟩< lx
+        ≤⟨ lx≤uu ⟩< uu<b
 
       uEa≡ = trans (u-dyadic a 0) (+-comm (δ 0) a)
 
@@ -501,7 +504,9 @@ module _ {P : Subset} where
         a'<a = subst (λ z → a' < z) (plus-diff a' a)
                  (subst (λ z → a' < a' + z) (sym diff≡) (x<x+ a' 0<two))
         b<b' = x<x+ b 0<two
-        a'<b' = <-trans a'<a (≤-<-trans (<⇒≤ a<b) b<b')
+        a'<b' = begin< a'
+          <⟨ a'<a ⟩< a
+          <⟨ a<b ⟩< b<b'
 
         x  = proj₁ occ
         px = proj₁ (proj₂ occ)

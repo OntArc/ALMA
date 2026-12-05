@@ -21,6 +21,7 @@ open import Real.Interval.Mul.Laws using
   (*ℝ-comm; *ℝ-assoc; *ℝ-distribˡ-+; *ℝ-distribʳ-+)
 open import Real.Interval.Mul.Order using (+ℝ-cong; ≈-neg)
 open import Real.Interval.NegLaws using (negℝ-+-distrib)
+open import Real.Interval.Reasoning.Equiv using (beginℝ_; _≈ℝ⟨_⟩_; _∎ℝ)
 
 ------------------------------------------------------------------------
 -- Subtracting a pair term by term
@@ -43,15 +44,30 @@ split-sub a b c s t =
 
     s1 : ((a +ℝ b) +ℝ c) +ℝ (ns +ℝ nt)
        ≈ℝ ((a +ℝ b) +ℝ (ns +ℝ nt)) +ℝ c
-    s1 = ≈ℝ-trans (+ℝ-assoc (a +ℝ b) c (ns +ℝ nt))
-           (≈ℝ-trans (+ℝ-cong ≈ℝ-refl (+ℝ-comm c (ns +ℝ nt)))
-             (≈ℝ-sym (+ℝ-assoc (a +ℝ b) (ns +ℝ nt) c)))
+    s1 =
+      beginℝ
+        ((a +ℝ b) +ℝ c) +ℝ (ns +ℝ nt)
+          ≈ℝ⟨ +ℝ-assoc (a +ℝ b) c (ns +ℝ nt) ⟩
+        (a +ℝ b) +ℝ (c +ℝ (ns +ℝ nt))
+          ≈ℝ⟨ +ℝ-cong ≈ℝ-refl (+ℝ-comm c (ns +ℝ nt)) ⟩
+        (a +ℝ b) +ℝ ((ns +ℝ nt) +ℝ c)
+          ≈ℝ⟨ ≈ℝ-sym (+ℝ-assoc (a +ℝ b) (ns +ℝ nt) c) ⟩
+        ((a +ℝ b) +ℝ (ns +ℝ nt)) +ℝ c
+        ∎ℝ
 
     s2 : ((a +ℝ b) +ℝ (ns +ℝ nt)) +ℝ c
        ≈ℝ ((a +ℝ ns) +ℝ (b +ℝ nt)) +ℝ c
     s2 = +ℝ-cong (swap-mid a b ns nt) ≈ℝ-refl
   in
-    ≈ℝ-trans s0 (≈ℝ-trans s1 s2)
+    beginℝ
+      ((a +ℝ b) +ℝ c) +ℝ negℝ (s +ℝ t)
+        ≈ℝ⟨ s0 ⟩
+      ((a +ℝ b) +ℝ c) +ℝ (ns +ℝ nt)
+        ≈ℝ⟨ s1 ⟩
+      ((a +ℝ b) +ℝ (ns +ℝ nt)) +ℝ c
+        ≈ℝ⟨ s2 ⟩
+      ((a +ℝ ns) +ℝ (b +ℝ nt)) +ℝ c
+      ∎ℝ
 
 ------------------------------------------------------------------------
 -- Expansion of a double sum
@@ -81,6 +97,21 @@ prod-four X u Y v =
 --
 -- 因子的重排
 
+-- The middle factor of a triple product moves to the front.
+--
+-- 三个因子的乘积中，中间的因子换到最前。
+mul3-shift : (a h x : RealI) → (a *ℝ h) *ℝ x ≈ℝ (a *ℝ x) *ℝ h
+mul3-shift a h x =
+  beginℝ
+    (a *ℝ h) *ℝ x
+      ≈ℝ⟨ *ℝ-assoc a h x ⟩
+    a *ℝ (h *ℝ x)
+      ≈ℝ⟨ *ℝ-cong ≈ℝ-refl (*ℝ-comm h x) ⟩
+    a *ℝ (x *ℝ h)
+      ≈ℝ⟨ ≈ℝ-sym (*ℝ-assoc a x h) ⟩
+    (a *ℝ x) *ℝ h
+    ∎ℝ
+
 -- The order of the factors of a quadruple product can be regrouped.
 --
 -- 四个因子的乘法可以重新结合。
@@ -100,7 +131,17 @@ mul4-shuffle l m h =
     s4 : l *ℝ (m *ℝ (h *ℝ h)) ≈ℝ (l *ℝ m) *ℝ (h *ℝ h)
     s4 = ≈ℝ-sym (*ℝ-assoc l m (h *ℝ h))
   in
-    ≈ℝ-trans s1 (≈ℝ-trans s2 (≈ℝ-trans s3 s4))
+    beginℝ
+      (l *ℝ h) *ℝ (m *ℝ h)
+        ≈ℝ⟨ s1 ⟩
+      l *ℝ (h *ℝ (m *ℝ h))
+        ≈ℝ⟨ s2 ⟩
+      l *ℝ ((m *ℝ h) *ℝ h)
+        ≈ℝ⟨ s3 ⟩
+      l *ℝ (m *ℝ (h *ℝ h))
+        ≈ℝ⟨ s4 ⟩
+      (l *ℝ m) *ℝ (h *ℝ h)
+      ∎ℝ
 
 -- A slope times a spread increment resolves into its two parts, the
 -- increment part carrying the slope on the outside.
@@ -129,10 +170,18 @@ u-shuffle l h ef Y =
     s1 = *ℝ-distribʳ-+ Y (l *ℝ h) ef
 
     s2 : (l *ℝ h) *ℝ Y ≈ℝ (Y *ℝ l) *ℝ h
-    s2 = ≈ℝ-trans (*ℝ-assoc l h Y)
-           (≈ℝ-trans (*ℝ-cong ≈ℝ-refl (*ℝ-comm h Y))
-             (≈ℝ-trans (≈ℝ-sym (*ℝ-assoc l Y h))
-               (*ℝ-cong (*ℝ-comm l Y) ≈ℝ-refl)))
+    s2 =
+      beginℝ
+        (l *ℝ h) *ℝ Y
+          ≈ℝ⟨ *ℝ-assoc l h Y ⟩
+        l *ℝ (h *ℝ Y)
+          ≈ℝ⟨ *ℝ-cong ≈ℝ-refl (*ℝ-comm h Y) ⟩
+        l *ℝ (Y *ℝ h)
+          ≈ℝ⟨ ≈ℝ-sym (*ℝ-assoc l Y h) ⟩
+        (l *ℝ Y) *ℝ h
+          ≈ℝ⟨ *ℝ-cong (*ℝ-comm l Y) ≈ℝ-refl ⟩
+        (Y *ℝ l) *ℝ h
+        ∎ℝ
   in
     ≈ℝ-trans s1 (+ℝ-cong s2 ≈ℝ-refl)
 
@@ -212,19 +261,35 @@ res-recover A X r ef p =
     q1 = +ℝ-cong ≈ℝ-refl p
 
     q2 : r +ℝ s ≈ℝ A -ℝ X
-    q2 = ≈ℝ-trans (+ℝ-comm r s)
-           (≈ℝ-trans (+ℝ-assoc (A -ℝ X) (negℝ r) r)
-             (≈ℝ-trans (+ℝ-cong ≈ℝ-refl (+ℝ-inverseˡ r))
-               (+ℝ-identityʳ (A -ℝ X))))
+    q2 =
+      beginℝ
+        r +ℝ s
+          ≈ℝ⟨ +ℝ-comm r s ⟩
+        s +ℝ r
+          ≈ℝ⟨ +ℝ-assoc (A -ℝ X) (negℝ r) r ⟩
+        (A -ℝ X) +ℝ (negℝ r +ℝ r)
+          ≈ℝ⟨ +ℝ-cong ≈ℝ-refl (+ℝ-inverseˡ r) ⟩
+        (A -ℝ X) +ℝ 0ℝ
+          ≈ℝ⟨ +ℝ-identityʳ (A -ℝ X) ⟩
+        A -ℝ X
+        ∎ℝ
 
     q5 : X +ℝ (r +ℝ ef) ≈ℝ X +ℝ (A -ℝ X)
     q5 = +ℝ-cong ≈ℝ-refl (≈ℝ-trans q1 q2)
 
     q6 : X +ℝ (A -ℝ X) ≈ℝ A
-    q6 = ≈ℝ-trans (+ℝ-comm X (A -ℝ X))
-           (≈ℝ-trans (+ℝ-assoc A (negℝ X) X)
-             (≈ℝ-trans (+ℝ-cong ≈ℝ-refl (+ℝ-inverseˡ X))
-               (+ℝ-identityʳ A)))
+    q6 =
+      beginℝ
+        X +ℝ (A -ℝ X)
+          ≈ℝ⟨ +ℝ-comm X (A -ℝ X) ⟩
+        (A -ℝ X) +ℝ X
+          ≈ℝ⟨ +ℝ-assoc A (negℝ X) X ⟩
+        A +ℝ (negℝ X +ℝ X)
+          ≈ℝ⟨ +ℝ-cong ≈ℝ-refl (+ℝ-inverseˡ X) ⟩
+        A +ℝ 0ℝ
+          ≈ℝ⟨ +ℝ-identityʳ A ⟩
+        A
+        ∎ℝ
   in
     ≈ℝ-sym (≈ℝ-trans q5 q6)
 
@@ -312,7 +377,18 @@ prod-res X Y l m h ef eg =
               +ℝ ((ef *ℝ m) *ℝ h +ℝ ef *ℝ eg))
     r7 = +ℝ-cong ≈ℝ-refl (u-expand l h ef m eg)
   in
-    ≈ℝ-trans r3
-      (≈ℝ-trans r4
-        (≈ℝ-trans r5
-          (≈ℝ-trans r6 r7)))
+    beginℝ
+      (A *ℝ B -ℝ X *ℝ Y) -ℝ D
+        ≈ℝ⟨ r3 ⟩
+      S -ℝ D'
+        ≈ℝ⟨ r4 ⟩
+      ((X *ℝ v +ℝ u *ℝ Y) +ℝ u *ℝ v) -ℝ D'
+        ≈ℝ⟨ r5 ⟩
+      ((X *ℝ v -ℝ s) +ℝ (u *ℝ Y -ℝ t)) +ℝ u *ℝ v
+        ≈ℝ⟨ r6 ⟩
+      (X *ℝ eg +ℝ ef *ℝ Y) +ℝ u *ℝ v
+        ≈ℝ⟨ r7 ⟩
+      (X *ℝ eg +ℝ ef *ℝ Y)
+        +ℝ (((l *ℝ m) *ℝ (h *ℝ h) +ℝ (l *ℝ h) *ℝ eg)
+            +ℝ ((ef *ℝ m) *ℝ h +ℝ ef *ℝ eg))
+      ∎ℝ

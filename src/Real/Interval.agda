@@ -27,6 +27,7 @@ open ≡-Reasoning
 open import Base.RationalRing using (neg-involutive)
 open import Real using
   (embed; 2ℚ; 2*embed; embed2-nonZero; half; halve; reciprocal-cong; 2ℚ≡1+1)
+open import Real.Interval.Reasoning using (begin≤_; _≈⟨_⟩_; _≤∎)
 
 ------------------------------------------------------------------------
 -- The standard coinductive real as a nested chain of rational intervals
@@ -256,9 +257,14 @@ dyadic q k .RealI.nest =
       nest3 : (dₖ + q) - (neg dₖ + q) ≤
                 ((δₖ + q) - (neg δₖ + q)) ÷ embed 2
       nest3 =
-        ≤-trans (≤-reflexive lhs)
-        (≤-trans (≤-reflexive (δ-half k))
-                 (≤-reflexive (sym rhs)))
+        begin≤ (dₖ + q) - (neg dₖ + q)
+          ≈⟨ lhs ⟩
+        dₖ + dₖ
+          ≈⟨ δ-half k ⟩
+        δₖ
+          ≈⟨ sym rhs ⟩
+        ((δₖ + q) - (neg δₖ + q)) ÷ embed 2
+          ≤∎
   in nest1 , nest2 , nest3
 
 -- Embed a rational as a coinductive interval real.

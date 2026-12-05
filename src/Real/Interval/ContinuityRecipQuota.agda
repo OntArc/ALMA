@@ -24,12 +24,12 @@ open import Base.RationalRing using (+interchange)
 open import Real.Interval.Rational using (add-then-drop)
 open import Real using (half; ε; embed; 0<ε; embed-+-hom)
 open import Real.Interval using (δ)
+open import Real.Interval.ContinuityRecipBasic using (pos-meet)
 open import Real.Interval.ContinuityRecipBudget using
   (d-eight; 0<mul; 0<inv; coef2; coef4; 0<embed-suc; coef3; 0<3; 0<6; budget-eq
   ; budget-split)
-open import Real.Interval.OrderLaws using (halved-tolerance-below)
-open import Real.Interval.ContinuityRecipBasic using (pos-meet)
 open import Real.Interval.Kit using (two-half; 0<half)
+open import Real.Interval.OrderLaws using (halved-tolerance-below)
 
 ------------------------------------------------------------------------
 -- Scaling the closed constant by the level precision leaves the precision
@@ -169,8 +169,15 @@ budget k c W n A< B< =
 
       hE : ((embed 6 * W + embed 8 * ((c * c) * u)) * inv + B)
              ≡ embed 8 * u + (A + B)
-      hE = trans (cong (λ z → z + B) h₁)
-                 (trans (cong (λ z → z + B) h₂) h₃)
+      hE = begin
+        ((embed 6 * W + embed 8 * ((c * c) * u)) * inv + B)
+          ≡⟨ cong (λ z → z + B) h₁ ⟩
+        ((A + embed 8 * u) + B)
+          ≡⟨ cong (λ z → z + B) h₂ ⟩
+        ((embed 8 * u + A) + B)
+          ≡⟨ h₃ ⟩
+        embed 8 * u + (A + B)
+          ∎
 
       h' : embed 8 * u + (A + B) < embed 8 * u + (u + u)
       h' = +-mono-≤-< (≤-refl {embed 8 * u}) (+-mono-< A< B<)

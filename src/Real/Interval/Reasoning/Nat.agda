@@ -101,7 +101,7 @@ x ≤ℕ⟨ p ⟩<[ q ] = x ≤ℕ⟨ p ⟩< q
 -- 两步非严格、一步严格收尾的链终点。
 _≤ℕ⟨_⟩≤ℕ⟨_⟩<[_] : ∀ (x : ℕ) {y z w : ℕ}
   → x ≤ y → y ≤ z → z < w → x < w
-_≤ℕ⟨_⟩≤ℕ⟨_⟩<[_] x p q r = ≤-<-trans (≤-trans p q) r
+_≤ℕ⟨_⟩≤ℕ⟨_⟩<[_] x p q r = _≤ℕ⟨_⟩<[_] x (_≤ℕ⟨_⟩_ x p q) r
 
 -- Terminal of a chain with a non-strict step, a strict step and a
 -- non-strict step: the closing pair is given in brackets.
@@ -109,7 +109,7 @@ _≤ℕ⟨_⟩≤ℕ⟨_⟩<[_] x p q r = ≤-<-trans (≤-trans p q) r
 -- 一步非严格、一步严格、一步非严格收尾的链终点：收尾两步写在方括号里。
 _≤ℕ⟨_⟩<ℕ⟨_⟩≤ℕ[_] : (x : ℕ) {y z w : ℕ}
   → x ≤ y → y < z → z ≤ w → x < w
-_≤ℕ⟨_⟩<ℕ⟨_⟩≤ℕ[_] x p q r = <-≤-trans (≤-<-trans p q) r
+_≤ℕ⟨_⟩<ℕ⟨_⟩≤ℕ[_] x p q r = _<ℕ⟨_⟩≤_ x (_≤ℕ⟨_⟩<_ x p q) r
 
 -- Terminal of a chain opening strict and closing with two non-strict steps:
 -- the closing pair is given in brackets.
@@ -117,4 +117,4 @@ _≤ℕ⟨_⟩<ℕ⟨_⟩≤ℕ[_] x p q r = <-≤-trans (≤-<-trans p q) r
 -- 以严格步开头、以两步非严格收尾的链终点：收尾的两步写在方括号里。
 _<ℕ⟨_⟩≤ℕ⟨_⟩≤[_] : ∀ (x : ℕ) {y z w : ℕ}
   → x < y → y ≤ z → z ≤ w → x < w
-_<ℕ⟨_⟩≤ℕ⟨_⟩≤[_] x p q r = <-≤-trans (<-≤-trans p q) r
+_<ℕ⟨_⟩≤ℕ⟨_⟩≤[_] x p q r = _<ℕ⟨_⟩≤_ x (_<ℕ⟨_⟩≤_ x p q) r

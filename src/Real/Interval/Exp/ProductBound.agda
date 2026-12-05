@@ -17,13 +17,14 @@ open import Data.Rational.Properties using (≤-refl; ≤-trans; +-mono-≤; *-z
 open import Relation.Binary.PropositionalEquality using
   (_≡_; refl; sym; trans; cong; subst)
 
-open import Real.Interval.Series.Bounds using (le-self-add)
-open import Real.Interval.Kit using (*-mono-≤-nonNeg)
 open import Real.Interval.Exp.Core using
   (term; sumQ; sumQ-split; sumQ-nonNeg; term-nonNeg; expPartial)
 open import Real.Interval.Exp.Conv using (expPartial-mul)
 open import Real.Interval.Exp.Convolve using (partial-convolve)
 open import Real.Interval.Exp.Triangle using (triangle-interchange)
+open import Real.Interval.Kit using (*-mono-≤-nonNeg)
+open import Real.Interval.Reasoning using (begin≤_; _≈⟨_⟩_; _≤⟨_⟩_; _≤∎)
+open import Real.Interval.Series.Bounds using (le-self-add)
 
 ------------------------------------------------------------------------
 -- Extending the bound of a non-negative sum
@@ -148,7 +149,14 @@ partial-mul-≤ : (p q : ℚ) (0≤p : 0ℚ ≤ p) (0≤q : 0ℚ ≤ q) (n : ℕ
               → expPartial p n * expPartial q n
                 ≤ expPartial (p + q) (n +ℕ n)
 partial-mul-≤ p q 0≤p 0≤q n =
-  ≤-trans (≤-of-≡ _ _ (expPartial-mul p q n))
-    (≤-trans (mono-step p q 0≤p 0≤q n)
-      (≤-trans (len-step p q 0≤p 0≤q n)
-        (≤-of-≡ _ _ (bridge p q n))))
+  begin≤
+    expPartial p n * expPartial q n
+      ≈⟨ expPartial-mul p q n ⟩
+    sumQ (λ i → sumQ (λ j → term p i * term q j) n) n
+      ≤⟨ mono-step p q 0≤p 0≤q n ⟩
+    sumQ (λ i → sumQ (λ j → term p i * term q j) ((n +ℕ n) ∸ i)) n
+      ≤⟨ len-step p q 0≤p 0≤q n ⟩
+    sumQ (λ i → sumQ (λ j → term p i * term q j) ((n +ℕ n) ∸ i)) (n +ℕ n)
+      ≈⟨ bridge p q n ⟩
+    expPartial (p + q) (n +ℕ n)
+      ≤∎

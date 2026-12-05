@@ -8,9 +8,9 @@
 
 module Real.Interval.Arith where
 
+open import Data.Product using (_,_; proj₁; proj₂)
 open import Data.Rational using (ℚ; 0ℚ; 1ℚ; _+_; _-_; _≤_)
 open import Data.Rational.Base using (_÷_; 1/_) renaming (-_ to neg)
-open import Data.Product using (_,_; proj₁; proj₂)
 open import Data.Rational.Properties using
   (+-mono-<; +-mono-≤; neg-antimono-<; neg-antimono-≤; *-distribʳ-+;
    ≤-reflexive; ≤-trans)
@@ -21,7 +21,7 @@ open ≡-Reasoning
 open import Real using (embed)
 open import Real.Interval using (RealI; dyadic)
 open import Real.Interval.Rational using (sub-add; neg-sub-neg)
-open import Real.Interval.Reasoning using (_≈⟨_⟩_; _≤⟨_⟩_; _≤∎)
+open import Real.Interval.Reasoning using (begin≤_; _≈⟨_⟩_; _≤⟨_⟩_; _≤∎)
 
 ------------------------------------------------------------------------
 -- Division distributes over addition
@@ -170,11 +170,14 @@ RealI.nest (negℝ x) = nest1 , nest2 , nest3
             (b - a) ÷ embed 2
           ∎
       in
-        ≤-trans
-          (≤-reflexive w'-eq)
-          (≤-trans
-            inner
-            (≤-reflexive (sym target-eq)))
+        begin≤ neg a' - neg b'
+          ≈⟨ w'-eq ⟩
+        b' - a'
+          ≤⟨ inner ⟩
+        (b - a) ÷ embed 2
+          ≈⟨ sym target-eq ⟩
+        (neg a - neg b) ÷ embed 2
+          ≤∎
 
 ------------------------------------------------------------------------
 -- Subtraction

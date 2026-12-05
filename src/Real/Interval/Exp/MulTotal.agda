@@ -171,24 +171,20 @@ expq-neg-right-star :
   expq-total m *ℝ recipℝ (expq-total (- (p + (- m))))
     (expq-total-pos (- (p + (- m))))
 expq-neg-right-star p m 0≤p 0<m s<0 =
-  ≈ℝ-trans
-    (≈ℝ-sym (mul-absorb-recip (expq-total p)
-      (expq-total (- (p + (- m)))) (expq-total-pos (- (p + (- m))))))
-    (≈ℝ-trans
-      (*ℝ-cong
-        {x = expq-total p *ℝ expq-total (- (p + (- m)))}
-        {x' = expq-total (- (p + (- m))) *ℝ expq-total p}
-        {y = recipℝ (expq-total (- (p + (- m)))) (expq-total-pos (- (p + (- m))))}
-        {y' = recipℝ (expq-total (- (p + (- m)))) (expq-total-pos (- (p + (- m))))}
-        (*ℝ-comm (expq-total p) (expq-total (- (p + (- m)))))
-        (≈ℝ-refl {x = recipℝ (expq-total (- (p + (- m)))) (expq-total-pos (- (p + (- m))))}))
-      (*ℝ-cong
-        {x = expq-total (- (p + (- m))) *ℝ expq-total p}
-        {x' = expq-total m}
-        {y = recipℝ (expq-total (- (p + (- m)))) (expq-total-pos (- (p + (- m))))}
-        {y' = recipℝ (expq-total (- (p + (- m)))) (expq-total-pos (- (p + (- m))))}
-        (≈ℝ-sym (expq-neg-right-move p m 0≤p 0<m s<0))
-        (≈ℝ-refl {x = recipℝ (expq-total (- (p + (- m)))) (expq-total-pos (- (p + (- m))))})))
+  beginℝ
+    expq-total p
+      ≈ℝ⟨ ≈ℝ-sym (mul-absorb-recip (expq-total p)
+             (expq-total (- (p + (- m)))) (expq-total-pos (- (p + (- m))))) ⟩
+    (expq-total p *ℝ expq-total (- (p + (- m)))) *ℝ recipℝ (expq-total (- (p + (- m)))) (expq-total-pos (- (p + (- m))))
+      ≈ℝ⟨ *ℝ-cong
+             (*ℝ-comm (expq-total p) (expq-total (- (p + (- m)))))
+             (≈ℝ-refl {x = recipℝ (expq-total (- (p + (- m)))) (expq-total-pos (- (p + (- m))))}) ⟩
+    (expq-total (- (p + (- m))) *ℝ expq-total p) *ℝ recipℝ (expq-total (- (p + (- m)))) (expq-total-pos (- (p + (- m))))
+      ≈ℝ⟨ *ℝ-cong
+             (≈ℝ-sym (expq-neg-right-move p m 0≤p 0<m s<0))
+             (≈ℝ-refl {x = recipℝ (expq-total (- (p + (- m)))) (expq-total-pos (- (p + (- m))))}) ⟩
+    expq-total m *ℝ recipℝ (expq-total (- (p + (- m)))) (expq-total-pos (- (p + (- m))))
+  ∎ℝ
 
 expq-neg-flip :
   (p m : ℚ) (0≤p : 0ℚ ≤ p) (0<m : 0ℚ < m) (s<0 : p + (- m) < 0ℚ) →
@@ -319,43 +315,52 @@ expq-total-transport s s' s'≡s =
 expq-mul-pos-neg : (p q : ℚ) (0≤p : 0ℚ ≤ p) (q<0 : q < 0ℚ) →
   expq-total (p + q) ≈ℝ expq-total p *ℝ expq-total q
 expq-mul-pos-neg p q 0≤p q<0 =
-  ≈ℝ-trans
-    (expq-total-transport (p + q) (p + (- (- q)))
-      (cong (λ z → p + z) (neg-involutive q)))
-    (≈ℝ-trans
-      (expq-mul-neg-right p (- q) 0≤p (zero-lt-neg q q<0))
-      (*ℝ-cong {x = expq-total p} {x' = expq-total p}
-        {y = expq-total (- (- q))} {y' = expq-total q}
-        (≈ℝ-refl {x = expq-total p})
-        (expq-total-transport (- (- q)) q (sym (neg-involutive q)))))
+  beginℝ
+    expq-total (p + q)
+      ≈ℝ⟨ expq-total-transport (p + q) (p + (- (- q)))
+             (cong (λ z → p + z) (neg-involutive q)) ⟩
+    expq-total (p + (- (- q)))
+      ≈ℝ⟨ expq-mul-neg-right p (- q) 0≤p (zero-lt-neg q q<0) ⟩
+    expq-total p *ℝ expq-total (- (- q))
+      ≈ℝ⟨ *ℝ-cong
+             (≈ℝ-refl {x = expq-total p})
+             (expq-total-transport (- (- q)) q (sym (neg-involutive q))) ⟩
+    expq-total p *ℝ expq-total q
+  ∎ℝ
 
 expq-mul-neg-pos : (p q : ℚ) (p<0 : p < 0ℚ) (0≤q : 0ℚ ≤ q) →
   expq-total (p + q) ≈ℝ expq-total p *ℝ expq-total q
 expq-mul-neg-pos p q p<0 0≤q =
-  ≈ℝ-trans
-    (expq-total-transport (p + q) (q + (- (- p)))
-      (trans (cong (λ z → q + z) (neg-involutive p)) (+-comm q p)))
-    (≈ℝ-trans
-      (≈ℝ-trans
-        (expq-mul-neg-right q (- p) 0≤q (zero-lt-neg p p<0))
-        (*ℝ-cong {x = expq-total q} {x' = expq-total q}
-          {y = expq-total (- (- p))} {y' = expq-total p}
-          (≈ℝ-refl {x = expq-total q})
-          (expq-total-transport (- (- p)) p (sym (neg-involutive p)))))
-      (*ℝ-comm (expq-total q) (expq-total p)))
+  beginℝ
+    expq-total (p + q)
+      ≈ℝ⟨ expq-total-transport (p + q) (q + (- (- p)))
+             (trans (cong (λ z → q + z) (neg-involutive p)) (+-comm q p)) ⟩
+    expq-total (q + (- (- p)))
+      ≈ℝ⟨ expq-mul-neg-right q (- p) 0≤q (zero-lt-neg p p<0) ⟩
+    expq-total q *ℝ expq-total (- (- p))
+      ≈ℝ⟨ *ℝ-cong
+             (≈ℝ-refl {x = expq-total q})
+             (expq-total-transport (- (- p)) p (sym (neg-involutive p))) ⟩
+    expq-total q *ℝ expq-total p
+      ≈ℝ⟨ *ℝ-comm (expq-total q) (expq-total p) ⟩
+    expq-total p *ℝ expq-total q
+  ∎ℝ
 
 expq-mul-neg-neg-case : (p q : ℚ) (p<0 : p < 0ℚ) (q<0 : q < 0ℚ) →
   expq-total (p + q) ≈ℝ expq-total p *ℝ expq-total q
 expq-mul-neg-neg-case p q p<0 q<0 =
-  ≈ℝ-trans
-    (expq-total-transport (p + q) ((- (- p)) + (- (- q)))
-      (cong₂ _+_ (neg-involutive p) (neg-involutive q)))
-    (≈ℝ-trans
-      (expq-mul-neg-neg (- p) (- q) (zero-lt-neg p p<0) (zero-lt-neg q q<0))
-      (*ℝ-cong {x = expq-total (- (- p))} {x' = expq-total p}
-        {y = expq-total (- (- q))} {y' = expq-total q}
-        (expq-total-transport (- (- p)) p (sym (neg-involutive p)))
-        (expq-total-transport (- (- q)) q (sym (neg-involutive q)))))
+  beginℝ
+    expq-total (p + q)
+      ≈ℝ⟨ expq-total-transport (p + q) ((- (- p)) + (- (- q)))
+             (cong₂ _+_ (neg-involutive p) (neg-involutive q)) ⟩
+    expq-total ((- (- p)) + (- (- q)))
+      ≈ℝ⟨ expq-mul-neg-neg (- p) (- q) (zero-lt-neg p p<0) (zero-lt-neg q q<0) ⟩
+    expq-total (- (- p)) *ℝ expq-total (- (- q))
+      ≈ℝ⟨ *ℝ-cong
+             (expq-total-transport (- (- p)) p (sym (neg-involutive p)))
+             (expq-total-transport (- (- q)) q (sym (neg-involutive q))) ⟩
+    expq-total p *ℝ expq-total q
+  ∎ℝ
 
 expq-mul-branch :
   (p q : ℚ) →

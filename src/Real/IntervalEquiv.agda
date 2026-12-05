@@ -11,13 +11,12 @@ module Real.IntervalEquiv where
 open import Data.Integer using (+_; -[1+_]; +≤+)
 import Data.Integer.Properties as ℤP
 open import Data.Nat using (ℕ; zero; suc; _≥_; _^_; _∸_; z≤n; s≤s; ≢-nonZero)
-  renaming (_+_ to _+N_; _≤_ to _≤N_; _<_ to _<N_; _*_ to _ℕ*_; NonZero to ℕNonZero)
-open import Data.Nat.Properties using (*-suc; n≤1+n; *-mono-≤; ^-monoʳ-≤)
+  renaming (_+_ to _+N_; _≤_ to _≤N_; _<_ to _<N_; _*_ to _ℕ*_
+  ; NonZero to ℕNonZero)
+open import Data.Nat.Properties as ℕP using (*-suc; n≤1+n; *-mono-≤; ^-monoʳ-≤)
   renaming (≤-refl to ≤ℕ-refl)
-import Data.Nat.Properties as ℕP
 open import Data.Nat.Coprimality using (Coprime; 1-coprimeTo)
 open import Data.Product using (Σ; _,_; proj₁; proj₂)
-open import Data.Sum.Base using (inj₁; inj₂)
 open import Data.Rational using
   (ℚ; 0ℚ; 1ℚ; _<_; _≤_; _+_; _-_; _*_; ∣_∣; NonZero; Positive; nonNegative
   ; NonNegative; fromℚᵘ) renaming (-_ to neg)
@@ -29,6 +28,7 @@ open import Data.Rational.Properties using
   ; pos*pos⇒pos; 1/pos⇒pos; neg-antimono-≤; ∣p∣≡p∨∣p∣≡-p; /-cong
   ; normalize-coprime; mkℚ-cong)
 open import Data.Rational.Unnormalised.Base using (ℚᵘ; mkℚᵘ)
+open import Data.Sum.Base using (inj₁; inj₂)
 open import Relation.Binary.PropositionalEquality using
   (_≡_; refl; trans; sym; cong; subst; ≢-sym; module ≡-Reasoning)
 
@@ -38,10 +38,11 @@ open import Real using
   ; embed-mono-<; reciprocal-cong)
 open CauchySeq
 open import Real.Interval using (RealI; pos-pow)
-open import Real.Interval.Reasoning.Nat using (beginℕ≤_; _≈ℕ⟨_⟩_; _≤ℕ⟨_⟩_; _≤ℕ∎)
-open import Real.Interval.Reasoning using (_≈⟨_⟩_; _≤⟨_⟩_; _≤⟨_⟩≈[_]; _≤∎)
 open import Real.Interval.Rational using
   (rawR; suc∸1; 0<2^t; negsub; pos-diff; recip-*-hom; combFrac; comb-strict)
+open import Real.Interval.Reasoning.Nat using (beginℕ≤_; _≈ℕ⟨_⟩_; _≤ℕ⟨_⟩_; _≤ℕ∎)
+open import Real.Interval.Reasoning using
+  (begin≤_; begin<_; _≈⟨_⟩_; _≤⟨_⟩_; _≤⟨_⟩≈[_]; _≤⟨_⟩≤⟨_⟩<[_]; _<⟨_⟩≈[_]; _≤∎)
 
 -- Iterate the nested-interval successor.
 --
@@ -328,9 +329,14 @@ l-mono : (r : RealI) → {n m : ℕ} → n ≤N m →
   RealI.l (node r n) ≤ RealI.l (node r m)
 l-mono r {m = m} z≤n = l-mono0 r m
 l-mono r {suc n} {suc m} (s≤s p) =
-  ≤-trans (≤-reflexive (cong RealI.l (node-suc r n)))
-  (≤-trans (l-mono (RealI.next r) p)
-           (≤-reflexive (cong RealI.l (sym (node-suc r m)))))
+  begin≤ RealI.l (node r (suc n))
+    ≈⟨ cong RealI.l (node-suc r n) ⟩
+    RealI.l (node (RealI.next r) n)
+    ≤⟨ l-mono (RealI.next r) p ⟩
+    RealI.l (node (RealI.next r) m)
+    ≈⟨ cong RealI.l (sym (node-suc r m)) ⟩
+    RealI.l (node r (suc m))
+    ≤∎
 
 u-mono0 : (r : RealI) (m : ℕ) → RealI.u (node r m) ≤ RealI.u r
 u-mono0 r zero    = ≤-refl
@@ -340,9 +346,14 @@ u-mono : (r : RealI) → {n m : ℕ} → n ≤N m →
   RealI.u (node r m) ≤ RealI.u (node r n)
 u-mono r {m = m} z≤n = u-mono0 r m
 u-mono r {suc n} {suc m} (s≤s p) =
-  ≤-trans (≤-reflexive (cong RealI.u (node-suc r m)))
-  (≤-trans (u-mono (RealI.next r) p)
-           (≤-reflexive (cong RealI.u (sym (node-suc r n)))))
+  begin≤ RealI.u (node r (suc m))
+    ≈⟨ cong RealI.u (node-suc r m) ⟩
+    RealI.u (node (RealI.next r) m)
+    ≤⟨ u-mono (RealI.next r) p ⟩
+    RealI.u (node (RealI.next r) n)
+    ≈⟨ cong RealI.u (sym (node-suc r n)) ⟩
+    RealI.u (node r (suc n))
+    ≤∎
 
 -- A centre at a deeper level lies in a shallower interval.
 --
@@ -369,9 +380,14 @@ diff+ {x} {y} {l} {u} lx xu ly yu =
 diff- : {x y l u : ℚ} →
   l ≤ x → x ≤ u → l ≤ y → y ≤ u → neg (x - y) ≤ (u - l)
 diff- {x} {y} {l} {u} lx xu ly yu =
-  ≤-trans (≤-reflexive (negsub x y))
-  (≤-trans (+-mono-≤ yu (≤-refl { neg x }))
-           (+-mono-≤ (≤-refl {u}) (neg-antimono-≤ lx)))
+  begin≤ neg (x - y)
+    ≈⟨ negsub x y ⟩
+    y - x
+    ≤⟨ +-mono-≤ yu (≤-refl { neg x }) ⟩
+    u - x
+    ≤⟨ +-mono-≤ (≤-refl {u}) (neg-antimono-≤ lx) ⟩
+    u - l
+    ≤∎
 
 -- Two points inside an interval differ by at most its width.
 --
@@ -596,11 +612,10 @@ frac-strict : (M k t : ℕ) →
   (M ℕ* suc k) <N 2 ^ t →
   embed M * recip2^t t < recip-suc k
 frac-strict M k t h =
-  ≤-<-trans
-    (≤-reflexive (trans (prod≡fracL M t) (fracL≡combFrac M t)))
-    (<-≤-trans
-      (comb-strict M 0 k t h')
-      (≤-reflexive (fromℚᵘ-rawR≡recip-suc k)))
+  subst (λ z → z < recip-suc k)
+    (sym (trans (prod≡fracL M t) (fracL≡combFrac M t)))
+    (begin< combFrac M 0 t
+       <⟨ comb-strict M 0 k t h' ⟩≈[ fromℚᵘ-rawR≡recip-suc k ])
   where
   h' = subst (λ z → M ℕ* suc k <N z)
        (sym (ℕP.+-identityʳ (2 ^ t))) h
@@ -649,11 +664,9 @@ realI→cauchy r = record
       ∣ centre r n - centre r m ∣ < ε k
     cauchy-proof k n m n≥μ m≥μ =
       let t = modulus k in
-      ≤-<-trans
-        (centre-diff≤ r t n m n≥μ m≥μ)
-        (≤-<-trans
-           (step2 t)
-           (frac-strict M k t (B<2^sucB (M ℕ* suc k))))
+      begin< ∣ centre r n - centre r m ∣
+        ≤⟨ centre-diff≤ r t n m n≥μ m≥μ ⟩≤⟨ step2 t ⟩<[
+           frac-strict M k t (B<2^sucB (M ℕ* suc k)) ]
 
 ------------------------------------------------------------------------
 -- The carried modulus dominates the index

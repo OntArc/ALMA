@@ -8,12 +8,11 @@
 
 module Real.Interval.Kit where
 
+import Data.Integer.Properties as ℤP
 open import Data.Nat using (ℕ; suc; _^_; _∸_; s≤s; z≤n)
   renaming (_*_ to _ℕ*_; _≤_ to _≤ℕ_; _+_ to _+ℕ_)
-open import Data.Nat.Properties using (m≤m+n; ^-monoʳ-≤)
+open import Data.Nat.Properties as ℕP using (m≤m+n; ^-monoʳ-≤)
   renaming (≤-trans to ≤-transℕ; ≤-reflexive to ≤-reflexiveℕ; *-assoc to *-assocℕ)
-import Data.Nat.Properties as ℕP
-import Data.Integer.Properties as ℤP
 open import Data.Product using (_,_; Σ; proj₁; proj₂)
 open import Data.Rational.Base using (1/_; _÷_; positive)
 open import Data.Rational using
@@ -35,12 +34,14 @@ open import Base.RationalRing using (0<1; telescope)
 open import Real using
   (embed; half; embed2-nonZero; 2ℚ; 2ℚ≡1+1; ε; 0<ε; embed-mono-≤; embed-suc-pos
   ; 0<embed; embed-mono-<; reciprocal-cong; embed-*-hom)
-open import Real.Interval using (RealI)
-open import Real.Interval.Equiv using (_≈ℝ_)
 open import Real.IntervalEquiv using
   (centre; recipPow2; bound-w; pos-2^t; frac-strict; B<2^sucB; 2m; n<2^n; 1≤2^n
   ; recip≤1)
+open import Real.Interval using (RealI)
+open import Real.Interval.Equiv using (_≈ℝ_)
 open import Real.Interval.Rational using (suc∸1; 0<2^t; negsub; recip-*-hom)
+open import Real.Interval.Reasoning using
+  (begin≤_; begin<_; _≈⟨_⟩_; _≤⟨_⟩_; _≤⟨_⟩≈[_]; _≤⟨_⟩<⟨_⟩≤[_])
 
 ------------------------------------------------------------------------
 -- Convergence engines
@@ -112,9 +113,8 @@ recip-antitone : ∀ {a b : ℚ} (0<a : 0ℚ < a) (a≤b : a ≤ b) →
 recip-antitone {a} {b} 0<a a≤b =
   *-cancelˡ-≤-pos (a * b)
     {{pos*pos⇒pos a {{positive 0<a}} b {{positive 0<b}}}}
-    (≤-trans (≤-reflexive ab·b⁻¹≡a)
-    (≤-trans a≤b
-             (≤-reflexive (sym ab·a⁻¹≡b))))
+    (begin≤ ((a * b) * (1/_ (b) {{pos⇒nonZero b {{positive 0<b}}}}))
+      ≈⟨ ab·b⁻¹≡a ⟩ a ≤⟨ a≤b ⟩≈[ sym ab·a⁻¹≡b ])
   where
     0<b : 0ℚ < b
     0<b = <-≤-trans 0<a a≤b
@@ -154,9 +154,8 @@ recipPow2-mono : ∀ {n m : ℕ} → n ≤ℕ m → recipPow2 m ≤ recipPow2 n
 recipPow2-mono {n} {m} n≤m =
   recip-antitone {a = embed (suc (2 ^ n ∸ 1))} {b = embed (suc (2 ^ m ∸ 1))}
     (positive⁻¹ (embed (suc (2 ^ n ∸ 1))) {{embed-suc-pos}})
-    (≤-trans (≤-reflexive (embed-suc∸1 n))
-    (≤-trans (embed-mono-≤ (^-monoʳ-≤ 2 n≤m))
-             (≤-reflexive (sym (embed-suc∸1 m)))))
+    (begin≤ embed (suc (2 ^ n ∸ 1)) ≈⟨ embed-suc∸1 n ⟩
+       embed (2 ^ n) ≤⟨ embed-mono-≤ (^-monoʳ-≤ 2 n≤m) ⟩≈[ sym (embed-suc∸1 m) ])
 
 ------------------------------------------------------------------------
 -- Natural-number inequalities
@@ -308,9 +307,8 @@ two-half X =
 half≤1 : half ≤ 1ℚ
 half≤1 =
   *-cancelˡ-≤-pos 2ℚ {{embed-suc-pos {1}}}
-    (≤-trans (≤-reflexive 2ℚ*half≡1)
-    (≤-trans (embed-mono-≤ {1} {2} (s≤s z≤n))
-             (≤-reflexive (sym (*-identityʳ 2ℚ)))))
+    (begin≤ (2ℚ * half) ≈⟨ 2ℚ*half≡1 ⟩
+       1ℚ ≤⟨ embed-mono-≤ {1} {2} (s≤s z≤n) ⟩≈[ sym (*-identityʳ 2ℚ) ])
 
 half-drop : ∀ {a b : ℚ} → 0ℚ ≤ a → a ≤ b → a * half ≤ b
 half-drop {a} {b} 0≤a a≤b =
@@ -391,8 +389,8 @@ strict-recip a b 0<a a<b =
         (a * b) * 1/_ a {{a-nz}}
         ∎
   in *-cancelˡ-<-nonNeg (a * b) {{ab-nn}}
-       (<-≤-trans (≤-<-trans (≤-reflexive lhs-eq) a<b)
-                  (≤-reflexive rhs-eq))
+       (begin< ((a * b) * 1/_ b {{b-nz}})
+         ≤⟨ ≤-reflexive lhs-eq ⟩<⟨ a<b ⟩≤[ ≤-reflexive rhs-eq ])
 
 ------------------------------------------------------------------------
 -- ε tail selection
@@ -586,8 +584,13 @@ same⇒diff0 {a} {b} eq =
 move-≤ : {a b w : ℚ} → a - b ≤ w → a ≤ b + w
 move-≤ {a} {b} {w} h =
   let e : (a + neg b) + b ≡ a
-      e = trans (+-assoc a (neg b) b)
-            (trans (cong (a +_) (+-inverseˡ b)) (+-identityʳ a))
+      e =
+        begin
+          (a + neg b) + b ≡⟨ +-assoc a (neg b) b ⟩
+          a + (neg b + b) ≡⟨ cong (a +_) (+-inverseˡ b) ⟩
+          a + 0ℚ ≡⟨ +-identityʳ a ⟩
+          a
+        ∎
   in subst (λ z → z ≤ b + w) e
        (subst (λ z → (a + neg b) + b ≤ z) (+-comm w b)
               (+-mono-≤ h ≤-refl))
@@ -595,9 +598,14 @@ move-≤ {a} {b} {w} h =
 move-≤-back : {a b w : ℚ} → a ≤ b + w → a - b ≤ w
 move-≤-back {a} {b} {w} h =
   let e : (b + w) + neg b ≡ w
-      e = trans (+-comm (b + w) (neg b))
-            (trans (sym (+-assoc (neg b) b w))
-                   (trans (cong (_+ w) (+-inverseˡ b)) (+-identityˡ w)))
+      e =
+        begin
+          (b + w) + neg b ≡⟨ +-comm (b + w) (neg b) ⟩
+          neg b + (b + w) ≡⟨ sym (+-assoc (neg b) b w) ⟩
+          (neg b + b) + w ≡⟨ cong (_+ w) (+-inverseˡ b) ⟩
+          0ℚ + w ≡⟨ +-identityˡ w ⟩
+          w
+        ∎
   in subst (λ z → a + neg b ≤ z) e (+-mono-≤ h ≤-refl)
 
 ------------------------------------------------------------------------

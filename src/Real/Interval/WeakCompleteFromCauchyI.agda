@@ -28,12 +28,13 @@ open import Real using
   (ε; embed; half; 2ℚ; 2*embed; halve; reciprocal-cong; 0<embed; embed-mono-<)
 open import Real.IntervalEquiv using
   (centre; width; width-n; recipPow2; centre-diff)
+open import Real.Interval.Complete using (CauchyI)
 open import Real.Interval.Kit using (0<recipPow2; strict-recip; tri-diff)
 open import Real.Interval.RegularRep using (i; reg; fold≥k+4)
+open import Real.Interval.Reasoning using (_≤⟨_⟩≤⟨_⟩<[_])
+open import Real.Interval.Reasoning.Nat using (beginℕ≤_; _≤ℕ⟨_⟩_; _≤ℕ∎)
 open import Real.Interval.WeakArith using
-  (half*recipPow2; 2ss; 2ss-eq; εs-half; 4k+8<2^k+4
-  ; 4k+8<4k+10; H+H≡budget)
-open import Real.Interval.Complete using (CauchyI)
+  (half*recipPow2; 2ss; 2ss-eq; εs-half; 4k+8<2^k+4; 4k+8<4k+10; H+H≡budget)
 open import Real.Interval.WeakComplete using (WeakCauchy)
 
 ------------------------------------------------------------------------
@@ -85,8 +86,8 @@ CauchyI→WeakCauchy {f} cf k = N , step
       2≤k+2 = s≤s (s≤s (z≤n {k}))
       t≤q1 : t ≤N q1
       t≤q1 = +-mono-≤N 2≤k+2 (≤N-refl {suc(suc k)})
-      n≥t = ≤N-trans t≤q1 (≤N-trans (μI≥ q1) n≥N)
-      m≥t = ≤N-trans t≤q1 (≤N-trans (μI≥ q1) m≥N)
+      n≥t = beginℕ≤ t ≤ℕ⟨ t≤q1 ⟩ q1 ≤ℕ⟨ μI≥ q1 ⟩ N ≤ℕ⟨ n≥N ⟩ n ≤ℕ∎
+      m≥t = beginℕ≤ t ≤ℕ⟨ t≤q1 ⟩ q1 ≤ℕ⟨ μI≥ q1 ⟩ N ≤ℕ⟨ m≥N ⟩ m ≤ℕ∎
 
       A = reg (f n) (suc k)
       B = centre (f n) n
@@ -270,4 +271,4 @@ CauchyI→WeakCauchy {f} cf k = N , step
         subst (λ z → (ab + cd) + bc < z)
               (H+H≡budget k)
               (+-mono-< foldPair<H bc<H)
-    in ≤-<-trans (≤-trans tri≤ (≤-reflexive reorder)) total<
+    in _≤⟨_⟩≤⟨_⟩<[_] ∣ A - D ∣ tri≤ (≤-reflexive reorder) total<

@@ -20,7 +20,8 @@ open import Real.Interval.Arith using (0ℝ; 1ℝ; _+ℝ_; _-ℝ_; negℝ)
 open import Real.Interval.ArithLaws using
   (+ℝ-comm; +ℝ-assoc; +ℝ-identityˡ; +ℝ-identityʳ; negℝ-0ℝ)
 open import Real.Interval.Derivative.Domain using (DerivAtʳ-dom)
-open import Real.Interval.Derivative.Precision using (E0; E1; halve-two; k1)
+open import Real.Interval.Derivative.Precision using
+  (E0; E1; E1≤E0; halve-two; k1)
 open import Real.Interval.Embed using (0ℝ<ℝ1ℝ)
 open import Real.Interval.Elementary.ExpRat using (embed-nonNeg)
 open import Real.Interval.Elementary.LogNear using
@@ -43,6 +44,7 @@ open import Real.Interval.OrderLaws using (<-+mono; ≈-<-resp)
 open import Real.Interval.Recip using (recipℝ)
 open import Real.Interval.RecipLaws using (recipℝ-pos)
 open import Real.Interval.RecipOrder using (recipℝ-lt-one-of)
+open import Real.Interval.Reasoning.Equiv using (beginℝ_; _≈ℝ⟨_⟩_; _∎ℝ)
 open import Real.Interval.Reasoning.Order using
   (beginℝ≤_; _≈ℝ⟨_⟩≤_; _≤ℝ⟨_⟩_; _≤ℝ∎)
 open import Real.Interval.Sqrt.Bounds using (embedℚ-≤)
@@ -82,21 +84,6 @@ sq-mono a b 0≤a a≤b = beginℝ≤
     b *ℝ a  ≈ℝ⟨ *ℝ-comm b a ⟩≤
     a *ℝ b  ≤ℝ⟨ *ℝ-≤-mono a b b a≤b (≤ℝ-trans 0≤a a≤b) ⟩
     b *ℝ b  ≤ℝ∎
-
--- The squared level sits below the primary level: it is one halving rung
--- down the tolerance chain
---
--- 平方档精度低于主精度：它在容差链上低一档减半。
-E1≤E0 : (k : ℕ) → E1 k ≤ℝ E0 k
-E1≤E0 k = beginℝ≤
-    E1 k
-      ≤ℝ⟨ ≤ℝ-resp-≈ (+ℝ-identityʳ (E1 k)) ≈ℝ-refl
-             (≤ℝ-+-monoˡ {x = 0ℝ} {y = E1 k} {z = E1 k}
-               (embed-nonNeg (ε (k1 k)) (ℚP.<⇒≤ (0<ε (k1 k)))) ) ⟩
-    E1 k +ℝ E1 k
-      ≈ℝ⟨ halve-two k ⟩≤
-    E0 k
-      ≤ℝ∎
 
 -- One square of the increment is charged to the primary level, once the
 -- increment stays below the squared level's tolerance
@@ -504,9 +491,15 @@ log-one-shape 0≤0 =
 zero-drop :
   (w z : RealI) → ((w +ℝ negℝ 0ℝ) +ℝ z) ≈ℝ (w +ℝ z)
 zero-drop w z =
-  ≈ℝ-trans
-    (+ℝ-cong (+ℝ-cong ≈ℝ-refl negℝ-0ℝ) ≈ℝ-refl)
-    (≈ℝ-trans (+ℝ-assoc w 0ℝ z) (+ℝ-cong ≈ℝ-refl (+ℝ-identityˡ z)))
+  beginℝ
+    (w +ℝ negℝ 0ℝ) +ℝ z
+      ≈ℝ⟨ +ℝ-cong (+ℝ-cong ≈ℝ-refl negℝ-0ℝ) ≈ℝ-refl ⟩
+    (w +ℝ 0ℝ) +ℝ z
+      ≈ℝ⟨ +ℝ-assoc w 0ℝ z ⟩
+    w +ℝ (0ℝ +ℝ z)
+      ≈ℝ⟨ +ℝ-cong ≈ℝ-refl (+ℝ-identityˡ z) ⟩
+    w +ℝ z
+    ∎ℝ
 
 -- Dropping the zero constant from the logarithm at zero plus the increment.
 --

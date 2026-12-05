@@ -14,8 +14,9 @@ open import Data.Nat.Properties using (m≤m+n; m≤n+m; m≤n⇒m≤1+n)
   renaming (+-comm to +ℕ-comm; +-identityʳ to +ℕ-identityʳ; +-suc to +ℕ-suc
   ; ≤-refl to ≤ℕ-refl ; +-mono-≤ to +ℕ-mono-≤; m∸n+n≡m to ∸-plus)
 open import Data.Product using (Σ; _×_; _,_; proj₁; proj₂)
-open import Data.Rational using (ℚ; 0ℚ; ∣_∣; _≤_; _<_; _+_; _-_; _*_; -_)
-open import Data.Rational.Base using (NonZero; Positive; positive; 1/_; nonNegative)
+open import Data.Rational using (ℚ; 0ℚ; 1ℚ; ∣_∣; _≤_; _<_; _+_; _-_; _*_; -_)
+open import Data.Rational.Base using
+  (NonZero; Positive; positive; 1/_; nonNegative)
 open import Data.Rational.Properties using
   (+-mono-<-≤; +-mono-≤; +-comm; ≤-refl; ≤-<-trans; ≤-trans; <⇒≤; <-trans
   ; +-mono-<; *-assoc; *-comm; *-identityʳ; *-inverseʳ ; *-monoˡ-≤-nonNeg
@@ -23,7 +24,8 @@ open import Data.Rational.Properties using
 open import Data.Rational.Solver using (module +-*-Solver)
 open +-*-Solver
 open import Relation.Binary.PropositionalEquality using
-  (_≡_; refl; sym; trans; cong; subst)
+  (_≡_; refl; sym; trans; cong; subst; module ≡-Reasoning)
+open ≡-Reasoning
 
 open import Base.RationalRing using (lt-add)
 open import Real using
@@ -272,12 +274,20 @@ recip-close-at x 0<x k =
       0qδ : 0ℚ < qδ
       0qδ = 0<mul u i3 0u (0<inv (embed 3) 0<3)
       e3q : embed 3 * qδ ≡ u
-      e3q = trans (sym (*-assoc (embed 3) u i3))
-              (trans (cong (_* i3) (*-comm (embed 3) u))
-                (trans (*-assoc u (embed 3) i3)
-                  (trans (cong (u *_) (*-inverseʳ (embed 3)
-                                   {{pos⇒nonZero (embed 3) {{positive 0<3}}}}))
-                         (*-identityʳ u))))
+      e3q = begin
+        embed 3 * qδ
+          ≡⟨ sym (*-assoc (embed 3) u i3) ⟩
+        (embed 3 * u) * i3
+          ≡⟨ cong (_* i3) (*-comm (embed 3) u) ⟩
+        (u * embed 3) * i3
+          ≡⟨ *-assoc u (embed 3) i3 ⟩
+        u * (embed 3 * i3)
+          ≡⟨ cong (u *_) (*-inverseʳ (embed 3)
+                           {{pos⇒nonZero (embed 3) {{positive 0<3}}}}) ⟩
+        u * 1ℚ
+          ≡⟨ *-identityʳ u ⟩
+        u
+          ∎
 
       -- one depth serving both smallness requirements
       --

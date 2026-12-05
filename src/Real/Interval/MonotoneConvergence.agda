@@ -15,8 +15,6 @@ open import Data.Nat.Properties using
   renaming (≤-trans to ≤N-trans; ≤-refl to ≤N-refl; ≤-reflexive to ≤N-reflexive
   ; +-identityʳ to +ℕ-identityʳ; +-suc to +ℕ-suc; +-comm to +ℕ-comm)
 open import Data.Product using (Σ; _,_; proj₁; proj₂)
-open import Data.Sum.Base using (_⊎_; inj₁; inj₂)
-open import Base.RationalRing using (neg-involutive)
 open import Data.Rational using
   (ℚ; 0ℚ; 1ℚ; _+_; _-_; _*_; _<_; _≤_; ∣_∣; NonZero; nonNegative; positive)
   renaming (-_ to neg)
@@ -28,35 +26,40 @@ open import Data.Rational.Properties using
   ; neg-distrib-+; neg-distribˡ-*; pos⇒nonNeg; pos⇒nonZero; *-monoˡ-<-pos
   ; +-inverseʳ; +-inverseˡ; nonNegative⁻¹; neg-antimono-≤; module ≤-Reasoning
   ; <-≤-trans; +-mono-≤-<; +-mono-<-≤; ∣p∣≡p∨∣p∣≡-p)
+open import Data.Sum.Base using (_⊎_; inj₁; inj₂)
 open import Relation.Binary.PropositionalEquality using
   (_≡_; refl; sym; cong; cong₂; subst; trans; module ≡-Reasoning)
 open ≡-Reasoning
 
+open import Base.RationalRing using (neg-involutive)
 open import Real using
   (CauchySeq; ε; embed; 0<ε; reciprocal-cong; half; 2ℚ; 2ℚ≡1+1; 2*embed
   ; embed2-nonZero; 0<embed; embed-mono-<)
 open import Real.CauchyToInterval using
   (cauchy→realI; centre-cauchy→realI; M; K; ε-K<δ-suc)
-open import Real.Interval using (RealI; δ; δ-half; δs≤δ; embedℚ; sub-cancel)
-open import Real.Interval.Rational using (plus-diff)
-open import Real.Interval.Order using (_<ℝ_)
-open import Real.Interval.Equiv using (_≈ℝ_; ≈ℝ-refl; ≈ℝ-sym)
 open import Real.IntervalEquiv using
   (centre; width; l; u; node; recipPow2; bounded-diff; n<2^n; centre-in-l
   ; centre-in-u; pos-2^t)
+open import Real.Interval using (RealI; δ; δ-half; δs≤δ; embedℚ; sub-cancel)
+open import Real.Interval.Equiv using (_≈ℝ_; ≈ℝ-refl; ≈ℝ-sym)
 open import Real.Interval.Kit using
   (tail-bound; ≈ℝ-of-rec; strict-recip; recipPow2-mono; two-half; half≤1)
+open import Real.Interval.Mul.Order using (≈-<-respʳ)
+open import Real.Interval.Node using (u-dyadic; l-dyadic)
 open import Real.Interval.OrderComplete.Base using
   (Subset; Located; Bracket; _≤ℝ_; δ-dec; ≤ℝ-trans)
 open import Real.Interval.OrderComplete.Bisect using
   (bw; bw-pos; bw-nn; initBracket; widenBracket; cbr-seq; cwb; step₃-a≤a
   ; step₃-b≤b; step₃-shrink)
-open import Real.Interval.RegularRep using (reg; i; width-i; fold≥k+4)
+open import Real.Interval.Order using (_<ℝ_)
 open import Real.Interval.OrderLe using
   (≤ℝ-refl; ≤ℝ-resp-≈; <⇒≤ℝ; <-≤ℝ-trans)
-open import Real.Interval.Mul.Order using (≈-<-respʳ)
+open import Real.Interval.Rational using (plus-diff)
+open import Real.Interval.RegularRep using (reg; i; width-i; fold≥k+4)
+open import Real.Interval.Reasoning using
+  (begin<_; _≤⟨_⟩<_; _<⟨_⟩<_; _<⟨_⟩≈[_]; _≤⟨_⟩≤⟨_⟩<[_])
+open import Real.Interval.Reasoning.Nat using (beginℕ≤_; _≤ℕ⟨_⟩_; _≤ℕ∎)
 open import Real.Interval.WeakArith using (recip-antitone-≤)
-open import Real.Interval.Node using (u-dyadic; l-dyadic)
 
 ------------------------------------------------------------------------
 -- The range of a sequence
@@ -220,8 +223,8 @@ module _ {f : ℕ → RealI}
              → ∣ a n - a m ∣ < ε k
     a-cauchy k n m n≥N m≥N =
       let N = a-mod k
-      in ≤-<-trans (a-diff N n m n≥N m≥N)
-           (≤-<-trans (bw≤ N) (a-mod< k))
+      in begin< (∣ a n - a m ∣)
+           ≤⟨ a-diff N n m n≥N m≥N ⟩≤⟨ bw≤ N ⟩<[ a-mod< k ]
 
   -- The Cauchy limit of the lower endpoints.
   --
@@ -305,7 +308,14 @@ module _ {f : ℕ → RealI}
         K≥ = K≥n (suc n)
         term : a-mod (K (suc n)) ≤N M a-seq (suc n)
         term = m≤n⊔m (M a-seq n) (a-mod (K (suc n)))
-    in ≤N-trans (≤N-trans K≥ a-mod≥K) term
+    in beginℕ≤ suc n
+         ≤ℕ⟨ K≥ ⟩
+         K (suc n)
+         ≤ℕ⟨ a-mod≥K ⟩
+         a-mod (K (suc n))
+         ≤ℕ⟨ term ⟩
+         M a-seq (suc n)
+       ≤ℕ∎
 
   -- The prefix sampling index dominates the modulus at the sampling
   -- precision.
@@ -400,7 +410,6 @@ module _ {f : ℕ → RealI}
         nzB : NonZero (embed b)
         nzB = pos⇒nonZero (embed b) {{pos-2^t (suc t)}}
         inv = recip-antitone-≤ a b 0<a a≤b {{nzA}} {{nzB}}
-        lhs = ≤-refl
         rhs : 1/ (embed a) ≤ ε t * half
         rhs =
           let p = embed (suc t)
@@ -467,7 +476,7 @@ module _ {f : ℕ → RealI}
                   1/ (embed a)
                   ∎
           in ≤-reflexive (sym full)
-    in ≤-trans (≤-trans lhs inv) rhs
+    in ≤-trans inv rhs
 
   -- A point in a closed interval around a centre with a given
   -- half-width is at distance at most that half-width from the centre.
@@ -1588,10 +1597,14 @@ module _ {f : ℕ → RealI}
                                  (≤-refl {x = ε t * half}) εsuc<
                           step5 : ε t * half + ε t * half ≡ ε t
                           step5 = two-half (ε t)
-                      in <-≤-trans
-                           (≤-<-trans (<⇒≤ (<-≤-trans
-                             (≤-<-trans step1 step2) step3)) step4)
-                             (≤-reflexive step5)
+                      in begin< ((bwM + δ m) + w * half)
+                           ≤⟨ step1 ⟩<
+                           δ t + w * half
+                           <⟨ step2 ⟩<
+                           δ t + ε (suc t) * half
+                           ≤⟨ step3 ⟩<
+                           ε t * half + ε (suc t) * half
+                           <⟨ step4 ⟩≈[ step5 ]
                 in ≤-<-trans abs≤ d<εt
           in subst (λ c → ∣ reg (f n) t - c ∣ < ε t) (sym cL) total
     in N , body

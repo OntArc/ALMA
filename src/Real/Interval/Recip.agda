@@ -35,7 +35,8 @@ open ≡-Reasoning
 
 open import Base.RationalRing using (neg-involutive)
 open import Real using
-  (CauchySeq; ε; embed-mono-≤; embed; embed-suc-pos; embed-*-hom; 0≤embed; embed-mono-<)
+  (CauchySeq; ε; embed-mono-≤; embed; embed-suc-pos; embed-*-hom; 0≤embed
+  ; embed-mono-<)
 open CauchySeq renaming (f to seq-f; μ to seq-μ; cauchy to seq-cauchy)
 open import Real.CauchyToInterval using (cauchy→realI; K)
 open import Real.IntervalEquiv using
@@ -48,9 +49,10 @@ open import Real.Interval.Kit using
 open import Real.Interval.Mul.Order using (u-dyadic-0)
 open import Real.Interval.Order using (_<ℝ_)
 open import Real.Interval.OrderLaws using (≈-<-resp; <-neg)
-open import Real.Interval.Reasoning using (begin≤_; _≈⟨_⟩_; _≤⟨_⟩_; _≤∎)
-open import Real.Interval.Reasoning.Nat using (beginℕ≤_; _≈ℕ⟨_⟩_; _≤ℕ⟨_⟩_; _≤ℕ∎)
 open import Real.Interval.Rational using (suc∸1)
+open import Real.Interval.Reasoning using
+  (begin≤_; begin<_; _≈⟨_⟩_; _≤⟨_⟩_; _≤⟨_⟩<_; _<⟨_⟩<_; _<⟨_⟩≤[_]; _≤⟨_⟩<⟨_⟩≤[_]; _≤∎)
+open import Real.Interval.Reasoning.Nat using (beginℕ≤_; _≈ℕ⟨_⟩_; _≤ℕ⟨_⟩_; _≤ℕ∎)
 
 ------------------------------------------------------------------------
 -- Common denominator
@@ -64,31 +66,52 @@ module InvSubAux (A B : ℚ) {{A-nz : NonZero A}} {{B-nz : NonZero B}}
   iP = 1/ (A * B)
 
   A*B≡ : (1/ A) * (A * B) ≡ B
-  A*B≡ =
-    trans (sym (*-assoc (1/ A) A B))
-    (trans (cong (λ z → z * B) (*-inverseˡ A))
-           (*-identityˡ B))
+  A*B≡ = begin
+    (1/ A) * (A * B)
+      ≡⟨ sym (*-assoc (1/ A) A B) ⟩
+    ((1/ A) * A) * B
+      ≡⟨ cong (λ z → z * B) (*-inverseˡ A) ⟩
+    1ℚ * B
+      ≡⟨ *-identityˡ B ⟩
+    B
+      ∎
 
   iA≡ : (1/ A) ≡ B * iP
-  iA≡ =
-    trans (sym (*-identityʳ (1/ A)))
-    (trans (cong ((1/ A) *_) (sym (*-inverseʳ (A * B))))
-    (trans (sym (*-assoc (1/ A) (A * B) iP))
-           (cong (_* iP) A*B≡)))
+  iA≡ = begin
+    (1/ A)
+      ≡⟨ sym (*-identityʳ (1/ A)) ⟩
+    (1/ A) * 1ℚ
+      ≡⟨ cong ((1/ A) *_) (sym (*-inverseʳ (A * B))) ⟩
+    (1/ A) * ((A * B) * iP)
+      ≡⟨ sym (*-assoc (1/ A) (A * B) iP) ⟩
+    ((1/ A) * (A * B)) * iP
+      ≡⟨ cong (_* iP) A*B≡ ⟩
+    B * iP
+      ∎
 
   B*A≡ : (1/ B) * (B * A) ≡ A
-  B*A≡ =
-    trans (sym (*-assoc (1/ B) B A))
-    (trans (cong (λ z → z * A) (*-inverseˡ B))
-           (*-identityˡ A))
+  B*A≡ = begin
+    (1/ B) * (B * A)
+      ≡⟨ sym (*-assoc (1/ B) B A) ⟩
+    ((1/ B) * B) * A
+      ≡⟨ cong (λ z → z * A) (*-inverseˡ B) ⟩
+    1ℚ * A
+      ≡⟨ *-identityˡ A ⟩
+    A
+      ∎
 
   iB≡ : (1/ B) ≡ A * iP
-  iB≡ =
-    trans (sym (*-identityʳ (1/ B)))
-    (trans (cong ((1/ B) *_) (sym (*-inverseʳ (A * B))))
-    (trans (sym (*-assoc (1/ B) (A * B) iP))
-           (cong (_* iP)
-             (trans (cong ((1/ B) *_) (*-comm A B)) B*A≡))))
+  iB≡ = begin
+    (1/ B)
+      ≡⟨ sym (*-identityʳ (1/ B)) ⟩
+    (1/ B) * 1ℚ
+      ≡⟨ cong ((1/ B) *_) (sym (*-inverseʳ (A * B))) ⟩
+    (1/ B) * ((A * B) * iP)
+      ≡⟨ sym (*-assoc (1/ B) (A * B) iP) ⟩
+    ((1/ B) * (A * B)) * iP
+      ≡⟨ cong (_* iP) (trans (cong ((1/ B) *_) (*-comm A B)) B*A≡) ⟩
+    A * iP
+      ∎
 
   proof : (1/ A) - (1/ B) ≡ (B + neg A) * iP
   proof =
@@ -429,12 +452,10 @@ module RecipCauchyAux (pc : PosCauchy) where
       (λ z → ε M * ((1/ bsq) {{bsq-nz}}) < z) right-eq step1
 
     goal : ∣ h n - h m ∣ < ε k
-    goal = ≤-<-trans bound
-             (<-trans
-               (*-monoˡ-<-pos
-                 ((1/ bsq) {{bsq-nz}}) {{inv-bsq-pos}}
-                 cg)
-               eps-bound)
+    goal = begin< (∣ h n - h m ∣)
+      ≤⟨ bound ⟩< ((∣ g n - g m ∣ * ((1/ bsq) {{bsq-nz}}))
+        <⟨ *-monoˡ-<-pos ((1/ bsq) {{bsq-nz}}) {{inv-bsq-pos}} cg ⟩<
+        eps-bound)
 
   cauchy-h : ∀ k n m → n ≥ μ-h k → m ≥ μ-h k → ∣ h n - h m ∣ < ε k
   cauchy-h k n m n≥μ m≥μ = CauchH.goal k n m n≥μ m≥μ
@@ -543,8 +564,15 @@ module FourPowK2nAux (n : ℕ) where
                  ≤ℕ⟨ ℕP.≤-reflexive (sym (*-suc m 3)) ⟩ m *ℕ 4 ≤ℕ∎
 
   2n≡n+n : 2 *ℕ n ≡ n +ℕ n
-  2n≡n+n = trans (*ℕ-comm 2 n)
-              (trans (*-suc n 1) (cong (n +ℕ_) (*ℕ-identityʳ n)))
+  2n≡n+n = begin
+    2 *ℕ n
+      ≡⟨ *ℕ-comm 2 n ⟩
+    n *ℕ 2
+      ≡⟨ *-suc n 1 ⟩
+    n +ℕ n *ℕ 1
+      ≡⟨ cong (n +ℕ_) (*ℕ-identityʳ n) ⟩
+    n +ℕ n
+      ∎
 
   +2≡suc² : ∀ m → m +ℕ 2 ≡ suc (suc m)
   +2≡suc² m = begin
@@ -653,9 +681,8 @@ module RecipModulusLowerAux (b : ℚ) (0<b : 0ℚ < b) (k : ℕ) where
   key2 = *-monoˡ-<-pos bsq {{bsq-pos}} M<sM
 
   goal : e-sk < bsq * embed (suc Mm)
-  goal = <-≤-trans
-    (≤-<-trans key1 key2)
-    (≤-reflexive (*-comm (embed (suc Mm)) bsq))
+  goal = begin< e-sk
+    ≤⟨ key1 ⟩<⟨ key2 ⟩≤[ ≤-reflexive (*-comm (embed (suc Mm)) bsq) ]
 
 recip-modulus-lower :
     (b : ℚ) (0<b : 0ℚ < b) (k : ℕ) →
@@ -824,7 +851,9 @@ module RecipModulusGe2nAux (b : ℚ) (0<b : 0ℚ < b) (N : ℕ)
   absurd : suc Nm ≤ℕ 2 *ℕ n → ⊥
   absurd h' =
     <-irrefl refl
-      (<-trans e4n<esK (<-≤-trans lb (chain h')))
+      (begin< (embed (4 ^ n))
+        <⟨ e4n<esK ⟩< (embed (suc k)
+          <⟨ lb ⟩≤[ chain h' ]))
 
   helper : 2 *ℕ n ≤ℕ Nm
   helper = from-not Nm (2 *ℕ n) absurd

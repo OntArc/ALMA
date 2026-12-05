@@ -20,7 +20,7 @@ open import Relation.Binary.PropositionalEquality using (_≡_; subst)
 
 infix 1 begin≤_ begin<_
 infixr 2 _≈⟨_⟩_ _≤⟨_⟩_ _≤⟨_⟩<_ _<⟨_⟩<_ _<⟨_⟩≤_
-infix 3 _<⟨_⟩≤[_] _<⟨_⟩≈[_] _<⟨_⟩<[_] _≤⟨_⟩<[_] _≤⟨_⟩≤⟨_⟩<[_] _<⟨_⟩≤⟨_⟩≤[_] _≤⟨_⟩<⟨_⟩≤[_] _<⟨_⟩≤⟨_⟩≤⟨_⟩≤[_] _≤⟨_⟩≈[_]
+infix 3 _<⟨_⟩≤[_] _<⟨_⟩≈[_] _<⟨_⟩<[_] _≤⟨_⟩<[_] _≤⟨_⟩≤⟨_⟩<[_] _≤⟨_⟩<⟨_⟩<[_] _<⟨_⟩≤⟨_⟩≤[_] _≤⟨_⟩<⟨_⟩≤[_] _<⟨_⟩≤⟨_⟩≤⟨_⟩≤[_] _<⟨_⟩≤⟨_⟩<[_] _≤⟨_⟩≈[_]
 infix 3 _≤∎
 
 begin≤_ : ∀ {x y : ℚ} → x ≤ y → x ≤ y
@@ -86,7 +86,15 @@ _≤⟨_⟩<[_] x p q = _≤⟨_⟩<_ x p q
 -- 两步非严格、一步严格收尾的链终点。
 _≤⟨_⟩≤⟨_⟩<[_] : ∀ (x : ℚ) {y z w : ℚ}
   → x ≤ y → y ≤ z → z < w → x < w
-_≤⟨_⟩≤⟨_⟩<[_] x p q r = ≤-<-trans (≤-trans p q) r
+_≤⟨_⟩≤⟨_⟩<[_] x p q r = _≤⟨_⟩<_ x (_≤⟨_⟩_ x p q) r
+
+-- Terminal of a chain opening non-strict and closing with two strict steps:
+-- the closing pair is given in brackets.
+--
+-- 以非严格步开头、以两步严格比较收尾的链终点：收尾的两步写在方括号里。
+_≤⟨_⟩<⟨_⟩<[_] : ∀ (x : ℚ) {y z w : ℚ}
+  → x ≤ y → y < z → z < w → x < w
+_≤⟨_⟩<⟨_⟩<[_] x {y} p q r = _≤⟨_⟩<_ x p (_<⟨_⟩<_ y q r)
 
 -- Terminal of a chain opening strict and closing with two non-strict steps:
 -- the closing pair is given in brackets.
@@ -94,7 +102,7 @@ _≤⟨_⟩≤⟨_⟩<[_] x p q r = ≤-<-trans (≤-trans p q) r
 -- 以严格步开头、以两步非严格收尾的链终点：收尾的两步写在方括号里。
 _<⟨_⟩≤⟨_⟩≤[_] : ∀ (x : ℚ) {y z w : ℚ}
   → x < y → y ≤ z → z ≤ w → x < w
-_<⟨_⟩≤⟨_⟩≤[_] x p q r = <-≤-trans (<-≤-trans p q) r
+_<⟨_⟩≤⟨_⟩≤[_] x p q r = _<⟨_⟩≤_ x (_<⟨_⟩≤_ x p q) r
 
 -- Terminal of a chain with a non-strict step, a strict step and a
 -- non-strict step: the closing pair is given in brackets.
@@ -102,7 +110,7 @@ _<⟨_⟩≤⟨_⟩≤[_] x p q r = <-≤-trans (<-≤-trans p q) r
 -- 一步非严格、一步严格、一步非严格收尾的链终点：收尾两步写在方括号里。
 _≤⟨_⟩<⟨_⟩≤[_] : ∀ (x : ℚ) {y z w : ℚ}
   → x ≤ y → y < z → z ≤ w → x < w
-_≤⟨_⟩<⟨_⟩≤[_] x p q r = <-≤-trans (≤-<-trans p q) r
+_≤⟨_⟩<⟨_⟩≤[_] x p q r = _<⟨_⟩≤_ x (_≤⟨_⟩<_ x p q) r
 
 -- Terminal of a chain opening strict and closing with three non-strict steps:
 -- the closing three are given in brackets.
@@ -111,7 +119,15 @@ _≤⟨_⟩<⟨_⟩≤[_] x p q r = <-≤-trans (≤-<-trans p q) r
 _<⟨_⟩≤⟨_⟩≤⟨_⟩≤[_] : ∀ (x : ℚ) {y z w v : ℚ}
   → x < y → y ≤ z → z ≤ w → w ≤ v → x < v
 _<⟨_⟩≤⟨_⟩≤⟨_⟩≤[_] x p q r s =
-  <-≤-trans (<-≤-trans (<-≤-trans p q) r) s
+  _<⟨_⟩≤_ x (_<⟨_⟩≤_ x (_<⟨_⟩≤_ x p q) r) s
+
+-- Terminal of a chain opening and closing strict with a non-strict middle
+-- step: the closing comparison is given in brackets.
+--
+-- 以严格步开头和收尾、中间一步非严格的链终点：收尾的比较写在方括号里。
+_<⟨_⟩≤⟨_⟩<[_] : ∀ (x : ℚ) {y z w : ℚ}
+  → x < y → y ≤ z → z < w → x < w
+_<⟨_⟩≤⟨_⟩<[_] x p q r = _<⟨_⟩<_ x (_<⟨_⟩≤_ x p q) r
 
 -- Strict chain closed by a propositional equality: the equality is given
 -- in brackets, and the end point is read off from it.

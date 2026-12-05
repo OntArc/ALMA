@@ -14,8 +14,8 @@ open import Data.Rational using (ℚ; 0ℚ; 1ℚ; _+_; _-_; _*_; _<_; _≤_; ∣
   renaming (-_ to neg)
 open import Data.Rational.Base using (positive; _÷_; 1/_)
 open import Data.Rational.Properties using
-  (≤-refl; ≤-reflexive; ≤-trans; ≤-<-trans; <-trans; <-irrefl; +-mono-<
-  ; +-mono-<-≤; +-inverseˡ; +-inverseʳ; +-identityˡ; +-identityʳ; +-assoc; +-comm
+  (≤-refl; ≤-reflexive; ≤-trans; ≤-<-trans; <-trans; <-irrefl; +-mono-<; +-comm
+  ; +-mono-<-≤; +-inverseˡ; +-inverseʳ; +-identityˡ; +-identityʳ; +-assoc
   ; neg-distrib-+; neg-antimono-<; 0≤p⇒∣p∣≡p; <⇒≤; positive⁻¹; pos*pos⇒pos
   ; +-mono-≤; *-assoc; *-comm; *-identityˡ; *-inverseʳ; pos⇒nonZero; *-zeroˡ)
 open import Relation.Binary.PropositionalEquality using
@@ -26,7 +26,8 @@ open import Relation.Nullary using (¬_)
 open import Base.RationalRing using (neg-involutive; +interchange)
 open import Real using (ε; 0<ε; half; embed; 2ℚ)
 open import Real.IntervalEquiv using
-  (centre; l; u; width; node; 0<width; centre-l; centre-u; l-mono; u-mono; width-step)
+  (centre; l; u; width; node; 0<width; centre-l; centre-u; l-mono; u-mono
+  ; width-step)
 open import Real.Interval using (RealI; Nest; pos-pow)
 open import Real.Interval.Arith using (_+ℝ_)
 open import Real.Interval.Complete using (_⟶_)
@@ -73,9 +74,15 @@ diff-double q W =
           (cong (neg q +_) (neg-involutive W))
       inner : neg q + (q + W) ≡ W
       inner =
-        trans (sym (+-assoc (neg q) q W))
-          (trans (cong (λ z → z + W) (+-inverseˡ q))
-            (+-identityˡ W))
+        begin
+          neg q + (q + W)
+        ≡⟨ sym (+-assoc (neg q) q W) ⟩
+          (neg q + q) + W
+        ≡⟨ cong (λ z → z + W) (+-inverseˡ q) ⟩
+          0ℚ + W
+        ≡⟨ +-identityˡ W ⟩
+          W
+        ∎
   in
   begin
     (q + W) - (q - W)
@@ -261,9 +268,15 @@ avg-sym : ∀ q W → ((q - W) + (q + W)) ÷ embed 2 ≡ q
 avg-sym q W =
   let s : (q - W) + (q + W) ≡ q + q
       s =
-        trans (+interchange q (neg W) q W)
-          (trans (cong ((q + q) +_) (+-inverseˡ W))
-            (+-identityʳ (q + q)))
+        begin
+          (q - W) + (q + W)
+        ≡⟨ +interchange q (neg W) q W ⟩
+          (q + q) + (neg W + W)
+        ≡⟨ cong ((q + q) +_) (+-inverseˡ W) ⟩
+          (q + q) + 0ℚ
+        ≡⟨ +-identityʳ (q + q) ⟩
+          q + q
+        ∎
   in trans (cong (_÷ embed 2) s) (double-div2 q)
 
 -- The layer-0 centre of the shifted RealI is the shifted value.
@@ -402,4 +415,12 @@ sum-goal-fails L lt =
 
   final-eq :
     ∣ centre (f +ℝ f) 0 - centre (L +ℝ L) 0 ∣ ≡ ε 0
-  final-eq = trans (cong ∣_∣ diff) (trans abs-d0d0 d0+d0≡ε0)
+  final-eq = begin
+    ∣ centre (f +ℝ f) 0 - centre (L +ℝ L) 0 ∣
+      ≡⟨ cong ∣_∣ diff ⟩
+    ∣ d0 + d0 ∣
+      ≡⟨ abs-d0d0 ⟩
+    d0 + d0
+      ≡⟨ d0+d0≡ε0 ⟩
+    ε 0
+    ∎

@@ -45,6 +45,8 @@ open import Real.Interval.OrderComplete.Base using (_≤ℝ_; ≤ℝ-trans)
 open import Real.Interval.OrderLe using
   (≤ℝ-refl; <⇒≤ℝ; ≈⇒≤ℝ; ≤ℝ-antisym; ≤ℝ-<trans; <-≤ℝ-trans; sub-pos-lt
   ; <-+mono-reflect; ≤ℝ-+-mono)
+open import Real.Interval.Reasoning.Order using
+  (beginℝ≤_; beginℝ<_; _≤ℝ⟨_⟩_; _≤ℝ∎; _≤ℝ⟨_⟩<ℝ⟨_⟩≤ℝ[_])
 open import Real.Interval.Recip using (recipℝ)
 open import Real.Interval.Series.Alternating using (sum-mono)
 open import Real.Interval.Sqrt.Bounds using (embedℚ-reflect; embedℚ-≤)
@@ -155,8 +157,14 @@ expℝ-zero =
     upper : expℝ 0ℝ z≤ ≤ℝ 1ℝ
     upper = expℝ-least 0ℝ z≤ 1ℝ
       (λ r (q , (r≈ , n , q≤n)) →
-        ≤ℝ-trans (≈⇒≤ℝ r≈)
-          (≤ℝ-trans q≤n (expPartialℝ-zero-le n)))
+        beginℝ≤ r
+          ≤ℝ⟨ ≈⇒≤ℝ r≈ ⟩
+          embedℚ q
+          ≤ℝ⟨ q≤n ⟩
+          expPartialℝ 0ℝ n
+          ≤ℝ⟨ expPartialℝ-zero-le n ⟩
+          1ℝ
+        ≤ℝ∎)
   in
     ≈ℝ-sym (≤ℝ-antisym lower upper)
 
@@ -212,10 +220,16 @@ expℝ-mono : (x x' : RealI) (0≤x : 0ℝ ≤ℝ x) (0≤x' : 0ℝ ≤ℝ x')
 expℝ-mono x x' 0≤x 0≤x' x≤x' =
   expℝ-least x 0≤x (expℝ x' 0≤x')
     (λ r (q , (r≈ , n , q≤n)) →
-      ≤ℝ-trans (≈⇒≤ℝ r≈)
-        (≤ℝ-trans q≤n
-          (≤ℝ-trans (expPartialℝ-mono x x' 0≤x x≤x' n)
-            (expPartialℝ-le-expℝ x' 0≤x' n))))
+      beginℝ≤ r
+        ≤ℝ⟨ ≈⇒≤ℝ r≈ ⟩
+        embedℚ q
+        ≤ℝ⟨ q≤n ⟩
+        expPartialℝ x n
+        ≤ℝ⟨ expPartialℝ-mono x x' 0≤x x≤x' n ⟩
+        expPartialℝ x' n
+        ≤ℝ⟨ expPartialℝ-le-expℝ x' 0≤x' n ⟩
+        expℝ x' 0≤x'
+      ≤ℝ∎)
 
 ------------------------------------------------------------------------
 -- Lower bounds of the cut
@@ -422,9 +436,14 @@ expPartialℝ-bound x 0≤x p 0≤p x≤p d 0<d =
     bnd = proj₂ pb
   in
     B , λ n →
-      ≤ℝ-trans (expPartialℝ-mono x (embedℚ p) 0≤x x≤p n)
-        (≤ℝ-trans (≈⇒≤ℝ (expPartialℝ-at-rat p 0≤p n))
-          (embedℚ-≤ (expPartial p n) B (bnd n)))
+      beginℝ≤ (expPartialℝ x n)
+        ≤ℝ⟨ expPartialℝ-mono x (embedℚ p) 0≤x x≤p n ⟩
+        expPartialℝ (embedℚ p) n
+        ≤ℝ⟨ ≈⇒≤ℝ (expPartialℝ-at-rat p 0≤p n) ⟩
+        embedℚ (expPartial p n)
+        ≤ℝ⟨ embedℚ-≤ (expPartial p n) B (bnd n) ⟩
+        embedℚ B
+      ≤ℝ∎
 
 ------------------------------------------------------------------------
 -- The cut itself is bounded by the same rational
@@ -485,10 +504,15 @@ expPartialℝ-bound-nat x 0≤x p 0≤p x≤p d 0<d =
     b≤ = proj₂ nb
   in
     N , λ n →
-      ≤ℝ-trans (expPartialℝ-mono x (embedℚ p) 0≤x x≤p n)
-        (≤ℝ-trans (≈⇒≤ℝ (expPartialℝ-at-rat p 0≤p n))
-          (embedℚ-≤ (expPartial p n) (embed (suc N))
-            (≤-trans (bnd n) b≤)))
+      beginℝ≤ (expPartialℝ x n)
+        ≤ℝ⟨ expPartialℝ-mono x (embedℚ p) 0≤x x≤p n ⟩
+        expPartialℝ (embedℚ p) n
+        ≤ℝ⟨ ≈⇒≤ℝ (expPartialℝ-at-rat p 0≤p n) ⟩
+        embedℚ (expPartial p n)
+        ≤ℝ⟨ embedℚ-≤ (expPartial p n) (embed (suc N))
+              (≤-trans (bnd n) b≤) ⟩
+        embedℚ (embed (suc N))
+      ≤ℝ∎
 
 ------------------------------------------------------------------------
 -- The cut is bounded by the same natural
@@ -657,10 +681,10 @@ expℝ-close-window p h 0≤p 0≤h B bnd e 0<e x y 0≤x 0≤y px xq py yq =
     Ad≤Yd = ≤ℝ-+-mono {A} {Y} {embedℚ d} A≤Y
 
     X<Yd : X <ℝ Y +ℝ embedℚ d
-    X<Yd = <-≤ℝ-trans (≤ℝ-<trans X≤Z c2) Ad≤Yd
+    X<Yd = beginℝ< X ≤ℝ⟨ X≤Z ⟩<ℝ⟨ c2 ⟩≤ℝ[ Ad≤Yd ]
 
     Y<Xd : Y <ℝ X +ℝ embedℚ d
-    Y<Xd = <-≤ℝ-trans (≤ℝ-<trans Y≤Z c2) Ad≤Xd
+    Y<Xd = beginℝ< Y ≤ℝ⟨ Y≤Z ⟩<ℝ⟨ c2 ⟩≤ℝ[ Ad≤Xd ]
 
     shiftedX : (X -ℝ embedℚ d) +ℝ embedℚ d <ℝ Y +ℝ embedℚ d
     shiftedX = ≈-<-resp (≈ℝ-sym (sub-add-cancelℝ X (embedℚ d))) X<Yd

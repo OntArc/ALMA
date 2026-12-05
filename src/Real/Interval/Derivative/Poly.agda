@@ -15,8 +15,8 @@ open import Real.Interval.Arith using (0ℝ; 1ℝ; _+ℝ_)
 open import Real.Interval.ArithLaws using (+ℝ-identityʳ)
 open import Real.Interval.Derivative.Domain using (DerivAtʳ-dom)
 open import Real.Interval.Derivative.Pow using
-  (pslope; pslope-zero; deriv-pow-const; deriv-pow-pos; deriv-pow-zero
-  ; deriv-const-dom)
+  (pslope; pslope-zero; deriv-pow-const; deriv-const-dom)
+open import Real.Interval.Derivative.PowDom using (deriv-pow-pos; deriv-pow-zero)
 open import Real.Interval.Derivative.Laws using
   (deriv-const-mul; deriv-const-mul-neg; deriv-sum-dom; deriv-cong
   ; deriv-fun-cong)

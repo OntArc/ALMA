@@ -10,23 +10,28 @@ module Real.Archimedean where
 
 open import Data.Empty using (⊥-elim)
 open import Data.Integer using (+_; -[1+_]) renaming (+<+ to ℤ+<+)
-open import Data.Integer.Properties using (<-irrefl) renaming (*-identityˡ to ℤ*-identityˡ)
+open import Data.Integer.Properties using (<-irrefl)
+  renaming (*-identityˡ to ℤ*-identityˡ)
 open import Data.Nat using (ℕ; suc; _+_; s≤s; z≤n) renaming (_*_ to _ℕ*_)
 open import Data.Nat.Properties as Nat using (≤-refl; m≤m+n)
 open import Data.Product using (Σ; _,_; proj₁; proj₂)
-open import Data.Rational using (ℚ; 0ℚ; 1ℚ; _<_; _≤_; _*_; NonZero; *<*) renaming (_+_ to _+ℚ_)
-open import Data.Rational.Base using (↥_; ↧_; ↧ₙ_; NonZero; Positive; positive; 1/_)
+open import Data.Rational using (ℚ; 0ℚ; 1ℚ; _<_; _≤_; _*_; NonZero; *<*)
+  renaming (_+_ to _+ℚ_)
+open import Data.Rational.Base using
+  (↥_; ↧_; ↧ₙ_; NonZero; Positive; positive; 1/_)
 open import Data.Rational.Properties using
   (positive⁻¹; *-inverseˡ; *-inverseʳ; *-assoc; *-comm; *-identityˡ; *-identityʳ
-  ; +-comm; +-identityˡ; +-identityʳ; +-monoˡ-<; +-mono-≤
-  ; *-monoˡ-<-pos; pos*pos⇒pos; pos⇒nonZero; ≤-reflexive; ≤-trans; <-≤-trans; <-trans
+  ; +-comm; +-identityˡ; +-identityʳ; +-monoˡ-<; +-mono-≤; *-monoˡ-<-pos
+  ; pos*pos⇒pos; pos⇒nonZero; ≤-reflexive; ≤-trans; <-≤-trans; <-trans
   ; <⇒≤; ≤-<-trans; 1/pos⇒pos; *-monoˡ-≤-nonNeg; pos⇒nonNeg)
 open import Relation.Binary.PropositionalEquality using
-  (_≡_; sym; cong; trans; refl; subst; subst₂; inspect; [_])
+  (_≡_; sym; cong; trans; refl; subst; subst₂; inspect; [_]; module ≡-Reasoning)
+open ≡-Reasoning
 open import Relation.Nullary.Negation using (¬_)
 
 open import Base.RationalRing using (swap-mid; 0≤1; 0<1)
-open import Real using (ε; embed; 0<ε; 0<embed; embed-*; embed-mono-<; embed-mono-≤)
+open import Real using
+  (ε; embed; 0<ε; 0<embed; embed-*; embed-mono-<; embed-mono-≤)
 
 -- The denominator of the k-th precision is suc k.
 --
@@ -180,12 +185,28 @@ build e (*<* w) | -[1+ n ] | _ = ⊥-elim (no-neg n w)
     JQ = *-inverseʳ J
 
     lhsEq : (A * P) * (Q * R) ≡ A * Q
-    lhsEq = trans (swap-mid A P Q R)
-              (trans (cong (λ z → (A * Q) * z) PQ) (*-identityʳ (A * Q)))
+    lhsEq =
+      begin
+        (A * P) * (Q * R)
+          ≡⟨ swap-mid A P Q R ⟩
+        (A * Q) * (P * R)
+          ≡⟨ cong (λ z → (A * Q) * z) PQ ⟩
+        (A * Q) * 1ℚ
+          ≡⟨ *-identityʳ (A * Q) ⟩
+        A * Q
+      ∎
 
     rhsEq : J * (Q * R) ≡ R
-    rhsEq = trans (sym (*-assoc J Q R))
-              (trans (cong (λ z → z * R) JQ) (*-identityˡ R))
+    rhsEq =
+      begin
+        J * (Q * R)
+          ≡⟨ sym (*-assoc J Q R) ⟩
+        (J * Q) * R
+          ≡⟨ cong (λ z → z * R) JQ ⟩
+        1ℚ * R
+          ≡⟨ *-identityˡ R ⟩
+        R
+      ∎
 
     goal : A * Q < R
     goal = subst₂ _<_ lhsEq rhsEq mult
@@ -279,14 +300,32 @@ rat-under-nat B 0≤B =
     mult = *-monoˡ-<-pos C {{positive 0<C}} h
 
     lhs : ε j * C ≡ q
-    lhs = trans (trans (sym (*-assoc (ε j) X q))
-                  (cong (λ z → z * q) (ε-den j))) (*-identityˡ q)
+    lhs =
+      begin
+        ε j * C
+          ≡⟨ sym (*-assoc (ε j) X q) ⟩
+        (ε j * X) * q
+          ≡⟨ cong (λ z → z * q) (ε-den j) ⟩
+        1ℚ * q
+          ≡⟨ *-identityˡ q ⟩
+        q
+      ∎
 
     rhs : e * C ≡ X
-    rhs = trans (sym (*-assoc e X q))
-            (trans (cong (λ z → z * q) (*-comm e X))
-              (trans (*-assoc X e q)
-                (trans (cong (λ z → X * z) (*-inverseˡ q ⦃ qnz ⦄)) (*-identityʳ X))))
+    rhs =
+      begin
+        e * C
+          ≡⟨ sym (*-assoc e X q) ⟩
+        (e * X) * q
+          ≡⟨ cong (λ z → z * q) (*-comm e X) ⟩
+        (X * e) * q
+          ≡⟨ *-assoc X e q ⟩
+        X * (e * q)
+          ≡⟨ cong (λ z → X * z) (*-inverseˡ q ⦃ qnz ⦄) ⟩
+        X * 1ℚ
+          ≡⟨ *-identityʳ X ⟩
+        X
+      ∎
 
     key : q < X
     key = subst₂ _<_ lhs rhs mult

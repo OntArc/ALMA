@@ -18,7 +18,6 @@ open import Data.Nat.Properties using
   ; +-identityʳ to +-identityʳℕ; ≤-<-trans to ≤N-<-trans
   ; <-≤-trans to <-≤N-trans)
 open import Data.Product using (Σ; _,_; proj₁; proj₂)
-open import Data.Sum using (_⊎_; inj₁; inj₂)
 open import Data.Rational using
   (ℚ; 0ℚ; 1ℚ; _+_; _-_; _*_; _<_; _≤_; ∣_∣; Positive; NonZero)
 open import Data.Rational.Base using (1/_; -_)
@@ -26,6 +25,7 @@ open import Data.Rational.Properties using
   (≤-refl; ≤-reflexive; ≤-<-trans; <-≤-trans; <-trans; +-mono-<; +-mono-≤
   ; +-mono-≤-<; ∣-p∣≡∣p∣; positive⁻¹; pos⇒nonZero; pos*pos⇒pos; *-comm
   ; *-identityˡ; *-distribʳ-+)
+open import Data.Sum using (_⊎_; inj₁; inj₂)
 open import Relation.Binary.PropositionalEquality using
   (_≡_; refl; cong; sym; trans; subst; module ≡-Reasoning)
 open ≡-Reasoning
@@ -39,6 +39,8 @@ open import Real.IntervalEquiv using (2m; centre)
 open import Real.Interval using (RealI)
 open import Real.Interval.Kit using (strict-recip; tri-diff)
 open import Real.Interval.RegularRep using (reg; reg-reg)
+open import Real.Interval.Reasoning using (begin<_; _<⟨_⟩≤⟨_⟩<[_])
+open import Real.Interval.Reasoning.Nat using (beginℕ≤_; _≤ℕ⟨_⟩_; _≤ℕ∎)
 open import Real.Interval.WeakArith using
   (h; h-mono; h≡suc2c; h≥2k; h+1; h+1≡suc; h+1≥2*suc; 2ss; 2ss-nonZero
   ; εs-half; 2ss2a≡4a; recip-antitone-≤; base-bound; prod≤2^; embed-prod<
@@ -131,8 +133,12 @@ module _ {f : ℕ → RealI} (w : WeakCauchy f) where
     subst (λ j → n k ≤N n j) eq (n-step k (a ∸ k))
     where
     eq : iter (a ∸ k) k ≡ a
-    eq = trans (iter≡+ (a ∸ k) k)
-               (trans (+-commℕ (a ∸ k) k) (m+[n∸m]≡n le))
+    eq =
+      begin
+        iter (a ∸ k) k ≡⟨ iter≡+ (a ∸ k) k ⟩
+        (a ∸ k) +ℕ k  ≡⟨ +-commℕ (a ∸ k) k ⟩
+        k +ℕ (a ∸ k)  ≡⟨ m+[n∸m]≡n le ⟩
+        a             ∎
 
   ----------------------------------------------------------------------
   -- Diagonal: a rational Cauchy sequence
@@ -253,7 +259,7 @@ module _ {f : ℕ → RealI} (w : WeakCauchy f) where
                                           (suc (h+1 a))
                                           (0<embed (2 *ℕ suc k))
                                           t2a≥t2k)
-    in <-trans (<-≤-trans tri sum≤) (base-bound k)
+    in begin< ∣ b a - b c ∣ <⟨ tri ⟩≤⟨ sum≤ ⟩<[ base-bound k ]
 
   b-total : ∀ k a c → a ≥N k → c ≥N k →
             (a ≤N c) ⊎ (c ≤N a) → ∣ b a - b c ∣ < ε k
@@ -335,8 +341,8 @@ module _ {f : ℕ → RealI} (w : WeakCauchy f) where
     j≤2j = ≤N-trans (m≤m+n j j) (≤N-reflexive (sym (2m j)))
     hj≥sk : h j ≥N suc k
     hj≥sk =
-      ≤N-trans (K≥k (suc k))
-               (≤N-trans j≤2j (h≥2k j))
+      beginℕ≤ suc k ≤ℕ⟨ K≥k (suc k) ⟩ j ≤ℕ⟨ j≤2j ⟩ (2 *ℕ j)
+        ≤ℕ⟨ h≥2k j ⟩ h j ≤ℕ∎
 
     -- Anchor index pa = n (h j), with pa ≥ rawWit (2j).
     --

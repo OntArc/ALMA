@@ -152,7 +152,12 @@ open import Real.Interval.Reasoning.Equiv
     step3 = /ℝ-congʳ nz_yy' nz_y'y (*ℝ-comm y y')
     step4 : _/ℝ_ (x' *ℝ y) (y' *ℝ y) nz_y'y ≈ℝ _/ℝ_ x' y' nz_y'
     step4 = /ℝ-cancel x' y' y nz_y' nz_y
-  in ≈ℝ-trans step1 (≈ℝ-trans step2 (≈ℝ-trans step3 step4))
+  in beginℝ (_/ℝ_ x y nz_y)
+    ≈ℝ⟨ step1 ⟩ _/ℝ_ (x *ℝ y') (y *ℝ y') nz_yy'
+    ≈ℝ⟨ step2 ⟩ _/ℝ_ (x' *ℝ y) (y *ℝ y') nz_yy'
+    ≈ℝ⟨ step3 ⟩ _/ℝ_ (x' *ℝ y) (y' *ℝ y) nz_y'y
+    ≈ℝ⟨ step4 ⟩ _/ℝ_ x' y' nz_y'
+    ∎ℝ
 
 ------------------------------------------------------------------------
 -- Addition over a general denominator
@@ -255,5 +260,8 @@ open import Real.Interval.Reasoning.Equiv
   → x *ℝ y ≈ℝ 0ℝ → y ≈ℝ 0ℝ
 *ℝ-no-zero-divisor x y nz_x xy≈0 =
   *ℝ-cancel y 0ℝ x nz_x
-    (≈ℝ-trans (≈ℝ-trans (*ℝ-comm y x) xy≈0)
-              (≈ℝ-sym (*ℝ-zeroˡ x)))
+    (beginℝ y *ℝ x
+      ≈ℝ⟨ *ℝ-comm y x ⟩ x *ℝ y
+      ≈ℝ⟨ xy≈0 ⟩ 0ℝ
+      ≈ℝ⟨ ≈ℝ-sym (*ℝ-zeroˡ x) ⟩ 0ℝ *ℝ x
+      ∎ℝ)
