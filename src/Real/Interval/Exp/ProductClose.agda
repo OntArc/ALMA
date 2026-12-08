@@ -28,6 +28,7 @@ open import Real.Interval.Exp.Core using
 open import Real.Interval.Exp.ProductBound using (partial-mul-≤)
 open import Real.Interval.Exp.ProductTail using (tail; partial-mul-upper)
 open import Real.Interval.Kit using (*-mono-≤-nonNeg)
+open import Real.Interval.Rational using (0≤sum)
 open import Real.Interval.Reasoning using (begin≤_; _≤⟨_⟩_; _≈⟨_⟩_; _≤∎)
 open import Real.Interval.Series.Bounds using (le-self-add)
 
@@ -142,9 +143,6 @@ tail-nonNeg q 0≤q n =
 
 plus1-nonNeg : (x : ℚ) → 0ℚ ≤ x → 0ℚ ≤ x + 1ℚ
 plus1-nonNeg x 0≤x = ≤-trans 0≤x (le-self-add {p = x} (<⇒≤ 0<1))
-
-add-nonNeg : (a b : ℚ) → 0ℚ ≤ a → 0ℚ ≤ b → 0ℚ ≤ a + b
-add-nonNeg a b 0≤a 0≤b = ≤-trans 0≤a (le-self-add {p = a} 0≤b)
 
 -- The two tail corrections fit under `d`.
 --
@@ -299,7 +297,7 @@ expPartial-add-close p q 0≤p 0≤q d 0<d =
     0≤Gq : 0ℚ ≤ Gq
     0≤Gq = plus1-nonNeg (expPartial q Nq₀) (partial-nonNeg q 0≤q Nq₀)
     0≤G : 0ℚ ≤ G
-    0≤G = add-nonNeg Gp Gq 0≤Gp 0≤Gq
+    0≤G = 0≤sum Gp Gq 0≤Gp 0≤Gq
     j , shrink = rat-shrink G 0≤G d 0<d
     -- The two tails are read off the brackets at tolerance `ε j`.
     --

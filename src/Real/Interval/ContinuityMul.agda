@@ -18,20 +18,21 @@ open import Data.Rational.Properties using
   (+-assoc; +-comm; +-identityʳ ; +-monoˡ-<; +-mono-≤; ≤-refl
   ; ≤-trans; <⇒≤; ≤-<-trans; <-≤-trans ; neg-antimono-≤; neg-distrib-+; ⊓-glb
   ; ⊔-lub; p⊓q≤p; p⊓q≤q ; p≤p⊔q; p≤q⊔p; ∣p*q∣≡∣p∣*∣q∣; *-monoʳ-≤-nonNeg
-  ; *-monoˡ-≤-nonNeg ; 0≤∣p∣; *-comm)
+  ; *-monoˡ-≤-nonNeg ; 0≤∣p∣; *-comm; +-inverseʳ)
 open import Relation.Binary.PropositionalEquality using
-  (_≡_; cong; sym; trans; subst; module ≡-Reasoning)
+  (_≡_; cong; cong₂; sym; trans; subst; module ≡-Reasoning)
 open ≡-Reasoning
 
 open import Base.RationalRing using
-  (neg-involutive; neg-0; lt-shift; sub-sum-swap; lt-add; lt-sub)
-open import Real.IntervalEquiv using (l; u; l-mono; u-mono)
+  (neg-involutive; neg-0; lt-shift; sub-sum-swap; sub-add-split; cancel-common
+  ; fold-pair; lt-add; lt-sub)
+open import Real.IntervalEquiv using (l; u; width; l-mono; u-mono)
 open import Real.Interval using (RealI; embedℚ; δ; δ-pos)
 open import Real.Interval.Arith using (_+ℝ_; _-ℝ_; negℝ)
 open import Real.Interval.Continuity using (Close; sub-add-cancel)
 open import Real.Interval.Mul using (split-prod)
 open import Real.Interval.Mul.Core using (abs-≤)
-open import Real.Interval.Node using (u-hom; u-neg; l-hom; l-dyadic)
+open import Real.Interval.Node using (u-hom; u-neg; u-dyadic; l-hom; l-dyadic)
 open import Real.Interval.OrderLe using (sub-mono)
 open import Real.Interval.Rational using (r≤|r|; negsub)
 open import Real.Interval.Reasoning using (_≤⟨_⟩≤⟨_⟩<[_]; _≤⟨_⟩<⟨_⟩≤[_]; _≤⟨_⟩_; _≤∎)
@@ -130,6 +131,50 @@ l-add-emb x d n = begin
     ≡⟨ sym (+-assoc (l x n) (neg (δ n)) d) ⟩
   (l x n + neg (δ n)) + d
     ∎
+
+-- The mirror form for the upper endpoint: the reassociation is applied to
+-- the two-step chain rather than extended into a third step.
+--
+-- 上端点的镜像形式：把结合律的重排作用在两步链的结果上，而不把链拉长到
+-- 第三步。
+u-add-emb : (x : RealI) (d : ℚ) (n : ℕ) → u (x +ℝ embedℚ d) n ≡ u x n + δ n + d
+u-add-emb x d n =
+  subst (λ z → u (x +ℝ embedℚ d) n ≡ z) (sym (+-assoc (u x n) (δ n) d))
+    (begin
+      u (x +ℝ embedℚ d) n
+        ≡⟨ u-hom x (embedℚ d) n ⟩
+      u x n + u (embedℚ d) n
+        ≡⟨ cong (u x n +_) (u-dyadic d n) ⟩
+      u x n + (δ n + d)
+        ∎)
+
+------------------------------------------------------------------------
+-- Width of a shifted interval
+--
+-- 平移区间的宽度
+
+shift-cancel : (u l e d : ℚ) → ((u + e) + d) - ((l + neg e) + d) ≡ (u - l) + (e + e)
+shift-cancel u l e d =
+  trans (cancel-common (u + e) (l + neg e) d) (fold-pair u l e)
+
+-- Shifting an interval by a rational adds exactly the two level radii to
+-- its width: the pad itself is not wider than that.
+--
+-- 把区间平移一个有理数，宽度恰好增加两个层半径：余量本身不超过这个量。
+width-add-emb : (x : RealI) (d : ℚ) (n : ℕ)
+  → width (x +ℝ embedℚ d) n ≡ width x n + (δ n + δ n)
+width-add-emb x d n =
+  trans (cong₂ (λ a b → a - b) (u-add-emb x d n) (l-add-emb x d n))
+        (shift-cancel (u x n) (l x n) (δ n) d)
+
+-- A pad no narrower than one level radius covers the doubled radius.
+--
+-- 只要余量不小于单个层半径，加倍后的层半径就被它盖住。
+width-add-emb≤ : (x : RealI) (d : ℚ) (n : ℕ) → δ n ≤ d
+  → width (x +ℝ embedℚ d) n ≤ width x n + (d + d)
+width-add-emb≤ x d n δ≤d =
+  subst (λ z → z ≤ width x n + (d + d)) (sym (width-add-emb x d n))
+    (+-mono-≤ (≤-refl {width x n}) (+-mono-≤ δ≤d δ≤d))
 
 ------------------------------------------------------------------------
 -- Difference bounds from one side of a neighbourhood

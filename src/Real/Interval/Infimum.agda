@@ -16,16 +16,16 @@ open import Function.Base using (case_of_)
 
 open import Real.Interval using (RealI; embedℚ)
 open import Real.Interval.Arith using (negℝ)
+open import Real.Interval.ArithLaws using (negℝ-negℝ)
 open import Real.Interval.Equiv using (_≈ℝ_; ≈ℝ-sym; ≈ℝ-refl; ≈ℝ-trans)
+open import Real.Interval.Embed using (embedℚ-neg)
+open import Real.Interval.Mul.Order using (≈-<-respʳ; ≈-neg)
 open import Real.Interval.Order using (_<ℝ_)
 open import Real.Interval.OrderComplete.Base using
   (Subset; Located; Upper; Occupied; ≤ℝ-trans; _≤ℝ_)
 open import Real.Interval.OrderComplete using (order-complete)
 open import Real.Interval.OrderLaws using (≈-<-resp; <-neg)
-open import Real.Interval.Mul.Order using (≈-<-respʳ; ≈-neg)
-open import Real.Interval.OrderLe using (≈⇒≤ℝ; ≤ℝ-resp-≈)
-open import Real.Interval.ArithLaws using (negℝ-negℝ)
-open import Real.Interval.Embed using (embedℚ-neg)
+open import Real.Interval.OrderLe using (≤ℝ-neg; ≈⇒≤ℝ; ≤ℝ-resp-≈)
 
 ------------------------------------------------------------------------
 -- Reflected subset
@@ -44,46 +44,26 @@ reflect-member {P} {x} px = x , px , ≈ℝ-refl
 ------------------------------------------------------------------------
 -- Lower locatedness
 --
--- Lower P a          every member lies strictly above embed a
--- OccupiedBelow P b  some member lies strictly below embed b
--- LocatedBelow P     at each gap (p,q), either all members are above p
---                    or some member is below q
---
 -- 下定位性
---
--- Lower          所有成员严格位于给定嵌入之上
--- OccupiedBelow  某个成员严格位于给定嵌入之下
--- LocatedBelow   在每个间隙处，要么所有成员位于左端之上，要么某个
---                成员位于右端之下
 
+-- Every member lies strictly above the embedded point.
+--
+-- 所有成员严格位于给定嵌入之上。
 Lower : Subset → ℚ → Set
 Lower P a = (x : RealI) → P x → embedℚ a <ℝ x
 
+-- Some member lies strictly below the embedded point.
+--
+-- 某个成员严格位于给定嵌入之下。
 OccupiedBelow : Subset → ℚ → Set
 OccupiedBelow P b = Σ RealI λ x → P x × (x <ℝ embedℚ b)
 
+-- At each gap either all members lie above its left end or some member
+-- lies below its right end.
+--
+-- 在每个间隙处，要么所有成员位于左端之上，要么某个成员位于右端之下。
 LocatedBelow : Subset → Set
 LocatedBelow P = ∀ (p q : ℚ) → p < q → Lower P p ⊎ OccupiedBelow P q
-
-------------------------------------------------------------------------
--- Order-reversing lemma for non-strict order
---
--- Negation reverses the non-strict order.
---
--- 非严格序的反序引理
---
--- 取负反转非严格序。
-
-≤ℝ-neg : {x y : RealI} → x ≤ℝ y → negℝ y ≤ℝ negℝ x
-≤ℝ-neg {x} {y} x≤y negx<negy =
-  let step : negℝ (negℝ y) <ℝ negℝ (negℝ x)
-      step = <-neg (negℝ x) (negℝ y) negx<negy
-      y<x : y <ℝ x
-      y<x =
-        let a : y <ℝ negℝ (negℝ x)
-            a = ≈-<-resp (negℝ-negℝ y) step
-        in ≈-<-respʳ (negℝ-negℝ x) a
-  in x≤y y<x
 
 ------------------------------------------------------------------------
 -- Transfer of lower locatedness to the reflected set

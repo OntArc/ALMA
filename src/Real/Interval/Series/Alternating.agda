@@ -21,11 +21,11 @@ open import Real.Interval.Arith using (0ℝ; negℝ; _+ℝ_; _-ℝ_)
 open import Real.Interval.ArithLaws using
   (+ℝ-assoc; +ℝ-identityʳ; +ℝ-inverseʳ; negℝ-0ℝ; x-ℝx)
 open import Real.Interval.Equiv using (_≈ℝ_; ≈ℝ-refl; ≈ℝ-sym; ≈ℝ-trans)
-open import Real.Interval.Infimum using (≤ℝ-neg)
 open import Real.Interval.Kit using (≈ℝ-of-eq)
 open import Real.Interval.Mul.Order using (+ℝ-cong)
 open import Real.Interval.Node using (centre-add; centre-sub)
-open import Real.Interval.OrderLe using (≤ℝ-refl; ≤ℝ-resp-≈; ≤ℝ-+-mono; ≤ℝ-+-monoˡ; ≤ℝ-self-add)
+open import Real.Interval.OrderLe using
+  (≤ℝ-neg; ≤ℝ-refl; ≤ℝ-resp-≈; ≤ℝ-+-mono; ≤ℝ-+-monoˡ; ≤ℝ-self-add)
 open import Real.Interval.OrderComplete.Base using (_≤ℝ_; ≤ℝ-trans)
 open import Real.Interval.Series.Core using (sum; sum-nonNeg)
 

@@ -39,7 +39,7 @@ open import Real.Interval.Equiv using (_≈ℝ_)
 open import Real.Interval.Exp.Core as ExpCore using
   (term; term-nonNeg; expPartial; expSeq; expq; expPartial-zero; expPartial-suc
   ; sumQ-mono; div-suc-nonNeg; sucNonZero; sub-nonNeg; _≤ℕ_)
-open import Real.Interval.Exp.Approx using (expq-approx)
+open import Real.Interval.Exp.Approx using (expq-approx; expq-approx-reg)
 open import Real.Interval.Embed using (centre-embedℚ)
 open import Real.Interval.Kit using (abs-swap; *-mono-≤-nonNeg; recip-antitone)
 open import Real.Interval.LimitLaws using
@@ -47,6 +47,7 @@ open import Real.Interval.LimitLaws using
 open import Real.Interval.Mul.Order using (δ-below)
 open import Real.Interval.Order using (_<ℝ_)
 open import Real.Interval.OrderComplete.Base using (_≤ℝ_)
+open import Real.Interval.RegTendsto using (RegTendsto; RegTendsto-≈)
 open import Real.Interval.Reasoning using
   (begin<_; _≤⟨_⟩_; _≤⟨_⟩<_; _≤⟨_⟩<[_]; _<⟨_⟩≤_)
 
@@ -217,7 +218,7 @@ expq-mono q p 0≤q q≤p (j , gap) =
 ------------------------------------------------------------------------
 -- L5: exp 0 = 1
 --
--- L5：exp 0 = 1
+-- L5：exp 在 0 处的值等于 1
 
 -- At q = 0 the zeroth term is 1 and every later term is 0, so the partial
 -- sums are constantly 1 from index 1 on. The sequence of points therefore
@@ -451,3 +452,18 @@ expq-strict-mono q p 0≤q q<p =
       lEqP : l (expq p 0≤p) j ≡ ap + neg (δ j)
       lEqP = l-cauchy→realI csP j
   in j , subst₂ (λ x y → x < y) (sym uEqQ) (sym lEqP) h4
+
+------------------------------------------------------------------------
+-- The zero-argument sequence under the regular notion
+--
+-- 零参数序列在正则概念下
+
+-- The zero-argument point sequence converges to 1ℝ under the regular
+-- notion as well: expq 0ℚ is equivalent to 1ℝ by expq-zero, and the
+-- regular convergence of the sequence to expq 0ℚ is carried across.
+--
+-- 零参数点序列在正则概念下同样收敛到 1ℝ：expq-zero 给出 expq 0ℚ 与 1ℝ
+-- 的等价，序列到 expq 0ℚ 的正则收敛随之搬移。
+expq-zero-point-reg : RegTendsto (λ n → point (expPartial 0ℚ n)) 1ℝ
+expq-zero-point-reg =
+  RegTendsto-≈ expq-zero (expq-approx-reg 0ℚ (≤-refl {0ℚ}))

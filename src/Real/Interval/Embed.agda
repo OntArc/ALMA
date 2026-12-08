@@ -20,18 +20,17 @@ open import Relation.Binary.PropositionalEquality using
 open ≡-Reasoning
 
 open import Real using (half; 2ℚ)
+open import Real.IntervalEquiv using (l; u; centre; width; recipPow2)
 open import Real.Interval using (dyadic; δ; δ-half)
 open import Real.Interval.Arith using (0ℝ; 1ℝ; _+ℝ_; _-ℝ_; negℝ)
-open import Real.Interval.Mul using (_*ℝ_)
-open import Real.Interval.Order using (_<ℝ_)
-open import Real.Interval.OrderLaws using (half<1)
 open import Real.Interval.Equiv using (_≈ℝ_; ≈ℝ-refl)
-open import Real.IntervalEquiv using (l; u; centre; width; recipPow2)
+open import Real.Interval.Kit using
+  (half<1; ≈ℝ-of-eq; ≈ℝ-of-rec; 0≤half; add-self; 2ℚ*half≡1; abs-swap)
+open import Real.Interval.Mul.Core using (term1)
+open import Real.Interval.Mul using (_*ℝ_)
 open import Real.Interval.Node using
   (l-dyadic; u-dyadic; centre-add; centre-neg; mul-nonNeg; 0≤width-n)
-open import Real.Interval.Kit using
-  (≈ℝ-of-eq; ≈ℝ-of-rec; 0≤half; add-self; 2ℚ*half≡1; abs-swap)
-open import Real.Interval.Mul.Core using (term1)
+open import Real.Interval.Order using (_<ℝ_)
 
 ------------------------------------------------------------------------
 -- Nontriviality: 0ℝ <ℝ 1ℝ

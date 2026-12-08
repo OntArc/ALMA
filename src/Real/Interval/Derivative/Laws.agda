@@ -23,7 +23,6 @@ open import Real.Interval.Derivative.Bounds using
 open import Real.Interval.Derivative.Domain using (DerivAtʳ-dom)
 open import Real.Interval.Derivative.Precision using (k1; halve-two)
 open import Real.Interval.Equiv using (_≈ℝ_; ≈ℝ-refl; ≈ℝ-sym; ≈ℝ-trans)
-open import Real.Interval.Infimum using (≤ℝ-neg)
 open import Real.Interval.Mul using (_*ℝ_)
 open import Real.Interval.Mul.Cong using (*ℝ-cong)
 open import Real.Interval.Mul.Laws using
@@ -34,7 +33,7 @@ open import Real.Interval.Order using (_<ℝ_)
 open import Real.Interval.OrderComplete.Base using (_≤ℝ_; ≤ℝ-trans)
 open import Real.Interval.OrderLe using
   (≤ℝ-<trans; <-≤ℝ-trans; <⇒≤ℝ; ≤ℝ-resp-≈; ≤ℝ-+-mono; ≤ℝ-+-monoˡ; ≤ℝ-refl
-  ; ≈⇒≤ℝ)
+  ; ≈⇒≤ℝ; ≤ℝ-neg)
 open import Real.Interval.Reasoning.Equiv using (beginℝ_; _≈ℝ⟨_⟩_; _∎ℝ)
 open import Real.Interval.Reasoning.Order using
   (beginℝ≤_; _≤ℝ⟨_⟩_; _≈ℝ⟨_⟩≤_; _≤ℝ∎)

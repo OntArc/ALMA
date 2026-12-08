@@ -8,8 +8,6 @@
 
 module Real.Interval.Atan.Order where
 
-open import Real.Interval.Mul.Order using (l-0)
-
 open import Data.Nat using (ℕ)
 open import Data.Product using (_,_; proj₁; proj₂)
 open import Data.Rational using (ℚ; 0ℚ; 1ℚ; _≤_; _<_; _+_) renaming (-_ to neg)
@@ -26,6 +24,7 @@ open import Real.Interval.Atan.Core using
   (atanTerm; atanTerm-zero; atanTerm-nonNeg; atanTerm-dec; altSum; altSum-bounds
   ; atanSeq; atanq)
 open import Real.Interval.Equiv using (_≈ℝ_)
+open import Real.Interval.Mul.Order using (l-0)
 open import Real.Interval.Node using (l-dyadic; u-dyadic)
 open import Real.Interval.OrderLe using (≤ℝ-antisym)
 open import Real.Interval.OrderComplete.Base using (_≤ℝ_)
@@ -37,35 +36,33 @@ open import Real.Interval.OrderComplete.Base using (_≤ℝ_)
 
 -- atanq is built by cauchy→realI from partial sums that all sit in
 -- [0, q]. The order on RealI is the negative of the strict order
--- (x ≤ℝ y means y <ℝ x is impossible), so each bound below is proved by
--- refuting the opposite strict inequality: a witness level n yields
---   u(atanq) n < l(0ℝ) n = -δ n        (for non-negativity),
---   u(embedℚ r) n = δ n + r < l(atanq) n   (for the upper bound),
--- and the centre identity centre (atanq) n ≡ altSum (atanTerm q) (M n)
--- together with 0 ≤ altSum ≤ q turns each into "0 < -δ n" or "r < r",
--- which the antisymmetry of _<_ refutes. The two-sided bound on the
--- partial sums is the AltInfo projection already proved in Core, and
--- the endpoint values of embedℚ are recovered from node-dyadic.
+-- (x ≤ℝ y means y <ℝ x is impossible), so each non-strict bound below is
+-- proved by refuting the opposite strict inequality: a witness level n
+-- yields u(atanq) n < l(0ℝ) n = -δ n, and the centre identity
+-- centre (atanq) n ≡ altSum (atanTerm q) (M n) with 0 ≤ altSum ≤ q turns
+-- it into "0 < -δ n", which the antisymmetry of _<_ refutes.
 -- atanq-nonNeg, atanq≤q, atanq≤1 and atanq-zero form the slice. The
--- strict form 0ℝ <ℝ atanq q for 0 < q is not here: it needs a positive
--- lower bound for the partial sums, which AltInfo does not provide.
--- Both follow from node-dyadic at start level 0. They are local because
--- 0ℝ/1ℝ are used only here; a real embedding module would be the home
--- for them once a second caller appears.
+-- strict form 0ℝ <ℝ atanq q for 0 < q is not part of it: it needs a
+-- positive lower bound on the partial sums, which AltInfo does not
+-- provide. That bound is q - atanTerm q 1 ≤ altSum (atanTerm q) d for
+-- d ≥ 2, obtained by splitting the tail off at index two: the sign there
+-- is plus one and the tail is again non-negative and decreasing, so the
+-- sum never falls below its two-term value. Real.Interval.Atan.Pos
+-- records that bound and closes the strict form, choosing a level whose
+-- dyadic tolerance is below half of q - atanTerm q 1.
 --
 -- atanq 由 cauchy→realI 从全部落在 [0, q] 内的部分和构造。RealI 上的序是
--- 严格序的否定（x ≤ℝ y 意为 y <ℝ x 不可能），故下面每条界都通过反驳相反
--- 的严格不等式来证：一个见证层级 n 给出
---   u(atanq) n < l(0ℝ) n = -δ n        （非负性），
---   u(embedℚ r) n = δ n + r < l(atanq) n   （上界），
--- 再借中心恒等式 centre (atanq) n ≡ altSum (atanTerm q) (M n) 与
--- 0 ≤ altSum ≤ q 化为 "0 < -δ n" 或 "r < r"，由 _<_ 的反对称性反驳。
--- 部分和的双边界就是 Core 已证的 AltInfo 投影，embedℚ 的端点值由
--- node-dyadic 还原。
--- 本切片为 atanq-nonNeg、atanq≤q、atanq≤1、atanq-zero。0 < q 时的严格
--- 形式 0ℝ <ℝ atanq q 不在此列：它需要部分和的正下界，而 AltInfo 不提供。
--- 两条都由起点 0 的 node-dyadic 得到；Node 模块已把同一事实整理成
--- l-dyadic / u-dyadic，这里直接复用。
+-- 严格序的否定（x ≤ℝ y 意为 y <ℝ x 不可能），故下面每条非严格界都通过
+-- 反驳相反的严格不等式来证：一个见证层级 n 给出 u(atanq) n < l(0ℝ) n =
+-- -δ n，再借中心恒等式 centre (atanq) n ≡ altSum (atanTerm q) (M n) 与
+-- 0 ≤ altSum ≤ q 化为 "0 < -δ n"，由 _<_ 的反对称性反驳。
+-- atanq-nonNeg、atanq≤q、atanq≤1、atanq-zero 构成本切片。0 < q 时的
+-- 严格形式 0ℝ <ℝ atanq q 不在其中：它需要部分和的正下界，而 AltInfo
+-- 不提供。该下界为 d ≥ 2 时的
+-- q - atanTerm q 1 ≤ altSum (atanTerm q) d，由在下标二处拆出尾部得到：
+-- 该处符号为 +1，尾部仍非负、递减，故和式不会落到二项值之下。
+-- Real.Interval.Atan.Pos 记录该下界并闭合严格形式，其选层使二进容差低于
+-- q - atanTerm q 1 的一半。
 l-embedℚ : (q : ℚ) (n : ℕ) → l (embedℚ q) n ≡ neg (δ n) + q
 l-embedℚ q n = l-dyadic q n
 

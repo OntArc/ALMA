@@ -8,7 +8,7 @@
 
 module Real.Interval.Exp.Approx where
 
-open import Data.Nat as Nat using (ℕ; zero; suc; z≤n; s≤s)
+open import Data.Nat as Nat using (ℕ; zero; suc; z≤n; s≤s; _≥_)
 import Data.Nat.Properties as NatP
 open import Data.Product using (_,_; proj₁; proj₂)
 open import Data.Rational using (ℚ; 0ℚ; 1ℚ; _≤_; _<_; _+_; _-_; ∣_∣)
@@ -16,12 +16,13 @@ open import Data.Rational using (ℚ; 0ℚ; 1ℚ; _≤_; _<_; _+_; _-_; ∣_∣)
 open import Data.Rational.Properties using
   (≤-refl; ≤-trans; <⇒≤; <-≤-trans; <-trans; <-asym; +-mono-≤; +-mono-≤-<
   ; +-monoˡ-<; +-identityˡ; +-identityʳ; +-inverseˡ; +-inverseʳ; +-assoc
-  ; +-monoˡ-≤; +-monoʳ-≤; neg-antimono-≤)
+  ; ≤-<-trans; +-monoˡ-≤; +-monoʳ-≤; neg-antimono-≤)
 open import Relation.Binary.PropositionalEquality using
   (_≡_; refl; sym; trans; cong; cong₂; subst; subst₂; module ≡-Reasoning)
 open ≡-Reasoning
 
 open import Real using (ε; CauchySeq; half)
+open import Real.Archimedean using (ε-archimedean)
 open import Real.CauchyToInterval using
   (cauchy→realI; point; centre-point; centre-cauchy→realI; M; K; K≥k; μ≤M)
 open import Real.IntervalEquiv using (centre; l; u)
@@ -39,6 +40,8 @@ open import Real.Interval.LimitLaws using (ε-mono; abs<⇒lower)
 open import Real.Interval.Node using (l-dyadic; u-dyadic)
 open import Real.Interval.Order using (_<ℝ_)
 open import Real.Interval.OrderComplete.Base using (_≤ℝ_)
+open import Real.Interval.RegularRep using (reg; i; i≥self)
+open import Real.Interval.RegTendsto using (RegTendsto)
 open import Real.Interval.Reasoning using (_<⟨_⟩≤⟨_⟩≤⟨_⟩≤[_])
 
 ------------------------------------------------------------------------
@@ -99,6 +102,50 @@ expq-approx q 0≤q k =
            absEq = cong ∣_∣ (cong₂ (λ p r → p - r) eL eR)
        in subst (λ z → z < ε k) (sym absEq)
                   (<-≤-trans h (ε-mono (K≥k k))))
+
+------------------------------------------------------------------------
+-- The same bridge under the regular notion
+--
+-- 同一桥在正则概念下
+
+-- The regular representative of a rational point is that rational itself.
+--
+-- 有理点的正则代表就是该有理数本身。
+reg-point : ∀ (r : ℚ) t → reg (point r) t ≡ r
+reg-point r t = centre-point r (i (point r) t)
+
+-- The point sequence still converges to expq q when read on regular
+-- representatives: quantify the tolerance to pick t with ε t < d, then let
+-- the per-layer bridge close the tail at level i L t, whose tolerance is no
+-- larger than ε t.
+--
+-- 读在正则代表上时点序列仍收敛到 expq q：把容差量词化以取满足 ε t < d
+-- 的层 t，再令逐层桥在 i L t 层收尾，该层的容差不超过 ε t。
+expq-approx-reg : (q : ℚ) (0≤q : 0ℚ ≤ q) →
+  RegTendsto (λ n → point (expPartial q n)) (expq q 0≤q)
+expq-approx-reg q 0≤q d 0<d =
+  t , εt<d , N , λ n n≥N →
+    ≤-<-trans (<⇒≤ (close n n≥N)) εt<d
+  where
+  L = expq q 0≤q
+  t = proj₁ (ε-archimedean d 0<d)
+  εt<d = proj₂ (ε-archimedean d 0<d)
+  k = i L t
+  N = proj₁ (expq-approx q 0≤q k)
+  tail = proj₂ (expq-approx q 0≤q k)
+  εk≤εt = ε-mono (i≥self L t)
+
+  absEq : ∀ a → ∣ reg (point a) t - reg L t ∣
+                ≡ ∣ centre (point a) k - centre L k ∣
+  absEq a =
+    trans (cong₂ (λ p r → ∣ p - r ∣) (reg-point a t) refl)
+          (cong (λ z → ∣ z - centre L k ∣) (sym (centre-point a k)))
+
+  close : ∀ n → n ≥ N → ∣ reg (point (expPartial q n)) t - reg L t ∣ < ε t
+  close n n≥N =
+    <-≤-trans
+      (subst (λ z → z < ε k) (sym (absEq (expPartial q n))) (tail n n≥N))
+      εk≤εt
 
 ------------------------------------------------------------------------
 -- The real exponential is non-negative

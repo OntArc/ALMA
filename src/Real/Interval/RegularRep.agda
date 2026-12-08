@@ -8,38 +8,40 @@
 
 module Real.Interval.RegularRep where
 
-open import Data.Nat using (ℕ; zero; suc; _⊔_; _^_; _∸_; s≤s)
+open import Data.Empty using (⊥)
+open import Data.Integer.Base using (+≤+; +<+)
+open import Data.Nat using (ℕ; zero; suc; _⊔_; _^_; _∸_; s≤s; z≤n)
   renaming (_≤_ to _≤N_; _≥_ to _≥N_; _+_ to _+ℕ_; _*_ to _*ℕ_; _<_ to _<N_)
 open import Data.Nat.Properties using
-  (m≤m⊔n; m≤n⊔m; m+[n∸m]≡n; ^-monoʳ-≤; *-monoˡ-≤)
+  (m≤m⊔n; m≤n⊔m; m+[n∸m]≡n; ^-monoʳ-≤; *-monoˡ-≤; m≤m+n; <-irrefl)
   renaming (≤-trans to ≤N-trans; ≤-refl to ≤N-refl; ≤-reflexive to ≤N-reflexive
-  ; +-comm to +-commℕ; *-identityˡ to *-identityˡℕ)
+  ; <-≤-trans to <N-≤-trans; +-comm to +-commℕ; *-identityˡ to *-identityˡℕ)
 open import Data.Product using (proj₁; proj₂)
-open import Relation.Binary.PropositionalEquality using (sym)
-open import Data.Rational using (ℚ; _*_; _<_; _≤_; ∣_∣; _-_; positive)
+open import Data.Rational using (ℚ; 0ℚ; _*_; _<_; _≤_; ∣_∣; _-_; positive)
+open import Data.Rational.Base using (_÷_; *≤*; *<*)
 open import Data.Rational.Properties using
   (<⇒≤; pos⇒nonNeg; *-monoʳ-≤-nonNeg; <-≤-trans)
+open import Relation.Binary.PropositionalEquality using (sym; refl)
 
 open import Real using (CauchySeq; ε; embed; embed-pos→≥1)
 open CauchySeq using (μ)
-open import Real.Interval using (RealI)
 open import Real.IntervalEquiv using
   (centre; width; width-n; recipPow2; bound-w; realI→cauchy; B<2^sucB
-  ; frac-strict; 0<width)
+  ; frac-strict; 0<width; μx-dom)
+open import Real.Interval using (RealI)
 open import Real.Interval.Kit using (0<recipPow2)
 open import Real.Interval.Reasoning using (begin≤_; begin<_; _≤∎; _≤⟨_⟩_; _≤⟨_⟩<_)
 
 ------------------------------------------------------------------------
 -- The regular index
 --
--- Fold the modulus of realI→cauchy r into a running maximum over
--- successor levels, so that i r k ≥ μ (suc k).
---
 -- 正则下标
---
--- 把 realI→cauchy r 的模数在后继层折叠为运行最大值，使下标始终
--- 不小于对应后继层的模数。
 
+-- Folds the modulus of `realI→cauchy r` into a running maximum over
+-- successor levels, so that `i r k` stays above the modulus at `suc k`.
+--
+-- 把 `realI→cauchy r` 的模数在后继层折叠为运行最大值，使 `i r k`
+-- 不小于 `suc k` 处的模数。
 i : RealI → ℕ → ℕ
 i r zero    = μ (realI→cauchy r) (suc zero)
 i r (suc t) = i r t ⊔ μ (realI→cauchy r) (suc (suc t))
@@ -59,27 +61,28 @@ i≤ : ∀ r k a → k ≤N a → i r k ≤N i r a
 i≤ r k a le with i-step r k (a ∸ k)
 ... | ih rewrite +-commℕ (a ∸ k) k | m+[n∸m]≡n le = ih
 
+μ-suc≤i : ∀ r k → μ (realI→cauchy r) (suc k) ≤N i r (suc k)
+μ-suc≤i r k = ≤N-trans (i≥μ r k) (i-mono r k)
+
+i≥self : ∀ r k → k ≤N i r k
+i≥self r zero    = z≤n
+i≥self r (suc k) = ≤N-trans (μx-dom r (suc k)) (μ-suc≤i r k)
+
 ------------------------------------------------------------------------
 -- Regular rational representative
 --
--- reg r k = centre r (i r k).
---
 -- 正则有理代表
---
--- 取正则下标处的中心值。
 
+-- Evaluates the centre at the regular index.
+--
+-- 在正则下标处取中心值。
 reg : RealI → ℕ → ℚ
 reg r t = centre r (i r t)
 
 ------------------------------------------------------------------------
 -- Width at the regular index
 --
--- width r (i r k) < ε (suc k), via frac-strict at the folded
--- precision.
---
 -- 正则下标处的宽度
---
--- 在折叠精度处由 frac-strict 得到所要求的宽度界。
 
 width-i-M : (r : RealI) → ℕ
 width-i-M r = proj₁ (bound-w (width r 0) (<⇒≤ (0<width r)))
@@ -108,12 +111,39 @@ width-i-w≤ r k =
     embed (width-i-M r) * recipPow2 (i r k)
   ≤∎
 
+-- Bounds the width at the regular index by `frac-strict` at the folded
+-- precision.
+--
+-- 在折叠精度处用 `frac-strict` 给出该宽度界。
 width-i : ∀ r k → width r (i r k) < ε (suc k)
 width-i r k =
   begin<
     width r (i r k)
       ≤⟨ width-i-w≤ r k ⟩<
     frac-strict (width-i-M r) (suc k) (i r k) (width-i-B r k)
+
+------------------------------------------------------------------------
+-- The numerator bound is not monotone in the width
+--
+-- 分子界对宽度不单调
+
+-- `bound-w` returns the numerator of the normal form, and numerators are not
+-- monotone in the rational order: `2 ÷ 101 ≤ 1 ÷ 50` while the numerators are
+-- `2` and `1`. Monotonicity of `width-i-M` therefore does not follow from
+-- monotonicity of the width.
+--
+-- `bound-w` 返回规范形的分子，而分子对有理序不单调：`2 ÷ 101 ≤ 1 ÷ 50`
+-- 而分子为 `2` 与 `1`。`width-i-M` 的单调性因此不能由宽度的单调性推出。
+
+bound-w-not-mono :
+  ((w v : ℚ) (0<w : 0ℚ < w) (0<v : 0ℚ < v) → w ≤ v →
+     proj₁ (bound-w w (<⇒≤ 0<w)) ≤N proj₁ (bound-w v (<⇒≤ 0<v))) → ⊥
+bound-w-not-mono h =
+  <-irrefl refl
+    (<N-≤-trans (≤N-refl {suc 1})
+      (h (embed 2 ÷ embed 101) (embed 1 ÷ embed 50)
+        (*<* (+<+ (s≤s z≤n))) (*<* (+<+ (s≤s z≤n)))
+        (*≤* (+≤+ (m≤m+n 100 1)))))
 
 ------------------------------------------------------------------------
 -- Same-real regular values agree past any threshold

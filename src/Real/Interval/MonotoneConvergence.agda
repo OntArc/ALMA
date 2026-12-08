@@ -74,6 +74,39 @@ range f x = Σ ℕ λ n → x ≈ℝ f n
 --
 -- 构造性单调收敛
 
+-- The locatedness hypothesis is not bookkeeping. Bisection needs, at each
+-- step and for the current bracket [a, b], to decide whether some term
+-- exceeds a; for a monotone f that question is "does p < f n hold for
+-- some n", a search over ℕ through a semi-decidable predicate. Dropping
+-- the hypothesis would therefore decide that search for every monotone
+-- bounded sequence, and the library has no principle that does so. The
+-- hypothesis stays, and this paragraph is the boundary: a proof that it
+-- can be dropped needs a computability model, which this library does not
+-- carry.
+-- The limit is not pinned by the sequence either. A constant sequence at
+-- the shifted representative of a real is monotone and bounded, yet it
+-- converges to that representative and not to the equivalent real, as
+-- `Separation.rep-invariance-fails` states; `MonotoneGap` reads this as
+-- the absence of any law that replaces the limit by an equivalent one.
+-- A construction that dropped the hypothesis would have to name a limit
+-- where only a class of representatives is determined.
+-- The route through `Complete.complete` exchanges the hypothesis rather
+-- than removing it: it asks for `CauchyI f`, and a modulus for a monotone
+-- sequence comes from squeezing its tail into one tolerance, which again
+-- decides where the sequence settles.
+--
+-- 定位性假设不是记账。二分在每一步、对当前括号 [a, b] 都要判定是否有某项
+-- 超过 a；对单调的 f 这问的是"是否存在 n 使 p < f n"，即在 ℕ 上对一个
+-- 半可判定谓词作搜索。去掉该假设就等于为每个单调有界序列判定这一搜索，而
+-- 本库没有这样的原则。假设保留，本段即其边界：要证它可以去掉，需要一个
+-- 可计算性模型，本库不携带。
+-- 极限也不由序列钉住。取某实数偏移代表的常序列既单调又有界，却收敛到该
+-- 代表而不收敛到等价的实数，`Separation.rep-invariance-fails` 即为这一
+-- 陈述；`MonotoneGap` 把它读作"没有定律能把极限换成等价实数"。凡去掉该
+-- 假设的构造，都要在一个只确定到代表类的值上给出极限。
+-- 经 `Complete.complete` 的一条路只是替换而非去掉该假设：它要求
+-- `CauchyI f`，而单调序列的模数来自把其尾部压进一个容差，这同样要判定
+-- 序列在哪里稳定下来。
 module _ {f : ℕ → RealI}
          (mono : ∀ n → f n ≤ℝ f (suc n))
          {bnd : RealI}

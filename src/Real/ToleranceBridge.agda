@@ -15,11 +15,11 @@ open import Data.Rational.Properties using (<-trans; +-monoʳ-<; +-identityʳ)
 open import Relation.Binary.PropositionalEquality using (subst)
 
 open import Real using (ε; ε-half; 0<ε)
-open import Real.Interval using (RealI)
-open import Real.IntervalEquiv using (centre)
-open import Real.Interval.Complete using (_⟶_)
 open import Real.Archimedean using (ε-archimedean)
 open import Real.CauchyConvergence using (half-index)
+open import Real.IntervalEquiv using (centre)
+open import Real.Interval using (RealI)
+open import Real.Interval.Complete using (_⟶_)
 
 -- The halved tolerance is strictly below the full tolerance.
 --
@@ -49,9 +49,17 @@ half<full k =
 -- Layer-wise convergence implies the fully general tolerance
 -- statement: for every positive rational e there is an index N after
 -- which the centre difference at the selected precision is below e.
+-- The selected precision comes straight from e and the comparison is made
+-- on `centre`, not on `reg`, so the statement stays representative
+-- sensitive; `Real.Interval.RegTendsto.RegTendsto` keeps the same
+-- tolerance skeleton but pairs the layer with the tolerance and reads
+-- `reg`, which is what removes the sensitivity.
 --
 -- 逐层收敛蕴含完全一般的容差陈述：对每个正有理 e，存在指标 N，此后
 -- 所选精度处的中心差严格小于 e。
+-- 所选精度直接由 e 给出，比较又落在 `centre` 而非 `reg` 上，故该陈述
+-- 仍对代表敏感；`Real.Interval.RegTendsto.RegTendsto` 保留同一容差骨架，
+-- 但把层与容差配对并读 `reg`，敏感性正是这样去掉的。
 ⟶-tolerance : (f : ℕ → RealI) {L : RealI} → f ⟶ L →
   (e : ℚ) → 0ℚ < e →
   Σ ℕ (λ k → Σ ℕ (λ N → ∀ n → n ≥ N →

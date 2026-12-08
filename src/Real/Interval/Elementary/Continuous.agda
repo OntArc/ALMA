@@ -10,13 +10,13 @@ module Real.Interval.Elementary.Continuous where
 
 open import Data.Nat using (ℕ; zero; suc)
 open import Data.Product using (Σ; _×_; _,_; proj₁; proj₂)
-open import Data.Sum.Base using (_⊎_; [_,_]′)
 open import Data.Rational using
   (ℚ; 0ℚ; 1ℚ; _+_; _⊓_; _*_; _≤_; _<_; _-_; Positive; positive)
   renaming (-_ to neg)
 open import Data.Rational.Properties using
-  ( p⊓q≤p; p⊓q≤q; ⊓-sel; *-identityʳ; *-monoʳ-<-pos; pos*pos⇒pos
-  ; positive⁻¹; <-≤-trans; +-monoˡ-<; +-inverseʳ; +-comm; <⇒≤)
+  ( p⊓q≤p; p⊓q≤q; ⊓-sel; *-identityʳ; *-monoʳ-<-pos; pos*pos⇒pos; positive⁻¹
+  ; <-≤-trans; +-monoˡ-<; +-inverseʳ; +-comm; <⇒≤)
+open import Data.Sum.Base using (_⊎_; [_,_]′)
 open import Relation.Binary.PropositionalEquality using (sym; subst)
 
 open import Real using (ε; 0<ε; half; embed; 0<embed)
@@ -34,15 +34,15 @@ open import Real.Interval.DensityArch using (dense)
 open import Real.Interval.Equiv using (_≈ℝ_; ≈ℝ-trans; ≈ℝ-sym)
 open import Real.Interval.Embed using (embedℚ-+)
 open import Real.Interval.Exp.Series using (termℝ; expPartialℝ)
-open import Real.Interval.Kit using (0<half)
+open import Real.Interval.Kit using (half<1; 0<half)
 open import Real.Interval.Mul using (_*ℝ_)
 open import Real.Interval.Mul.Order using (≈-<-respʳ)
-open import Real.Interval.OrderLaws using (half<1; <-+mono; ≈-<-resp)
+open import Real.Interval.OrderLaws using (<-+mono; ≈-<-resp)
 open import Real.Interval.OrderLe using (<-+mono-reflect; sub-pos-lt)
 open import Real.Interval.Order using (_<ℝ_) renaming (<-trans to <-transR)
-open import Real.Interval.Sqrt.Bounds using (embedℚ-reflect)
 open import Real.Interval.Rational using (pos-diff)
 open import Real.Interval.Recip using (recipℝ)
+open import Real.Interval.Sqrt.Bounds using (embedℚ-reflect)
 
 ------------------------------------------------------------------------
 -- A positive radius strictly below two given positive radii

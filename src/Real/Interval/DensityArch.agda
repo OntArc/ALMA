@@ -8,29 +8,32 @@
 
 module Real.Interval.DensityArch where
 
-open import Data.Nat using (ℕ; suc) renaming (_+_ to _+N_; _≤_ to _≤N_)
-open import Data.Nat.Properties using () renaming (+-comm to +-commℕ)
+open import Data.Empty using (⊥)
+open import Data.Nat using (ℕ; suc; z≤n) renaming (_+_ to _+N_; _≤_ to _≤N_)
+open import Data.Nat.Properties using ()
+  renaming (≤-refl to ≤ℕ-refl; +-comm to +-commℕ)
 open import Data.Product using (Σ; _,_; proj₁; proj₂; _×_)
 open import Data.Rational using
   (ℚ; 0ℚ; 1ℚ; _+_; _-_; _*_; _<_; _>_; _≤_; _≥_; ∣_∣)
-open import Data.Rational.Base using (positive; -_)
+open import Data.Rational.Base using (positive; -_; 1/_)
 open import Data.Rational.Properties using
   (≤-trans; ≤-refl; ≤-reflexive; <-≤-trans; ≤-<-trans; <-trans; +-mono-≤
   ; +-monoˡ-<; +-assoc; +-identityˡ; +-identityʳ; +-inverseˡ; *-assoc
   ; *-identityˡ; *-identityʳ; *-comm; *-distribˡ-+; *-distribʳ-+; pos⇒nonNeg
   ; 0≤∣p∣; neg-antimono-≤; neg-distribˡ-*; +-comm; +-inverseʳ; *-monoˡ-<-pos
-  ; *-monoʳ-≤-nonNeg; +-monoʳ-<)
+  ; *-monoʳ-≤-nonNeg; +-monoʳ-<; *-inverseˡ; <-asym)
 open import Relation.Binary.PropositionalEquality using
   (_≡_; refl; trans; sym; cong; cong₂; subst; module ≡-Reasoning)
 open ≡-Reasoning
 
 open import Base.RationalRing using (neg-involutive)
-open import Real using (embed; half; embed-+-hom)
+open import Real using (embed; half; ε; embed-+-hom)
 open import Real.IntervalEquiv using (l; u; width; bound-w; l-mono; u-mono)
 open import Real.Interval using (RealI; embedℚ; δ; δ-pos; sub-cancel)
 open import Real.Interval.Arith using (_+ℝ_)
+open import Real.Interval.Complete using (CauchyI)
 open import Real.Interval.Kit using
-  (0<half; half+half≡1; add-self; 2ℚ*half≡1; two-half)
+  (half<1; 0<half; half+half≡1; add-self; 2ℚ*half≡1; two-half)
 open import Real.Interval.Node using (l-dyadic; u-dyadic; u-hom)
 open import Real.Interval.Order using (_<ℝ_)
 open import Real.Interval.OrderLaws using
@@ -47,6 +50,18 @@ open import Real.Interval.Reasoning using
 
 embed1≡1 : embed 1 ≡ 1ℚ
 embed1≡1 = refl
+
+1/1≡1 : 1/ 1ℚ ≡ 1ℚ
+1/1≡1 = begin
+  1/ 1ℚ
+    ≡⟨ sym (*-identityʳ (1/ 1ℚ)) ⟩
+  1/ 1ℚ * 1ℚ
+    ≡⟨ *-inverseˡ 1ℚ ⟩
+  1ℚ
+  ∎
+
+ε0≡1 : ε 0 ≡ 1ℚ
+ε0≡1 = 1/1≡1
 
 1-half≡half : 1ℚ - half ≡ half
 1-half≡half = begin
@@ -529,3 +544,26 @@ dense {x} {y} (k , uxk<lyk) = q , ((m , x<q) , (m , q<y))
     below : u (y +ℝ embedℚ gh) m < l x m
     below = subst (λ z → z < l x m) (sym endpoint) uy+<lxm
   in slack gh 0<gh (m , below)
+
+------------------------------------------------------------------------
+-- The interval Cauchy condition excludes the constant zero sequence
+--
+-- 区间柯西条件排除常值零序列
+
+-- At level 0 the condition demands a width below `half`, while the constant
+-- sequence at `embedℚ 0ℚ` has width `1` there, so it does not satisfy
+-- `CauchyI`. This is why `complete` speaks about sequences meeting the
+-- hypothesis instead of every Cauchy sequence.
+--
+-- 该条件在第 0 层要求宽度小于 `half`，而取常值 `embedℚ 0ℚ` 的序列在该层宽度为
+-- `1`，故不满足 `CauchyI`。这正是 `complete` 只谈满足该假设的序列、而非每个
+-- 柯西序列的原因。
+not-CauchyI-zero : CauchyI (λ _ → embedℚ 0ℚ) → ⊥
+not-CauchyI-zero cf =
+  <-asym
+    (subst (λ z → 1ℚ < z)
+      (trans (cong (λ (z : ℚ) → z * half) ε0≡1) (*-identityˡ half))
+      (subst (λ z → z < ε 0 * half)
+        (trans (width-0ℝ 0) half+half≡1)
+        (proj₁ (proj₂ (proj₂ (proj₂ cf)) 0) (proj₁ cf 0) ≤ℕ-refl)))
+    half<1

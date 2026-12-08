@@ -47,7 +47,7 @@ open import Real.Interval.OrderComplete.Base using (_≤ℝ_; ≤ℝ-trans)
 open import Real.Interval.OrderLe using
   (<⇒≤ℝ; ≈⇒≤ℝ; ≤ℝ-resp-≈; ≤ℝ-+-mono; ≤ℝ-+-monoˡ; ≤ℝ-<trans; ≤ℝ-antisym)
 open import Real.Interval.OrderLaws using (≈-<-resp; <-+mono)
-open import Real.Interval.Rational using (+rearrange)
+open import Real.Interval.Rational using (+rearrange; 0≤sum)
 open import Real.Interval.Reasoning using (begin≤_; _≈⟨_⟩_; _≤⟨_⟩_; _≤∎)
 open import Real.Interval.Reasoning.Order using (beginℝ≤_; _≤ℝ⟨_⟩_; _≤ℝ∎)
 open import Real.Interval.Sqrt.Bounds using (embedℚ-≤; embedℚ-reflect)
@@ -177,12 +177,6 @@ close-above d A B c = <⇒≤ℝ (proj₂ c)
 -- Steps of the window assembly
 --
 -- 窗装配的中间步骤
-
--- Two nonnegative rationals have a nonnegative sum.
---
--- 两个非负有理数之和非负。
-qadd-nonNeg : (p q : ℚ) → 0ℚ ≤ p → 0ℚ ≤ q → 0ℚ ≤ p + q
-qadd-nonNeg p q 0≤p 0≤q = ≤-trans 0≤p (le-add-right p q 0≤q)
 
 -- A rational point above a nonnegative argument that also clears one.
 --
@@ -329,7 +323,7 @@ expℝ-add-real-le-of-tol x 0≤x y 0≤y e 0<e =
     U = U₀ + V₀
 
     0≤U : 0ℚ ≤ U
-    0≤U = qadd-nonNeg U₀ V₀ 0≤U₀ 0≤V₀
+    0≤U = 0≤sum U₀ V₀ 0≤U₀ 0≤V₀
 
     ub : Σ ℚ (λ B → (j : ℕ) → expPartial U j ≤ B)
     ub = expPartial-bound U 0≤U 1ℚ 0<1
@@ -344,10 +338,10 @@ expℝ-add-real-le-of-tol x 0≤x y 0≤y e 0<e =
     0≤B = bound-nonNeg U B bndU
 
     0≤1B : 0ℚ ≤ 1ℚ + B
-    0≤1B = qadd-nonNeg 1ℚ B (<⇒≤ 0<1) 0≤B
+    0≤1B = 0≤sum 1ℚ B (<⇒≤ 0<1) 0≤B
 
     0≤2 : 0ℚ ≤ 1ℚ + 1ℚ
-    0≤2 = qadd-nonNeg 1ℚ 1ℚ (<⇒≤ 0<1) (<⇒≤ 0<1)
+    0≤2 = 0≤sum 1ℚ 1ℚ (<⇒≤ 0<1) (<⇒≤ 0<1)
 
     cc : ℚ
     cc = ((1ℚ + 1ℚ) * (1ℚ + B)) + 1ℚ
@@ -416,16 +410,16 @@ expℝ-add-real-le-of-tol x 0≤x y 0≤y e 0<e =
     q = a + b
 
     0≤q : 0ℚ ≤ q
-    0≤q = qadd-nonNeg a b 0≤a 0≤b
+    0≤q = 0≤sum a b 0≤a 0≤b
 
     w : ℚ
     w = hh + hh
 
     0≤w : 0ℚ ≤ w
-    0≤w = qadd-nonNeg hh hh 0≤hh 0≤hh
+    0≤w = 0≤sum hh hh 0≤hh 0≤hh
 
     0≤qw : 0ℚ ≤ q + w
-    0≤qw = qadd-nonNeg q w 0≤q 0≤w
+    0≤qw = 0≤sum q w 0≤q 0≤w
 
     -- The endpoints of the pair window stay inside the bounded point.
     --
@@ -581,7 +575,7 @@ expℝ-add-real-ge-of-tol x 0≤x y 0≤y e 0<e =
     U = U₀ + V₀
 
     0≤U : 0ℚ ≤ U
-    0≤U = qadd-nonNeg U₀ V₀ 0≤U₀ 0≤V₀
+    0≤U = 0≤sum U₀ V₀ 0≤U₀ 0≤V₀
 
     ub : Σ ℚ (λ B → (j : ℕ) → expPartial U j ≤ B)
     ub = expPartial-bound U 0≤U 1ℚ 0<1
@@ -596,10 +590,10 @@ expℝ-add-real-ge-of-tol x 0≤x y 0≤y e 0<e =
     0≤B = bound-nonNeg U B bndU
 
     0≤1B : 0ℚ ≤ 1ℚ + B
-    0≤1B = qadd-nonNeg 1ℚ B (<⇒≤ 0<1) 0≤B
+    0≤1B = 0≤sum 1ℚ B (<⇒≤ 0<1) 0≤B
 
     0≤2 : 0ℚ ≤ 1ℚ + 1ℚ
-    0≤2 = qadd-nonNeg 1ℚ 1ℚ (<⇒≤ 0<1) (<⇒≤ 0<1)
+    0≤2 = 0≤sum 1ℚ 1ℚ (<⇒≤ 0<1) (<⇒≤ 0<1)
 
     cc : ℚ
     cc = ((1ℚ + 1ℚ) * (1ℚ + B)) + 1ℚ
@@ -668,16 +662,16 @@ expℝ-add-real-ge-of-tol x 0≤x y 0≤y e 0<e =
     q = a + b
 
     0≤q : 0ℚ ≤ q
-    0≤q = qadd-nonNeg a b 0≤a 0≤b
+    0≤q = 0≤sum a b 0≤a 0≤b
 
     w : ℚ
     w = hh + hh
 
     0≤w : 0ℚ ≤ w
-    0≤w = qadd-nonNeg hh hh 0≤hh 0≤hh
+    0≤w = 0≤sum hh hh 0≤hh 0≤hh
 
     0≤qw : 0ℚ ≤ q + w
-    0≤qw = qadd-nonNeg q w 0≤q 0≤w
+    0≤qw = 0≤sum q w 0≤q 0≤w
 
     -- The endpoints of the pair window stay inside the bounded point.
     --
@@ -698,7 +692,7 @@ expℝ-add-real-ge-of-tol x 0≤x y 0≤y e 0<e =
     --
     -- 第二个窗的有理上端处的那个点。
     0≤bh : 0ℚ ≤ b + hh
-    0≤bh = qadd-nonNeg b hh 0≤b 0≤hh
+    0≤bh = 0≤sum b hh 0≤b 0≤hh
 
     X1 : RealI
     X1 = x +ℝ embedℚ (b + hh)

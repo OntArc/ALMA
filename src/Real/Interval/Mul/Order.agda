@@ -20,13 +20,15 @@ open import Data.Rational using
 open import Data.Rational.Properties using
   (+-identityʳ; neg-distrib-+; neg-distribˡ-*; ≤-trans; <⇒≤; ≤-<-trans
   ; <-≤-trans; *-monoˡ-≤-nonNeg; *-monoʳ-≤-nonNeg; pos*pos⇒pos; positive⁻¹
-  ; *-zeroˡ; ∣-p∣≡∣p∣; ∣p+q∣≤∣p∣+∣q∣; neg-antimono-<; +-mono-<
-  ; p≤q⇒p⊓q≡p; ⊓-comm; ⊔-comm; ≮⇒≥; p≤q⊔p; <-irrefl; <-trans; ≤-refl)
+  ; *-zeroˡ; ∣-p∣≡∣p∣; ∣p+q∣≤∣p∣+∣q∣; neg-antimono-<; neg-antimono-≤
+  ; +-mono-<; p≤q⇒p⊓q≡p; ⊓-comm; ⊔-comm; ≮⇒≥; p≤q⊔p; <-irrefl; <-trans
+  ; ≤-refl; ≤-total; ≤-reflexive)
+open import Data.Sum using (inj₁; inj₂)
 open import Relation.Binary.PropositionalEquality using
   (_≡_; refl; cong; cong₂; sym; subst; subst₂; module ≡-Reasoning)
 open ≡-Reasoning
 
-open import Base.RationalRing using (neg-involutive)
+open import Base.RationalRing using (neg-involutive; neg-0; neg-neg-mul)
 open import Real using (embed; ε; half; embed-mono-≤; embed-suc-pos; ε-half)
 open import Real.Archimedean using (ε-archimedean)
 open import Real.IntervalEquiv using (node; l; u; centre; l-mono; u-mono)
@@ -71,6 +73,9 @@ open import Real.Interval.Reasoning.Equiv using (beginℝ_; _≈ℝ⟨_⟩_; _�
     2 ^ n +ℕ 2 ^ n
   ∎
 
+-- The successor of an index is bounded by the corresponding power of two.
+--
+-- 标号的后继被相应的 2 的幂界定。
 sucn≤2^n : ∀ n → suc n ≤ℕ 2 ^ n
 sucn≤2^n zero = s≤s z≤n
 sucn≤2^n (suc n) =
@@ -116,6 +121,10 @@ sucn≤2^n (suc n) =
     (positive⁻¹ (embed (2 ^ suc j)) {{pos-pow j}})
     (embed-mono-≤ (^-monoʳ-≤ 2 (s≤s j≤K)))
 
+-- Negation turns a nested maximum of four points into the nested minimum
+-- of their images.
+--
+-- 取负把四点的嵌套上确界换为其像的嵌套下确界。
 neg-max4 : ∀ a b c d →
   neg (((a ⊔ b) ⊔ (c ⊔ d)))
   ≡ ((neg a ⊓ neg b) ⊓ (neg c ⊓ neg d))
@@ -128,6 +137,10 @@ neg-max4 a b c d =
     (neg a ⊓ neg b) ⊓ (neg c ⊓ neg d)
   ∎
 
+-- Negation turns a nested minimum of four points into the nested maximum
+-- of their images.
+--
+-- 取负把四点的嵌套下确界换为其像的嵌套上确界。
 neg-min4 : ∀ a b c d →
   neg (((a ⊓ b) ⊓ (c ⊓ d)))
   ≡ ((neg a ⊔ neg b) ⊔ (neg c ⊔ neg d))
@@ -140,6 +153,10 @@ neg-min4 a b c d =
     (neg a ⊔ neg b) ⊔ (neg c ⊔ neg d)
   ∎
 
+-- For two intervals with positive lower endpoints the lower endpoint of
+-- their product is the product of the lower endpoints.
+--
+-- 两个下端点为正的区间，其乘积的下端点等于两个下端点的乘积。
 l-prod-pos : (a b : RealI) →
   0ℚ < RealI.l a → 0ℚ < RealI.l b →
   RealI.l (a *ℝ b) ≡ RealI.l a * RealI.l b
@@ -165,6 +182,10 @@ l-prod-pos a b 0<la 0<lb =
           c1
         ∎
 
+-- The upper endpoint of the dyadic interval around zero is the dyadic
+-- radius itself.
+--
+-- 以零为中心的二分区间，其上端点就是二分半径。
 u-dyadic-0 : (K : ℕ) → u 0ℝ K ≡ δ K
 u-dyadic-0 K =
   begin
@@ -175,6 +196,10 @@ u-dyadic-0 K =
     δ K
   ∎
 
+-- Negating both sides leaves the absolute value of a rational difference
+-- unchanged.
+--
+-- 两端同时取负，有理数差的绝对值不变。
 abs-neg : ∀ {a b : ℚ} → ∣ neg a - neg b ∣ ≡ ∣ a - b ∣
 abs-neg {a} {b} =
   begin
@@ -185,6 +210,9 @@ abs-neg {a} {b} =
     ∣ a - b ∣
   ∎
 
+-- Negation reverses the strict order on the rationals.
+--
+-- 取负把有理数上的严格序反转。
 neg-flip : ∀ {x y : ℚ} → neg x < neg y → y < x
 neg-flip {x} {y} h =
   subst₂ _<_
@@ -277,6 +305,9 @@ private
       ((neg Ua * Lb) ⊔ (neg Ua * Ub)) ⊔ ((neg La * Lb) ⊔ (neg La * Ub))
     ∎
 
+-- Negation may pass through a product on one side.
+--
+-- 取负可以穿进乘积的一侧。
 negℝ-*ℝ : (x y : RealI) → negℝ (x *ℝ y) ≈ℝ (negℝ x) *ℝ y
 negℝ-*ℝ x y = ≈ℝ-of-eq _ _ centre-eq
   where
@@ -668,6 +699,57 @@ u-nonNeg x x≥0 k =
     negδ<0 : neg (δ n) < 0ℚ
     negδ<0 = neg-antimono-< (δ-pos n)
     u<0 : u (x *ℝ y) n < 0ℚ
+    u<0 = <-trans u<neg negδ<0
+  in <-irrefl refl (≤-<-trans 0≤u u<0)
+
+------------------------------------------------------------------------
+-- The square is non-negative
+--
+-- 平方非负
+
+-- The rational square is non-negative, by a sign case split.
+--
+-- 有理数平方非负，按符号分两类讨论。
+sqℚ-nonNeg : (q : ℚ) → 0ℚ ≤ q * q
+sqℚ-nonNeg q with ≤-total q 0ℚ
+... | inj₁ q≤0 =
+  let
+    r = neg q
+
+    0≤r : 0ℚ ≤ r
+    0≤r = ≤-trans (≤-reflexive (sym neg-0)) (neg-antimono-≤ q≤0)
+
+    0≤rr : 0ℚ ≤ r * r
+    0≤rr = ≤-trans (≤-reflexive (sym (*-zeroˡ r)))
+             (*-monoʳ-≤-nonNeg r ⦃ nonNegative 0≤r ⦄ 0≤r)
+
+    rr≡qq : r * r ≡ q * q
+    rr≡qq = neg-neg-mul q q
+  in
+    ≤-trans 0≤rr (≤-reflexive rr≡qq)
+... | inj₂ 0≤q =
+  ≤-trans (≤-reflexive (sym (*-zeroˡ q)))
+    (*-monoʳ-≤-nonNeg q ⦃ nonNegative 0≤q ⦄ 0≤q)
+
+-- The real square is non-negative, cornerwise through the rational square.
+--
+-- 实数平方非负，逐层归结到有理数平方。
+sq-nonNeg : (x : RealI) → 0ℝ ≤ℝ x *ℝ x
+sq-nonNeg x (n , h) =
+  let
+    0≤c : 0ℚ ≤ u x (2 ℕ* n) * u x (2 ℕ* n)
+    0≤c = sqℚ-nonNeg (u x (2 ℕ* n))
+
+    0≤u : 0ℚ ≤ u (x *ℝ x) n
+    0≤u = ≤-trans 0≤c (u-prod-corner x x n)
+
+    u<neg : u (x *ℝ x) n < neg (δ n)
+    u<neg = subst (λ z → u (x *ℝ x) n < z) (l-0 n) h
+
+    negδ<0 : neg (δ n) < 0ℚ
+    negδ<0 = neg-antimono-< (δ-pos n)
+
+    u<0 : u (x *ℝ x) n < 0ℚ
     u<0 = <-trans u<neg negδ<0
   in <-irrefl refl (≤-<-trans 0≤u u<0)
 

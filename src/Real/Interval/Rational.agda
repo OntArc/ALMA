@@ -19,13 +19,13 @@ open import Data.Rational using
  ; NonZero; Positive) renaming (-_ to neg)
 open import Data.Rational.Base using (_÷_; positive)
 open import Data.Rational.Properties using
-  (+-comm; +-inverseʳ; neg-distrib-+; +-mono-<-≤; ≤-refl; *-assoc; *-identityˡ
-  ; *-comm; <⇒≤; <-cmp; ≤-trans; *-inverseʳ; *-identityʳ; ≤-antisym
-  ; neg-antimono-≤; 0≤∣p∣; ∣-p∣≡∣p∣; *-inverseˡ; ∣p∣≡p∨∣p∣≡-p
-  ; 0≤p⇒∣p∣≡p; toℚᵘ-cancel-<; toℚᵘ-fromℚᵘ; p⊓q≤p; p⊓q≤q; p≤p⊔q; p≤q⊔p
-  ; p≤q⇒p⊓q≡p; p≥q⇒p⊓q≡q; p≤q⇒p⊔q≡q; p≥q⇒p⊔q≡p; ⊓-glb; ⊔-lub; ⊓-sel; ⊔-sel
-  ; +-assoc; +-identityˡ; +-identityʳ; positive⁻¹; 1/pos⇒pos; pos*pos⇒pos
-  ; *-monoˡ-<-pos; *-distribʳ-+; pos⇒nonZero)
+  (+-comm; +-inverseʳ; neg-distrib-+; +-mono-<-≤; +-mono-≤; ≤-refl; *-assoc
+  ; *-identityˡ; *-comm; <⇒≤; <-cmp; ≤-trans; ≤-reflexive; *-inverseʳ
+  ; *-identityʳ; ≤-antisym; neg-antimono-≤; 0≤∣p∣; ∣-p∣≡∣p∣; *-inverseˡ
+  ; ∣p∣≡p∨∣p∣≡-p; 0≤p⇒∣p∣≡p; toℚᵘ-cancel-<; toℚᵘ-fromℚᵘ; p⊓q≤p; p⊓q≤q
+  ; p≤p⊔q; p≤q⊔p; p≤q⇒p⊓q≡p; p≥q⇒p⊓q≡q; p≤q⇒p⊔q≡q; p≥q⇒p⊔q≡p; ⊓-glb; ⊔-lub
+  ; ⊓-sel; ⊔-sel; +-assoc; +-identityˡ; +-identityʳ; +-inverseˡ; positive⁻¹
+  ; 1/pos⇒pos; pos*pos⇒pos; *-monoˡ-<-pos; *-distribʳ-+; pos⇒nonZero)
 open import Data.Rational.Unnormalised.Base using
   (ℚᵘ; mkℚᵘ; _≃_; *≡*; *<*) renaming (_<_ to _<ᵘ_)
 open import Data.Rational.Unnormalised.Properties using (<-respˡ-≃; <-respʳ-≃)
@@ -644,3 +644,36 @@ powQ q (suc k) = q * powQ q k
 -- 递推的一次展开。
 powQ-suc : (q : ℚ) (k : ℕ) → powQ q (suc k) ≡ q * powQ q k
 powQ-suc q k = refl
+
+------------------------------------------------------------------------
+-- Nonnegativity of sums
+--
+-- 和的非负性
+
+0≤sum : (a b : ℚ) → 0ℚ ≤ a → 0ℚ ≤ b → 0ℚ ≤ a + b
+0≤sum a b 0≤a 0≤b =
+  ≤-trans (≤-reflexive (sym (+-identityˡ 0ℚ))) (+-mono-≤ 0≤a 0≤b)
+
+------------------------------------------------------------------------
+-- Difference of differences
+--
+-- 差的差
+
+-- Two successive differences compose to the end difference
+--
+-- 两个相邻差之和收成首尾之差
+diff-chain : (a b c : ℚ) → (a - b) + (b - c) ≡ a - c
+diff-chain a b c =
+  begin
+    (a - b) + (b - c)
+  ≡⟨ refl ⟩
+    (a + neg b) + (b + neg c)
+  ≡⟨ +-assoc a (neg b) (b + neg c) ⟩
+    a + (neg b + (b + neg c))
+  ≡⟨ cong (λ z → a + z) (sym (+-assoc (neg b) b (neg c))) ⟩
+    a + ((neg b + b) + neg c)
+  ≡⟨ cong (λ z → a + (z + neg c)) (+-inverseˡ b) ⟩
+    a + (0ℚ + neg c)
+  ≡⟨ cong (λ z → a + z) (+-identityˡ (neg c)) ⟩
+    a + neg c
+  ∎

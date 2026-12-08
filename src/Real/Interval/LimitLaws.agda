@@ -1,7 +1,7 @@
 ------------------------------------------------------------------------
--- Limit laws for convergent interval sequences
+-- Legacy `_⟶_` limit laws; representative-free form in `RegLimitLaws`
 --
--- 收敛区间序列的极限运算律
+-- 逐层 `_⟶_` 的遗留极限运算律，代表无关形式见 `RegLimitLaws`
 ------------------------------------------------------------------------
 
 {-# OPTIONS --safe --cubical-compatible --guardedness --exact-split --double-check #-}
@@ -37,25 +37,27 @@ open import Real.Interval.Kit using (recip-antitone; two-half; abs-swap; 0<half)
 open import Real.Interval.Mul using (cancelʳ; cancel-z)
 open import Real.Interval.Mul.Order using (abs-neg)
 open import Real.Interval.Node using (centre-neg)
-open import Real.Interval.Order using
-  (_<ℝ_) renaming (l-mono' to l-monoℓ; u-mono' to u-monoℓ)
+open import Real.Interval.Order using (_<ℝ_)
+  renaming (l-mono' to l-monoℓ; u-mono' to u-monoℓ)
 open import Real.Interval.OrderLe using (≤ℝ-antisym; sub-mono)
 open import Real.Interval.Rational using (r≤|r|; pos-diff)
 open import Real.Interval.Reasoning using (_≤⟨_⟩<[_])
 
 ------------------------------------------------------------------------
--- Monotonicity of ε: larger indices give no larger tolerances.
+-- Monotonicity of ε: larger indices give no larger tolerances
 --
--- ε 的单调性：索引越大，容差越小。
+-- ε 的单调性：索引越大，容差越小
+
 ε-mono : ∀ {a b} → a ≤ℕ b → ε b ≤ ε a
 ε-mono {a} {b} a≤b =
   recip-antitone (positive⁻¹ (embed (suc a)) {{embed-suc-pos}})
     (embed-mono-≤ (s≤s a≤b))
 
 ------------------------------------------------------------------------
--- Constant sequences converge to their value.
+-- Constant sequences converge to their value
 --
--- 常序列收敛到其自身。
+-- 常序列收敛到其自身
+
 ⟶-const : (c : RealI) → (λ (_ : ℕ) → c) ⟶ c
 ⟶-const c k = 0 , λ _ _ →
   ∣ centre c k - centre c k ∣
@@ -68,9 +70,10 @@ open import Real.Interval.Reasoning using (_≤⟨_⟩<[_])
      ≤∎) ⟩<[ 0<ε k ]
 
 ------------------------------------------------------------------------
--- Negation commutes with taking limits.
+-- Negation commutes with taking limits
 --
--- 取负与求极限交换。
+-- 取负与求极限交换
+
 ⟶-neg : ∀ {f L} → f ⟶ L → (λ n → negℝ (f n)) ⟶ negℝ L
 ⟶-neg {f} {L} conv k =
   let N , h = conv k
@@ -89,9 +92,9 @@ open import Real.Interval.Reasoning using (_≤⟨_⟩<[_])
          ≤∎) ⟩<[ e ]
 
 ------------------------------------------------------------------------
--- Limits are unique: two limits of the same sequence are equivalent.
+-- Limits are unique: two limits of the same sequence are equivalent
 --
--- 极限唯一：同一序列的两个极限彼此等价。
+-- 极限唯一：同一序列的两个极限彼此等价
 
 -- Tightness: apartness-free points are equivalent.
 --

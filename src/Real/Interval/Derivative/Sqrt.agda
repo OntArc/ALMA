@@ -26,6 +26,7 @@ open import Real.Interval.ArithLaws using
   ; sub-add-cancelℝ)
 open import Real.Interval.Continuity using (0<embedℚ; embedℚ-mono)
 open import Real.Interval.DensityArch using (dense)
+open import Real.Interval.Derivative.Affine using (shift-cancel)
 open import Real.Interval.Derivative.Core using (add-sub-self)
 open import Real.Interval.Derivative.Domain using (DerivAtʳ-dom)
 open import Real.Interval.Derivative.LogArith using (pos-add; pos-sum; diff-mul)
@@ -33,7 +34,6 @@ open import Real.Interval.Derivative.Mul using (sub-cong)
 open import Real.Interval.Elementary.ExpRat using (embed-nonNeg)
 open import Real.Interval.Embed using (embedℚ-*; embedℚ-cong)
 open import Real.Interval.Equiv using (_≈ℝ_; ≈ℝ-refl; ≈ℝ-sym; ≈ℝ-trans)
-open import Real.Interval.Infimum using (≤ℝ-neg)
 open import Real.Interval.Inverse using (*ℝ-inverse-pos)
 open import Real.Interval.Mul using (_*ℝ_)
 open import Real.Interval.Mul.Laws using
@@ -45,42 +45,19 @@ open import Real.Interval.Mul.Order using
 open import Real.Interval.NegLaws using (negℝ-+-distrib)
 open import Real.Interval.Order using (_<ℝ_; <-trans)
 open import Real.Interval.OrderLe using
-  (<⇒≤ℝ; ≤ℝ-refl; ≤ℝ-antisym; ≤ℝ-resp-≈; ≤ℝ-+-mono; ≤ℝ-self-add)
+  (≤ℝ-neg; <⇒≤ℝ; ≤ℝ-refl; ≤ℝ-antisym; ≤ℝ-resp-≈; ≤ℝ-+-mono; ≤ℝ-self-add)
 open import Real.Interval.OrderComplete.Base using (_≤ℝ_; ≤ℝ-trans)
 open import Real.Interval.OrderLaws using (≈-<-resp)
 open import Real.Interval.Recip using (recipℝ)
 open import Real.Interval.RecipLaws using (recipℝ-pos)
 open import Real.Interval.RecipOrder using (inv-right; recipℝ-antitone-of)
 open import Real.Interval.Reasoning.Equiv using (beginℝ_; _≈ℝ⟨_⟩_; _∎ℝ)
-open import Real.Interval.Reasoning.Order using (beginℝ≤_; _≈ℝ⟨_⟩≤_; _≤ℝ⟨_⟩_; _≤ℝ∎)
+open import Real.Interval.Reasoning.Order using
+  (beginℝ≤_; _≈ℝ⟨_⟩≤_; _≤ℝ⟨_⟩_; _≤ℝ∎)
 open import Real.Interval.Sqrt.Bounds using (sq-widen; embedℚ-reflect; embedℚ-≤)
 open import Real.Interval.Sqrt.Core using
   (sqrtℝ; sqrt-upper; sqrt-least; sqrt-nonNeg)
 open import Real.Interval.Sqrt.Laws using (sqrt-mono; sqrt-pos; sqrt-square)
-
-------------------------------------------------------------------------
--- Arithmetic of the residual
---
--- 残差的算术
-
--- Two differences sharing an inner term reduce to the outer difference.
---
--- 共用中间项的差化为外层之差。
-cross-cancel : (a b c : RealI) → (a +ℝ c) -ℝ (c +ℝ b) ≈ℝ (a -ℝ b)
-cross-cancel a b c =
-  beginℝ
-    (a +ℝ c) -ℝ (c +ℝ b)
-      ≈ℝ⟨ +ℝ-cong ≈ℝ-refl (negℝ-+-distrib c b) ⟩
-    (a +ℝ c) +ℝ (negℝ c +ℝ negℝ b)
-      ≈ℝ⟨ +ℝ-assoc a c (negℝ c +ℝ negℝ b) ⟩
-    a +ℝ (c +ℝ (negℝ c +ℝ negℝ b))
-      ≈ℝ⟨ +ℝ-cong ≈ℝ-refl (≈ℝ-sym (+ℝ-assoc c (negℝ c) (negℝ b))) ⟩
-    a +ℝ ((c +ℝ negℝ c) +ℝ negℝ b)
-      ≈ℝ⟨ +ℝ-cong ≈ℝ-refl (+ℝ-cong (+ℝ-inverseʳ c) ≈ℝ-refl) ⟩
-    a +ℝ (0ℝ +ℝ negℝ b)
-      ≈ℝ⟨ +ℝ-cong ≈ℝ-refl (+ℝ-identityˡ (negℝ b)) ⟩
-    a +ℝ negℝ b
-      ∎ℝ
 
 ------------------------------------------------------------------------
 -- Differences with ordered ends
@@ -192,7 +169,6 @@ recip-diff a b 0<a 0<b =
       ≈ℝ⟨ *ℝ-comm (b -ℝ a) (recipℝ a 0<a *ℝ recipℝ b 0<b) ⟩
     (recipℝ a 0<a *ℝ recipℝ b 0<b) *ℝ (b -ℝ a)
       ∎ℝ
-
 
 ------------------------------------------------------------------------
 -- Multiplying a fixed factor on the left preserves the order
@@ -536,7 +512,9 @@ module SqrtDeriv (y : RealI) (0<y : 0ℝ <ℝ y) where
               (+ℝ-cong (s's≈ h 0<h) ≈ℝ-refl)
               (+ℝ-cong (*ℝ-comm s (s' h 0<h)) ss≈y) ⟩
       ((y +ℝ h) +ℝ s' h 0<h *ℝ s) -ℝ (s' h 0<h *ℝ s +ℝ y)
-        ≈ℝ⟨ cross-cancel (y +ℝ h) y (s' h 0<h *ℝ s) ⟩
+        ≈ℝ⟨ ≈ℝ-trans
+          (+ℝ-cong ≈ℝ-refl (≈-neg (+ℝ-comm (s' h 0<h *ℝ s) y)))
+          (shift-cancel (y +ℝ h) y (s' h 0<h *ℝ s)) ⟩
       (y +ℝ h) -ℝ y
         ≈ℝ⟨ add-sub-self y h ⟩
       h
@@ -563,7 +541,7 @@ module SqrtDeriv (y : RealI) (0<y : 0ℝ <ℝ y) where
   twos-diff h 0<h =
     beginℝ
       twos' h 0<h -ℝ (s +ℝ s)
-        ≈ℝ⟨ cross-cancel (s' h 0<h) s s ⟩
+        ≈ℝ⟨ shift-cancel (s' h 0<h) s s ⟩
       s' h 0<h -ℝ s
         ≈ℝ⟨ diff-form h 0<h ⟩
       h *ℝ r' h 0<h

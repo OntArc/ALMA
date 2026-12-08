@@ -575,19 +575,3 @@ sqrt-of-inv y 0y 0iy 0t =
     eq = sqrt-unique (recipℝ y 0y) 0iy r 0r square
   in
     ≈ℝ-sym eq
-
-------------------------------------------------------------------------
--- The identity at zero
---
--- 零处的恒等式
-
--- sqrtℝ only accepts a strictly positive input, so the value at zero is
--- stated at the level of the specification instead: the radical of a base
--- equal to zero is zero, non-negative, and squares back to the base.
---
--- sqrtℝ 只接受严格正输入，故零处的取值在规格层面陈述：等于零的底数其
--- 根为零、非负，且平方回到该底数。
-sqrt-of-zero : (y : RealI) → y ≈ℝ 0ℝ →
-  (0ℝ ≤ℝ 0ℝ) × (0ℝ *ℝ 0ℝ ≈ℝ y)
-sqrt-of-zero y y≈0 =
-  ≤ℝ-refl , ≈ℝ-trans (*ℝ-zeroˡ 0ℝ) (≈ℝ-sym y≈0)

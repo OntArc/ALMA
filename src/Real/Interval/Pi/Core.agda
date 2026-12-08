@@ -8,36 +8,42 @@
 
 module Real.Interval.Pi.Core where
 
-open import Data.Nat using (ℕ; suc; _∸_) renaming (_≤_ to _≤ℕ_; _+_ to _+ℕ_)
+open import Data.Integer using (+_)
+open import Data.Integer.Base using (+<+)
+open import Data.Nat using (ℕ; suc; _∸_; z≤n; s≤s)
+  renaming (_≤_ to _≤ℕ_; _+_ to _+ℕ_)
 open import Data.Nat.Properties using
   (≤-trans; m+[n∸m]≡n; +-suc; m≤m+n; +-identityˡ)
-open import Data.Integer using (+_)
-open import Data.Rational using (ℚ; 0ℚ; 1ℚ; _≤_; _<_; _+_; _-_; _*_; _/_)
-open import Data.Rational.Properties using
-  (≤-refl; <-≤-trans; +-assoc; +-comm; *-identityˡ; <ᵇ⇒<)
-open import Data.Unit using (tt)
 open import Data.Product using (proj₁; _,_)
+open import Data.Rational using (ℚ; 0ℚ; 1ℚ; _≤_; _<_; _+_; _-_; _*_; _/_)
+open import Data.Rational.Base using (*≡*; *<*)
+open import Data.Rational.Properties using
+  (≤-refl; <-≤-trans; +-assoc; +-comm; *-identityˡ; <ᵇ⇒<; ≃⇒≡)
+open import Data.Unit using (tt)
 open import Relation.Binary.PropositionalEquality using
   (_≡_; refl; sym; trans; cong; subst)
 
-open import Base.RationalRing using (0≤1; lt-shift)
-open import Real using (CauchySeq)
+open import Base.RationalRing using (0≤1; 0<1; lt-shift)
+open import Real using (CauchySeq; embed)
 open import Real.CauchyToInterval using (M; μ≤M; K; node-go)
 open import Real.IntervalEquiv using (l; u)
 open import Real.Interval using (RealI; embedℚ; δ)
-open import Real.Interval.Arith using (0ℝ)
+open import Real.Interval.Arith using (0ℝ; 1ℝ)
+open import Real.Interval.Atan.Pos using (atanq-pos)
 open import Real.Interval.Atan.Core using
   (atanTerm; atanTerm-dec; atanTerm-nonNeg; sign; altSum; shift; altSum-bounds
   ; atanSeq; atanq)
-open import Real.Interval.Continuity using (0<embedℚ)
-open import Real.Interval.Equiv using (≈ℝ-sym)
-open import Real.Interval.Embed using (embedℚ-*)
+open import Real.Interval.Continuity using (0<embedℚ; embedℚ-mono)
+open import Real.Interval.Equiv using (_≈ℝ_; ≈ℝ-sym; ≈ℝ-refl; ≈ℝ-trans)
+open import Real.Interval.Embed using (embedℚ-*; embedℚ-cong)
 open import Real.Interval.Mul using (_*ℝ_)
-open import Real.Interval.Mul.Laws using (*ℝ-comm)
-open import Real.Interval.Mul.Order using (<-*mono; ≈-<-respʳ)
+open import Real.Interval.Mul.Laws using (*ℝ-comm; *ℝ-assoc; *ℝ-identityˡ)
+open import Real.Interval.Mul.Cong using (*ℝ-cong)
+open import Real.Interval.Mul.Order using (<-*mono; ≈-<-respʳ; pos*pos)
 open import Real.Interval.Node using (u-dyadic-k)
 open import Real.Interval.Order using (_<ℝ_)
 open import Real.Interval.OrderLaws using (≈-<-resp)
+open import Real.Interval.Reasoning.Equiv using (beginℝ_; _≈ℝ⟨_⟩_; _∎ℝ)
 open import Real.Interval.Series.Bounds using (le-self-add)
 
 ------------------------------------------------------------------------
@@ -233,13 +239,93 @@ three-quarters<pi =
 3ℝ : RealI
 3ℝ = embedℚ (+ 3 / 1)
 
--- 3 < pi. Still missing at this layer: strict positivity 0ℝ <ℝ atanq q for
--- 0 < q (needs a positive lower bound on the partial sums, which AltInfo does
--- not provide), the upper bound pi <ℝ 4 (needs non-strict multiplication
--- monotonicity), and bounds such as pi <ℝ 22/7.
+-- The bound below is 3 < pi, read off an explicit level-9 estimate: the
+-- closed rational value 3/4 + 2 (δ 9) lies below the eighth partial sum,
+-- monotonicity of the partial sums carries it to the sampled level, and
+-- one lt-shift cancels the outer δ 9.
 --
--- 3 < π。本层尚未给出：0 < q 时 0ℝ <ℝ atanq q 的严格正性（需要部分和的
--- 正下界，AltInfo 不提供）；上界 π <ℝ 4（需要非严格乘法单调律）；以及
--- π <ℝ 22/7 一类界。
+-- 下界 3 < π 由第 9 层的显式估计读出：闭有理值 3/4 + 2 (δ 9) 落在第八个
+-- 部分和之下，部分和的单调性把它带到采样层，再用一次 lt-shift 消去外层
+-- 的 δ 9。
 three<pi : 3ℝ <ℝ pi
 three<pi = ≈-<-respʳ (*ℝ-comm atan1 (embedℚ (+ 4 / 1))) three-quarters<pi
+
+------------------------------------------------------------------------
+-- Half of pi
+--
+-- π 的一半
+
+-- Two of the four quarters of pi, so that pi is twice the value below.
+--
+-- π 的四个四分之一中的两个，于是 π 是下面这个值的两倍。
+half-pi : RealI
+half-pi = embedℚ (+ 2 / 1) *ℝ atan1
+
+-- 2 * 2 is 4 as rationals, by cross multiplication.
+--
+-- 有理数上 2 * 2 即 4，由交叉相乘判定。
+two-two≡four : (+ 2 / 1) * (+ 2 / 1) ≡ (+ 4 / 1)
+two-two≡four = ≃⇒≡ (*≡* refl)
+
+-- Four copies of atan 1 are two copies of two copies.
+--
+-- 四份 atan 1 是两份的两份。
+four≈two-two : embedℚ (+ 4 / 1) ≈ℝ embedℚ (+ 2 / 1) *ℝ embedℚ (+ 2 / 1)
+four≈two-two =
+  ≈ℝ-trans (≈ℝ-sym (embedℚ-cong two-two≡four))
+    (embedℚ-* (+ 2 / 1) (+ 2 / 1))
+
+-- pi is twice pi/2, by associativity of the product.
+--
+-- 由乘法的结合律，π 是 π/2 的两倍。
+pi≈two-half-pi : pi ≈ℝ embedℚ (+ 2 / 1) *ℝ half-pi
+pi≈two-half-pi =
+  beginℝ
+    pi
+  ≈ℝ⟨ ≈ℝ-refl ⟩
+    embedℚ (+ 4 / 1) *ℝ atan1
+  ≈ℝ⟨ *ℝ-cong four≈two-two ≈ℝ-refl ⟩
+    (embedℚ (+ 2 / 1) *ℝ embedℚ (+ 2 / 1)) *ℝ atan1
+  ≈ℝ⟨ *ℝ-assoc (embedℚ (+ 2 / 1)) (embedℚ (+ 2 / 1)) atan1 ⟩
+    embedℚ (+ 2 / 1) *ℝ (embedℚ (+ 2 / 1) *ℝ atan1)
+  ∎ℝ
+
+------------------------------------------------------------------------
+-- Positivity of pi/2
+--
+-- π/2 的正性
+
+-- Two is positive as a rational, by cross multiplication.
+--
+-- 由交叉相乘，有理数二为正。
+zero<two : 0ℚ < embed 2
+zero<two = *<* (+<+ (s≤s z≤n))
+
+-- The product of two positive interval reals is positive, and both
+-- factors of pi/2 are positive: two as an embedding and atan 1.
+--
+-- 两个正区间实数之积为正；π/2 的两个因子都为正：嵌入的二与 atan 1。
+half-pi-pos : 0ℝ <ℝ half-pi
+half-pi-pos =
+  pos*pos (embedℚ (+ 2 / 1)) atan1
+    (0<embedℚ (+ 2 / 1) zero<two)
+    (atanq-pos 1ℚ 0<1 one-le-one)
+
+-- One is below two as rationals, by cross multiplication.
+--
+-- 由交叉相乘，有理数一小于二。
+one<two : 1ℚ < (+ 2 / 1)
+one<two = *<* (+<+ (s≤s (s≤s z≤n)))
+
+-- One is below the embedding of two, and atan 1 is positive, so
+-- multiplying the inequality by atan 1 puts atan 1 strictly below
+-- pi/2.
+--
+-- 一小于二的嵌入，且 atan 1 为正，故以 atan 1 乘该不等式得 atan 1 严格
+-- 小于 π/2。
+atan1<half-pi : atan1 <ℝ half-pi
+atan1<half-pi =
+  ≈-<-resp (*ℝ-identityˡ atan1)
+    (<-*mono 1ℝ (embedℚ (+ 2 / 1)) atan1
+      (embedℚ-mono 1ℚ (+ 2 / 1) one<two)
+      (atanq-pos 1ℚ 0<1 one-le-one))

@@ -1,7 +1,7 @@
 ------------------------------------------------------------------------
--- Countermodel against the sum law under the per-layer _⟶_ definition
+-- Countermodel to the `_⟶_` sum law; the regular form restores it
 --
--- 逐 centre 层 _⟶_ 定义下加法运算律的反模型
+-- 逐层 `_⟶_` 加法律的反模型，正则形式下该律恢复
 ------------------------------------------------------------------------
 
 {-# OPTIONS --safe --cubical-compatible --guardedness --exact-split --double-check #-}
@@ -36,16 +36,6 @@ open import Real.Interval.Mul using (cancelʳ; cancel-z)
 open import Real.Interval.Node using (centre-add)
 open import Real.Interval.Rational using (cancel-plus)
 open import Real.Interval.Reasoning using (begin≤_; _≤⟨_⟩_; _≤∎)
-
-------------------------------------------------------------------------
--- This module constructs, for any RealI L and positive d, a sequence
--- converging to L whose layer-0 centre is shifted by d while every
--- deeper layer is unchanged. Taking d = ε 0 * half then refutes the
--- literal sum-limit goal at precision 0.
---
--- 本模块对任意 RealI L 与正的 d，构造一个收敛到 L 的序列，其第 0 层
--- 中心偏移 d，而所有更深层保持不变。取 d = ε 0 * half 即否证精度 0
--- 处字面的加法极限目标。
 
 -- Prepending a wider root interval to an existing RealI tail.
 --
@@ -345,12 +335,9 @@ shifted-converges L d 0<d d<ε0 k = 0 , λ n _ → goal k
   goal (suc k') = goal+ k'
 
 ------------------------------------------------------------------------
--- The sum-limit goal at precision 0 fails: with the shift set to
--- ε 0 * half, the centre error of the sum equals ε 0, which is not
--- strictly below it.
+-- The sum-limit goal at precision 0
 --
--- 精度 0 处的加法极限目标失败：取 `ε 0 * half` 作为偏移时，和的
--- 中心误差恰等于该层容差，不严格小于它。
+-- 精度 0 处的加法极限目标
 
 -- The shift amount: half of the layer-0 tolerance.
 --
@@ -365,6 +352,12 @@ d0-pos : 0ℚ < d0
 d0-pos = positive⁻¹ d0
   ⦃ pos*pos⇒pos (ε 0) half ⦃ positive (0<ε 0) ⦄ ⦄
 
+-- Fails the sum-limit goal at precision 0: with the shift set to
+-- `ε 0 * half`, the centre error of the sum equals `ε 0`, which is not
+-- strictly below it.
+--
+-- 在精度 0 处否证加法极限目标：偏移取 `ε 0 * half` 时，和的中心误差
+-- 恰等于该层容差，不严格小于它。
 sum-goal-fails :
   ∀ L → let f = shifted L d0 d0-pos
         in ¬ (∣ centre (f +ℝ f) 0 - centre (L +ℝ L) 0 ∣ < ε 0)

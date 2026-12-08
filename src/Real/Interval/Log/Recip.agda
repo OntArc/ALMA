@@ -31,7 +31,7 @@ open import Real.Interval.Exp.Full using
   (expq-total; expq-total-pos; expq-total-nonNeg; expq-total-mono; expq-cong
   ; expq-total-neg-pos; expq-total-as-inv)
 open import Real.Interval.Exp.Order using (expq-zero)
-open import Real.Interval.Infimum using (≤ℝ-neg; neg-emb-neg)
+open import Real.Interval.Infimum using (neg-emb-neg)
 open import Real.Interval.Kit using (neg-of-nonpos)
 open import Real.Interval.Log.Full as LogF using
   (logℝ-total; log-total-least; log-total-member; not-le-strict)
@@ -39,7 +39,8 @@ open import Real.Interval.Mul.Order using (≈-<-respʳ; ≈-neg)
 open import Real.Interval.Order as Ord using (_<ℝ_; <-irrefl)
 open import Real.Interval.OrderComplete.Base using (_≤ℝ_)
 open import Real.Interval.OrderLaws using (≈-<-resp; <-neg)
-open import Real.Interval.OrderLe using (≤ℝ-resp-≈; ≤ℝ-antisym; ≤ℝ-refl; <⇒≤ℝ)
+open import Real.Interval.OrderLe using
+  (≤ℝ-neg; ≤ℝ-resp-≈; ≤ℝ-antisym; ≤ℝ-refl; <⇒≤ℝ)
 open import Real.Interval.Recip using (recipℝ)
 open import Real.Interval.RecipLaws using
   (recipℝ-pos; recipℝ-invol; recipℝ-cong; recipℝ-1)

@@ -9,7 +9,7 @@
 module Real.Interval.Atan.Core where
 
 open import Data.Empty using (⊥; ⊥-elim)
-open import Data.Nat using (ℕ; zero; suc; _∸_) renaming (_+_ to _+ℕ_)
+open import Data.Nat using (ℕ; zero; suc; _∸_; _⊔_) renaming (_+_ to _+ℕ_)
 import Data.Nat.Base as NB
 import Data.Nat.Properties as NP
 open import Data.Product using (_×_; Σ; _,_; proj₁; proj₂)
@@ -19,21 +19,27 @@ open import Data.Rational.Base using (1/_; NonZero; positive)
 open import Data.Rational.Properties using
   (≤-refl; ≤-reflexive; ≤-trans; ≤-<-trans; <⇒≤; *-assoc; *-identityˡ
   ; *-identityʳ; *-zeroˡ; *-zeroʳ; *-distribˡ-+; +-identityˡ; +-identityʳ
-  ; +-assoc; +-comm; +-mono-≤; +-monoʳ-≤; +-inverseˡ; 0≤p⇒∣p∣≡p
-  ; ∣-p∣≡∣p∣; ∣p*q∣≡∣p∣*∣q∣; neg-distribˡ-*; neg-antimono-≤
-  ; neg-antimono-<; <-asym; pos⇒nonZero; 1/pos⇒pos; positive⁻¹)
+  ; *-inverseʳ; +-assoc; +-comm; +-mono-≤; +-monoʳ-≤; +-inverseˡ; 0≤p⇒∣p∣≡p
+  ; ∣-p∣≡∣p∣; ∣p*q∣≡∣p∣*∣q∣; neg-distribˡ-*; neg-distribʳ-*
+  ; neg-distrib-+; neg-antimono-≤; neg-antimono-<; <-asym; pos⇒nonZero
+  ; 1/pos⇒pos; positive⁻¹)
 open import Data.Sum.Base using (_⊎_; inj₁; inj₂)
 open import Relation.Binary.PropositionalEquality using
-  (_≡_; refl; sym; trans; cong; subst; module ≡-Reasoning)
+  (_≡_; refl; sym; trans; cong; cong₂; subst; module ≡-Reasoning)
 open ≡-Reasoning
 
 open import Base.RationalRing using
-  (0≤1; 0<1; neg-involutive; neg-0; neg-sub; sub-sum-swap)
+  (0≤1; 0<1; neg-involutive; neg-0; neg-neg-mul; neg-sub; sub-sum-swap)
 open import Real using (embed; 0<embed; embed-mono-≤; embed-mono-<; ε; CauchySeq)
-open import Real.CauchyToInterval using (cauchy→realI)
+open CauchySeq
+open import Real.CauchyToInterval using (cauchy→realI; centre-cauchy→realI; M)
+open import Real.IntervalEquiv using (centre)
 open import Real.Interval using (RealI)
+open import Real.Interval.Arith using (negℝ)
+open import Real.Interval.Equiv using (_≈ℝ_)
 open import Real.Interval.Kit using
-  (*-mono-≤-nonNeg; recip-antitone; strict-recip; 0≤diff)
+  (*-mono-≤-nonNeg; recip-antitone; strict-recip; 0≤diff; ≈ℝ-of-eq)
+open import Real.Interval.Node using (centre-neg)
 open import Real.Interval.Reasoning using
   (begin≤_; begin<_; _≈⟨_⟩_; _≤⟨_⟩_; _≤⟨_⟩≤⟨_⟩<[_]; _≤∎)
 open import Real.Interval.Series.Bounds using (le-self-add)
@@ -65,9 +71,10 @@ open import Real.Interval.Series.Bounds using (le-self-add)
 -- and atanSeq : (q) (0≤q) (q≤1) → CauchySeq with modulus suc k (the
 -- tail bound is below ε k because 1/(2k+3) < 1/(k+1)), and
 -- atanq : (q) (0≤q) (q≤1) → RealI (one application of cauchy→realI)
--- are proved. Not yet in this module: the real-order facts atanq-zero,
--- atanq-nonNeg and atanq ≤ q; they belong to the real-order layer and
--- are the next slice.
+-- are proved. The real-order facts atanq-zero, atanq-nonNeg and
+-- atanq ≤ q belong to the real-order layer and are proved in
+-- Real.Interval.Atan.Order; the strict form 0ℝ <ℝ atanq q for 0 < q is
+-- proved in Real.Interval.Atan.Pos.
 -- The only powers needed are odd ones of a base in [0,1], but the
 -- definition is the general one: x^0 = 1, x^(n+1) = x^n * x. Its
 -- recursive step is definitional, which keeps every later rewriting to a
@@ -89,8 +96,9 @@ open import Real.Interval.Series.Bounds using (le-self-add)
 -- atanSeq : (q) (0≤q) (q≤1) → CauchySeq（模数 suc k，因
 -- 1/(2k+3) < 1/(k+1) 而尾界低于 ε k），以及
 -- atanq : (q) (0≤q) (q≤1) → RealI（一次 cauchy→realI 调用）均已证。
--- 本模块尚未写入：实数序性质 atanq-zero、atanq-nonNeg、atanq ≤ q；
--- 它们属于实数序层，是下一个切片。
+-- 实数序性质 atanq-zero、atanq-nonNeg、atanq ≤ q 属于实数序层，
+-- 已在 Real.Interval.Atan.Order 中证明；0 < q 时的严格形式
+-- 0ℝ <ℝ atanq q 在 Real.Interval.Atan.Pos 中证明。
 -- 需要的只是 [0,1] 内底数的奇次幂，但定义取一般形式：
 -- x^0 = 1，x^(n+1) = x^n * x。其递推步是定义性的，这使后续每次改写
 -- 都只需一次展开。
@@ -192,6 +200,13 @@ atanInv n = 1/_ (embed (idx n)) {{idx-nz n}}
 
 atanTerm : ℚ → ℕ → ℚ
 atanTerm q n = qpow q (idx n) * atanInv n
+
+-- The demonstrated index multiplied by its own reciprocal is one: the
+-- only cancellation that clearing denominators needs.
+--
+-- 带见证的下标与其倒数之积为一：清分母所需的相消仅此一条。
+idx·inv≡1 : (n : ℕ) → embed (idx n) * atanInv n ≡ 1ℚ
+idx·inv≡1 n = *-inverseʳ (embed (idx n)) {{idx-nz n}}
 
 atanInv-nonNeg : (n : ℕ) → 0ℚ ≤ atanInv n
 atanInv-nonNeg n =
@@ -584,10 +599,24 @@ atanSeq q 0≤q q≤1 = record
 -- rationals is itself the object that cauchy→realI rebuilds intervals
 -- from. The argument hypotheses stay explicit so that no work is done
 -- here that belongs to the real-order layer.
+-- The bound q ≤ 1 carries content: the term estimate atanTerm q n ≤
+-- atanInv n runs through qpow-le-one, so the definition covers [0,1] and
+-- nothing beyond it. Extending it to [0,∞) needs a reduction of q into
+-- that interval, and the two reductions at hand (q ↦ 1/q and q ↦
+-- q/(1+√(1+q²))) both need the addition or doubling formula for atan,
+-- which this library lacks; the standard proof of that formula passes
+-- through a zero derivative, hence through the derivative layer. The
+-- full line is therefore scheduled after that layer, and Pi/Core only
+-- ever asks for the value at one.
 --
 -- 完备性桥把部分和柯西列变成 RealI；这一层不需要别的，因为有部分和
 -- 有理序列本身就是 cauchy→realI 重建区间所用的对象。参数假设保持显式，
 -- 以免在本层做本属于实数序层的工作。
+-- 界 q ≤ 1 并非虚设：通项估计 atanTerm q n ≤ atanInv n 经 qpow-le-one，
+-- 故该定义只覆盖 [0,1]，别处无效。要扩到 [0,∞)，须把 q 归约进该区间，而
+-- 现成的两条归约（q ↦ 1/q 与 q ↦ q/(1+√(1+q²)))都要 atan 的加法或倍角
+-- 公式，本库没有此公式；其通常证明经导数为零，因而经导数层。全直线因此排在
+-- 该层之后；Pi/Core 只需一个点处的值。
 atanq : (q : ℚ) (0≤q : 0ℚ ≤ q) (q≤1 : q ≤ 1ℚ) → RealI
 atanq q 0≤q q≤1 = cauchy→realI (atanSeq q 0≤q q≤1)
 
@@ -611,3 +640,165 @@ atanTerm-zero q = begin
   q * atanInv 0
     ≡⟨ *-identityʳ q ⟩
   q                         ∎
+
+------------------------------------------------------------------------
+-- Negation and the Cauchy bridge
+--
+-- 取负与柯西桥
+
+-- An odd power of a negated base is the negation of the same power.
+--
+-- 取负底数的奇次幂等于同一幂的取负。
+qpow-neg : (q : ℚ) (n : ℕ) → qpow (neg q) (idx n) ≡ neg (qpow q (idx n))
+qpow-neg q zero =
+  begin
+    qpow (neg q) (idx 0)
+  ≡⟨⟩
+    1ℚ * neg q
+  ≡⟨ *-identityˡ (neg q) ⟩
+    neg q
+  ≡⟨ sym (cong neg (*-identityˡ q)) ⟩
+    neg (1ℚ * q)
+  ≡⟨⟩
+    neg (qpow q (idx 0))
+  ∎
+qpow-neg q (suc n) =
+  begin
+    qpow (neg q) (idx (suc n))
+  ≡⟨ cong (qpow (neg q)) (idx-suc n) ⟩
+    qpow (neg q) (suc (suc (idx n)))
+  ≡⟨ qpow-step2 (neg q) (idx n) ⟩
+    qpow (neg q) (idx n) * (neg q * neg q)
+  ≡⟨ cong₂ _*_ (qpow-neg q n) (neg-neg-mul q q) ⟩
+    neg (qpow q (idx n)) * (q * q)
+  ≡⟨ sym (neg-distribˡ-* (qpow q (idx n)) (q * q)) ⟩
+    neg (qpow q (idx n) * (q * q))
+  ≡⟨ cong neg (sym (qpow-step2 q (idx n))) ⟩
+    neg (qpow q (suc (suc (idx n))))
+  ≡⟨ cong (λ k → neg (qpow q k)) (sym (idx-suc n)) ⟩
+    neg (qpow q (idx (suc n)))
+  ∎
+
+-- The arctangent term is odd in its base.
+--
+-- 反正切通项关于底数为奇函数。
+atanTerm-neg : (q : ℚ) (n : ℕ) → atanTerm (neg q) n ≡ neg (atanTerm q n)
+atanTerm-neg q n =
+  begin
+    qpow (neg q) (idx n) * atanInv n
+  ≡⟨ cong (_* atanInv n) (qpow-neg q n) ⟩
+    neg (qpow q (idx n)) * atanInv n
+  ≡⟨ sym (neg-distribˡ-* (qpow q (idx n)) (atanInv n)) ⟩
+    neg (qpow q (idx n) * atanInv n)
+  ∎
+
+-- Partial sums of pointwise-negated terms are the negated partial sums.
+--
+-- 逐项取负后的部分和等于部分和的取负。
+altSum-neg : (a a' : ℕ → ℚ) (h : ∀ n → a' n ≡ neg (a n)) (d : ℕ)
+           → altSum a' d ≡ neg (altSum a d)
+altSum-neg a a' h zero = sym neg-0
+altSum-neg a a' h (suc d) =
+  begin
+    altSum a' (suc d)
+  ≡⟨ altSum-suc a' d ⟩
+    altSum a' d + sign d * a' d
+  ≡⟨ cong₂ _+_ (altSum-neg a a' h d) (cong (sign d *_) (h d)) ⟩
+    neg (altSum a d) + sign d * neg (a d)
+  ≡⟨ cong (neg (altSum a d) +_) (sym (neg-distribʳ-* (sign d) (a d))) ⟩
+    neg (altSum a d) + neg (sign d * a d)
+  ≡⟨ sym (neg-distrib-+ (altSum a d) (sign d * a d)) ⟩
+    neg (altSum a d + sign d * a d)
+  ≡⟨ cong neg (sym (altSum-suc a d)) ⟩
+    neg (altSum a (suc d))
+  ∎
+
+-- A difference of negations is the negation of the difference.
+--
+-- 两个取负之差等于差值的取负。
+neg-diff : (p q : ℚ) → neg p - neg q ≡ neg (p - q)
+neg-diff p q =
+  begin
+    neg p - neg q
+  ≡⟨ cong (neg p +_) (neg-involutive q) ⟩
+    neg p + q
+  ≡⟨ +-comm (neg p) q ⟩
+    q + neg p
+  ≡⟨ sym (neg-sub p q) ⟩
+    neg (p - q)
+  ∎
+
+-- The absolute difference of negated values is the absolute difference
+-- of the values.
+--
+-- 取负后差值的绝对值等于原差值的绝对值。
+neg-diff-abs : (p q : ℚ) → ∣ neg p - neg q ∣ ≡ ∣ p - q ∣
+neg-diff-abs p q =
+  begin
+    ∣ neg p - neg q ∣
+  ≡⟨ cong ∣_∣ (neg-diff p q) ⟩
+    ∣ neg (p - q) ∣
+  ≡⟨ ∣-p∣≡∣p∣ (p - q) ⟩
+    ∣ p - q ∣
+  ∎
+
+-- Negating every value of a Cauchy sequence keeps it Cauchy.
+--
+-- 逐项取负保持柯西性。
+map-neg : CauchySeq → CauchySeq
+map-neg x = record
+  { f      = λ n → neg (f x n)
+  ; μ      = μ x
+  ; cauchy = λ k n m n≥ m≥ →
+      subst (λ z → z < ε k)
+        (sym (neg-diff-abs (f x n) (f x m)))
+        (cauchy x k n m n≥ m≥)
+  }
+
+-- The sampling index does not see the negated values.
+--
+-- 采样下标对逐项取负不变。
+M-same : (x : CauchySeq) (n : ℕ) → M (map-neg x) n ≡ M x n
+M-same x zero = refl
+M-same x (suc n) = cong₂ _⊔_ (M-same x n) refl
+
+-- The negation of a Cauchy sequence and the negation of its
+-- nested-interval real agree: the bridge exchanges with `negℝ`.
+--
+-- 有理柯西列的取负与其嵌套区间实数的取负一致：桥与 negℝ 可交换。
+cauchy-neg : (x : CauchySeq)
+           → cauchy→realI (map-neg x) ≈ℝ negℝ (cauchy→realI x)
+cauchy-neg x = ≈ℝ-of-eq _ _ λ n →
+  begin
+    centre (cauchy→realI (map-neg x)) n
+  ≡⟨ centre-cauchy→realI (map-neg x) n ⟩
+    f (map-neg x) (M (map-neg x) n)
+  ≡⟨⟩
+    neg (f x (M (map-neg x) n))
+  ≡⟨ cong (λ k → neg (f x k)) (M-same x n) ⟩
+    neg (f x (M x n))
+  ≡⟨ cong neg (sym (centre-cauchy→realI x n)) ⟩
+    neg (centre (cauchy→realI x) n)
+  ≡⟨ sym (centre-neg (cauchy→realI x) n) ⟩
+    centre (negℝ (cauchy→realI x)) n
+  ∎
+
+-- The negated series has the same partial sums as the series at the
+-- negated base.
+--
+-- 取负后的级数与取负底数处的级数有相同的部分和。
+atanSeq-neg-f : (r : ℚ) (0≤r : 0ℚ ≤ r) (r≤1 : r ≤ 1ℚ) (n : ℕ)
+              → f (map-neg (atanSeq r 0≤r r≤1)) n
+                ≡ altSum (atanTerm (neg r)) n
+atanSeq-neg-f r 0≤r r≤1 n =
+  sym (altSum-neg (atanTerm r) (atanTerm (neg r)) (atanTerm-neg r) n)
+
+-- The arctangent is odd on the unit interval: the series at a negative
+-- base, read through the bridge, is the negation of the value at the
+-- absolute value.
+--
+-- 反正切在单位区间上为奇函数：负底数处的级数经桥读出后，是绝对值处取值的取负。
+atan-neg : (r : ℚ) (0≤r : 0ℚ ≤ r) (r≤1 : r ≤ 1ℚ)
+         → cauchy→realI (map-neg (atanSeq r 0≤r r≤1))
+           ≈ℝ negℝ (atanq r 0≤r r≤1)
+atan-neg r 0≤r r≤1 = cauchy-neg (atanSeq r 0≤r r≤1)

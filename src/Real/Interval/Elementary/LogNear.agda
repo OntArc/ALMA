@@ -27,7 +27,6 @@ open import Real.Interval.Elementary.ExpNear using
   (expℝ-ge-linear; embedℚ-near-bound)
 open import Real.Interval.Elementary.LogAdjunction using
   (log-total-le-expq; rat-le-log-of-expq-lt)
-open import Real.Interval.Infimum using (≤ℝ-neg)
 open import Real.Interval.Log.Full using (logℝ-total)
 open import Real.Interval.Log.Order using (log-total-nonNeg)
 open import Real.Interval.Mul using (_*ℝ_)
@@ -40,7 +39,7 @@ open import Real.Interval.Order using (_<ℝ_)
 open import Real.Interval.OrderComplete.Base using (_≤ℝ_; ≤ℝ-trans)
 open import Real.Interval.OrderLe using
   (<⇒≤ℝ; ≈⇒≤ℝ; ≤ℝ-resp-≈; ≤ℝ-+-mono; ≤ℝ-+-monoˡ; <-≤ℝ-trans; ≤ℝ-<trans
-  ; ≤-of-rat-above; ≤-of-rat-below-pos)
+  ; ≤ℝ-neg; ≤-of-rat-above; ≤-of-rat-below-pos)
 open import Real.Interval.Reasoning.Equiv using (beginℝ_; _≈ℝ⟨_⟩_; _∎ℝ)
 open import Real.Interval.Reasoning.Order using (beginℝ≤_; _≤ℝ⟨_⟩_; _≤ℝ∎)
 open import Real.Interval.Sqrt.Bounds using (embedℚ-≤; embedℚ-reflect)

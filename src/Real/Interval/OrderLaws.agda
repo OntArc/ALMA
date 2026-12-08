@@ -15,7 +15,7 @@ open import Data.Nat.Properties using (m≤m⊔n; m≤n⊔m; m∸n+n≡m)
 open import Data.Product using (Σ; _,_; _×_; proj₁; proj₂)
 open import Data.Rational using
   (ℚ; 0ℚ; 1ℚ; _+_; _-_; _*_; _≤_; _<_; ∣_∣; Positive; NonZero; positive)
-open import Data.Rational.Base using (1/_) renaming (-_ to neg)
+open import Data.Rational.Base using (1/_; _÷_) renaming (-_ to neg)
 open import Data.Rational.Properties using
   (≤-refl; ≤-reflexive; ≤-trans; <⇒≤; ≤-<-trans; <-≤-trans; <-trans; +-mono-≤
   ; +-mono-<; +-monoˡ-<; +-monoʳ-<; *-monoˡ-≤-nonNeg; *-monoʳ-<-pos
@@ -29,15 +29,16 @@ open ≡-Reasoning
 
 open import Base.RationalRing using (neg-involutive)
 open import Real using (embed; ε; half; embed-suc-pos; embed-mono-<)
-open import Real.Archimedean using (ε-archimedean)
+open import Real.Archimedean using (ε-archimedean; le-add-right)
 open import Real.IntervalEquiv using
   (node; l; u; centre; width; width-n; width-1step; centre-l; centre-u; u-mono
-  ; l-mono; recipPow2; bound-w; n<2^n; 0<width)
-open import Real.Interval using (RealI)
+  ; l-mono; recipPow2; bound-w; n<2^n; 0<width; mono-half)
+open import Real.Interval using (RealI; double-half)
 open import Real.Interval.Arith using (_+ℝ_; _-ℝ_; negℝ)
 open import Real.Interval.Equiv using (_≈ℝ_)
 open import Real.Interval.Kit using
-  (0<half; half≤1; two-half; half+half≡1; 0<recipPow2; embed-suc∸1)
+  (half<1; 0<half; half≤1; two-half; half+half≡1; 0<recipPow2; embed-suc∸1
+  ; move-≤-back)
 open import Real.Interval.Mul using (le-shift)
 open import Real.Interval.Node using (l-hom; u-hom; l-neg; u-neg)
 open import Real.Interval.Order using (_<ℝ_)
@@ -285,15 +286,6 @@ u≤c+w r k =
       neg (neg b)
       ≡⟨ neg-involutive b ⟩
       b ∎
-
-1<2 : 1ℚ < embed 2
-1<2 = embed-mono-< {1} {2} (s≤s (s≤s z≤n))
-
-half<1 : half < 1ℚ
-half<1 =
-  subst (λ z → half < z)
-        (*-inverseʳ (embed 2) {{pos⇒nonZero (embed 2) {{embed-suc-pos}}}})
-        (*-monoˡ-<-pos half {{positive 0<half}} 1<2)
 
 half+half²<1 : half + half * half < 1ℚ
 half+half²<1 =
@@ -696,3 +688,36 @@ halved-tolerance-below d 0<d =
 
 <-sub : (x y z : RealI) → x <ℝ y → x -ℝ z <ℝ y -ℝ z
 <-sub x y z p = <-+mono x y (negℝ z) p
+
+------------------------------------------------------------------------
+-- Halving a nonnegative rational
+--
+-- 非负有理数取半不增大
+
+÷2≤ : (p : ℚ) → 0ℚ ≤ p → p ÷ embed 2 ≤ p
+÷2≤ p 0≤p =
+  subst (λ z → p ÷ embed 2 ≤ z) (double-half p)
+    (mono-half (le-add-right p p 0≤p))
+
+------------------------------------------------------------------------
+-- Lower end from the centre and the width
+--
+-- 由中心与宽度得下端点
+
+wl≡u : (r : RealI) (n : ℕ) → width r n + l r n ≡ u r n
+wl≡u r n = begin
+  width r n + l r n
+    ≡⟨ +-assoc (u r n) (neg (l r n)) (l r n) ⟩
+  u r n + (neg (l r n) + l r n)
+    ≡⟨ cong (u r n +_) (+-inverseˡ (l r n)) ⟩
+  u r n + 0ℚ
+    ≡⟨ +-identityʳ (u r n) ⟩
+  u r n
+  ∎
+
+centre≤width+l : (r : RealI) (n : ℕ) → centre r n ≤ width r n + l r n
+centre≤width+l r n =
+  subst (λ z → centre r n ≤ z) (sym (wl≡u r n)) (centre-u r n)
+
+centre-width≤l : (r : RealI) (n : ℕ) → centre r n - width r n ≤ l r n
+centre-width≤l r n = move-≤-back (centre≤width+l r n)

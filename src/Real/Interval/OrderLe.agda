@@ -27,7 +27,8 @@ open import Real.IntervalEquiv using
   (l; u; centre; width; width-n; centre-l; centre-u; recipPow2)
 open import Real.Interval using (RealI; embedℚ)
 open import Real.Interval.Arith using (0ℝ; _+ℝ_; negℝ; _-ℝ_)
-open import Real.Interval.ArithLaws using (+ℝ-comm; +ℝ-identityʳ; negℝ-0ℝ)
+open import Real.Interval.ArithLaws using
+  (+ℝ-comm; +ℝ-identityʳ; negℝ-0ℝ; negℝ-negℝ)
 open import Real.Interval.DensityArch using (dense)
 open import Real.Interval.Equiv using (_≈ℝ_; ≈ℝ-sym; ≈ℝ-trans)
 open import Real.Interval.Kit using (≈ℝ-of-rec; ≈ℝ-of-eq)
@@ -126,20 +127,21 @@ neg-diff-flip a b =
 --
 -- 反对称性
 
--- Two mutually non-strictly ordered reals are approximately equal. The
--- proof bounds the centre difference by the sum of the two layer widths,
--- which shrinks geometrically.
+-- A non-strict order lifts to the layer endpoints: the lower endpoint of
+-- the smaller real lies below the upper endpoint of the larger one.
 --
--- 互相非严格序控制的两实数近似相等。证明把中心差界为两层宽度之和，
--- 而该和随层数几何衰减。
+-- 非严格序提升到层端点：较小实数的下端点不超过较大实数的上端点。
+≤ℝ→l≤u : {x y : RealI} → x ≤ℝ y → ∀ n → l x n ≤ u y n
+≤ℝ→l≤u {y = y} x≤y n = ≮⇒≥ (λ hyp → x≤y (n , hyp))
+
 module AntisymAux (x y : RealI)
   (x≤y : x ≤ℝ y) (y≤x : y ≤ℝ x) where
 
   gap1 : ∀ n → l x n ≤ u y n
-  gap1 n = ≮⇒≥ (λ hyp → x≤y (n , hyp))
+  gap1 n = ≤ℝ→l≤u x≤y n
 
   gap2 : ∀ n → l y n ≤ u x n
-  gap2 n = ≮⇒≥ (λ hyp → y≤x (n , hyp))
+  gap2 n = ≤ℝ→l≤u y≤x n
 
   -- Forward centre difference bound.
   --
@@ -270,6 +272,16 @@ module AntisymAux (x y : RealI)
 ≤ℝ-resp-≈ {x} {x'} {y} {y'} x≈x' y≈y' x≤y y'<x' =
   x≤y (≈-<-respʳ (≈ℝ-sym x≈x')
         (≈-<-resp (≈ℝ-sym y≈y') y'<x'))
+
+------------------------------------------------------------------------
+-- Negation versus non-strict order
+--
+-- 取负与非严格序
+
+≤ℝ-neg : {x y : RealI} → x ≤ℝ y → negℝ y ≤ℝ negℝ x
+≤ℝ-neg {x} {y} x≤y negx<negy =
+  x≤y (≈-<-respʳ (negℝ-negℝ x)
+        (≈-<-resp (negℝ-negℝ y) (<-neg (negℝ x) (negℝ y) negx<negy)))
 
 ------------------------------------------------------------------------
 -- Coupling of strict and non-strict order

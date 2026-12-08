@@ -21,16 +21,16 @@ open import Relation.Binary.PropositionalEquality using
   (_≡_; refl; cong; cong₂; sym; subst; module ≡-Reasoning)
 open ≡-Reasoning
 
+open import Base.RationalRing using (+interchange; shift-double)
+open import Real using (embed; 2ℚ; 2ℚ≡1+1; embed2-nonZero; half)
 open import Real.IntervalEquiv using
   (node; l; u; centre; width; width-n; 0<width; recipPow2)
-open import Real using (embed; 2ℚ; 2ℚ≡1+1; embed2-nonZero; half)
 open import Real.Interval using (RealI; dyadic; δ)
 open import Real.Interval.Arith using (0ℝ; 1ℝ; _+ℝ_; _-ℝ_; negℝ; div-add)
-open import Real.Interval.Mul using (_*ℝ_)
-open import Real.Interval.Rational using (sub-add)
 open import Real.Interval.Kit using
   (recipPow2-mono; n≤2n; n≤4n; *-mono-≤-nonNeg; 0≤recipPow2; recipPow2-n≤1)
-open import Base.RationalRing using (+interchange)
+open import Real.Interval.Mul using (_*ℝ_)
+open import Real.Interval.Rational using (sub-add)
 open import Real.Interval.Reasoning
 
 ------------------------------------------------------------------------
@@ -80,6 +80,19 @@ u-dyadic-k q k n = cong RealI.u (node-dyadic q k n)
 -- 上端点，即 u-dyadic-k 的零深度特例。
 u-dyadic : (q : ℚ) (n : ℕ) → u (dyadic q 0) n ≡ δ n + q
 u-dyadic q n = u-dyadic-k q 0 n
+
+-- The two dyadic endpoints differ by exactly two level radii, whatever the
+-- centre is.
+--
+-- 两个 dyadic 端点之差恰为两个层半径，与中心无关。
+width-dyadic : (q : ℚ) (n : ℕ) → width (dyadic q 0) n ≡ δ n + δ n
+width-dyadic q n = begin
+  width (dyadic q 0) n
+    ≡⟨ cong₂ (λ a b → a - b) (u-dyadic q n) (l-dyadic q n) ⟩
+  (δ n + q) - (neg (δ n) + q)
+    ≡⟨ shift-double (δ n) q ⟩
+  δ n + δ n
+  ∎
 
 ------------------------------------------------------------------------
 -- node commutes with +ℝ

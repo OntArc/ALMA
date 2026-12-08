@@ -143,12 +143,12 @@ module _ {f : ℕ → RealI} (w : WeakCauchy f) where
   ----------------------------------------------------------------------
   -- Diagonal: a rational Cauchy sequence
   --
-  -- h k = 2k + 1; b k = reg (f (n (h k))) (h k).
-  --
   -- 对角：有理柯西序列
-  --
-  -- 取递增下标上的正则代表，作为对角序列的项。
 
+  -- The index is h k = 2k + 1, and the term is the regular representative
+  -- of f (n (h k)) at that level.
+  --
+  -- 下标取 h k = 2k + 1，项取 f (n (h k)) 在该层的正则代表。
   b : ℕ → ℚ
   b k = reg (f (n (h k))) (h k)
 
@@ -287,18 +287,11 @@ module _ {f : ℕ → RealI} (w : WeakCauchy f) where
   L : RealI
   L = cauchy→realI b-seq
 
-  -- The local notion regularizes the representative before comparing, so the
-  -- constant sequence stays inside the hypothesis; it is still a per-level
-  -- centre comparison and inherits the representative sensitivity of
-  -- `Real.Interval.Complete._⟶_`.
-  --
-  -- 此处的局部概念先取正则代表再比较，故常序列仍在假设之内；但它仍是逐层
-  -- 中心比较，因而继承了 `Real.Interval.Complete._⟶_` 对代表的敏感性。
-  _⟶_ : (ℕ → RealI) → RealI → Set
-  f ⟶ L = ∀ k → Σ ℕ (λ N → ∀ n → n ≥N N →
+  _⟶w_ : (ℕ → RealI) → RealI → Set
+  f ⟶w L = ∀ k → Σ ℕ (λ N → ∀ n → n ≥N N →
     ∣ reg (f n) (suc k) - centre L (suc k) ∣ < ε (suc k))
 
-  weak-complete : f ⟶ L
+  weak-complete : f ⟶w L
   weak-complete k = N , step
     where
     j = K (suc k)

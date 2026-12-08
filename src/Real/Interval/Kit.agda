@@ -24,8 +24,8 @@ open import Data.Rational.Properties using
   ; ≤-trans; 0≤p⇒∣p∣≡p; pos⇒nonZero; positive⁻¹; 1/pos⇒pos; pos*pos⇒pos
   ; pos⇒nonNeg; <-≤-trans; ≤-<-trans; <⇒≤; *-monoˡ-≤-nonNeg; *-monoʳ-≤-nonNeg
   ; *-cancelˡ-≤-pos; *-cancelˡ-<-nonNeg; ∣p+q∣≤∣p∣+∣q∣; ∣-p∣≡∣p∣
-  ; +-assoc; +-comm; +-inverseˡ; +-identityʳ; *-zeroˡ; *-monoʳ-<-pos
-  ; neg-distribˡ-*)
+  ; +-monoʳ-<; +-assoc; +-comm; +-inverseˡ; +-identityʳ; *-zeroˡ; *-monoʳ-<-pos
+  ; *-monoˡ-<-pos; neg-distribˡ-*)
 open import Relation.Binary.PropositionalEquality using
   (_≡_; refl; cong; cong₂; sym; trans; subst; module ≡-Reasoning)
 open ≡-Reasoning
@@ -251,6 +251,18 @@ tri-diff a b c =
         (∣p+q∣≤∣p∣+∣q∣ (a - b) (b - c))
 
 ------------------------------------------------------------------------
+-- Doubling bounds
+--
+-- 倍增界
+
+-- A positive rational lies strictly below its own double.
+--
+-- 正有理数严格小于自身加自身。
+pos-lt-double : (a : ℚ) → 0ℚ < a → a < a + a
+pos-lt-double a 0<a =
+  subst (λ z → z < a + a) (+-identityʳ a) (+-monoʳ-< a 0<a)
+
+------------------------------------------------------------------------
 -- Half-scale utilities
 --
 -- 二分之一尺度工具
@@ -314,6 +326,21 @@ half-drop : ∀ {a b : ℚ} → 0ℚ ≤ a → a ≤ b → a * half ≤ b
 half-drop {a} {b} 0≤a a≤b =
   ≤-trans (*-mono-≤-nonNeg 0≤a a≤b 0≤half half≤1)
           (≤-reflexive (*-identityʳ b))
+
+-- One lies below two.
+--
+-- 一小于二。
+1<2 : 1ℚ < embed 2
+1<2 = embed-mono-< {1} {2} (s≤s (s≤s z≤n))
+
+-- A half lies below one.
+--
+-- 一半小于一。
+half<1 : half < 1ℚ
+half<1 =
+  subst (λ z → half < z)
+        (*-inverseʳ (embed 2) {{pos⇒nonZero (embed 2) {{embed-suc-pos}}}})
+        (*-monoˡ-<-pos half {{positive 0<half}} 1<2)
 
 ------------------------------------------------------------------------
 -- Positivity of B + 1

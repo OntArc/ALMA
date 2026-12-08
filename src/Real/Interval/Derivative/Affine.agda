@@ -26,14 +26,13 @@ open import Real.Interval.Derivative.Laws using
   (BoundsAt; deriv-sum; narrow-bounds)
 open import Real.Interval.Elementary.ExpRat using (embed-nonNeg)
 open import Real.Interval.Equiv using (_≈ℝ_; ≈ℝ-refl; ≈ℝ-sym; ≈ℝ-trans)
-open import Real.Interval.Infimum using (≤ℝ-neg)
 open import Real.Interval.Mul using (_*ℝ_)
 open import Real.Interval.Mul.Laws using (*ℝ-distribˡ-+)
 open import Real.Interval.Mul.Order using (+ℝ-cong; *ℝ-nonNeg)
 open import Real.Interval.NegLaws using (negℝ-+-distrib)
 open import Real.Interval.Order using (_<ℝ_)
 open import Real.Interval.OrderComplete.Base using (_≤ℝ_; ≤ℝ-trans)
-open import Real.Interval.OrderLe using (≤ℝ-resp-≈; ≤ℝ-refl; <⇒≤ℝ)
+open import Real.Interval.OrderLe using (≤ℝ-neg; ≤ℝ-resp-≈; ≤ℝ-refl; <⇒≤ℝ)
 open import Real.Interval.Reasoning.Equiv using (beginℝ_; _≈ℝ⟨_⟩_; _∎ℝ)
 
 ------------------------------------------------------------------------

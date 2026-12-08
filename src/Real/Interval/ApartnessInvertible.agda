@@ -55,17 +55,17 @@ open import Real.Interval.Mul.Order using (δ-mono; u-dyadic-0)
 open import Real.Interval.Node using
   (l-dyadic; u-dyadic; l-hom; u-hom; node-*ℝ; l-neg; u-neg; 0≤width-n)
 open import Real.Interval.Order using (_<ℝ_; l-mono'; u-mono')
+open import Real.Interval.OrderLaws using (centre-width≤l)
 open import Real.Interval.Rational using (r≤|r|; pos-diff; negsub; suc∸1)
-open import Real.Interval.Reasoning using
-  (begin≤_; _≈⟨_⟩_; _≤⟨_⟩_; _≤∎; _<⟨_⟩≤⟨_⟩≤[_])
+open import Real.Interval.Reasoning using (_≈⟨_⟩_; _≤⟨_⟩_; _≤∎; _<⟨_⟩≤⟨_⟩≤[_])
 
 ------------------------------------------------------------------------
 -- Layer commutation of multiplication
 --
--- 乘法的层交换
---
 -- RealI.next (x *ℝ y) steps two layers in each factor, so the node
 -- functor commutes with _*ℝ_ at doubled depth.
+--
+-- 乘法的层交换
 --
 -- 后继在每个因子上走两层，因此节点函子在双倍深度处与乘法交换。
 
@@ -254,47 +254,6 @@ centre-half r n =
     a
   ∎
 
--- l ≥ centre - width: the interval stays within width of its centre.
---
--- 下端点不低于中心减宽度：区间保持在中心附近。
-l≥centre-width : (r : RealI) (n : ℕ) →
-  centre r n - width r n ≤ l r n
-l≥centre-width r n =
-  let c = centre r n
-      w = width r n
-      wh = w ÷ embed 2
-      w≥0 : 0ℚ ≤ w
-      w≥0 = 0≤width-n r n
-      wh≥0 : 0ℚ ≤ wh
-      wh≥0 =
-        *-monoʳ-≤-nonNeg half
-          {{pos⇒nonNeg half {{positive 0<half}}}}
-          w≥0
-      wh≤w : wh ≤ w
-      wh≤w =
-        begin≤
-          wh
-            ≈⟨ sym (+-identityʳ wh) ⟩
-          wh + 0ℚ
-            ≤⟨ +-mono-≤ (≤-refl {wh}) wh≥0 ⟩
-          wh + wh
-            ≈⟨ begin
-                 wh + wh
-               ≡⟨ sym (cong₂ _+_ (div-half w) (div-half w)) ⟩
-                 w * half + w * half
-               ≡⟨ sym (*-distribˡ-+ w half half) ⟩
-                 w * (half + half)
-               ≡⟨ cong (w *_) half+half≡1 ⟩
-                 w * 1ℚ
-               ≡⟨ *-identityʳ w ⟩
-                 w
-               ∎ ⟩
-          w
-        ≤∎
-      step2 : c + neg w ≤ c + neg wh
-      step2 = +-mono-≤ (≤-refl {c}) (neg-antimono-≤ wh≤w)
-  in ≤-trans step2 (≤-reflexive (centre-half r n))
-
 ------------------------------------------------------------------------
 -- The dyadic tolerance shrinks to zero
 --
@@ -323,7 +282,7 @@ l≥centre-width r n =
 
 -- pow2 1 = 2.
 --
--- pow2 1 = 2。
+-- pow2 的 1 次方等于 2。
 pow2-1≡2ℚ : pow2 1 ≡ 2ℚ
 pow2-1≡2ℚ = refl
 
@@ -507,11 +466,11 @@ recipPow2-small q q>0 =
 ------------------------------------------------------------------------
 -- Widths shrink to zero
 --
--- 宽度趋于零
---
 -- width r n ≤ width r 0 * recipPow2 n (width-n) and recipPow2 is
 -- arbitrarily small, so after any depth N the width of r at depth n
 -- is below any prescribed positive q.
+--
+-- 宽度趋于零
 --
 -- 宽度由初始宽度乘以二进倒数控制，而二进倒数可以任意小，因此在
 -- 任意深度之后，宽度低于任意给定正数。
@@ -815,7 +774,7 @@ inv⇒d#0 d (z , dz≈1) =
       s-e : 1ℚ - 2ℚ * ε 4 < c - width (d *ℝ z) n₀
       s-e = <-trans s-c s-d
       s-f : 1ℚ - 2ℚ * ε 4 < l (d *ℝ z) n₀
-      s-f = <-≤-trans s-e (l≥centre-width (d *ℝ z) n₀)
+      s-f = <-≤-trans s-e (centre-width≤l (d *ℝ z) n₀)
       lgt : 0ℚ < l (d *ℝ z) n₀
       lgt = <-trans 1-2e>0 s-f
       deep : 0ℚ < ((l d (2 ℕ* n₀) * l z (2 ℕ* n₀)) ⊓ (l d (2 ℕ* n₀) * u z (2 ℕ* n₀)))

@@ -43,14 +43,13 @@ open import Real.Interval.ContinuityRecipBasic using
   ; centre-gap-upper; centre-gap-lower; centre-cross-upper; centre-cross-lower
   ; u-shift-upper)
 open import Real.Interval.ContinuityProdBudget using (width-pos)
-open import Real.Interval.Kit using (half≤1)
 open import Real.Interval.Mul using (sub-monoˡ)
 open import Real.Interval.Order using (_<ℝ_)
 open import Real.Interval.OrderLe using (sub-mono)
 open import Real.Interval.OrderLaws using (width-dec)
 open import Real.Interval.Recip using
   (recipCauchy; realI→posCauchy; recip-modulus; recipℝ; PosCauchy; recipcauchy-μ)
-open import Real.Interval.Rational using (+rearrange; add-then-drop)
+open import Real.Interval.Rational using (+rearrange; add-then-drop; 0≤sum)
 open import Real.Interval.Reasoning using (_≤⟨_⟩_; _≤∎)
 open import Real.Interval.Reasoning.Nat using (beginℕ≤_; _≤ℕ⟨_⟩_; _≤ℕ∎)
 
@@ -391,20 +390,6 @@ l-recip x 0<x n =
            (cong (λ z → z - δ n) (sample-form pc t))
 
 ------------------------------------------------------------------------
--- Dividing by two never widens
---
--- 除以二不放大
-
-width÷2≤ : (w : ℚ) → 0ℚ ≤ w → w ÷ embed 2 ≤ w
-width÷2≤ w 0≤w =
-  let m : w * half ≤ w * 1ℚ
-      m = *-monoˡ-≤-nonNeg w {{nonNegative 0≤w}} half≤1
-
-      m₂ : w * half ≤ w
-      m₂ = subst (λ z → w * half ≤ z) (*-identityʳ w) m
-  in m₂
-
-------------------------------------------------------------------------
 -- The sampled level of the reciprocal lies past x's own modulus
 --
 -- 倒数的采样层已越过 x 自身的模数
@@ -594,41 +579,6 @@ e-sel : (lo hi : ℚ) → lo < hi → Σ ℚ (λ e → lo < e × e < hi)
 e-sel lo hi = <-dense {lo} {hi}
 
 ------------------------------------------------------------------------
--- A rational lies on both sides of its absolute value
---
--- 有理数落在自身绝对值的两侧
-
-p≤∣p∣ : (p : ℚ) → p ≤ ∣ p ∣
-p≤∣p∣ p with ∣p∣≡p∨∣p∣≡-p p
-... | inj₁ eq = subst (λ z → p ≤ z) (sym eq) ≤-refl
-... | inj₂ eq =
-  let 0≤-p : 0ℚ ≤ - p
-      0≤-p = subst (λ z → 0ℚ ≤ z) eq (0≤∣p∣ p)
-      step : 0ℚ + p ≤ (- p) + p
-      step = add-left 0ℚ (- p) p 0≤-p
-      step' : p ≤ (- p) + p
-      step' = subst (λ z → z ≤ (- p) + p) (+-identityˡ p) step
-      q : (- p) + p ≡ 0ℚ
-      q = trans (+ℚ-comm (- p) p) (+-inverseʳ p)
-      p≤0 : p ≤ 0ℚ
-      p≤0 = subst (λ z → p ≤ z) q step'
-  in subst (λ z → p ≤ z) (sym eq) (≤-trans p≤0 0≤-p)
-
--p≤∣p∣ : (p : ℚ) → - p ≤ ∣ p ∣
--p≤∣p∣ p with ∣p∣≡p∨∣p∣≡-p p
-... | inj₁ eq =
-  let 0≤p : 0ℚ ≤ p
-      0≤p = subst (λ z → 0ℚ ≤ z) eq (0≤∣p∣ p)
-      step : 0ℚ + (- p) ≤ p + (- p)
-      step = add-left 0ℚ p (- p) 0≤p
-      step' : - p ≤ p + (- p)
-      step' = subst (λ z → z ≤ p + (- p)) (+-identityˡ (- p)) step
-      -p≤0 : - p ≤ 0ℚ
-      -p≤0 = subst (λ z → - p ≤ z) (+-inverseʳ p) step'
-  in subst (λ z → - p ≤ z) (sym eq) (≤-trans -p≤0 0≤p)
-... | inj₂ eq = subst (λ z → - p ≤ z) (sym eq) ≤-refl
-
-------------------------------------------------------------------------
 -- The layer at which a reciprocal sample sits
 --
 -- 倒数采样所在的层
@@ -690,12 +640,6 @@ sample-level-unbounded x 0<x L =
 -- Elementary order arithmetic for the two-sided estimate
 --
 -- 双侧估计所需的初等序算术
-
--- A sum of two nonnegatives is nonnegative.
---
--- 两个非负数之和非负。
-0≤sum : (a b : ℚ) → 0ℚ ≤ a → 0ℚ ≤ b → 0ℚ ≤ a + b
-0≤sum a b 0≤a 0≤b = ≤-trans 0≤a (le-plus a b 0≤b)
 
 -- A two-sided bound gives an absolute bound.
 --

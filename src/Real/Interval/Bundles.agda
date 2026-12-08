@@ -16,23 +16,32 @@ open import Algebra.Bundles.Raw using (RawSemiring; RawRing)
 open import Algebra.Structures using
   (IsMagma; IsSemigroup; IsMonoid; IsCommutativeMonoid; IsGroup; IsAbelianGroup
   ; IsRing; IsCommutativeRing)
-open import Level using (0ℓ)
 open import Data.Nat using (ℕ)
 open import Data.Product using (Σ; _×_; _,_)
 open import Data.Rational using (ℚ; _+_; _*_; _<_; -_)
 open import Data.Sum using (inj₁; inj₂)
+open import Level using (0ℓ)
 open import Relation.Binary.Bundles using (Poset; StrictPartialOrder)
-open import Relation.Binary.Structures using (IsPartialOrder; IsStrictPartialOrder)
+open import Relation.Binary.Structures using
+  (IsPartialOrder; IsStrictPartialOrder)
 open import Relation.Binary.Definitions using (Tight)
 
 open import Real using (embed)
 open import Real.Interval using (RealI; embedℚ)
-open import Real.Interval.Equiv using (_≈ℝ_; ≈ℝ-isEquivalence; ≈ℝ-trans; ≈ℝ-sym)
-open import Real.Interval.Apartness using (_#ℝ_; #ℝ-isApartnessRelation; #ℝ-irrefl)
+open import Real.Interval.Apartness using
+  (_#ℝ_; #ℝ-isApartnessRelation; #ℝ-irrefl)
 open import Real.Interval.ApartnessInvertible using (invertible⇒#)
 open import Real.Interval.Arith using (0ℝ; 1ℝ; _+ℝ_; negℝ; _-ℝ_)
 open import Real.Interval.ArithLaws using
   (+ℝ-assoc; +ℝ-comm; +ℝ-identityˡ; +ℝ-identityʳ; +ℝ-inverseˡ; +ℝ-inverseʳ)
+open import Real.Interval.DensityArch renaming
+  (dense to dense-proof; archimedean to archimedean-proof)
+open import Real.Interval.Equiv using (_≈ℝ_; ≈ℝ-isEquivalence; ≈ℝ-trans; ≈ℝ-sym)
+open import Real.Interval.Embed using (0ℝ<ℝ1ℝ; embedℚ-+; embedℚ-*; embedℚ-neg)
+open import Real.Interval.Infimum using (LocatedBelow)
+  renaming (inf-complete to infimum-complete)
+open import Real.Interval.Inverse using (*ℝ-inverse)
+open import Real.Interval.LimitLaws using (tight)
 open import Real.Interval.Mul using (_*ℝ_)
 open import Real.Interval.Mul.Laws using
   (*ℝ-assoc; *ℝ-comm; *ℝ-identityˡ; *ℝ-identityʳ; *ℝ-distribˡ-+; *ℝ-distribʳ-+)
@@ -44,14 +53,7 @@ open import Real.Interval.OrderLe using (≤ℝ-antisym)
 open import Real.Interval.OrderComplete.Base using
   (Subset; Located; emb<; _≤ℝ_; ≤ℝ-trans)
 open import Real.Interval.OrderComplete using (order-complete)
-open import Real.Interval.Infimum using (LocatedBelow)
-  renaming (inf-complete to infimum-complete)
-open import Real.Interval.Inverse using (*ℝ-inverse)
 open import Real.Interval.Recip using (recipℝ')
-open import Real.Interval.Embed using (0ℝ<ℝ1ℝ; embedℚ-+; embedℚ-*; embedℚ-neg)
-open import Real.Interval.DensityArch renaming
-  (dense to dense-proof; archimedean to archimedean-proof)
-open import Real.Interval.LimitLaws using (tight)
 
 ------------------------------------------------------------------------
 -- Additive group
@@ -216,6 +218,20 @@ intervalHeytingField = record
   }
 
 ------------------------------------------------------------------------
+-- Nontriviality of the packaged field
+--
+-- 打包域的非平凡性
+
+-- Zero and one are apart, so the field is nontrivial
+-- Apartness of the two constants is the left injection of their strict
+-- order, which the embedding of `0 < 1` supplies
+--
+-- 零与一分离，故该域非平凡
+-- 两个常量的分离性取其严格序的左入射，由 `0 < 1` 的嵌入给出
+0ℝ#1ℝ : 0ℝ #ℝ 1ℝ
+0ℝ#1ℝ = inj₁ 0ℝ<ℝ1ℝ
+
+------------------------------------------------------------------------
 -- Order bundles
 --
 -- The strict order is packaged as a standard library strict partial
@@ -281,6 +297,7 @@ record IsIntervalOrderedField : Set₁ where
     *-mono-<-pos : ∀ x y z → x <ℝ y → 0ℝ <ℝ z →
                    (x *ℝ z) <ℝ (y *ℝ z)
     0<1          : 0ℝ <ℝ 1ℝ
+    0#1          : 0ℝ #ℝ 1ℝ
 
 intervalOrderedField : IsIntervalOrderedField
 intervalOrderedField = record
@@ -290,6 +307,7 @@ intervalOrderedField = record
   ; +-mono-<               = <-+mono
   ; *-mono-<-pos           = <-*mono
   ; 0<1                    = 0ℝ<ℝ1ℝ
+  ; 0#1                    = 0ℝ#1ℝ
   }
 
 ------------------------------------------------------------------------

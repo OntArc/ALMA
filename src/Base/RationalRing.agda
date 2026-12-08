@@ -475,6 +475,59 @@ sub-add-split a b c d =
       ∎
 
 ------------------------------------------------------------------------
+-- Cancelling a common shift
+--
+-- 消去共同的平移量
+
+-- A self-difference is a zero.
+--
+-- 自差项为零。
+zero-diff : (C d : ℚ) → C + (d - d) ≡ C
+zero-diff C d = trans (cong (C +_) (+-inverseʳ d)) (+-identityʳ C)
+
+-- Adding a zero on the left changes nothing: commute it past the summand
+-- and drop the self-difference there.
+--
+-- 左边加上零不改变原项：先与加数交换，再把自差项消去。
+zero-left : (a C : ℚ) → (a - a) + C ≡ C
+zero-left a C = trans (+-comm (a - a) C) (zero-diff C a)
+
+-- Equally shifted terms cancel the shift in their difference, as the
+-- right-shifted form of `sub-cancel-common`.
+--
+-- 加同样平移量的两项，其差消去平移量；这是 `sub-cancel-common` 的右平移
+-- 形式。
+cancel-common : (a b d : ℚ) → (a + d) - (b + d) ≡ a - b
+cancel-common a b d =
+  trans (cong₂ (λ p q → p - q) (+-comm a d) (+-comm b d))
+        (sub-cancel-common d a b)
+
+-- A negated shift contributes the same amount as a positive one.
+--
+-- 取负的平移量与正的平移量贡献相同。
+fold-pair : (a b e : ℚ) → (a + e) - (b + - e) ≡ (a - b) + (e + e)
+fold-pair a b e =
+  begin
+    (a + e) - (b + - e)
+      ≡⟨ sub-add-split a b e (- e) ⟩
+    (a - b) + (e - - e)
+      ≡⟨ cong ((a - b) +_) (cong (e +_) (neg-involutive e)) ⟩
+    (a - b) + (e + e)
+    ∎
+
+-- Shifting both endpoints in the same direction doubles the shift.
+--
+-- 两端同向平移，宽度增加两个平移量。
+pair-double : (a e : ℚ) → (a + e) - (a + - e) ≡ e + e
+pair-double a e = trans (fold-pair a a e) (zero-left a (e + e))
+
+-- Shifting the endpoints in opposite directions doubles the first shift.
+--
+-- 两端反向平移，结果为第一个平移量的两倍。
+shift-double : (a e : ℚ) → (a + e) - (- a + e) ≡ a + a
+shift-double a e = trans (cancel-common a (- a) e) (cong (a +_) (neg-involutive a))
+
+------------------------------------------------------------------------
 -- (x - e) + e = x
 --
 -- 先减后加同一项

@@ -37,7 +37,6 @@ open import Real.Interval.Mul using (_*ℝ_)
 open import Real.Interval.Mul.Cong using (*ℝ-cong)
 open import Real.Interval.Mul.Laws using
   (*ℝ-comm; *ℝ-assoc; *ℝ-distribˡ-+; *ℝ-distribʳ-+; *ℝ-identityʳ; *ℝ-zeroʳ)
-open import Real.Interval.Infimum using (≤ℝ-neg)
 open import Real.Interval.Mul.Order using
   (+ℝ-cong; ≈-neg; *ℝ-nonNeg; *ℝ-≤-mono; negℝ-*ℝ)
 open import Real.Interval.NegLaws using (negℝ-+-distrib)
@@ -45,7 +44,7 @@ open import Real.Interval.Order using (_<ℝ_)
 open import Real.Interval.OrderComplete.Base using (_≤ℝ_; ≤ℝ-trans)
 open import Real.Interval.OrderLe using
   (≤ℝ-refl; <⇒≤ℝ; ≤ℝ-resp-≈; ≤ℝ-+-mono; ≤ℝ-+-monoˡ; ≤ℝ-self-add; <-≤ℝ-trans
-  ; ≤ℝ-<trans)
+  ; ≤ℝ-neg; ≤ℝ-<trans)
 open import Real.Interval.Pow using (_^ℝ_; ^ℝ-nonNeg; ^ℝ-one; ^ℝ-of-zero)
 open import Real.Interval.Reasoning.Equiv using (beginℝ_; _≈ℝ⟨_⟩_; _∎ℝ)
 open import Real.Interval.Reasoning.Order using (beginℝ≤_; _≤ℝ⟨_⟩_; _≤ℝ∎)

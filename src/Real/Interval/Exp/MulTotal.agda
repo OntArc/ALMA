@@ -17,7 +17,8 @@ open import Relation.Binary.PropositionalEquality using
  (_≡_; refl; sym; trans; cong; cong₂; subst; module ≡-Reasoning)
 open ≡-Reasoning
 
-open import Base.RationalRing using (neg-involutive; neg-0; neg-sub; sub-shift-cancel)
+open import Base.RationalRing using
+  (neg-involutive; neg-0; neg-sub; sub-shift-cancel)
 open import Real.Interval using (RealI; embedℚ)
 open import Real.Interval.Arith using (0ℝ; 1ℝ; _+ℝ_)
 open import Real.Interval.Elementary.Exp using (expℝ)
@@ -25,7 +26,7 @@ open import Real.Interval.Elementary.ExpLaws using (expℝ-cong)
 open import Real.Interval.Elementary.ExpRat using (expℝ-at-rat; embed-nonNeg)
 open import Real.Interval.Embed using (embedℚ-+)
 open import Real.Interval.Equiv using (_≈ℝ_; ≈ℝ-refl; ≈ℝ-sym; ≈ℝ-trans)
-open import Real.Interval.Exp.AddReal using (0≤add; expℝ-add-real; qadd-nonNeg)
+open import Real.Interval.Exp.AddReal using (0≤add; expℝ-add-real)
 open import Real.Interval.Exp.Approx using (expq-pos)
 open import Real.Interval.Exp.Core using (expq)
 open import Real.Interval.Exp.Full using
@@ -38,6 +39,7 @@ open import Real.Interval.Mul.Cong using (*ℝ-cong)
 open import Real.Interval.Mul.Laws using (*ℝ-assoc; *ℝ-comm; *ℝ-identityʳ)
 open import Real.Interval.Mul.Order using (pos*pos)
 open import Real.Interval.Order using (_<ℝ_)
+open import Real.Interval.Rational using (0≤sum)
 open import Real.Interval.Reasoning.Equiv using (beginℝ_; _≈ℝ⟨_⟩_; _∎ℝ)
 open import Real.Interval.Recip using (recipℝ)
 open import Real.Interval.RecipLaws using (recipℝ-pos; recipℝ-cong; recipℝ-mul)
@@ -53,12 +55,12 @@ expq-mul-nonNeg :
 expq-mul-nonNeg p q 0≤p 0≤q =
   beginℝ
     expq-total (p + q)
-      ≈ℝ⟨ expq-total-nonNeg (p + q) (qadd-nonNeg p q 0≤p 0≤q) ⟩
-    expq (p + q) (qadd-nonNeg p q 0≤p 0≤q)
-      ≈ℝ⟨ ≈ℝ-sym (expℝ-at-rat (p + q) (qadd-nonNeg p q 0≤p 0≤q)) ⟩
-    expℝ (embedℚ (p + q)) (embed-nonNeg (p + q) (qadd-nonNeg p q 0≤p 0≤q))
+      ≈ℝ⟨ expq-total-nonNeg (p + q) (0≤sum p q 0≤p 0≤q) ⟩
+    expq (p + q) (0≤sum p q 0≤p 0≤q)
+      ≈ℝ⟨ ≈ℝ-sym (expℝ-at-rat (p + q) (0≤sum p q 0≤p 0≤q)) ⟩
+    expℝ (embedℚ (p + q)) (embed-nonNeg (p + q) (0≤sum p q 0≤p 0≤q))
       ≈ℝ⟨ expℝ-cong (embedℚ (p + q)) (embedℚ p +ℝ embedℚ q)
-             (embed-nonNeg (p + q) (qadd-nonNeg p q 0≤p 0≤q))
+             (embed-nonNeg (p + q) (0≤sum p q 0≤p 0≤q))
              (0≤add (embedℚ p) (embedℚ q)
                (embed-nonNeg p 0≤p) (embed-nonNeg q 0≤q))
              (embedℚ-+ p q) ⟩
