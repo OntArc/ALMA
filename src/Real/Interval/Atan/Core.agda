@@ -29,7 +29,8 @@ open import Relation.Binary.PropositionalEquality using
 open ≡-Reasoning
 
 open import Base.RationalRing using
-  (0≤1; 0<1; neg-involutive; neg-0; neg-neg-mul; neg-sub; sub-sum-swap)
+  (0≤1; 0<1; neg-involutive; neg-0; neg-neg-mul; neg-sub; sub-sum-swap
+  ; sub-add-split)
 open import Real using (embed; 0<embed; embed-mono-≤; embed-mono-<; ε; CauchySeq)
 open CauchySeq
 open import Real.CauchyToInterval using (cauchy→realI; centre-cauchy→realI; M)
@@ -286,7 +287,6 @@ sign-eq (suc n) with sign-eq n
   neg1<0 : neg 1ℚ < 0ℚ
   neg1<0 = subst (λ z → neg 1ℚ < z) (sym neg-0)
              (neg-antimono-< {0ℚ} {1ℚ} 0<1)
-
 
 ------------------------------------------------------------------------
 -- Partial sums of an alternating series
@@ -802,3 +802,36 @@ atan-neg : (r : ℚ) (0≤r : 0ℚ ≤ r) (r≤1 : r ≤ 1ℚ)
          → cauchy→realI (map-neg (atanSeq r 0≤r r≤1))
            ≈ℝ negℝ (atanq r 0≤r r≤1)
 atan-neg r 0≤r r≤1 = cauchy-neg (atanSeq r 0≤r r≤1)
+
+------------------------------------------------------------------------
+-- Laws of alternating partial sums
+--
+-- 交错部分和的定律
+
+-- Distributing a factor over a difference on the right.
+--
+-- 因子在右侧对差式分配。
+mul-arg-diff : (A B C : ℚ) → A * B - A * C ≡ A * (B - C)
+mul-arg-diff A B C = begin
+  A * B - A * C
+    ≡⟨ cong (λ z → A * B + z) (neg-distribʳ-* A C) ⟩
+  A * B + A * neg C
+    ≡⟨ sym (*-distribˡ-+ A B (neg C)) ⟩
+  A * (B + neg C) ∎
+
+-- The partial sums are additive in the coefficient sequence.
+--
+-- 部分和关于系数列可加。
+altSum-diff : (a b : ℕ → ℚ) (m : ℕ)
+            → altSum a m - altSum b m ≡ altSum (λ j → a j - b j) m
+altSum-diff a b zero = trans (cong (0ℚ +_) (neg-0)) (+-identityˡ 0ℚ)
+altSum-diff a b (suc m) = begin
+  altSum a (suc m) - altSum b (suc m)
+    ≡⟨ cong₂ (λ u v → u - v) (altSum-suc a m) (altSum-suc b m) ⟩
+  (altSum a m + sign m * a m) - (altSum b m + sign m * b m)
+    ≡⟨ sub-add-split (altSum a m) (altSum b m) (sign m * a m) (sign m * b m) ⟩
+  (altSum a m - altSum b m) + (sign m * a m - sign m * b m)
+    ≡⟨ cong₂ _+_ (altSum-diff a b m) (mul-arg-diff (sign m) (a m) (b m)) ⟩
+  altSum (λ j → a j - b j) m + sign m * (a m - b m)
+    ≡⟨ sym (altSum-suc (λ j → a j - b j) m) ⟩
+  altSum (λ j → a j - b j) (suc m) ∎

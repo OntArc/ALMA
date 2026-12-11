@@ -10,28 +10,29 @@ module Real.CauchyConvergence where
 
 open import Data.Nat using (ℕ; suc; _≥_; _⊔_; _*_)
 open import Data.Nat.Properties using (m≤m⊔n; m≤n⊔m; ≤-trans)
+open import Data.Product using (Σ; _,_; proj₁; proj₂)
 open import Data.Rational using (ℚ; _+_; _-_; _<_; _≤_; ∣_∣)
   renaming (-_ to neg)
 open import Data.Rational.Properties using
-  (+-mono-<; ≤-<-trans; ∣p+q∣≤∣p∣+∣q∣)
+  (+-mono-<; ≤-<-trans; <-≤-trans; ≤-reflexive; ∣p+q∣≤∣p∣+∣q∣)
 open import Relation.Binary.PropositionalEquality using (_≡_; sym; subst)
 
-open import Real using (CauchySeq; ε; ε-half)
+open import Real using (CauchySeq; ε; 0<ε; ε-half)
 open CauchySeq
 open import Real.Convergence using
   (Converges; neg-abs; neg-converges; add-converges)
+open import Real.Interval.Kit using (abs-swap; tri-diff)
 open import Real.Interval.Rational using (sub-add)
 
 ------------------------------------------------------------------------
 -- Negation of a Cauchy sequence
 --
+-- 柯西序列取负
+
 -- The modulus is unchanged: negating both terms preserves the absolute
 -- gap, so the same modulus witnesses the Cauchy condition.
 --
--- 柯西序列取负
---
 -- 模数不变：两项同时取负保持绝对差，同一模数即可见证柯西条件。
-
 neg-s : CauchySeq → CauchySeq
 neg-s x = record
   { f      = λ n → neg (f x n)
@@ -62,6 +63,9 @@ neg-s x = record
 half-index : ℕ → ℕ
 half-index k = suc (2 * k)
 
+-- Sums recombine the two summand gaps through the halved precision.
+--
+-- 和序列经折半精度把两加项间距合回。
 _+s_ : CauchySeq → CauchySeq → CauchySeq
 _+s_ x y = record
   { f      = λ n → f x n + f y n
@@ -128,3 +132,58 @@ neg-s-converges {x} {l} h = neg-converges {g = f x} {l = l} h
   Converges-s y m → Converges-s (x +s y) (l + m)
 +s-converges {x} {y} {l} {m} h k =
   add-converges {g = f x} {h = f y} {l = l} {m = m} h k
+
+------------------------------------------------------------------------
+-- Convergence gives Cauchy-ness
+--
+-- The gap between two late terms is bounded by the two gaps to the limit,
+-- read at the halved precision; ε-half doubles that back to the target
+-- level.
+--
+-- 收敛蕴涵柯西性
+--
+-- 两个靠后项的间距由两段到极限的距离控制，在折半精度处读取；折半
+-- 引理把两份容差翻倍回目标层。
+
+-- The gap bounds compose across the limit.
+--
+-- 间距界经极限中转。
+abs-< : ∀ x y e → ∣ x - y ∣ < e → ∣ y - x ∣ < e
+abs-< x y e h = ≤-<-trans (≤-reflexive (abs-swap y x)) h
+
+-- The modulus reads convergence at the halved precision.
+--
+-- 模数在折半精度处读取收敛。
+conv-mod : ∀ {g l} → Converges g l → ℕ → ℕ
+conv-mod {g} {l} cl k = proj₁ (cl (ε (half-index k)) (0<ε (half-index k)))
+
+-- Two tolerance intervals are merged at the target layer.
+--
+-- 两段容差相加在目标层收口。
+two-ε-< : ∀ {a b : ℚ} (k : ℕ) → a < ε (half-index k) → b < ε (half-index k) →
+  a + b < ε k
+two-ε-< k ha hb = <-≤-trans (+-mono-< ha hb) (≤-reflexive (ε-half k))
+
+-- Two terms beyond the modulus differ by less than the target precision.
+--
+-- 越过模数的两项相差小于目标精度。
+conv-cauchy : ∀ {g l} (cl : Converges g l) (k n m : ℕ) →
+  n ≥ conv-mod {g} {l} cl k → m ≥ conv-mod {g} {l} cl k →
+  ∣ g n - g m ∣ < ε k
+conv-cauchy {g} {l} cl k n m n≥ m≥ =
+  ≤-<-trans
+    (tri-diff (g n) l (g m))
+    (two-ε-< k
+      (proj₂ (cl (ε (half-index k)) (0<ε (half-index k))) n n≥)
+      (abs-< (g m) l (ε (half-index k))
+             (proj₂ (cl (ε (half-index k)) (0<ε (half-index k))) m m≥)))
+
+-- A convergent sequence is a Cauchy sequence with that modulus.
+--
+-- 收敛序列以该模数构成柯西序列。
+conv→cauchy : ∀ {g l} → Converges g l → CauchySeq
+conv→cauchy {g} {l} cl = record
+  { f      = g
+  ; μ      = conv-mod {g} {l} cl
+  ; cauchy = conv-cauchy {g} {l} cl
+  }

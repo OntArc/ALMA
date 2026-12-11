@@ -31,6 +31,7 @@ open import Data.Rational.Unnormalised.Base using (ℚᵘ; mkℚᵘ)
 open import Data.Sum.Base using (inj₁; inj₂)
 open import Relation.Binary.PropositionalEquality using
   (_≡_; refl; trans; sym; cong; subst; ≢-sym; module ≡-Reasoning)
+open ≡-Reasoning
 
 open import Base.RationalRing using (0<1)
 open import Real using
@@ -152,8 +153,7 @@ width-n : (r : RealI) (n : ℕ) →
 width-n r zero =
   ≤-reflexive (sym (*-identityʳ (width r 0)))
 width-n r (suc n) =
-  let open ≡-Reasoning
-      w0 = width r 0
+  let w0 = width r 0
       an = 2 ^ n ∸ 1
       a1 = 2 ^ 1 ∸ 1
       as = 2 ^ suc n ∸ 1
@@ -216,8 +216,7 @@ width-n r (suc n) =
 -- 中心不低于下端点。
 centre-l : (r : RealI) (n : ℕ) → l r n ≤ centre r n
 centre-l r n =
-  let open ≡-Reasoning
-      l′ = l r n; u′ = u r n
+  let l′ = l r n; u′ = u r n
       half = 1/_ (embed 2) {{pos⇒nonZero (embed 2) {{pos-pow 0}}}}
       2h : embed 2 * half ≡ 1ℚ
       2h = *-inverseʳ (embed 2) {{pos⇒nonZero (embed 2) {{pos-pow 0}}}}
@@ -265,8 +264,7 @@ centre-l r n =
 -- 中心不高于上端点。
 centre-u : (r : RealI) (n : ℕ) → centre r n ≤ u r n
 centre-u r n =
-  let open ≡-Reasoning
-      l′ = l r n; u′ = u r n
+  let l′ = l r n; u′ = u r n
       half = 1/_ (embed 2) {{pos⇒nonZero (embed 2) {{pos-pow 0}}}}
       2h : embed 2 * half ≡ 1ℚ
       2h = *-inverseʳ (embed 2) {{pos⇒nonZero (embed 2) {{pos-pow 0}}}}
@@ -434,7 +432,6 @@ centre-diff≤ r t a b ta tb =
     ≡⟨ cong (m +N_) (ℕP.*-identityʳ m) ⟩
   m +N m
   ∎
-  where open ≡-Reasoning
 
 pp : ∀ n → 2 ^ suc n ≡ 2 ℕ* (2 ^ n)
 pp n = refl
@@ -447,7 +444,6 @@ qq n = begin
     ≡⟨ sym (pp n) ⟩
   2 ^ suc n
   ∎
-  where open ≡-Reasoning
 
 -- The dyadic scale is non-decreasing.
 --

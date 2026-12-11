@@ -9,19 +9,20 @@
 module Real.Interval.Trig.Order where
 
 open import Data.Nat using (ℕ; zero; suc; _^_; _∸_)
-  renaming (_≤_ to _≤ℕ_; _+_ to _+ℕ_)
+  renaming (_≤_ to _≤ℕ_; _+_ to _+ℕ_; _<_ to _<ℕ_)
 import Data.Nat.Base as NB
 import Data.Nat.Properties as NP
 open import Data.Product using (Σ; _,_; proj₁; proj₂)
 open import Data.Rational using
   (ℚ; 0ℚ; 1ℚ; _≤_; _<_; _+_; _-_; _*_; _÷_; NonZero; Positive; ∣_∣)
 open import Data.Rational.Base using (1/_; positive) renaming (-_ to neg)
-open import Data.Rational.Properties using
-  (≤-refl; ≤-reflexive; ≤-trans; <⇒≤; ≤-<-trans; +-mono-≤; *-monoʳ-<-pos
-  ; *-identityˡ; *-identityʳ; *-zeroˡ; neg-antimono-≤; neg-distribˡ-*
-  ; +-identityˡ; +-identityʳ; +-assoc; +-inverseʳ; positive⁻¹; 1/pos⇒pos
-  ; +-mono-<-≤; <-≤-trans; <-trans; pos⇒nonZero)
-open import Data.Sum using (inj₁)
+open import Data.Rational.Properties as ℚP using
+  (≤-refl; ≤-reflexive; ≤-trans; <⇒≤; ≤-<-trans; +-mono-≤; +-mono-<
+  ; *-monoʳ-<-pos; *-identityˡ; *-identityʳ; *-zeroˡ; neg-antimono-≤
+  ; neg-distribˡ-*; +-identityˡ; +-identityʳ; +-assoc; +-inverseʳ; positive⁻¹
+  ; 1/pos⇒pos; +-mono-<-≤; <-≤-trans; <-trans; pos⇒nonZero)
+open import Data.Sum using (inj₁; inj₂; _⊎_)
+open import Relation.Nullary.Negation using (¬_)
 open import Relation.Binary.PropositionalEquality using
   (_≡_; refl; sym; trans; cong; cong₂; subst; subst₂; module ≡-Reasoning)
 open ≡-Reasoning
@@ -35,24 +36,33 @@ open import Real.CauchyToInterval using
   (K; cauchy→realI; M; M-mono; μ≤M; centre-c; centre-cauchy→realI)
 open import Real.IntervalEquiv using
   (1≤embed-suc; recip≤1; centre; width; l; u; width-n; recipPow2; n<2^n)
-open import Real.Interval using (RealI; δ; pos-pow)
+open import Real.Interval using (RealI; δ; δ-pos; pos-pow)
 open import Real.Interval.Arith using (0ℝ)
 open import Real.Interval.Atan.Core using
-  (altSum; altSum-suc; altSum-bounds; shift)
+  (altSum; altSum-suc; altSum-bounds; altSum-tail; shift)
 open import Real.Interval.Division using (_/ℝ_)
+open import Real.Interval.Embed using (δ0≡half)
+open import Real.Interval.Equiv using (_≈ℝ_)
 open import Real.Interval.Exp.Core using (term; term-suc; term-nonNeg; sucNonZero)
 open import Real.Interval.Exp.UpperBound using (term-two-eq)
 open import Real.Interval.Kit using
   (0<half; two-half; pos-lt-double; *-mono-≤-nonNeg; add-self; recipPow2-bound
-  ; recipPow2-mono)
-open import Real.Interval.Node using (u-dyadic)
-open import Real.Interval.Order using (_<ℝ_)
+  ; recipPow2-mono; abs-swap)
+open import Real.Interval.Mul.Order using (≈-<-respʳ; pos*pos)
+open import Real.Interval.Node using (u-dyadic; u-zero)
+open import Real.Interval.Order using (_<ℝ_; <-irrefl)
+open import Real.Interval.OrderComplete.Base using (_≤ℝ_)
+open import Real.Interval.OrderLe using (<⇒≤ℝ)
 open import Real.Interval.OrderLaws using (centre-width≤l)
-open import Real.Interval.Rational using (cancel-plus; pos-diff; ÷-cancel)
+open import Real.Interval.Recip using (recipℝ)
+open import Real.Interval.RecipLaws using (recipℝ-pos)
+open import Real.Interval.Rational using
+  (cancel-plus; pos-diff; neg-sub-neg; suc∸1)
 open import Real.Interval.Reasoning using
-  (begin≤_; begin<_; _≤⟨_⟩_; _≤∎; _<⟨_⟩<[_])
+  (begin≤_; begin<_; _≤⟨_⟩_; _≤∎; _<⟨_⟩<[_]; _≤⟨_⟩<[_])
 open import Real.Interval.Trig.Term using
-  (sinAbs; cosAbs; sinAbs-dec; cosAbs-dec; sinAbs-nonNeg; cosAbs-nonNeg)
+  (sinAbs; cosAbs; sinAbs-dec; cosAbs-dec; sinAbs-nonNeg; cosAbs-nonNeg
+  ; cosAbs-tail-dec; cosAbs-lt-ε; term-one≡q)
 open import Real.Interval.Trig.Series using (altLimit; sinPair; cosPair)
 
 ------------------------------------------------------------------------
@@ -158,6 +168,68 @@ q-half-nonNeg q 0≤q =
   subst (λ z → z ≤ q * half) (*-zeroˡ 0ℚ)
     (*-mono-≤-nonNeg {0ℚ} {q} {0ℚ} {half}
       (≤-refl {0ℚ}) 0≤q (≤-refl {0ℚ}) (<⇒≤ 0<half))
+
+------------------------------------------------------------------------
+-- Termwise order does not pass to the alternating sums
+--
+-- 逐项序不传递给交错和
+
+-- The coefficient sequence that starts at one and vanishes afterwards.
+--
+-- 从一开头、随后全为零的系数列。
+altTop : ℕ → ℚ
+altTop zero = 1ℚ
+altTop (suc _) = 0ℚ
+
+-- The coefficient sequence that keeps one at the first place and a half
+-- at the second.
+--
+-- 首项为一、次项为一半的系数列。
+altStep : ℕ → ℚ
+altStep zero = 1ℚ
+altStep (suc zero) = half
+altStep (suc (suc _)) = 0ℚ
+
+-- The step sequence dominates the top sequence termwise.
+--
+-- 阶梯列逐项支配顶列。
+altTop≤altStep : ∀ n → altTop n ≤ altStep n
+altTop≤altStep zero = ≤-refl
+altTop≤altStep (suc zero) = <⇒≤ 0<half
+altTop≤altStep (suc (suc n)) = ≤-refl
+
+-- At the second step the two alternating sums are one and a half.
+--
+-- 第二步上两个交错和分别是一与一半。
+altTop-sum : altSum altTop 2 ≡ 1ℚ
+altTop-sum = refl
+
+-- The dominating sequence sums to a half at the same step.
+--
+-- 支配列在同一步上求和为一半。
+altStep-sum : altSum altStep 2 ≡ half
+altStep-sum = refl
+
+-- One is not below a half.
+--
+-- 一不在半之下。
+not-one≤half : ¬ (1ℚ ≤ half)
+not-one≤half 1≤half = ℚP.<-irrefl refl (≤-<-trans 1≤half half<1)
+
+-- Termwise dominance alone cannot order the alternating sums: the
+-- dominating sequence sums below the dominated one, which is the
+-- obstruction that stops the cosine from being compared term by term as
+-- its base grows.
+--
+-- 逐项支配单独不能给交错和定序：支配列的和反而落在被支配列之下，这正是
+-- 余弦随底数增长时不能逐项比较的阻碍。
+altSum-not-mono :
+  ¬ ((a b : ℕ → ℚ) → (∀ n → a n ≤ b n) → ∀ n → altSum a n ≤ altSum b n)
+altSum-not-mono h =
+  not-one≤half
+    (subst (λ z → 1ℚ ≤ z) altStep-sum
+      (subst (λ z → z ≤ altSum altStep 2) altTop-sum
+        (h altTop altStep altTop≤altStep 2)))
 
 -- The second exponential term of q in the unit interval is at most q
 -- halved, since it is q multiplied by its own halved copy.
@@ -295,7 +367,6 @@ cosAbs-one<1 : (q : ℚ) (0≤q : 0ℚ ≤ q) (q≤1 : q ≤ 1ℚ) → cosAbs q 
 cosAbs-one<1 q 0≤q q≤1 =
   ≤-<-trans (cosAbs-one≤half q 0≤q q≤1) half<1
 
-
 ------------------------------------------------------------------------
 -- Rational floors give positive values
 --
@@ -315,12 +386,6 @@ M-chain x (suc n) = NP.≤-trans (M-chain x n) (M-mono x n)
 M≥1 : (x : CauchySeq) (μ≥1 : ∀ k → 1 ≤ℕ CauchySeq.μ x k) (n : ℕ)
     → 1 ≤ℕ M x n
 M≥1 x μ≥1 n = NP.≤-trans (NP.≤-trans (μ≥1 (K 0)) (μ≤M x 0)) (M-chain x n)
-
--- The dyadic radius at level zero is one half.
---
--- 零层的二进半径是二分之一。
-δ0≡half : δ 0 ≡ half
-δ0≡half = refl
 
 -- The width of a limit at level zero is one: the two circle centres
 -- differ by twice the dyadic radius, and twice one half is one.
@@ -422,12 +487,13 @@ shift-strict : (p q C : ℚ) → p + q < C → p < C - q
 shift-strict p q C h =
   subst₂ _<_ (add-neg-cancel p q) refl (+-mono-<-≤ h (≤-refl {neg q}))
 
--- The upper endpoint of the unit interval at a level is exactly the
--- dyadic radius.
+-- The doubled dyadic radius is positive.
 --
--- 某层单位区间的上端点恰为二进半径。
-u-0ℝ : (n : ℕ) → u 0ℝ n ≡ δ n
-u-0ℝ n = trans (u-dyadic 0ℚ n) (+-identityʳ (δ n))
+-- 双倍二进半径为正。
+δ-double-pos : (n : ℕ) → 0ℚ < δ n + δ n
+δ-double-pos n =
+  subst (λ z → z < δ n + δ n) (+-identityˡ 0ℚ)
+    (+-mono-< (δ-pos n) (δ-pos n))
 
 -- A limit whose coefficients stay above a fixed positive rational is
 -- positive: at a small enough tolerance the radius plus the width
@@ -470,7 +536,7 @@ value-lower-pos a μ pair μ≥1 c 0<c lower = proj₁ pw , main
              <⟨ proj₂ pw N (NP.≤-refl {N}) ⟩<[ proj₂ eps ])
 
   main : u 0ℝ N < l (altLimit a μ pair) N
-  main = subst (λ z → z < l (altLimit a μ pair) N) (sym (u-0ℝ N))
+  main = subst (λ z → z < l (altLimit a μ pair) N) (sym (u-zero N))
            (<-≤-trans
              (shift-strict (δ N) (width (cauchy→realI x) N) (centre (cauchy→realI x) N)
                (<-≤-trans sum< c≤centre))
@@ -480,24 +546,6 @@ value-lower-pos a μ pair μ≥1 c 0<c lower = proj₁ pw , main
 -- Sine and cosine are positive on the unit interval
 --
 -- 正弦与余弦在单位区间上是正的
-
--- Dividing by one leaves a rational unchanged.
---
--- 除以一不改变有理数。
-q÷1≡q : (q : ℚ) → q ÷ embed 1 ≡ q
-q÷1≡q q =
-  trans (sym (*-identityʳ (q ÷ embed 1)))
-    (÷-cancel q (embed 1) {{sucNonZero 0}})
-
--- The first exponential term is q itself.
---
--- 第一个指数通项就是 q 本身。
-term-one≡q : (q : ℚ) → term q 1 ≡ q
-term-one≡q q = begin
-  term q 1                 ≡⟨ term-suc q 0 ⟩
-  term q 0 * (q ÷ embed 1) ≡⟨ *-identityˡ (q ÷ embed 1) ⟩
-  q ÷ embed 1              ≡⟨ q÷1≡q q ⟩
-  q ∎
 
 -- The sine coefficient at zero is q.
 --
@@ -555,3 +603,202 @@ tanq : (q : ℚ) (0<q : 0ℚ < q) (q≤1 : q ≤ 1ℚ) → RealI
 tanq q 0<q q≤1 =
   _/ℝ_ (sinq q 0<q q≤1) (cosq q (<⇒≤ 0<q) q≤1)
     (inj₁ (cosq-pos q (<⇒≤ 0<q) q≤1))
+
+------------------------------------------------------------------------
+-- The order properties of the tangent
+--
+-- 正切的序性质
+
+-- Sine is non-negative on the interval with non-negative arguments.
+--
+-- 正弦在非负自变量的区间上非负。
+sinq-nonNeg : (q : ℚ) (0<q : 0ℚ < q) (q≤1 : q ≤ 1ℚ) → 0ℝ ≤ℝ sinq q 0<q q≤1
+sinq-nonNeg q 0<q q≤1 = <⇒≤ℝ (sinq-pos q 0<q q≤1)
+
+-- Cosine is non-negative on the unit interval.
+--
+-- 余弦在单位区间上非负。
+cosq-nonNeg : (q : ℚ) (0≤q : 0ℚ ≤ q) (q≤1 : q ≤ 1ℚ) → 0ℝ ≤ℝ cosq q 0≤q q≤1
+cosq-nonNeg q 0≤q q≤1 = <⇒≤ℝ (cosq-pos q 0≤q q≤1)
+
+-- The tangent at a positive rational point of the unit interval is
+-- positive: sine and the reciprocal of cosine are both positive, so
+-- their product is.
+--
+-- 单位区间内正有理点上的正切为正：正弦与余弦的倒数均为正，故其乘积
+-- 为正。
+tanq-pos : (q : ℚ) (0<q : 0ℚ < q) (q≤1 : q ≤ 1ℚ) → 0ℝ <ℝ tanq q 0<q q≤1
+tanq-pos q 0<q q≤1 =
+  pos*pos (sinq q 0<q q≤1)
+    (recipℝ (cosq q (<⇒≤ 0<q) q≤1) (cosq-pos q (<⇒≤ 0<q) q≤1))
+    (sinq-pos q 0<q q≤1)
+    (recipℝ-pos (cosq q (<⇒≤ 0<q) q≤1) (cosq-pos q (<⇒≤ 0<q) q≤1))
+
+-- The tangent is non-negative wherever it is defined.
+--
+-- 正切在其有定义处非负。
+tanq-nonNeg : (q : ℚ) (0<q : 0ℚ < q) (q≤1 : q ≤ 1ℚ) → 0ℝ ≤ℝ tanq q 0<q q≤1
+tanq-nonNeg q 0<q q≤1 = <⇒≤ℝ (tanq-pos q 0<q q≤1)
+
+------------------------------------------------------------------------
+-- No zeros inside the unit interval
+--
+-- 单位区间内没有零点
+
+-- Cosine never vanishes on the unit interval: it stays strictly
+-- positive there, so equivalence with zero would make zero strictly
+-- below itself.
+--
+-- 余弦在单位区间上不为零：它在那里严格为正，故与零等价会使零严格低于
+-- 自身。
+cosq-nonzero : (q : ℚ) (0≤q : 0ℚ ≤ q) (q≤1 : q ≤ 1ℚ)
+             → ¬_ (cosq q 0≤q q≤1 ≈ℝ 0ℝ)
+cosq-nonzero q 0≤q q≤1 cosq≈0 =
+  <-irrefl 0ℝ (≈-<-respʳ cosq≈0 (cosq-pos q 0≤q q≤1))
+
+-- Sine never vanishes on the interval of positive arguments.
+--
+-- 正弦在正自变量的区间上不为零。
+sinq-nonzero : (q : ℚ) (0<q : 0ℚ < q) (q≤1 : q ≤ 1ℚ)
+             → ¬_ (sinq q 0<q q≤1 ≈ℝ 0ℝ)
+sinq-nonzero q 0<q q≤1 sinq≈0 =
+  <-irrefl 0ℝ (≈-<-respʳ sinq≈0 (sinq-pos q 0<q q≤1))
+
+------------------------------------------------------------------------
+-- Tail estimates for the wide cosine series
+--
+-- 宽域余弦级数的尾部估计
+
+-- The tail sequence starts one step in, where the coefficients already
+-- decrease, which is what the tail lemma needs.
+--
+-- 尾序列从下标一开始，那里系数已开始递减，正是尾部引理所需。
+cosTail : ℚ → ℕ → ℚ
+cosTail q j = cosAbs q (suc j)
+
+-- The shifted coefficients decrease at every step.
+--
+-- 平移后的系数每步递减。
+cosTail-dec : (q : ℚ) (0≤q : 0ℚ ≤ q) (q≤2 : q ≤ 2ℚ) (j : ℕ)
+  → cosTail q (suc j) ≤ cosTail q j
+cosTail-dec q 0≤q q≤2 j = cosAbs-tail-dec q 0≤q q≤2 j
+
+-- The shifted coefficients are non-negative.
+--
+-- 平移后的系数非负。
+cosTail-nonNeg : (q : ℚ) (0≤q : 0ℚ ≤ q) (j : ℕ) → 0ℚ ≤ cosTail q j
+cosTail-nonNeg q 0≤q j = cosAbs-nonNeg q 0≤q (suc j)
+
+-- The dyadic modulus at which the shifted coefficients fall below the
+-- precision.
+--
+-- 平移系数落在精度之下所需的二进模数。
+cosW-mod : ℕ → ℕ
+cosW-mod k = proj₁ (recipPow2-bound 2ℚ (<⇒≤ (0<embed 1)) k)
+
+-- Past that modulus the shifted coefficient is below the precision.
+--
+-- 过了该模数，平移系数即落在精度之下。
+cosTail-lt-ε : (q : ℚ) (0≤q : 0ℚ ≤ q) (q≤2 : q ≤ 2ℚ) (k j : ℕ)
+  → cosW-mod k ≤ℕ j → cosTail q j < ε k
+cosTail-lt-ε q 0≤q q≤2 k j N≤j = cosAbs-lt-ε q 0≤q q≤2 k j N≤j
+
+-- Two partial sums of the shifted series agree within one precision.
+--
+-- 平移级数的两个部分和落在同一精度之内。
+cosTailPair-s : (q : ℚ) (0≤q : 0ℚ ≤ q) (q≤2 : q ≤ 2ℚ) (k t u : ℕ)
+  → cosW-mod k ≤ℕ t → cosW-mod k ≤ℕ u → t ≤ℕ u ⊎ u ≤ℕ t
+  → ∣ altSum (cosTail q) t - altSum (cosTail q) u ∣ < ε k
+cosTailPair-s q 0≤q q≤2 k t u N≤t N≤u (inj₁ t≤u) =
+  subst (λ z → z < ε k) (abs-swap (altSum (cosTail q) u) (altSum (cosTail q) t))
+    (begin< (∣ altSum (cosTail q) u - altSum (cosTail q) t ∣)
+      ≤⟨ subst (λ z → ∣ z - altSum (cosTail q) t ∣ ≤ cosTail q t)
+            (cong (altSum (cosTail q)) (NP.m+[n∸m]≡n {t} {u} t≤u))
+            (altSum-tail (cosTail q) (cosTail-dec q 0≤q q≤2)
+              (cosTail-nonNeg q 0≤q) t (u ∸ t)) ⟩<[
+      cosTail-lt-ε q 0≤q q≤2 k t N≤t ])
+cosTailPair-s q 0≤q q≤2 k t u N≤t N≤u (inj₂ u≤t) =
+  begin< (∣ altSum (cosTail q) t - altSum (cosTail q) u ∣)
+    ≤⟨ subst (λ z → ∣ z - altSum (cosTail q) u ∣ ≤ cosTail q u)
+          (cong (altSum (cosTail q)) (NP.m+[n∸m]≡n {u} {t} u≤t))
+          (altSum-tail (cosTail q) (cosTail-dec q 0≤q q≤2)
+            (cosTail-nonNeg q 0≤q) u (t ∸ u)) ⟩<[
+    cosTail-lt-ε q 0≤q q≤2 k u N≤u ]
+
+-- The pair estimate with the ordering decided internally.
+--
+-- 内部判定次序后的成对估计。
+cosTailPair : (q : ℚ) (0≤q : 0ℚ ≤ q) (q≤2 : q ≤ 2ℚ) (k t u : ℕ)
+  → cosW-mod k ≤ℕ t → cosW-mod k ≤ℕ u
+  → ∣ altSum (cosTail q) t - altSum (cosTail q) u ∣ < ε k
+cosTailPair q 0≤q q≤2 k t u N≤t N≤u =
+  cosTailPair-s q 0≤q q≤2 k t u N≤t N≤u (NP.≤-total t u)
+
+-- Subtracting the same minuend from both sides leaves the reversed
+-- difference.
+--
+-- 两边同减一个被减数，剩下反向的差。
+sub-cancel-common : ∀ p x y → (p - x) - (p - y) ≡ y - x
+sub-cancel-common p x y =
+  trans (cancel-plus p (neg x) (neg y)) (neg-sub-neg x y)
+
+-- The cosine series is its leading term minus the shifted tail.
+--
+-- 余弦级数等于其首项减去平移后的尾部。
+cosShift : (q : ℚ) (n : ℕ) (0<n : 0 <ℕ n)
+  → altSum (cosAbs q) n ≡ cosAbs q 0 - altSum (cosTail q) (n ∸ 1)
+cosShift q n 0<n =
+  subst (λ z → altSum (cosAbs q) z ≡ cosAbs q 0 - altSum (cosTail q) (n ∸ 1))
+    (suc∸1 0<n) (altSum-shift-one (cosAbs q) (n ∸ 1))
+
+-- A successor bound descends to the predecessor.
+--
+-- 后继的界可下降到前驱。
+cosPred : (a b : ℕ) → suc a ≤ℕ b → a ≤ℕ b ∸ 1
+cosPred a b sa≤b = NP.∸-monoˡ-≤ 1 sa≤b
+
+-- A successor bound makes the index positive.
+--
+-- 后继的界使下标为正。
+cosPos : (a b : ℕ) → suc a ≤ℕ b → 0 <ℕ b
+cosPos a b sa≤b = NP.<-≤-trans (NB.s≤s NB.z≤n) sa≤b
+
+-- The two partial sums differ only in their common leading term.
+--
+-- 两个部分和仅相差于公共的首项。
+pair-eq : (q : ℚ) (0≤q : 0ℚ ≤ q) (q≤2 : q ≤ 2ℚ) (k n m : ℕ)
+  (N≤n : suc (cosW-mod k) ≤ℕ n) (N≤m : suc (cosW-mod k) ≤ℕ m)
+  → ∣ altSum (cosAbs q) n - altSum (cosAbs q) m ∣
+      ≡ ∣ altSum (cosTail q) (m ∸ 1) - altSum (cosTail q) (n ∸ 1) ∣
+pair-eq q 0≤q q≤2 k n m N≤n N≤m = begin
+  ∣ altSum (cosAbs q) n - altSum (cosAbs q) m ∣
+    ≡⟨ cong₂ (λ x y → ∣ x - y ∣)
+          (cosShift q n (cosPos (cosW-mod k) n N≤n))
+          (cosShift q m (cosPos (cosW-mod k) m N≤m)) ⟩
+  ∣ (cosAbs q 0 - altSum (cosTail q) (n ∸ 1))
+      - (cosAbs q 0 - altSum (cosTail q) (m ∸ 1)) ∣
+    ≡⟨ cong ∣_∣
+          (sub-cancel-common (cosAbs q 0)
+            (altSum (cosTail q) (n ∸ 1)) (altSum (cosTail q) (m ∸ 1)) ) ⟩
+  ∣ altSum (cosTail q) (m ∸ 1) - altSum (cosTail q) (n ∸ 1) ∣
+    ∎
+
+-- The wide cosine series is Cauchy once its index reaches the modulus.
+--
+-- 指标达到模数后，宽域余弦级数即为 Cauchy 列。
+cosPairW : (q : ℚ) (0≤q : 0ℚ ≤ q) (q≤2 : q ≤ 2ℚ) (k n m : ℕ)
+  → suc (cosW-mod k) ≤ℕ n → suc (cosW-mod k) ≤ℕ m
+  → ∣ altSum (cosAbs q) n - altSum (cosAbs q) m ∣ < ε k
+cosPairW q 0≤q q≤2 k n m N≤n N≤m =
+  subst (λ z → z < ε k)
+    (sym (pair-eq q 0≤q q≤2 k n m N≤n N≤m))
+    (cosTailPair q 0≤q q≤2 k (m ∸ 1) (n ∸ 1)
+      (cosPred (cosW-mod k) m N≤m) (cosPred (cosW-mod k) n N≤n))
+
+-- The wide cosine, defined as the alternating limit of the coefficients
+-- up to two.
+--
+-- 宽域余弦，取系数在二以内时的交错极限。
+cosqW : (q : ℚ) (0≤q : 0ℚ ≤ q) (q≤2 : q ≤ 2ℚ) → RealI
+cosqW q 0≤q q≤2 =
+  altLimit (cosAbs q) (λ k → suc (cosW-mod k)) (cosPairW q 0≤q q≤2)

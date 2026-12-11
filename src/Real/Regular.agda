@@ -21,12 +21,13 @@ open import Real using (CauchySeq; ε)
 open CauchySeq using (f; μ; cauchy)
 
 ------------------------------------------------------------------------
--- The regular modulus: a running maximum that also tracks k.
+-- The regular modulus
 --
 -- 正规模数
+
+-- A running maximum that also tracks k.
 --
 -- 同时追踪 k 与 μ 的运行最大值。
-
 μr : (x : CauchySeq) → ℕ → ℕ
 μr x zero    = μ x zero ⊔ zero
 μr x (suc k) = μr x k ⊔ μ x (suc k) ⊔ suc k
@@ -58,15 +59,14 @@ open CauchySeq using (f; μ; cauchy)
 ------------------------------------------------------------------------
 -- Iterated monotonicity
 --
+-- 迭代单调性
+
 -- The regular modulus grows along the arithmetic progression a + d.
 -- Recursion is on the plain natural d, never on a proof, so no
 -- constructor-injectivity is required.
 --
--- 迭代单调性
---
 -- 正规模数沿等差列 a + d 增长。递归仅对普通自然数 d 进行，不匹配
 -- 任何证明，故不依赖构造子的单射性。
-
 μr-step : (x : CauchySeq) (a d : ℕ) → μr x a ≤N μr x (d +ℕ a)
 μr-step x a zero = ≤N-refl
 μr-step x a (suc d) =

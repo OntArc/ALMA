@@ -37,14 +37,14 @@ open import Real.CauchyToInterval using
   (cauchy→realI; centre-cauchy→realI; M; K; K≥k)
 open import Real.IntervalEquiv using (2m; centre)
 open import Real.Interval using (RealI)
-open import Real.Interval.Kit using (strict-recip; tri-diff)
+open import Real.Interval.Kit using (strict-recip; tri-diff; abs-swap)
 open import Real.Interval.RegularRep using (reg; reg-reg)
 open import Real.Interval.Reasoning using (begin<_; _<⟨_⟩≤⟨_⟩<[_])
 open import Real.Interval.Reasoning.Nat using (beginℕ≤_; _≤ℕ⟨_⟩_; _≤ℕ∎)
 open import Real.Interval.WeakArith using
   (h; h-mono; h≡suc2c; h≥2k; h+1; h+1≡suc; h+1≥2*suc; 2ss; 2ss-nonZero
   ; εs-half; 2ss2a≡4a; recip-antitone-≤; base-bound; prod≤2^; embed-prod<
-  ; *-1/-cancel; diff-neg)
+  ; *-1/-cancel)
 
 ------------------------------------------------------------------------
 -- Weakest (full-metric) Cauchy condition
@@ -91,11 +91,9 @@ module _ {f : ℕ → RealI} (w : WeakCauchy f) where
 
   monoWit≥raw : ∀ k t → t ≤N k → rawWit t ≤N monoWit k
   monoWit≥raw k t t≤k =
-    subst (λ j → rawWit t ≤N monoWit j) eq
-      (≤N-trans (raw≤mono t) (monoWit-step t (k ∸ t)))
-    where
-    eq : (k ∸ t) +ℕ t ≡ k
-    eq = trans (sym (+-commℕ t (k ∸ t))) (m+[n∸m]≡n t≤k)
+    subst (λ j → rawWit t ≤N monoWit j)
+          (trans (sym (+-commℕ t (k ∸ t))) (m+[n∸m]≡n t≤k))
+          (≤N-trans (raw≤mono t) (monoWit-step t (k ∸ t)))
 
   ----------------------------------------------------------------------
   -- Increasing regular subsequence
@@ -128,17 +126,17 @@ module _ {f : ℕ → RealI} (w : WeakCauchy f) where
   n-step k zero    = ≤N-refl
   n-step k (suc d) = ≤N-trans (n-step k d) (<N⇒≤N (n-mono (iter d k)))
 
+  iter-diff : ∀ k a → k ≤N a → iter (a ∸ k) k ≡ a
+  iter-diff k a le =
+    begin
+      iter (a ∸ k) k ≡⟨ iter≡+ (a ∸ k) k ⟩
+      (a ∸ k) +ℕ k  ≡⟨ +-commℕ (a ∸ k) k ⟩
+      k +ℕ (a ∸ k)  ≡⟨ m+[n∸m]≡n le ⟩
+      a             ∎
+
   n≤a : ∀ k a → k ≤N a → n k ≤N n a
   n≤a k a le =
-    subst (λ j → n k ≤N n j) eq (n-step k (a ∸ k))
-    where
-    eq : iter (a ∸ k) k ≡ a
-    eq =
-      begin
-        iter (a ∸ k) k ≡⟨ iter≡+ (a ∸ k) k ⟩
-        (a ∸ k) +ℕ k  ≡⟨ +-commℕ (a ∸ k) k ⟩
-        k +ℕ (a ∸ k)  ≡⟨ m+[n∸m]≡n le ⟩
-        a             ∎
+    subst (λ j → n k ≤N n j) (iter-diff k a le) (n-step k (a ∸ k))
 
   ----------------------------------------------------------------------
   -- Diagonal: a rational Cauchy sequence
@@ -265,12 +263,7 @@ module _ {f : ℕ → RealI} (w : WeakCauchy f) where
             (a ≤N c) ⊎ (c ≤N a) → ∣ b a - b c ∣ < ε k
   b-total k a c a≥k c≥k (inj₁ a≤c) = b-go k a c a≥k c≥k a≤c
   b-total k a c a≥k c≥k (inj₂ c≤a) =
-    subst (λ x → x < ε k) abs-eq (b-go k c a c≥k a≥k c≤a)
-    where
-    abs-eq : ∣ b c - b a ∣ ≡ ∣ b a - b c ∣
-    abs-eq =
-      trans (cong ∣_∣ (sym (diff-neg (b a) (b c))))
-            (∣-p∣≡∣p∣ (b a - b c))
+    subst (λ x → x < ε k) (abs-swap (b c) (b a)) (b-go k c a c≥k a≥k c≤a)
 
   b-cauchy : ∀ k a c → a ≥N k → c ≥N k → ∣ b a - b c ∣ < ε k
   b-cauchy k a c a≥k c≥k =

@@ -140,6 +140,7 @@ prod-mono a b c d 0≤b 0≤c a≤c b≤d =
 -- Chaining the triangle inequality to three through seven terms
 --
 -- 把三角不等式串到三至七项
+
 tri3 : ∀ a b c d → ∣ a - d ∣ ≤ (∣ a - b ∣ + (∣ b - c ∣ + ∣ c - d ∣))
 tri3 a b c d =
   ≤-trans (tri-diff a b d) (+-mono-≤ (≤-refl {∣ a - b ∣}) (tri-diff b c d))
@@ -167,6 +168,7 @@ tri7 a b c d f g h i =
 -- Seven terms individually below a budget stay below the repeated budget
 --
 -- 七项各自低于同一预算，其和低于该预算的重复和
+
 sum2 : (a b X : ℚ) → a ≤ X → b ≤ X → a + b ≤ X + X
 sum2 a b X a≤ b≤ = +-mono-≤ a≤ b≤
 

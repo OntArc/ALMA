@@ -8,39 +8,57 @@
 
 module Real.Interval.Atan.Total where
 
+open import Data.Empty using (⊥; ⊥-elim)
 open import Data.Integer using (+_)
-open import Data.Rational using (ℚ; 0ℚ; 1ℚ; _≤_; _<_; _+_; _*_; _/_; -_)
+open import Data.Nat using (ℕ; zero; suc; _⊔_)
+open import Data.Product using (proj₁; proj₂; _,_)
+open import Data.Rational using
+  (ℚ; 0ℚ; 1ℚ; _≤_; _<_; _+_; _*_; _/_; _÷_; _-_; -_; ∣_∣)
 open import Data.Rational.Properties using
-  ( ≤-refl; ≤-reflexive; <⇒≤; <-cmp; +-mono-<-≤; +-comm; +-identityˡ; <ᵇ⇒<
-  ; neg-antimono-< )
+  ( ≤-refl; ≤-trans; ≤-reflexive; <⇒≤; <-cmp; +-mono-<-≤; +-mono-≤; +-comm
+  ; +-identityˡ; <ᵇ⇒<; <-asym; <-irrefl; <-≤-trans; ≤-<-trans; neg-antimono-<
+  ; neg-antimono-≤ )
 open import Data.Unit using (tt)
 open import Relation.Binary using (Tri; tri<; tri≈; tri>)
-open import Relation.Binary.PropositionalEquality using (_≡_; refl; sym; subst)
+open import Relation.Binary.PropositionalEquality using
+  (_≡_; refl; sym; trans; cong; cong₂; subst; module ≡-Reasoning)
+open ≡-Reasoning
 
-open import Real using (half)
-open import Real.Interval using (RealI; embedℚ)
+open import Base.RationalRing using (neg-involutive; neg-0; 0<1; 0≤1)
+open import Real using (CauchySeq; half; embed; ε)
+open CauchySeq
+open import Real.CauchyToInterval using (M; a)
+open import Real.IntervalEquiv using (centre; l; u)
+open import Real.Interval using (RealI; δ; δ-pos; embedℚ)
 open import Real.Interval.Arith using (0ℝ; 1ℝ; _+ℝ_; negℝ)
 open import Real.Interval.ArithLaws using
-  (+ℝ-assoc; +ℝ-inverseˡ; +ℝ-inverseʳ; +ℝ-identityʳ; negℝ-0ℝ)
-open import Real.Interval.Atan.Core using (atanq)
+  (+ℝ-assoc; +ℝ-inverseˡ; +ℝ-inverseʳ; +ℝ-identityʳ; negℝ-0ℝ; negℝ-negℝ)
+open import Real.Interval.Atan.Core using
+  (atanq; atanSeq; atanTerm; altSum; neg-diff-abs)
 open import Real.Interval.Atan.Order using (atanq≤1; atanq-nonNeg)
+open import Real.Interval.Atan.Series using (altSum-base-mono)
 open import Real.Interval.Atan.Pos using
   (inv-arg; inv-arg-pos; inv-arg-le-one; atanq-inv)
 open import Real.Interval.Continuity using (0<embedℚ; embedℚ-mono)
-open import Real.Interval.Equiv using (_≈ℝ_; ≈ℝ-sym; ≈ℝ-refl)
+open import Real.Interval.Equiv using (_≈ℝ_; ≈ℝ-sym; ≈ℝ-trans; ≈ℝ-refl)
+open import Real.Interval.Exp.Ceil using (cauchy-l; cauchy-u)
 open import Real.Interval.Embed using (embedℚ-*; embedℚ-+; 0ℝ<ℝ1ℝ)
-open import Real.Interval.Kit using (0<half)
+open import Real.Interval.Kit using (0<half; ≈ℝ-of-eq; recip-antitone)
 open import Real.Interval.Mul using (_*ℝ_)
 open import Real.Interval.Mul.Cong using (*ℝ-cong)
-open import Real.Interval.Mul.Laws using
-  (*ℝ-comm; *ℝ-identityʳ; *ℝ-distribˡ-+)
+open import Real.Interval.Mul.Laws using (*ℝ-comm; *ℝ-identityʳ; *ℝ-distribˡ-+)
 open import Real.Interval.Mul.Order using (<-*mono; ≈-<-respʳ; +ℝ-cong)
+open import Real.Interval.Node using (centre-neg)
 open import Real.Interval.Order using (_<ℝ_; <-trans)
 open import Real.Interval.OrderLe using
-  (≤ℝ-<trans; ≤ℝ-+-mono; ≤ℝ-+-monoˡ; ≤ℝ-resp-≈; ≤ℝ-neg; <⇒≤ℝ)
+  (≤ℝ-<trans; ≤ℝ-+-mono; ≤ℝ-+-monoˡ; ≤ℝ-resp-≈; ≤ℝ-neg; <⇒≤ℝ; ≈⇒≤ℝ
+  ; ≤ℝ-refl)
 open import Real.Interval.OrderComplete.Base using (_≤ℝ_; ≤ℝ-trans)
 open import Real.Interval.OrderLaws using (≈-<-resp)
-open import Real.Interval.Pi.Core using (atan1; half-pi; three-quarters<atan1)
+open import Real.Interval.Pi.Core using
+  (atan1; half-pi; three-quarters<atan1; one-le-one)
+open import Real.Interval.Reasoning using (begin<_; _<⟨_⟩≤⟨_⟩≤[_])
+open import Real.Interval.Reasoning.Order using (beginℝ≤_; _≤ℝ⟨_⟩_; _≤ℝ∎)
 open import Real.Interval.Reasoning.Equiv using (beginℝ_; _≈ℝ⟨_⟩_; _∎ℝ)
 
 ------------------------------------------------------------------------
@@ -381,3 +399,522 @@ atan-all-lower q = atan-all-lower-aux q (<-cmp q 0ℚ)
 -- 零处全域反正切为零。
 atan-all-zero : atan-all 0ℚ ≈ℝ 0ℝ
 atan-all-zero = ≈ℝ-refl
+
+------------------------------------------------------------------------
+-- Invariance under the rational side conditions
+--
+-- 有理侧条件下的不变性
+
+-- The sampling index does not depend on how the two rational side
+-- conditions on the base are proved.
+--
+-- 采样下标不依赖底数上两个有理侧条件的证法。
+M-proof-irrel : (q : ℚ) (p p′ : 0ℚ ≤ q) (r r′ : q ≤ 1ℚ) (n : ℕ)
+              → M (atanSeq q p r) n ≡ M (atanSeq q p′ r′) n
+M-proof-irrel q p p′ r r′ zero = refl
+M-proof-irrel q p p′ r r′ (suc n) =
+  cong₂ _⊔_ (M-proof-irrel q p p′ r r′ n) refl
+
+-- The sampled centre inherits that invariance.
+--
+-- 采样中心继承这一不变性。
+a-same : (q : ℚ) (p p′ : 0ℚ ≤ q) (r r′ : q ≤ 1ℚ) (n : ℕ)
+       → a (atanSeq q p r) n ≡ a (atanSeq q p′ r′) n
+a-same q p p′ r r′ n = cong (f (atanSeq q p r)) (M-proof-irrel q p p′ r r′ n)
+
+-- The centre of the arctangent is the midpoint of its two bridge
+-- endpoints.
+--
+-- 反正切的中心是其两个桥端点的中点。
+centre-form : (q : ℚ) (p : 0ℚ ≤ q) (r : q ≤ 1ℚ) (n : ℕ)
+  → centre (atanq q p r) n
+    ≡ (a (atanSeq q p r) n - δ n + (a (atanSeq q p r) n + δ n)) ÷ embed 2
+centre-form q p r n =
+  cong₂ (λ x y → (x + y) ÷ embed 2)
+    (cauchy-l (atanSeq q p r) n) (cauchy-u (atanSeq q p r) n)
+
+-- The centre therefore also ignores the side conditions.
+--
+-- 故中心也不理会侧条件。
+centre-same : (q : ℚ) (p p′ : 0ℚ ≤ q) (r r′ : q ≤ 1ℚ) (n : ℕ)
+            → centre (atanq q p r) n ≡ centre (atanq q p′ r′) n
+centre-same q p p′ r r′ n = begin
+  centre (atanq q p r) n
+    ≡⟨ centre-form q p r n ⟩
+  (a (atanSeq q p r) n - δ n + (a (atanSeq q p r) n + δ n)) ÷ embed 2
+    ≡⟨ cong (λ z → (z - δ n + (z + δ n)) ÷ embed 2) (a-same q p p′ r r′ n) ⟩
+  (a (atanSeq q p′ r′) n - δ n + (a (atanSeq q p′ r′) n + δ n)) ÷ embed 2
+    ≡⟨ sym (centre-form q p′ r′ n) ⟩
+  centre (atanq q p′ r′) n
+    ∎
+
+-- The arctangent at a fixed base is the same real however the side
+-- conditions are proved.
+--
+-- 固定底数的反正切与侧条件的取法无关。
+atanq-irrel : (q : ℚ) (p p′ : 0ℚ ≤ q) (r r′ : q ≤ 1ℚ)
+            → atanq q p r ≈ℝ atanq q p′ r′
+atanq-irrel q p p′ r r′ = ≈ℝ-of-eq _ _ (centre-same q p p′ r r′)
+
+-- The extension ignores the two side conditions on the base as well.
+--
+-- 延拓同样不理会底数上的两个侧条件。
+atan-ext-aux-irrel : (q : ℚ) (p p′ : 0ℚ < q)
+                     (c : Tri (q < 1ℚ) (q ≡ 1ℚ) (1ℚ < q))
+                   → atan-ext-aux q p c ≈ℝ atan-ext-aux q p′ c
+atan-ext-aux-irrel q p p′ (tri< q<1 _ _) =
+  atanq-irrel q (<⇒≤ p) (<⇒≤ p′) (<⇒≤ q<1) (<⇒≤ q<1)
+atan-ext-aux-irrel q p p′ (tri≈ _ q≡1 _) =
+  atanq-irrel q (<⇒≤ p) (<⇒≤ p′) (≤-reflexive q≡1) (≤-reflexive q≡1)
+atan-ext-aux-irrel q p p′ (tri> _ _ 1<q) = ≈ℝ-refl
+
+-- The extension at a fixed base is likewise independent of how the
+-- positivity is witnessed.
+--
+-- 固定底数的延拓同样与正性的见证方式无关。
+atan-ext-irrel : (q : ℚ) (p p′ : 0ℚ < q) → atan-ext q p ≈ℝ atan-ext q p′
+atan-ext-irrel q p p′ = atan-ext-aux-irrel q p p′ (<-cmp q 1ℚ)
+
+-- Two bases that are equal give equal extensions.
+--
+-- 相等的两个底数给出相等的延拓。
+atan-ext-base : (q r : ℚ) (e : q ≡ r) (p : 0ℚ < q) (p′ : 0ℚ < r)
+              → atan-ext q p ≈ℝ atan-ext r p′
+atan-ext-base q .q refl p p′ = atan-ext-irrel q p p′
+
+------------------------------------------------------------------------
+-- Oddness of the total arctangent
+--
+-- 全域反正切的奇性
+
+-- Negation leaves the distance of two centres of the same real
+-- unchanged.
+--
+-- 取负不改变同一个实数两个中心的距离。
+negℝ-centre-abs : (x y : RealI) (n : ℕ)
+  → ∣ centre (negℝ x) n - centre (negℝ y) n ∣ ≡ ∣ centre x n - centre y n ∣
+negℝ-centre-abs x y n =
+  trans (cong ∣_∣ (cong₂ _-_ (centre-neg x n) (centre-neg y n)))
+        (neg-diff-abs (centre x n) (centre y n))
+
+-- Equivalence is preserved by negation.
+--
+-- 等价关系被取负保持。
+negℝ-cong : {x y : RealI} → x ≈ℝ y → negℝ x ≈ℝ negℝ y
+negℝ-cong {x} {y} h k =
+  proj₁ (h k) , λ n n≥ →
+    subst (λ z → z < ε k) (sym (negℝ-centre-abs x y n)) (proj₂ (h k) n n≥)
+
+-- A rational whose negation vanishes is itself zero.
+--
+-- 取负后为零的有理数本身为零。
+neg-zero-eq : (q : ℚ) → - q ≡ 0ℚ → q ≡ 0ℚ
+neg-zero-eq q e = begin
+  q ≡⟨ sym (neg-involutive q) ⟩
+  - (- q) ≡⟨ cong -_ e ⟩
+  - 0ℚ ≡⟨ neg-0 ⟩
+  0ℚ ∎
+
+-- The total arctangent is odd; the nine cases come from the two signs
+-- of the base and of its negation.
+--
+-- 全域反正切是奇的；九个分支来自底数及其取负的两种符号。
+atan-all-odd-aux : (q : ℚ) (c : Tri (q < 0ℚ) (q ≡ 0ℚ) (0ℚ < q))
+                   (d : Tri (- q < 0ℚ) (- q ≡ 0ℚ) (0ℚ < - q))
+                 → atan-all-aux (- q) d ≈ℝ negℝ (atan-all-aux q c)
+atan-all-odd-aux q (tri< q<0 _ _) (tri> _ _ 0<-q) =
+  ≈ℝ-trans (≈ℝ-sym (atan-ext-irrel (- q) (zero<neg q q<0) 0<-q))
+           (≈ℝ-sym (negℝ-negℝ (atan-ext (- q) (zero<neg q q<0))))
+atan-all-odd-aux q (tri< q<0 _ _) (tri< nq<0 _ _) =
+  ⊥-elim (<-asym (zero<neg q q<0) nq<0)
+atan-all-odd-aux q (tri< q<0 _ _) (tri≈ _ nq≡0 _) =
+  ⊥-elim (<-irrefl refl
+    (subst (λ z → z < 0ℚ) (neg-zero-eq q nq≡0) q<0))
+atan-all-odd-aux q (tri≈ _ q≡0 _) (tri< nq<0 _ _) =
+  ⊥-elim (<-irrefl refl
+    (subst (λ z → z < 0ℚ) (trans (cong -_ q≡0) neg-0) nq<0))
+atan-all-odd-aux q (tri≈ _ _ _) (tri≈ _ _ _) = ≈ℝ-sym negℝ-0ℝ
+atan-all-odd-aux q (tri≈ _ q≡0 _) (tri> _ _ 0<-q) =
+  ⊥-elim (<-irrefl refl
+    (subst (λ z → 0ℚ < z) (trans (cong -_ q≡0) neg-0) 0<-q))
+atan-all-odd-aux q (tri> _ _ 0<q) (tri< nq<0 _ _) =
+  negℝ-cong (atan-ext-base (- (- q)) q (neg-involutive q)
+    (zero<neg (- q) nq<0) 0<q)
+atan-all-odd-aux q (tri> _ _ 0<q) (tri≈ _ nq≡0 _) =
+  ⊥-elim (<-irrefl refl
+    (subst (λ z → 0ℚ < z) (neg-zero-eq q nq≡0) 0<q))
+atan-all-odd-aux q (tri> _ _ 0<q) (tri> _ _ 0<-q) =
+  ⊥-elim (<-asym
+    (subst (λ z → - q < z) (sym neg-0) (neg-antimono-< {0ℚ} {q} 0<q)) 0<-q)
+
+-- Unfolding the total arctangent by the two sign comparisons yields its
+-- oddness.
+--
+-- 用两个符号比较展开全域反正切，即得它的奇性。
+atan-all-odd : (q : ℚ) → atan-all (- q) ≈ℝ negℝ (atan-all q)
+atan-all-odd q = atan-all-odd-aux q (<-cmp q 0ℚ) (<-cmp (- q) 0ℚ)
+
+------------------------------------------------------------------------
+-- Monotonicity of the arctangent on the unit interval
+--
+-- 反正切在单位区间上的单调性
+
+-- The sampling index is the same for every base, since it only
+-- depends on the modulus.
+--
+-- 采样下标对每个底数都相同，因为它只依赖模数。
+M-base : (q q′ : ℚ) (p : 0ℚ ≤ q) (r : q ≤ 1ℚ)
+         (p′ : 0ℚ ≤ q′) (r′ : q′ ≤ 1ℚ) (n : ℕ)
+       → M (atanSeq q p r) n ≡ M (atanSeq q′ p′ r′) n
+M-base q q′ p r p′ r′ zero = refl
+M-base q q′ p r p′ r′ (suc n) =
+  cong₂ _⊔_ (M-base q q′ p r p′ r′ n) refl
+
+-- At a common sampling index a smaller base gives a smaller partial sum.
+--
+-- 在同一采样下标处，较小的底数给出较小的部分和。
+a-base-mono : (q q′ : ℚ) (0≤q : 0ℚ ≤ q) (q≤q′ : q ≤ q′)
+              (q≤1 : q ≤ 1ℚ) (q′≤1 : q′ ≤ 1ℚ) (n : ℕ)
+            → a (atanSeq q 0≤q q≤1) n
+              ≤ a (atanSeq q′ (≤-trans 0≤q q≤q′) q′≤1) n
+a-base-mono q q′ 0≤q q≤q′ q≤1 q′≤1 n =
+  subst (λ k → altSum (atanTerm q) (M (atanSeq q 0≤q q≤1) n)
+                 ≤ altSum (atanTerm q′) k)
+        (M-base q q′ 0≤q q≤1 (≤-trans 0≤q q≤q′) q′≤1 n)
+        (altSum-base-mono q q′ 0≤q q≤q′ q′≤1
+          (M (atanSeq q 0≤q q≤1) n))
+
+-- The negated dyadic radius is a separate term, so that it can be
+-- passed as an implicit argument.
+--
+-- 取负的二进半径单列一项，以便作为隐式参数传入。
+negate-δ : ℕ → ℚ
+negate-δ n = - δ n
+
+-- The dyadic radius is positive, so its negation lies below it.
+--
+-- 二进半径为正，故其取负低于它本身。
+negδ≤δ : (n : ℕ) → - δ n ≤ δ n
+negδ≤δ n =
+  ≤-trans (subst (λ z → - δ n ≤ z) neg-0
+    (neg-antimono-≤ {0ℚ} {δ n} (<⇒≤ (δ-pos n))))
+    (<⇒≤ (δ-pos n))
+
+-- Adding a fixed centre keeps the two shifted radii ordered.
+--
+-- 加上固定中心后，两个平移后的半径仍保持次序。
+up-shift : (c : ℚ) (n : ℕ) → c - δ n ≤ c + δ n
+up-shift c n =
+  +-mono-≤ {c} {c} {negate-δ n} {δ n} ≤-refl (negδ≤δ n)
+
+-- Subtracting the same radius preserves order.
+--
+-- 减去同一个半径保持次序。
+down-shift : (x y : ℚ) (n : ℕ) → x ≤ y → x - δ n ≤ y - δ n
+down-shift x y n x≤y =
+  +-mono-≤ {x} {y} {negate-δ n} {negate-δ n} x≤y ≤-refl
+
+-- A strict separation of the two arctangents contradicts the pointwise
+-- order of their sampling centres.
+--
+-- 两个反正切的严格分离与其采样中心的逐点次序矛盾。
+outer : (q q′ : ℚ) (0≤q : 0ℚ ≤ q) (q≤q′ : q ≤ q′)
+        (q≤1 : q ≤ 1ℚ) (q′≤1 : q′ ≤ 1ℚ) (n : ℕ)
+      → u (atanq q′ (≤-trans 0≤q q≤q′) q′≤1) n < l (atanq q 0≤q q≤1) n
+      → a (atanSeq q′ (≤-trans 0≤q q≤q′) q′≤1) n + δ n
+        < a (atanSeq q 0≤q q≤1) n - δ n
+outer q q′ 0≤q q≤q′ q≤1 q′≤1 n h =
+  subst (λ z → z < a (atanSeq q 0≤q q≤1) n - δ n)
+        (cauchy-u (atanSeq q′ (≤-trans 0≤q q≤q′) q′≤1) n)
+        (subst (λ z → u (atanq q′ (≤-trans 0≤q q≤q′) q′≤1) n < z)
+               (cauchy-l (atanSeq q 0≤q q≤1) n)
+               h)
+
+-- A strict separation, read one level down, puts the upper endpoint of
+-- the larger base below its own lower endpoint.
+--
+-- 把严格分离下推一层，较大底数的上端点便落到它自己的下端点之下。
+push-down : (q q′ : ℚ) (0≤q : 0ℚ ≤ q) (q≤q′ : q ≤ q′)
+            (q≤1 : q ≤ 1ℚ) (q′≤1 : q′ ≤ 1ℚ) (n : ℕ)
+          → u (atanq q′ (≤-trans 0≤q q≤q′) q′≤1) n < l (atanq q 0≤q q≤1) n
+          → a (atanSeq q′ (≤-trans 0≤q q≤q′) q′≤1) n + δ n
+            < a (atanSeq q′ (≤-trans 0≤q q≤q′) q′≤1) n - δ n
+push-down q q′ 0≤q q≤q′ q≤1 q′≤1 n h =
+  <-≤-trans (outer q q′ 0≤q q≤q′ q≤1 q′≤1 n h)
+    (down-shift (a (atanSeq q 0≤q q≤1) n)
+                (a (atanSeq q′ (≤-trans 0≤q q≤q′) q′≤1) n) n
+      (a-base-mono q q′ 0≤q q≤q′ q≤1 q′≤1 n))
+
+-- The separation is impossible, because the two radii cancel at the
+-- same centre.
+--
+-- 该分离不可能，因为两个半径在同一中心上相互抵消。
+refute : (q q′ : ℚ) (0≤q : 0ℚ ≤ q) (q≤q′ : q ≤ q′)
+         (q≤1 : q ≤ 1ℚ) (q′≤1 : q′ ≤ 1ℚ) (n : ℕ)
+       → u (atanq q′ (≤-trans 0≤q q≤q′) q′≤1) n < l (atanq q 0≤q q≤1) n → ⊥
+refute q q′ 0≤q q≤q′ q≤1 q′≤1 n h =
+  <-irrefl refl
+    (≤-<-trans (up-shift (a (atanSeq q′ (≤-trans 0≤q q≤q′) q′≤1) n) n)
+      (push-down q q′ 0≤q q≤q′ q≤1 q′≤1 n h))
+
+-- The arctangent is monotone in its base on the unit interval.
+--
+-- 反正切在单位区间上关于底数单调。
+atanq-mono : (q q′ : ℚ) (0≤q : 0ℚ ≤ q) (q≤q′ : q ≤ q′)
+             (q≤1 : q ≤ 1ℚ) (q′≤1 : q′ ≤ 1ℚ)
+           → atanq q 0≤q q≤1 ≤ℝ atanq q′ (≤-trans 0≤q q≤q′) q′≤1
+atanq-mono q q′ 0≤q q≤q′ q≤1 q′≤1 (n , h) =
+  refute q q′ 0≤q q≤q′ q≤1 q′≤1 n h
+
+------------------------------------------------------------------------
+-- Monotonicity of the extension over the positive rationals
+--
+-- 推广在正有理数上的单调性
+
+-- Half pi is atan one plus atan one, which is the identity the crossing
+-- at one needs.
+--
+-- π/2 是一处的反正切自加，这是一处穿越所需的恒等式。
+atan1-sum : atan1 +ℝ atan1 ≈ℝ half-pi
+atan1-sum =
+  beginℝ
+    atan1 +ℝ atan1
+  ≈ℝ⟨ +ℝ-cong (≈ℝ-sym splice-one) (≈ℝ-refl {atan1}) ⟩
+    (half-pi +ℝ negℝ atan1) +ℝ atan1
+  ≈ℝ⟨ +ℝ-assoc half-pi (negℝ atan1) atan1 ⟩
+    half-pi +ℝ (negℝ atan1 +ℝ atan1)
+  ≈ℝ⟨ +ℝ-cong (≈ℝ-refl {half-pi}) (+ℝ-inverseˡ atan1) ⟩
+    half-pi +ℝ 0ℝ
+  ≈ℝ⟨ +ℝ-identityʳ half-pi ⟩
+    half-pi
+  ∎ℝ
+
+-- A unit interval arctangent stays at most the arctangent of one.
+--
+-- 单位区间上的反正切至多为一处的反正切。
+atanq-le-atan1 : (q : ℚ) (0≤q : 0ℚ ≤ q) (q≤1 : q ≤ 1ℚ)
+               → atanq q 0≤q q≤1 ≤ℝ atan1
+atanq-le-atan1 q 0≤q q≤1 =
+  ≤ℝ-resp-≈ (≈ℝ-refl {atanq q 0≤q q≤1})
+    (atanq-irrel 1ℚ (≤-trans 0≤q q≤1) 0≤1 (≤-refl {1ℚ}) one-le-one)
+    (atanq-mono q 1ℚ 0≤q q≤1 q≤1 (≤-refl {1ℚ}))
+
+-- The arctangent of a reciprocal is at most the arctangent of one.
+--
+-- 倒数处的反正切至多为一处的反正切。
+atanq-inv-le-atan1 : (q : ℚ) (1<q : 1ℚ < q) → atanq-inv q 1<q ≤ℝ atan1
+atanq-inv-le-atan1 q 1<q =
+  atanq-le-atan1 (inv-arg q 1<q) (<⇒≤ (inv-arg-pos q 1<q))
+    (inv-arg-le-one q 1<q)
+
+-- Adding an addend and subtracting it again returns the original point,
+-- so a shift cancels.
+--
+-- 加上加项再减去它回到原点，故平移可消。
+shift-split : (x a : RealI) → (x +ℝ a) +ℝ negℝ a ≈ℝ x
+shift-split x a =
+  beginℝ
+    (x +ℝ a) +ℝ negℝ a
+  ≈ℝ⟨ +ℝ-assoc x a (negℝ a) ⟩
+    x +ℝ (a +ℝ negℝ a)
+  ≈ℝ⟨ +ℝ-cong (≈ℝ-refl {x}) (+ℝ-inverseʳ a) ⟩
+    x +ℝ 0ℝ
+  ≈ℝ⟨ +ℝ-identityʳ x ⟩
+    x
+  ∎ℝ
+
+-- A bound on a shifted point cancels the shift on the right.
+--
+-- 平移后的点上的界可在右侧消去该平移。
+le-sub : {x y a : RealI} → x +ℝ a ≤ℝ y → x ≤ℝ y +ℝ negℝ a
+le-sub {x} {y} {a} x+a≤y =
+  ≤ℝ-trans (≈⇒≤ℝ (≈ℝ-sym (shift-split x a)))
+    (≤ℝ-+-mono {x = x +ℝ a} {y = y} {z = negℝ a} x+a≤y)
+
+-- At or below one the arctangent lies below half pi minus the
+-- arctangent of any reciprocal. The comparison runs through atan one,
+-- which both sides are bounded by, and through the doubling of atan one.
+--
+-- 一及以下的反正切低于 π/2 减去任意倒数处的反正切。比较经由两侧都受其
+-- 界住的一处反正切，以及该值的加倍。
+atanq-cross : (q : ℚ) (0≤q : 0ℚ ≤ q) (q≤1 : q ≤ 1ℚ)
+              (q′ : ℚ) (1<q′ : 1ℚ < q′)
+            → atanq q 0≤q q≤1 ≤ℝ half-pi +ℝ negℝ (atanq-inv q′ 1<q′)
+atanq-cross q 0≤q q≤1 q′ 1<q′ =
+  le-sub {x = atanq q 0≤q q≤1} {y = half-pi} {a = atanq-inv q′ 1<q′}
+    (beginℝ≤
+      atanq q 0≤q q≤1 +ℝ atanq-inv q′ 1<q′
+        ≤ℝ⟨ ≤ℝ-+-mono {x = atanq q 0≤q q≤1} {y = atan1}
+             {z = atanq-inv q′ 1<q′} (atanq-le-atan1 q 0≤q q≤1) ⟩
+      atan1 +ℝ atanq-inv q′ 1<q′
+        ≤ℝ⟨ ≤ℝ-+-monoˡ {x = atanq-inv q′ 1<q′} {y = atan1} {z = atan1}
+             (atanq-inv-le-atan1 q′ 1<q′) ⟩
+      atan1 +ℝ atan1
+        ≤ℝ⟨ ≈⇒≤ℝ atan1-sum ⟩
+      half-pi
+    ≤ℝ∎)
+
+-- The reciprocal of a larger point lies at most the reciprocal of a
+-- smaller one above one.
+--
+-- 大于一的较大点的倒数至多等于较小点的倒数。
+inv≤inv : (q q′ : ℚ) (1<q : 1ℚ < q) (1<q′ : 1ℚ < q′) (q≤q′ : q ≤ q′)
+        → inv-arg q′ 1<q′ ≤ inv-arg q 1<q
+inv≤inv q q′ 1<q 1<q′ q≤q′ =
+  recip-antitone {a = q} {b = q′} (<-≤-trans 0<1 (<⇒≤ 1<q)) q≤q′
+
+-- The arctangent of the reciprocal reverses with the base above one.
+--
+-- 一以上倒数处的反正切随底数反向。
+inv-mono : (q q′ : ℚ) (1<q : 1ℚ < q) (1<q′ : 1ℚ < q′) (q≤q′ : q ≤ q′)
+         → atanq-inv q′ 1<q′ ≤ℝ atanq-inv q 1<q
+inv-mono q q′ 1<q 1<q′ q≤q′ =
+  ≤ℝ-resp-≈ (≈ℝ-refl {atanq-inv q′ 1<q′})
+    (atanq-irrel (inv-arg q 1<q)
+      (≤-trans (<⇒≤ (inv-arg-pos q′ 1<q′)) (inv≤inv q q′ 1<q 1<q′ q≤q′))
+      (<⇒≤ (inv-arg-pos q 1<q))
+      (inv-arg-le-one q 1<q) (inv-arg-le-one q 1<q))
+    (atanq-mono (inv-arg q′ 1<q′) (inv-arg q 1<q)
+      (<⇒≤ (inv-arg-pos q′ 1<q′)) (inv≤inv q q′ 1<q 1<q′ q≤q′)
+      (inv-arg-le-one q′ 1<q′) (inv-arg-le-one q 1<q))
+
+-- Above one the extension is monotone, because the subtracted
+-- arctangent reverses.
+--
+-- 一以上推广单调，因为被减去的反正切反向。
+above-mono : (q q′ : ℚ) (1<q : 1ℚ < q) (1<q′ : 1ℚ < q′) (q≤q′ : q ≤ q′)
+           → half-pi +ℝ negℝ (atanq-inv q 1<q)
+             ≤ℝ half-pi +ℝ negℝ (atanq-inv q′ 1<q′)
+above-mono q q′ 1<q 1<q′ q≤q′ =
+  ≤ℝ-+-monoˡ {x = negℝ (atanq-inv q 1<q)}
+    {y = negℝ (atanq-inv q′ 1<q′)} {z = half-pi}
+    (≤ℝ-neg {x = atanq-inv q′ 1<q′} {y = atanq-inv q 1<q}
+      (inv-mono q q′ 1<q 1<q′ q≤q′))
+
+-- A base above one cannot also lie at most one, because that would put
+-- one strictly below itself.
+--
+-- 大于一的底数不可能同时不超过一，否则一将严格低于自身。
+contra-high : (q q′ : ℚ) (1<q : 1ℚ < q) (q′≤1 : q′ ≤ 1ℚ) (q≤q′ : q ≤ q′) → ⊥
+contra-high q q′ 1<q q′≤1 q≤q′ =
+  <-irrefl refl (begin< 1ℚ <⟨ 1<q ⟩≤⟨ q≤q′ ⟩≤[ q′≤1 ])
+
+-- The extension is monotone in the base wherever both arguments are
+-- positive. The three-way split at one is matched on the two branch
+-- witnesses, and the impossible combinations are eliminated.
+--
+-- 推广在底数为正时单调。一处的三分在两个分支见证上匹配，不可能的组合
+-- 直接消去。
+atan-ext-aux-mono :
+  (q q′ : ℚ) (0<q : 0ℚ < q) (0<q′ : 0ℚ < q′) (q≤q′ : q ≤ q′)
+  (c : Tri (q < 1ℚ) (q ≡ 1ℚ) (1ℚ < q))
+  (c′ : Tri (q′ < 1ℚ) (q′ ≡ 1ℚ) (1ℚ < q′))
+  → atan-ext-aux q 0<q c ≤ℝ atan-ext-aux q′ 0<q′ c′
+atan-ext-aux-mono q q′ 0<q 0<q′ q≤q′ (tri< q<1 _ _) (tri< q′<1 _ _) =
+  ≤ℝ-resp-≈ (≈ℝ-refl {atanq q (<⇒≤ 0<q) (<⇒≤ q<1)})
+    (atanq-irrel q′ (≤-trans (<⇒≤ 0<q) q≤q′) (<⇒≤ 0<q′)
+      (<⇒≤ q′<1) (<⇒≤ q′<1))
+    (atanq-mono q q′ (<⇒≤ 0<q) q≤q′ (<⇒≤ q<1) (<⇒≤ q′<1))
+atan-ext-aux-mono q q′ 0<q 0<q′ q≤q′ (tri< q<1 _ _) (tri≈ _ q′≡1 _) =
+  ≤ℝ-resp-≈ (≈ℝ-refl {atanq q (<⇒≤ 0<q) (<⇒≤ q<1)})
+    (atanq-irrel q′ (≤-trans (<⇒≤ 0<q) q≤q′) (<⇒≤ 0<q′)
+      (≤-reflexive q′≡1) (≤-reflexive q′≡1))
+    (atanq-mono q q′ (<⇒≤ 0<q) q≤q′ (<⇒≤ q<1) (≤-reflexive q′≡1))
+atan-ext-aux-mono q q′ 0<q 0<q′ q≤q′ (tri≈ _ q≡1 _) (tri< q′<1 _ _) =
+  ≤ℝ-resp-≈ (≈ℝ-refl {atanq q (<⇒≤ 0<q) (≤-reflexive q≡1)})
+    (atanq-irrel q′ (≤-trans (<⇒≤ 0<q) q≤q′) (<⇒≤ 0<q′)
+      (<⇒≤ q′<1) (<⇒≤ q′<1))
+    (atanq-mono q q′ (<⇒≤ 0<q) q≤q′ (≤-reflexive q≡1) (<⇒≤ q′<1))
+atan-ext-aux-mono q q′ 0<q 0<q′ q≤q′ (tri≈ _ q≡1 _) (tri≈ _ q′≡1 _) =
+  ≤ℝ-resp-≈ (≈ℝ-refl {atanq q (<⇒≤ 0<q) (≤-reflexive q≡1)})
+    (atanq-irrel q′ (≤-trans (<⇒≤ 0<q) q≤q′) (<⇒≤ 0<q′)
+      (≤-reflexive q′≡1) (≤-reflexive q′≡1))
+    (atanq-mono q q′ (<⇒≤ 0<q) q≤q′ (≤-reflexive q≡1) (≤-reflexive q′≡1))
+atan-ext-aux-mono q q′ 0<q 0<q′ q≤q′ (tri< q<1 _ _) (tri> _ _ 1<q′) =
+  atanq-cross q (<⇒≤ 0<q) (<⇒≤ q<1) q′ 1<q′
+atan-ext-aux-mono q q′ 0<q 0<q′ q≤q′ (tri≈ _ q≡1 _) (tri> _ _ 1<q′) =
+  atanq-cross q (<⇒≤ 0<q) (≤-reflexive q≡1) q′ 1<q′
+atan-ext-aux-mono q q′ 0<q 0<q′ q≤q′ (tri> _ _ 1<q) (tri< q′<1 _ _) =
+  ⊥-elim (contra-high q q′ 1<q (<⇒≤ q′<1) q≤q′)
+atan-ext-aux-mono q q′ 0<q 0<q′ q≤q′ (tri> _ _ 1<q) (tri≈ _ q′≡1 _) =
+  ⊥-elim (contra-high q q′ 1<q (≤-reflexive q′≡1) q≤q′)
+atan-ext-aux-mono q q′ 0<q 0<q′ q≤q′ (tri> _ _ 1<q) (tri> _ _ 1<q′) =
+  above-mono q q′ 1<q 1<q′ q≤q′
+
+-- The extension is monotone in the positive base, with the branch taken
+-- from the comparison with one.
+--
+-- 推广关于正底数单调，分支取自与一的比较。
+atan-ext-mono : (q q′ : ℚ) (0<q : 0ℚ < q) (0<q′ : 0ℚ < q′) (q≤q′ : q ≤ q′)
+              → atan-ext q 0<q ≤ℝ atan-ext q′ 0<q′
+atan-ext-mono q q′ 0<q 0<q′ q≤q′ =
+  atan-ext-aux-mono q q′ 0<q 0<q′ q≤q′ (<-cmp q 1ℚ) (<-cmp q′ 1ℚ)
+
+------------------------------------------------------------------------
+-- Monotonicity of the total arctangent
+--
+-- 全域反正切的单调性
+
+-- A base equal to zero cannot be followed by a negative base, because
+-- the order would put zero strictly below itself.
+--
+-- 等于零的底数之后不可能跟负数底数，否则序会使零严格低于自身。
+contra-low : (q q′ : ℚ) (q≡0 : q ≡ 0ℚ) (q′<0 : q′ < 0ℚ) (q≤q′ : q ≤ q′) → ⊥
+contra-low q q′ q≡0 q′<0 q≤q′ =
+  <-irrefl refl (≤-<-trans (subst (λ z → z ≤ q′) q≡0 q≤q′) q′<0)
+
+-- A positive base cannot be followed by a negative one.
+--
+-- 正的底数之后不可能跟负数底数。
+contra-cross : (q q′ : ℚ) (0<q : 0ℚ < q) (q′<0 : q′ < 0ℚ) (q≤q′ : q ≤ q′) → ⊥
+contra-cross q q′ 0<q q′<0 q≤q′ = <-asym (<-≤-trans 0<q q≤q′) q′<0
+
+-- A positive base cannot be followed by one equal to zero.
+--
+-- 正的底数之后不可能跟等于零的底数。
+contra-mid : (q q′ : ℚ) (0<q : 0ℚ < q) (q′≡0 : q′ ≡ 0ℚ) (q≤q′ : q ≤ q′) → ⊥
+contra-mid q q′ 0<q q′≡0 q≤q′ =
+  <-irrefl refl (subst (λ z → 0ℚ < z) q′≡0 (<-≤-trans 0<q q≤q′))
+
+-- The branch chosen by the sign of the argument is monotone. On the
+-- negative side both bases are negated, so the order reverses twice and
+-- the extension law applies; across zero the negated extension is at
+-- most zero while the extension is non negative; the impossible
+-- combinations are eliminated.
+--
+-- 由自变量符号选定的分支单调。负侧两个底数都取负，故序反转两次后适用
+-- 推广定律；跨越零时取负的推广至多为零而推广本身非负；不可能的组合
+-- 直接消去。
+atan-all-aux-mono : (q q′ : ℚ) (q≤q′ : q ≤ q′)
+  (c : Tri (q < 0ℚ) (q ≡ 0ℚ) (0ℚ < q))
+  (c′ : Tri (q′ < 0ℚ) (q′ ≡ 0ℚ) (0ℚ < q′))
+  → atan-all-aux q c ≤ℝ atan-all-aux q′ c′
+atan-all-aux-mono q q′ q≤q′ (tri< q<0 _ _) (tri< q′<0 _ _) =
+  ≤ℝ-neg {x = atan-ext (- q′) (zero<neg q′ q′<0)}
+    {y = atan-ext (- q) (zero<neg q q<0)}
+    (atan-ext-mono (- q′) (- q) (zero<neg q′ q′<0) (zero<neg q q<0)
+      (neg-antimono-≤ q≤q′))
+atan-all-aux-mono q q′ q≤q′ (tri< q<0 _ _) (tri≈ _ q′≡0 _) =
+  neg-atan-le-zero (- q) (zero<neg q q<0)
+atan-all-aux-mono q q′ q≤q′ (tri< q<0 _ _) (tri> _ _ 0<q′) =
+  ≤ℝ-trans (neg-atan-le-zero (- q) (zero<neg q q<0))
+    (atan-ext-nonNeg q′ 0<q′ (<-cmp q′ 1ℚ))
+atan-all-aux-mono q q′ q≤q′ (tri≈ _ q≡0 _) (tri< q′<0 _ _) =
+  ⊥-elim (contra-low q q′ q≡0 q′<0 q≤q′)
+atan-all-aux-mono q q′ q≤q′ (tri≈ _ q≡0 _) (tri≈ _ q′≡0 _) = ≤ℝ-refl
+atan-all-aux-mono q q′ q≤q′ (tri≈ _ q≡0 _) (tri> _ _ 0<q′) =
+  atan-ext-nonNeg q′ 0<q′ (<-cmp q′ 1ℚ)
+atan-all-aux-mono q q′ q≤q′ (tri> _ _ 0<q) (tri< q′<0 _ _) =
+  ⊥-elim (contra-cross q q′ 0<q q′<0 q≤q′)
+atan-all-aux-mono q q′ q≤q′ (tri> _ _ 0<q) (tri≈ _ q′≡0 _) =
+  ⊥-elim (contra-mid q q′ 0<q q′≡0 q≤q′)
+atan-all-aux-mono q q′ q≤q′ (tri> _ _ 0<q) (tri> _ _ 0<q′) =
+  atan-ext-mono q q′ 0<q 0<q′ q≤q′
+
+-- The total arctangent is monotone on all rationals, with the branch
+-- taken from the comparison with zero.
+--
+-- 全域反正切在全部有理数上单调，分支取自与零的比较。
+atan-all-mono : (q q′ : ℚ) → q ≤ q′ → atan-all q ≤ℝ atan-all q′
+atan-all-mono q q′ q≤q′ =
+  atan-all-aux-mono q q′ q≤q′ (<-cmp q 0ℚ) (<-cmp q′ 0ℚ)

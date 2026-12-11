@@ -40,7 +40,7 @@ open import Real.Interval.Atan.Core using
   ; shift; atanSeq; atanq)
 open import Real.Interval.Kit using
   (*-mono-≤-nonNeg; strict-recip; recip-antitone)
-open import Real.Interval.Node using (u-dyadic; width-dyadic)
+open import Real.Interval.Node using (u-dyadic; width-dyadic; u-zero)
 open import Real.Interval.OrderLaws using (width-below)
 open import Real.Interval.Order using (_<ℝ_)
 open import Real.Interval.Rational using (pos-diff)
@@ -266,9 +266,6 @@ level-below q 0<q q≤1 =
 l-cauchy : (x : CauchySeq) (n : ℕ)
          → l (cauchy→realI x) n ≡ seq-f x (M x n) - δ n
 l-cauchy x n = cong RealI.l (node-go x n)
-
-u-zero : (n : ℕ) → u 0ℝ n ≡ δ n
-u-zero n = trans (u-dyadic 0ℚ n) (+-identityʳ (δ n))
 
 ------------------------------------------------------------------------
 -- Strict positivity

@@ -12,7 +12,8 @@ open import Data.Nat using (ℕ; zero; suc) renaming (_+_ to _+ℕ_)
 open import Data.Rational using (ℚ; 1ℚ; _+_; _*_; 1/_; NonZero; Positive)
 open import Data.Rational.Base using (positive; _÷_)
 open import Data.Rational.Properties using
-  (*-assoc; *-comm; *-identityˡ; *-identityʳ; *-inverseˡ; pos⇒nonZero; pos*pos⇒pos)
+  (*-assoc; *-comm; *-identityˡ; *-identityʳ; *-inverseˡ; pos⇒nonZero
+  ; pos*pos⇒pos)
 open import Data.Rational.Solver using (module +-*-Solver)
 open +-*-Solver
 open import Relation.Binary.PropositionalEquality using
@@ -21,8 +22,8 @@ open ≡-Reasoning
 
 open import Base.RationalRing using (0<1; swap-mid)
 open import Real using (embed; embed-suc-pos; embed-+-hom; ε)
-open import Real.Interval.Rational using (powQ; recip-*-hom)
 open import Real.Interval.Exp.Core using (term; term-suc)
+open import Real.Interval.Rational using (powQ; recip-*-hom)
 
 ------------------------------------------------------------------------
 -- Factorials as rational products
@@ -97,6 +98,27 @@ invProd-mul-embed k = begin
   invProd k * 1ℚ
     ≡⟨ *-identityʳ (invProd k) ⟩
   invProd k ∎
+
+------------------------------------------------------------------------
+-- The factorial and its reciprocal cancel
+--
+-- 阶乘与其倒数相消
+
+-- The factorial times its reciprocal is one.
+--
+-- 阶乘乘以它的倒数得一。
+prod-invProd : (k : ℕ) → prod k * invProd k ≡ 1ℚ
+prod-invProd zero = refl
+prod-invProd (suc k) = begin
+  prod (suc k) * invProd (suc k)
+    ≡⟨ cong₂ _*_ (prod-suc k) (sym (invProd-suc k)) ⟩
+  (prod k * embed (suc k)) * (invProd k * ε k)
+    ≡⟨ swap-mid (prod k) (embed (suc k)) (invProd k) (ε k) ⟩
+  (prod k * invProd k) * (embed (suc k) * ε k)
+    ≡⟨ cong₂ _*_ (prod-invProd k) (embed-ε k) ⟩
+  1ℚ * 1ℚ
+    ≡⟨ *-identityˡ 1ℚ ⟩
+  1ℚ ∎
 
 ------------------------------------------------------------------------
 -- Closed form of a term

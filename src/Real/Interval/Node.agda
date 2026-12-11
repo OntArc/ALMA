@@ -81,6 +81,16 @@ u-dyadic-k q k n = cong RealI.u (node-dyadic q k n)
 u-dyadic : (q : ℚ) (n : ℕ) → u (dyadic q 0) n ≡ δ n + q
 u-dyadic q n = u-dyadic-k q 0 n
 
+-- The upper endpoint of the unit interval at a level is exactly the
+-- dyadic radius.
+--
+-- 某层单位区间的上端点恰为二进半径。
+u-zero : (n : ℕ) → u 0ℝ n ≡ δ n
+u-zero n = begin
+  u (dyadic 0ℚ 0) n ≡⟨ u-dyadic 0ℚ n ⟩
+  δ n + 0ℚ          ≡⟨ +-identityʳ (δ n) ⟩
+  δ n               ∎
+
 -- The two dyadic endpoints differ by exactly two level radii, whatever the
 -- centre is.
 --
@@ -167,7 +177,6 @@ centre-neg x n =
       ≡⟨ refl ⟩
     neg (centre x n)
       ∎
-
 
 centre-sub : (x y : RealI) (n : ℕ) →
   centre (x -ℝ y) n ≡ centre x n - centre y n

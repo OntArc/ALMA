@@ -170,6 +170,20 @@ cosPair q 0≤q q≤1 k n m n≥ m≥ with NP.≤-total n m
 --
 -- 系数序列的级数值
 
+-- The Cauchy sequence carried by a limit is the sequence of partial
+-- sums, together with its pairwise estimate.
+--
+-- 极限承载的柯西序列就是部分和序列，连同其逐对估计。
+altSeq : (a : ℕ → ℚ) (μ : ℕ → ℕ)
+       → ((k n m : ℕ) → μ k NB.≤ n → μ k NB.≤ m
+                        → ∣ altSum a n - altSum a m ∣ < ε k)
+      → CauchySeq
+altSeq a μ pair = record
+  { f      = λ n → altSum a n
+  ; μ      = μ
+  ; cauchy = pair
+  }
+
 -- Sine and cosine differ only in the coefficients and the modulus, so
 -- the completion bridge is applied once, to a sequence together with its
 -- pairwise estimate. A caller supplies the coefficients, the modulus and
@@ -181,8 +195,4 @@ altLimit : (a : ℕ → ℚ) (μ : ℕ → ℕ)
          → ((k n m : ℕ) → μ k NB.≤ n → μ k NB.≤ m
                           → ∣ altSum a n - altSum a m ∣ < ε k)
          → RealI
-altLimit a μ pair = cauchy→realI (record
-  { f      = λ n → altSum a n
-  ; μ      = μ
-  ; cauchy = pair
-  })
+altLimit a μ pair = cauchy→realI (altSeq a μ pair)

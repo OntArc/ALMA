@@ -9,18 +9,18 @@
 module Real.Neighborhood where
 
 open import Data.Nat using (ℕ; suc)
-open import Data.Rational using (ℚ; ∣_∣; _-_; _<_)
 open import Data.Product using (Σ; _,_; _×_)
+open import Data.Rational using (ℚ; ∣_∣; _-_; _<_)
 open import Data.Unit.Polymorphic using (⊤; tt)
 open import Relation.Binary.PropositionalEquality using (_≡_; refl)
 
 open import Base.MCorr using (M; here; below)
 open import Real.Interval using (δ)
+
 ------------------------------------------------------------------------
 -- Instantiation of Base.MCorr.M over I = ℚ × ℕ
 --
--- With A _ = ⊤ and
---   E (x , k) _ (y , k') = k' ≡ suc k × ∣y - x∣ < δ k,
+-- With A _ = ⊤ and E (x , k) _ (y , k') = k' ≡ suc k × ∣y - x∣ < δ k,
 -- where δ k = 1 / 2^(k+1) is a summable dyadic tolerance. A point of
 -- this tree is a coinductive nested sequence of rational centres; the
 -- native E-M bisimulation compares nested centres pointwise.

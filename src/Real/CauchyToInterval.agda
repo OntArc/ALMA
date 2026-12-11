@@ -10,9 +10,8 @@ module Real.CauchyToInterval where
 
 open import Data.Nat using
   (ℕ; zero; suc; _^_; _⊔_; _≥_; s≤s) renaming (_≤_ to _≤N_; _<_ to _<N_)
-import Data.Nat.Properties as ℕP
-open import Data.Nat.Properties using
-  (m≤m⊔n; m≤n⊔m; ^-monoʳ-≤; m≤n+m) renaming (≤-refl to ≤N-refl; ≤-trans to ≤N-trans; ≤-reflexive to ≤N-reflexive)
+open import Data.Nat.Properties as ℕP using (m≤m⊔n; m≤n⊔m; ^-monoʳ-≤; m≤n+m)
+  renaming (≤-refl to ≤N-refl; ≤-trans to ≤N-trans; ≤-reflexive to ≤N-reflexive)
 open import Data.Product using (_,_)
 open import Data.Rational using (ℚ; 0ℚ; _+_; _-_; _<_; _≤_; ∣_∣)
 open import Data.Rational.Base using (1/_; _÷_) renaming (-_ to neg)
@@ -27,22 +26,20 @@ open ≡-Reasoning
 open import Base.RationalRing using (neg-involutive; +interchange; telescope)
 open import Real using (CauchySeq; ε; const; embed; embed-mono-<)
 open CauchySeq renaming (f to seq-f; μ to seq-μ; cauchy to seq-cauchy)
-open import Real.Interval using
-  (RealI; δ; δ-half; negδ<δ; pos-pow; double-half)
+open import Real.IntervalEquiv using (node; centre; n<2^n)
+open import Real.Interval using (RealI; δ; δ-half; negδ<δ; pos-pow; double-half)
+open import Real.Interval.Kit using (strict-recip)
 open import Real.Interval.Mul using (cancel-z; le-shift; cancelʳ)
 open import Real.Interval.Rational using (r≤|r|; -r≤|r|; sub-add)
-open import Real.IntervalEquiv using (node; centre; n<2^n)
-open import Real.Interval.Kit using (strict-recip)
 
 ------------------------------------------------------------------------
 -- Sampling index and position
 --
+-- 采样下标与位置
+
 -- K n = 2^(n+2), chosen so ε (K n) < δ (suc n).
 --
--- 采样下标与位置
---
 -- K 取 2 的后继后继次幂，使得相应精度上的 ε 严格小于后继层的 δ。
-
 K : ℕ → ℕ
 K n = 2 ^ suc (suc n)
 
@@ -50,9 +47,7 @@ K n = 2 ^ suc (suc n)
 -- naive definition, which need not be monotone since CauchySeq carries
 -- no monotonicity assumption on μ.
 --
--- 采样下标
---
--- 前缀最大值，从而 M 单调。它替代朴素定义；由于 CauchySeq 未对
+-- 采样下标：前缀最大值，从而 M 单调。它替代朴素定义；由于 CauchySeq 未对
 -- μ 作单调性假设，朴素定义未必单调。
 M : CauchySeq → ℕ → ℕ
 M x zero    = seq-μ x (K zero)
@@ -139,6 +134,18 @@ module _ (x : CauchySeq) where
     (δ (suc n) + δ (suc n)) - δ (suc n)
       ≡⟨ cancel-z (δ (suc n)) (δ (suc n)) ⟩
     δ (suc n)
+      ∎
+
+  -- A tolerance splits into the doubled successor tolerance.
+  --
+  -- 容差可拆成后继容差的两倍。
+  δ-split : ∀ n → δ n ≡ δ (suc n) + δ (suc n)
+  δ-split n = begin
+    δ n
+      ≡⟨ sym (cancelʳ (δ n) (δ (suc n))) ⟩
+    (δ n - δ (suc n)) + δ (suc n)
+      ≡⟨ cong (_+ δ (suc n)) (dn-dsn≡dsn n) ⟩
+    δ (suc n) + δ (suc n)
       ∎
 
   -- Rearranging a difference inequality.
@@ -229,11 +236,8 @@ module _ (x : CauchySeq) where
           ≡⟨⟩ (x + y) - (x + neg y)
           ≡⟨ sub-add x y x (neg y) ⟩
           (x - x) + (y - neg y)
-          ≡⟨ cong₂ _+_ (+-inverseʳ x) (sub-neg y) ⟩
+          ≡⟨ cong₂ _+_ (+-inverseʳ x) (cong (y +_) (neg-involutive y)) ⟩
           0ℚ + (y + y) ≡⟨ +-identityˡ (y + y) ⟩ y + y ∎
-        where
-          sub-neg : ∀ z → z - neg z ≡ z + z
-          sub-neg z = cong (z +_) (neg-involutive z)
 
       nest3 : (asn + dsn) - (asn - dsn) ≤ (dn + dn) ÷ embed 2
       nest3 =
@@ -242,19 +246,10 @@ module _ (x : CauchySeq) where
                 (dn + dn) ÷ embed 2
                   ≡⟨ double-half dn ⟩
                 dn
-                  ≡⟨ dn≡dsn+dsn ⟩
+                  ≡⟨ δ-split n ⟩
                 dsn + dsn
                   ∎))
               (≤-reflexive (diff-sum asn dsn))
-        where
-          dn≡dsn+dsn : dn ≡ dsn + dsn
-          dn≡dsn+dsn = begin
-            dn
-              ≡⟨ sym (cancelʳ dn dsn) ⟩
-            (dn - dsn) + dsn
-              ≡⟨ cong (_+ dsn) (dn-dsn≡dsn n) ⟩
-            dsn + dsn
-              ∎
 
       -- Convert the RHS from a power-of-two width at the current level
       -- to the corresponding difference of endpoints.
@@ -354,6 +349,4 @@ point r = cauchy→realI (const r)
 --
 -- 嵌入实数的每一层中心都恰为 r。
 centre-point : ∀ r k → centre (point r) k ≡ r
-centre-point r k =
-  let eq = centre-cauchy→realI (const r) k
-  in eq
+centre-point r k = centre-cauchy→realI (const r) k

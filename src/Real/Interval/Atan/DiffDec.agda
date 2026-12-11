@@ -29,6 +29,7 @@ open import Real.Interval.Atan.Core using
   (qpow; qpow-nonNeg; qpow-zero; atanTerm; atanInv; idx; idx-suc; atanInv-nonNeg
   ; idx·inv≡1)
 open import Real.Interval.Kit using (*-mono-≤-nonNeg; 0≤diff)
+open import Real.Interval.Rational using (0≤sum)
 
 ------------------------------------------------------------------------
 -- Powers and their differences
@@ -207,14 +208,6 @@ geomDiff-third q' q k = begin
 --
 -- 相邻差分的比较
 
--- The sum of two non-negative rationals is non-negative, which is all
--- that the individual bounds below need from addition.
---
--- 两个非负有理数之和非负，下面各条界只需加法这一点。
-0≤add : (a b : ℚ) → 0ℚ ≤ a → 0ℚ ≤ b → 0ℚ ≤ a + b
-0≤add a b 0≤a 0≤b =
-  ≤-trans (≤-reflexive (sym (+-identityˡ 0ℚ))) (+-mono-≤ 0≤a 0≤b)
-
 -- A square bounded by one, obtained by applying the product bound to
 -- the same comparison twice.
 --
@@ -232,11 +225,7 @@ sumq≤2 : (q q' : ℚ) → 0ℚ ≤ q → 0ℚ ≤ q' → q ≤ 1ℚ → q' ≤
        → (q' + q) * q ≤ 1ℚ + 1ℚ
 sumq≤2 q q' 0≤q 0≤q' q≤1 q'≤1 =
   subst (λ z → (q' + q) * q ≤ z) (sym (*-identityʳ (1ℚ + 1ℚ)))
-    (*-mono-≤-nonNeg 0≤sum (+-mono-≤ q'≤1 q≤1) 0≤q q≤1)
-  where
-  0≤sum : 0ℚ ≤ q' + q
-  0≤sum = subst (λ z → z ≤ q' + q) (sym (+-identityˡ 0ℚ))
-            (+-mono-≤ 0≤q' 0≤q)
+    (*-mono-≤-nonNeg (0≤sum q' q 0≤q' 0≤q) (+-mono-≤ q'≤1 q≤1) 0≤q q≤1)
 
 -- Twice one is non-negative, which the ceiling two needs at its own
 -- level.
@@ -252,7 +241,7 @@ geomDiff-nonNeg : (q q' : ℚ) → 0ℚ ≤ q → 0ℚ ≤ q' → (n : ℕ)
                 → 0ℚ ≤ geomDiff q' q n
 geomDiff-nonNeg q q' 0≤q 0≤q' zero = ≤-refl {0ℚ}
 geomDiff-nonNeg q q' 0≤q 0≤q' (suc n) =
-  0≤add (q' * geomDiff q' q n) (qpow q n)
+  0≤sum (q' * geomDiff q' q n) (qpow q n)
     (0≤mul q' (geomDiff q' q n) 0≤q'
       (geomDiff-nonNeg q q' 0≤q 0≤q' n))
     (qpow-nonNeg q 0≤q n)
