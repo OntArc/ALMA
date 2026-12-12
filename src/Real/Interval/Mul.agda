@@ -47,16 +47,25 @@ open import Real.Interval.Reasoning
 0≤mag : ∀ a b → 0ℚ ≤ mag a b
 0≤mag a b = 0ℚ ≤⟨ (0≤∣p∣ a) ⟩ (p≤p⊔q ∣ a ∣ ∣ b ∣)
 
+-- A non-negative summand on the right lets a lower bound pass through the sum.
+--
+-- 右侧非负加项使下界穿过和式。
 le-addˡ : ∀ {x y z : ℚ} → x ≤ z → 0ℚ ≤ y → x ≤ y + z
 le-addˡ {x} {y} {z} x≤z 0≤y =
   ≤-trans x≤z (subst (λ w → w ≤ y + z) (+-identityˡ z)
                      (+-mono-≤ 0≤y (≤-refl {z})))
 
+-- A bound on the left summand survives adding a non-negative right summand.
+--
+-- 左侧加项的界在补上非负右加项后仍成立。
 le-addʳ : ∀ {x y z : ℚ} → x ≤ y → 0ℚ ≤ z → x ≤ y + z
 le-addʳ {x} {y} {z} x≤y 0≤z =
   ≤-trans x≤y (subst (λ w → w ≤ y + z) (+-identityʳ y)
                      (+-mono-≤ (≤-refl {y}) 0≤z))
 
+-- Subtracting and re-adding the same rational recovers the original, which is the algebraic form used by the shift lemma.
+--
+-- 先减后加同一有理数还原原值，移位引理正用这一代数形式。
 cancelʳ : ∀ x y → (x - y) + y ≡ x
 cancelʳ x y = begin
   (x - y) + y
@@ -68,6 +77,9 @@ cancelʳ x y = begin
   x
   ∎
 
+-- Adding y before subtracting z cancels z and leaves y alone.
+--
+-- 先加 y 再减 z 消去 z，只剩 y。
 cancel-z : ∀ z y → (z + y) - z ≡ y
 cancel-z z y = begin
   (z + y) - z
@@ -83,18 +95,30 @@ cancel-z z y = begin
   y
   ∎
 
+-- A bound on the difference is carried back to the minuend by adding the subtrahend.
+--
+-- 差的界经补回减数后回到被减数。
 le-shift : ∀ {x y z : ℚ} → x - y ≤ z → x ≤ z + y
 le-shift {x} {y} {z} h =
   subst (λ w → w ≤ z + y) (cancelʳ x y) (+-mono-≤ h (≤-refl {y}))
 
+-- Subtracting a common term on both sides keeps a non-strict inequality.
+--
+-- 两侧同减一项保持非严格不等式。
 sub-monoˡ : ∀ {a b c : ℚ} → a ≤ b → a - c ≤ b - c
 sub-monoˡ {a} {b} {c} h = +-mono-≤ h (≤-refl {neg c})
 
+-- Moving the subtrahend to the other side turns a difference bound into a bound on the remainder.
+--
+-- 把减数移到另一侧，差的界变成余量的界。
 sub-swap : ∀ {x y z : ℚ} → x - y ≤ z → x - z ≤ y
 sub-swap {x} {y} {z} h =
   ≤-trans (sub-monoˡ {a = x} {b = z + y} {c = z} (le-shift h))
           (≤-reflexive (cancel-z z y))
 
+-- Nested endpoints shrink both maxima, so the magnitude of the inner interval is no larger.
+--
+-- 端点收窄使两个极大值都下降，故内层区间的量级不增。
 mag-le : ∀ {l u l' u' : ℚ} → l ≤ l' → l' ≤ u' → u' ≤ u → mag l' u' ≤ mag l u
 mag-le {l} {u} {l'} {u'} l≤l' l'≤u' u'≤u =
   ≤-trans (⊔-mono-≤ (mag-≤ l≤l' (≤-trans l'≤u' u'≤u))
@@ -717,32 +741,33 @@ RealI.lo (x *ℝ y) = lo<hi
     zero<diff : 0ℚ < (c1 + c4) - (c2 + c3)
     zero<diff = subst (λ z → 0ℚ < z) (sym key) d1d2>0
 
+    left-eq : (c2 + c3) + 0ℚ ≡ c2 + c3
+    left-eq = +-identityʳ (c2 + c3)
+
+    right-eq : (c2 + c3) + ((c1 + c4) - (c2 + c3)) ≡ c1 + c4
+    right-eq =
+      begin
+        (c2 + c3) + ((c1 + c4) - (c2 + c3))
+      ≡⟨ refl ⟩
+        (c2 + c3) + ((c1 + c4) + neg (c2 + c3))
+      ≡⟨ sym (+-assoc (c2 + c3) (c1 + c4) (neg (c2 + c3))) ⟩
+        ((c2 + c3) + (c1 + c4)) + neg (c2 + c3)
+      ≡⟨ cong (_+ neg (c2 + c3)) (+-comm (c2 + c3) (c1 + c4)) ⟩
+        ((c1 + c4) + (c2 + c3)) + neg (c2 + c3)
+      ≡⟨ +-assoc (c1 + c4) (c2 + c3) (neg (c2 + c3)) ⟩
+        (c1 + c4) + ((c2 + c3) + neg (c2 + c3))
+      ≡⟨ cong ((c1 + c4) +_) (+-inverseʳ (c2 + c3)) ⟩
+        (c1 + c4) + 0ℚ
+      ≡⟨ +-identityʳ (c1 + c4) ⟩
+        c1 + c4
+      ∎
+
     sum-gt : c2 + c3 < c1 + c4
     sum-gt =
       subst (λ z → c2 + c3 < z) right-eq
         (subst (λ z → z < (c2 + c3) + ((c1 + c4) - (c2 + c3)))
                left-eq
                (+-mono-≤-< (≤-refl {c2 + c3}) zero<diff))
-      where
-        left-eq : (c2 + c3) + 0ℚ ≡ c2 + c3
-        left-eq = +-identityʳ (c2 + c3)
-        right-eq : (c2 + c3) + ((c1 + c4) - (c2 + c3)) ≡ c1 + c4
-        right-eq =
-          begin
-            (c2 + c3) + ((c1 + c4) - (c2 + c3))
-          ≡⟨ refl ⟩
-            (c2 + c3) + ((c1 + c4) + neg (c2 + c3))
-          ≡⟨ sym (+-assoc (c2 + c3) (c1 + c4) (neg (c2 + c3))) ⟩
-            ((c2 + c3) + (c1 + c4)) + neg (c2 + c3)
-          ≡⟨ cong (_+ neg (c2 + c3)) (+-comm (c2 + c3) (c1 + c4)) ⟩
-            ((c1 + c4) + (c2 + c3)) + neg (c2 + c3)
-          ≡⟨ +-assoc (c1 + c4) (c2 + c3) (neg (c2 + c3)) ⟩
-            (c1 + c4) + ((c2 + c3) + neg (c2 + c3))
-          ≡⟨ cong ((c1 + c4) +_) (+-inverseʳ (c2 + c3)) ⟩
-            (c1 + c4) + 0ℚ
-          ≡⟨ +-identityʳ (c1 + c4) ⟩
-            c1 + c4
-          ∎
 
     lo≠hi : ¬ (lo4 ≡ hi4)
     lo≠hi eq =

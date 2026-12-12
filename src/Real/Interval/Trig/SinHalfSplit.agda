@@ -26,14 +26,13 @@ open ≡-Reasoning
 open import Real using
   (embed; ε; 2ℚ; embed-*; embed-mono-≤; 0≤embed; embed-suc-pos; 2ℚ≡1+1)
 open import Real.Interval.Atan.Core using
-  (altSum; altSum-suc; altSum-bounds; altSum-diff; shift; sign)
+  (altSum; altSum-suc; altSum-bounds; shift; sign)
 open import Real.Interval.Exp.Factorial using (invProd; prod; invProd-mul-embed)
 open import Real.Interval.Kit using (*-mono-≤-nonNeg)
 open import Real.Interval.Rational using (powQ; powQ-suc)
 open import Real.Interval.Reasoning using (begin≤_; _≤⟨_⟩_; _≈⟨_⟩_; _≤∎)
 open import Real.Interval.Trig.ParitySum using (bc; dbl)
-open import Real.Interval.Trig.Term using
-  (cosAbs; sinAbs; cosIdx; cosAbs-nonNeg; sinAbs-nonNeg)
+open import Real.Interval.Trig.Term using (cosAbs; sinAbs; cosIdx; sinAbs-nonNeg)
 open import Real.Interval.Trig.Limit using (altSum-cong)
 open import Real.Interval.Trig.Coeff using (nsumQ; coef)
 open import Real.Interval.Trig.SumShift using (nsumQ-mul; nsumQ-cong; dbl-∸)

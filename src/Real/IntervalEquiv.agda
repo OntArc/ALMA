@@ -60,6 +60,9 @@ node-suc : (r : RealI) (n : ℕ) → node r (suc n) ≡ node (RealI.next r) n
 node-suc r zero = refl
 node-suc r (suc n) = cong RealI.next (node-suc r n)
 
+-- The endpoints at level `n`, read off the `n`-th iterate of the node map.
+--
+-- 第 `n` 层的两个端点，读自节点映射的第 `n` 次迭代。
 l u : RealI → ℕ → ℚ
 l r n = RealI.l (node r n)
 u r n = RealI.u (node r n)
@@ -118,6 +121,9 @@ recip-prod≤ a b pa pb =
 pow2 : ℕ → ℚ
 pow2 n = embed (2 ^ n)
 
+-- Every power of two, embedded as a rational, is positive.
+--
+-- 二的每个幂嵌入为有理数后为正。
 posPow2 : (n : ℕ) → Positive (pow2 n)
 posPow2 zero    = embed-suc-pos {0}
 posPow2 (suc n) = pos-pow n
@@ -148,6 +154,9 @@ recipPow2 n =
 width-nV : RealI → ℕ → ℚ
 width-nV r n = width r 0 * recipPow2 n
 
+-- The width at level `n` stays under the geometric model that starts from the width at zero and shrinks by a power of two.
+--
+-- 第 `n` 层的宽度不超过几何模型，该模型从零层宽度出发、按二的幂收缩。
 width-n : (r : RealI) (n : ℕ) →
   width r n ≤ width-nV r n
 width-n r zero =
@@ -313,6 +322,9 @@ centre-u r n =
 l-nest : (r : RealI) → l r 0 ≤ l (RealI.next r) 0
 l-nest r = proj₁ (RealI.nest r)
 
+-- The upper endpoint is antitone along the nesting: the next interval's upper bound lies below the current one.
+--
+-- 上端点沿嵌套反单调：下一层的上界低于当层。
 u-nest : (r : RealI) → u (RealI.next r) 0 ≤ u r 0
 u-nest r = proj₁ (proj₂ (RealI.nest r))
 
@@ -323,6 +335,9 @@ l-mono0 : (r : RealI) (m : ℕ) → RealI.l r ≤ RealI.l (node r m)
 l-mono0 r zero    = ≤-refl
 l-mono0 r (suc m) = ≤-trans (l-mono0 r m) (l-nest (node r m))
 
+-- The lower endpoint is monotone in the level, by induction on the level comparison.
+--
+-- 下端点随层数单调，对层数比较归纳。
 l-mono : (r : RealI) → {n m : ℕ} → n ≤N m →
   RealI.l (node r n) ≤ RealI.l (node r m)
 l-mono r {m = m} z≤n = l-mono0 r m
@@ -336,10 +351,16 @@ l-mono r {suc n} {suc m} (s≤s p) =
     RealI.l (node r (suc m))
     ≤∎
 
+-- Iterating the node map only lowers the upper endpoint.
+--
+-- 迭代节点映射只会降低上端点。
 u-mono0 : (r : RealI) (m : ℕ) → RealI.u (node r m) ≤ RealI.u r
 u-mono0 r zero    = ≤-refl
 u-mono0 r (suc m) = ≤-trans (u-nest (node r m)) (u-mono0 r m)
 
+-- The upper endpoint is antitone in the level, the mirror of the lower one.
+--
+-- 上端点随层数反单调，与下端点互为镜像。
 u-mono : (r : RealI) → {n m : ℕ} → n ≤N m →
   RealI.u (node r m) ≤ RealI.u (node r n)
 u-mono r {m = m} z≤n = u-mono0 r m
@@ -359,6 +380,9 @@ u-mono r {suc n} {suc m} (s≤s p) =
 centre-in-l : (r : RealI) {n m : ℕ} → n ≤N m → l r n ≤ centre r m
 centre-in-l r {n} {m} p = ≤-trans (l-mono r p) (centre-l r m)
 
+-- A centre at a deeper level stays under the upper endpoint of any shallower interval.
+--
+-- 较深层的中心仍低于任一较浅层的上端点。
 centre-in-u : (r : RealI) {n m : ℕ} → n ≤N m → centre r m ≤ u r n
 centre-in-u r {n} {m} p = ≤-trans (centre-u r m) (u-mono r p)
 
@@ -461,6 +485,9 @@ pow≤ n = ^-monoʳ-≤ 2 (n≤1+n n)
 1≤⇒Positive q 1≤q =
   positive (<-≤-trans (0<1) 1≤q)
 
+-- The reciprocal of a rational at least one is at most one.
+--
+-- 不小于一的有理数，其倒数不大于一。
 recip≤1 : (q : ℚ) → 1ℚ ≤ q → (nz : NonZero q) →
   1/_ q {{nz}} ≤ 1ℚ
 recip≤1 q 1≤q nz =
@@ -561,9 +588,15 @@ B<2^sucB : (B : ℕ) → B <N 2 ^ suc B
 B<2^sucB B =
   ℕP.<-trans (n<2^n B) (pow< B)
 
+-- The embedded power of two is positive.
+--
+-- 二的幂嵌入后为正。
 pos-2^t : (t : ℕ) → Positive (embed (2 ^ t))
 pos-2^t t = positive (embed-mono-< (0<2^t t))
 
+-- The reciprocal of a power of two, in the same normalised form the width model uses.
+--
+-- 二的幂的倒数，取与宽度模型相同的规范化形式。
 recip2^t : (t : ℕ) → ℚ
 recip2^t = recipPow2
 

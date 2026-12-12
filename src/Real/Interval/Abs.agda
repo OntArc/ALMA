@@ -42,6 +42,9 @@ open import Real.Interval.Reasoning using
 absLo : ℚ → ℚ → ℚ
 absLo l u = (l ⊔ neg u) ⊔ 0ℚ
 
+-- Together with the lower endpoint this bound encloses the absolute value.
+--
+-- 与下端点一起，这个界把绝对值夹在中间。
 absHi : ℚ → ℚ → ℚ
 absHi l u = u ⊔ neg l
 
@@ -74,6 +77,9 @@ lo-pos {l} {u} 0≤l 0≤u =
     l
   ∎
 
+-- A non-negative interval therefore has itself as its absolute value.
+--
+-- 故非负区间的绝对值仍是该区间本身。
 hi-pos : ∀ {l u : ℚ} → 0ℚ ≤ l → 0ℚ ≤ u → absHi l u ≡ u
 hi-pos {l} {u} 0≤l 0≤u =
   begin
@@ -89,6 +95,9 @@ hi-pos {l} {u} 0≤l 0≤u =
     u
   ∎
 
+-- On an interval at or below zero the absolute value is the reflected interval.
+--
+-- 在零或零以下的区间上，绝对值就是反射后的区间。
 lo-neg : ∀ {l u : ℚ} → l ≤ u → u ≤ 0ℚ → absLo l u ≡ neg u
 lo-neg {l} {u} l≤u u≤0 =
   begin
@@ -115,6 +124,9 @@ lo-neg {l} {u} l≤u u≤0 =
     neg u
   ∎
 
+-- The upper endpoint reflects the lower one, so the absolute value is x with both ends negated.
+--
+-- 上端点反射下端点，故绝对值是两端同时取负的区间。
 hi-neg : ∀ {l u : ℚ} → l ≤ u → u ≤ 0ℚ → absHi l u ≡ neg l
 hi-neg {l} {u} l≤u u≤0 =
   begin
@@ -137,6 +149,9 @@ hi-neg {l} {u} l≤u u≤0 =
     neg l
   ∎
 
+-- A straddling interval starts its absolute value at zero, because both candidates are at most zero.
+--
+-- 跨零区间的绝对值从零起步，因为两个候选都不大于零。
 lo-mid : ∀ {l u : ℚ} → l ≤ 0ℚ → 0ℚ ≤ u → absLo l u ≡ 0ℚ
 lo-mid {l} {u} l≤0 0≤u =
   begin
@@ -160,6 +175,9 @@ abs-width-pos {l} {u} 0≤l 0≤u =
     u - l
   ∎
 
+-- Both endpoints reflect, so the width of the absolute value agrees with the width of x.
+--
+-- 两端同时反射，故绝对值的宽度与 x 的宽度一致。
 abs-width-neg : ∀ {l u : ℚ} → l ≤ u → u ≤ 0ℚ →
   absHi l u - absLo l u ≡ u - l
 abs-width-neg {l} {u} l≤u u≤0 =
@@ -171,6 +189,9 @@ abs-width-neg {l} {u} l≤u u≤0 =
     u - l
   ∎
 
+-- For a straddling interval the width of the absolute value runs from the negated lower end up to the upper end.
+--
+-- 跨零区间的绝对值宽度从下端点之负延伸到上端点。
 abs-width-mid : ∀ {l u : ℚ} → l ≤ 0ℚ → 0ℚ ≤ u →
   absHi l u - absLo l u ≡ u ⊔ neg l
 abs-width-mid {l} {u} l≤0 0≤u =
@@ -197,6 +218,9 @@ abs-width≤-mid-h1 {l} {u} l≤0 =
     u + neg l
   ≤∎
 
+-- The non-negative upper end makes the span dominate the negated lower endpoint.
+--
+-- 上端点非负，使跨度不弱于下端点之负。
 abs-width≤-mid-h2 : ∀ {l u : ℚ} → 0ℚ ≤ u → neg l ≤ u - l
 abs-width≤-mid-h2 {l} {u} 0≤u =
   begin≤
@@ -224,6 +248,9 @@ double-≤ {x} 0≤x =
     x + x
   ≤∎
 
+-- Non-negativity of the width on the positive side follows from the same difference of endpoints.
+--
+-- 正侧宽度的非负性来自同一对端点之差。
 abs-width≥-pos : ∀ {l u : ℚ} → 0ℚ ≤ l → l ≤ u →
   0ℚ ≤ absHi l u - absLo l u
 abs-width≥-pos {l} {u} 0≤l l≤u =
@@ -241,6 +268,9 @@ abs-width≥-pos {l} {u} 0≤l l≤u =
     absHi l u - absLo l u
   ≤∎
 
+-- The negative side inherits non-negativity from the same width expression.
+--
+-- 负侧从同一个宽度表达式继承非负性。
 abs-width≥-neg : ∀ {l u : ℚ} → l ≤ u → u ≤ 0ℚ →
   0ℚ ≤ absHi l u - absLo l u
 abs-width≥-neg {l} {u} l≤u u≤0 =
@@ -289,6 +319,9 @@ abs-width≤ {l} {u} l≤u with ≤-total l 0ℚ | ≤-total u 0ℚ
         u - l
       ≤∎
 
+-- The doubled width absorbs the original one, because the two reflected ends each contribute.
+--
+-- 加倍的宽度吸收原宽度，因为两个反射端各自贡献一份。
 abs-width≥ : ∀ {l u : ℚ} → l ≤ u →
   u - l ≤ (absHi l u - absLo l u) + (absHi l u - absLo l u)
 abs-width≥ {l} {u} l≤u with ≤-total l 0ℚ | ≤-total u 0ℚ
@@ -345,6 +378,9 @@ abs-lo<-mid-pos {l} {u} l≤0 l<u with <-cmp l 0ℚ
           <⟨ subst (λ z → z < u)
                    (≤-antisym l≤0 (≮⇒≥ ¬l<0)) l<u ⟩≤[ p≤p⊔q u (neg l) ]
 
+-- Strictness survives the passage to the absolute value, including the straddling case with zero inside.
+--
+-- 严格性在取绝对值后保持，跨零情形亦然。
 abs-lo< : ∀ {l u : ℚ} → l < u → absLo l u < absHi l u
 abs-lo< {l} {u} l<u with ≤-total l 0ℚ | ≤-total u 0ℚ
 ... | inj₂ 0≤l | _ =
@@ -383,11 +419,17 @@ abs-nest1 : ∀ {l u l₂ u₂ : ℚ} → l ≤ l₂ → u₂ ≤ u →
 abs-nest1 l≤l₂ u₂≤u =
   ⊔-mono-≤ (⊔-mono-≤ l≤l₂ (neg-antimono-≤ u₂≤u)) ≤-refl
 
+-- As the lower ends rise and the upper ends fall, the upper bound of the absolute value decreases.
+--
+-- 下端点上升、上端点下降时，绝对值的上界随之减小。
 abs-nest2 : ∀ {l u l₂ u₂ : ℚ} → l ≤ l₂ → u₂ ≤ u →
   u₂ ⊔ neg l₂ ≤ u ⊔ neg l
 abs-nest2 l≤l₂ u₂≤u =
   ⊔-mono-≤ u₂≤u (neg-antimono-≤ l≤l₂)
 
+-- Two halvings compose into a single halving of the already halved bound.
+--
+-- 两次折半复合成对已折半之界再折半一次。
 abs-nest3-step2 : ∀ (u l u₁ l₁ u₂ l₂ : ℚ)
                 → u₁ - l₁ ≤ (u - l) ÷ embed 2
                 → u₂ - l₂ ≤ (u₁ - l₁) ÷ embed 2
@@ -401,6 +443,9 @@ abs-nest3-step2 u l u₁ l₁ u₂ l₂ w₁≤ w₂≤ =
     ((u - l) ÷ embed 2) ÷ embed 2
   ≤∎
 
+-- Halving twice converts the width of x into one half of the width of its absolute value.
+--
+-- 两次折半把 x 的宽度换成其绝对值宽度的一半。
 abs-nest3-step3 : ∀ (l u : ℚ) → l ≤ u →
   ((u - l) ÷ embed 2) ÷ embed 2
     ≤ ((u ⊔ neg l) - ((l ⊔ neg u) ⊔ 0ℚ)) ÷ embed 2
@@ -415,6 +460,9 @@ abs-nest3-step3 l u l≤u =
     ((u ⊔ neg l) - ((l ⊔ neg u) ⊔ 0ℚ)) ÷ embed 2
   ≤∎
 
+-- The contraction combines the width inequality with the two halvings on the doubly nested interval.
+--
+-- 该收缩把宽度不等式与双重嵌套区间上的两次折半合在一起。
 abs-nest3 : ∀ (l u l₁ u₁ l₂ u₂ : ℚ)
           → l ≤ u → l₂ ≤ u₂
           → u₁ - l₁ ≤ (u - l) ÷ embed 2
@@ -462,6 +510,9 @@ abs-nest1-of x = abs-nest1
      RealI.u x
    ≤∎)
 
+-- At a concrete real the upper bound of the twice-nested absolute value lies below the original one.
+--
+-- 在具体实数处，双重嵌套绝对值的上界低于原来的上界。
 abs-nest2-of : (x : RealI) →
   RealI.u (RealI.next (RealI.next x)) ⊔
       neg (RealI.l (RealI.next (RealI.next x)))
@@ -482,6 +533,9 @@ abs-nest2-of x = abs-nest2
      RealI.u x
    ≤∎)
 
+-- At a concrete real the width contracts by one half after two nest steps.
+--
+-- 在具体实数处，经两级嵌套后宽度收缩一半。
 abs-nest3-of : (x : RealI) →
   (RealI.u (RealI.next (RealI.next x)) ⊔
    neg (RealI.l (RealI.next (RealI.next x))))

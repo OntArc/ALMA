@@ -85,6 +85,10 @@ open import Real.Interval.Reasoning.Nat using (beginℕ≤_; _≤ℕ⟨_⟩_; _�
     1/ (p * q)
       ∎
 
+-- Regrouping the product lets the factor y join x, which is the shape the
+-- cancellation needs.
+--
+-- 重排乘积，使因子 y 与 x 合到一处，正是消去所需的形状。
 cancel-*-inner : ∀ x y .{{_ : NonZero (x * y)}} →
   (x * (1/(x * y))) * y ≡ (x * y) * (1/(x * y))
 cancel-*-inner x y =
@@ -98,6 +102,10 @@ cancel-*-inner x y =
     (x * y) * (1/(x * y))
       ∎
 
+-- Moving the reciprocal of y out of the product of the two factors leaves the
+-- same product regrouped around x * y.
+--
+-- 把 y 的倒数移出两个因子之积，得到的仍是围绕 x * y 重排的同一乘积。
 cancel-*-rearrange : ∀ x y .{{_ : NonZero x}} .{{_ : NonZero y}}
                      .{{_ : NonZero (x * y)}} →
   (x * (1/(x * y))) * (y * (1/ y))
@@ -138,15 +146,26 @@ h : ℕ → ℕ
 h zero    = 1
 h (suc k) = suc (suc (h k))
 
+-- The index function h is at least one everywhere, its two clauses both
+-- starting from one.
+--
+-- 索引函数 h 处处不小于一，两条子句都从一出发。
 h≥1 : ∀ a → 1 ≤N h a
 h≥1 zero    = s≤s z≤n
 h≥1 (suc a) = s≤s z≤n
 
+-- The index function h is monotone, each successor step adding two to the
+-- value.
+--
+-- 索引函数 h 单调，每进一个后继步其值加二。
 h-mono : (k a : ℕ) → k ≤N a → h k ≤N h a
 h-mono .zero a z≤n = h≥1 a
 h-mono .(suc k) .(suc a) (s≤s {m = k} {n = a} le) =
   s≤s (s≤s (h-mono k a le))
 
+-- The closed form of h: twice the argument plus one.
+--
+-- h 的闭式：自变量的两倍加一。
 h≡suc2c : ∀ c → h c ≡ suc (2 *ℕ c)
 h≡suc2c zero    = refl
 h≡suc2c (suc c) =
@@ -160,6 +179,10 @@ h≡suc2c (suc c) =
     suc (2 *ℕ suc c)
       ∎
 
+-- The index function h dominates twice its argument, read off the closed
+-- form.
+--
+-- 索引函数 h 不低于自变量的两倍，由闭式读出。
 h≥2k : ∀ k → 2 *ℕ k ≤N h k
 h≥2k zero    = z≤n
 h≥2k (suc k) =
@@ -175,19 +198,34 @@ h+1 : ℕ → ℕ
 h+1 zero    = 2
 h+1 (suc k) = suc (suc (h+1 k))
 
+-- The shifted index is the successor of h at every argument.
+--
+-- 平移索引在每点都是 h 的后继。
 h+1≡suc : ∀ k → h+1 k ≡ suc (h k)
 h+1≡suc zero    = refl
 h+1≡suc (suc k) = cong (λ x → suc (suc x)) (h+1≡suc k)
 
+-- The shifted index is at least two everywhere, both clauses starting from
+-- two.
+--
+-- 平移索引处处不小于二，两条子句都从二出发。
 h+1≥2 : ∀ a → 2 ≤N h+1 a
 h+1≥2 zero    = s≤s (s≤s z≤n)
 h+1≥2 (suc a) = s≤s (s≤s z≤n)
 
+-- The shifted index is monotone, by the same two-step successor argument as
+-- h itself.
+--
+-- 平移索引单调，论证与 h 本身同为两步后继。
 h+1-mono : (k a : ℕ) → k ≤N a → h+1 k ≤N h+1 a
 h+1-mono .zero a z≤n = h+1≥2 a
 h+1-mono .(suc k) .(suc a) (s≤s {m = k} {n = a} le) =
   s≤s (s≤s (h+1-mono k a le))
 
+-- Monotonicity of the shifted index turned into a bound against the
+-- successor of h.
+--
+-- 把平移索引的单调性写成对 h 后继的界。
 s1nat : ∀ k a → k ≤N a → h+1 k ≤N suc (h a)
 s1nat k a le =
   subst (λ x → h+1 k ≤N x) (h+1≡suc a) (h+1-mono k a le)
@@ -201,12 +239,23 @@ s1nat k a le =
 2ss zero    = 4
 2ss (suc k) = suc (suc (2ss k))
 
+-- The sampling index of the second scheme: the doubling function composed
+-- with h, that is twice h plus four.
+--
+-- 第二种方案的采样下标：加倍函数与 h 的复合，即 h 的两倍加四。
 s2idx : ℕ → ℕ
 s2idx c = 2ss (h c)
 
+-- Each successor step of the argument raises the sampling index by four.
+--
+-- 自变量每进一个后继步，采样下标加四。
 s2idx-suc : ∀ c → s2idx (suc c) ≡ suc (suc (suc (suc (s2idx c))))
 s2idx-suc c = refl
 
+-- The shifted index stays strictly below the sampling index, the slack
+-- growing by two at every step.
+--
+-- 平移索引严格低于采样下标，其余量每步加二。
 h+1<s2idx : ∀ c → h+1 c <N s2idx c
 h+1<s2idx zero    = s≤s (s≤s (s≤s z≤n))
 h+1<s2idx (suc c) =
@@ -214,6 +263,9 @@ h+1<s2idx (suc c) =
            (let X = suc (suc (s2idx c))
             in ≤N-trans (n≤1+n X) (n≤1+n (suc X)))
 
+-- The same bound is monotone in its second argument.
+--
+-- 同一条界关于第二个自变量单调。
 s2nat : ∀ k c → k ≤N c → h+1 k <N s2idx c
 s2nat k c le =
   ≤N-trans (s≤s (h+1-mono k c le)) (h+1<s2idx c)
@@ -227,6 +279,10 @@ pos-+ : ∀ d a → 0ℚ < embed a → 0ℚ < embed (d +ℕ a)
 pos-+ d a 0<a =
   <-≤-trans 0<a (embed-mono-≤ (m≤n+m a d))
 
+-- Adding d to a positive natural argument weakly lowers its reciprocal, by
+-- iterating strict antitonicity one step at a time.
+--
+-- 在正的自然数自变量上加 d，其倒数不增；逐级迭代严格反单调。
 recip-step : ∀ d a → 0ℚ < embed a →
   .{{_ : NonZero (embed a)}} .{{_ : NonZero (embed (d +ℕ a))}} →
   1/ embed (d +ℕ a) ≤ 1/ embed a
@@ -243,6 +299,10 @@ recip-step (suc d) a 0<a {{nz-a}} {{nz-da}} =
     ih = recip-step d a 0<a {{nz-a}} {{nz-i}}
   in ≤-trans (<⇒≤ strict) ih
 
+-- Reciprocals of embedded naturals are antitone: a larger argument carries
+-- the smaller reciprocal.
+--
+-- 自然数嵌入的倒数反单调：自变量越大，其倒数越小。
 recip-antitone-≤ : ∀ a b → 0ℚ < embed a → a ≤N b →
   .{{_ : NonZero (embed a)}} .{{_ : NonZero (embed b)}} →
   1/ embed b ≤ 1/ embed a
@@ -340,6 +400,10 @@ h+1-eq (suc k) =
     2 *ℕ suc (suc k)
       ∎
 
+-- The embedded shifted index is nonzero, being twice an embedded positive
+-- natural.
+--
+-- 嵌入的平移索引非零，它是正自然数嵌入的两倍。
 h+1-nonZero : ∀ {k} → NonZero (embed (h+1 k))
 h+1-nonZero {k} =
   let
@@ -394,6 +458,9 @@ h+1-nonZero {k} =
 h+1≥2*suc-refl : ∀ a → h+1 a ≥N 2 *ℕ suc a
 h+1≥2*suc-refl a = ≤N-reflexive (sym (h+1-eq a))
 
+-- The shifted index dominates twice the successor of any smaller argument.
+--
+-- 平移索引不低于任一更小自变量的后继的两倍。
 h+1≥2*suc : ∀ a k → a ≥N k → h+1 a ≥N 2 *ℕ suc k
 h+1≥2*suc a k a≥k =
   ≤N-trans (*-monoʳ-≤ 2 (s≤s a≥k)) (h+1≥2*suc-refl a)
@@ -441,6 +508,10 @@ double-recip k =
 1≤2N : 1 ≤N 2
 1≤2N = s≤s z≤n
 
+-- The power of two restored from its truncated predecessor: adding one
+-- undoes the truncation.
+--
+-- 由截断前驱还原二的幂：加一即抵销截断。
 suc-pow-∸1 : ∀ k → suc (2 ^ k ∸ 1) ≡ 2 ^ k
 suc-pow-∸1 k = m+[n∸m]≡n (1≤2^n k)
 
@@ -452,9 +523,17 @@ suc-pow-∸1 k = m+[n∸m]≡n (1≤2^n k)
 hr-d : ℕ → ℕ
 hr-d n = 2 ^ n ∸ 1
 
+-- The rational base of the halving scheme: the successor of the truncated
+-- power of two.
+--
+-- 折半方案的有理底数：二的幂的截断差的后继。
 hr-q : ℕ → ℚ
 hr-q n = embed (suc (hr-d n))
 
+-- Twice the successor of the truncated power is the successor of the next
+-- truncated power.
+--
+-- 二的幂的截断差的后继的两倍，等于下一截断差的后继。
 hr-eq : ∀ n → 2 *ℕ suc (hr-d n) ≡ suc (2 ^ suc n ∸ 1)
 hr-eq n =
   begin
@@ -467,14 +546,25 @@ hr-eq n =
     suc (2 ^ suc n ∸ 1)
       ∎
 
+-- The doubled rational base is nonzero, both factors being positive.
+--
+-- 加倍的有理底数非零，两个因子皆正。
 hr-2q-nz : ∀ n → NonZero (2ℚ * hr-q n)
 hr-2q-nz n =
   pos⇒nonZero (2ℚ * hr-q n) {{pos*pos⇒pos 2ℚ (hr-q n)}}
 
+-- The same nonzero witness, read through the embedding of the doubled
+-- natural.
+--
+-- 同一非零见证，经加倍自然数的嵌入读出。
 hr-eqd-nz : ∀ n → NonZero (embed (2 *ℕ suc (hr-d n)))
 hr-eqd-nz n =
   subst NonZero (2*embed (suc (hr-d n))) (hr-2q-nz n)
 
+-- Halving commutes with the dyadic reciprocal: one more halving is one
+-- more factor of two in the denominator.
+--
+-- 折半与二进倒数交换：多折半一次，分母多一个因子二。
 half*recipPow2 : ∀ n → half * recipPow2 n ≡ recipPow2 (suc n)
 half*recipPow2 n =
   begin
@@ -542,6 +632,9 @@ x<2x x 0<x =
     (subst (λ z → z < x + x) (+-identityʳ x)
       (+-mono-≤-< (≤-refl {x = x}) 0<x))
 
+-- Every rational lies strictly below its successor by one.
+--
+-- 每个有理数都严格低于它加一后的值。
 x<x+1 : ∀ x → x < x + 1ℚ
 x<x+1 x =
   subst (λ z → z < x + 1ℚ) (+-identityʳ x)
@@ -586,6 +679,10 @@ u-bound u 0<u {{nz-u}} {{nz-2u}} {{nz-4u}} {{nz-nx}} =
 1+n≡ : ∀ n → 1 +ℕ n ≡ suc n
 1+n≡ n = refl
 
+-- The generic bound instantiated at the embedding of a successor: the two
+-- reciprocal terms fall below the tolerance.
+--
+-- 把通用界实例化到后继的嵌入处：两个倒数项落在容差之下。
 base-go : ∀ k (u : ℚ) → 0ℚ < u
        → u ≡ embed (suc k)
        → 2ℚ * u ≡ embed (2 *ℕ suc k)
@@ -635,6 +732,10 @@ base-go k u 0<u u≡ e2u e4u enx =
                eq3 s2
   in s3
 
+-- The same instantiation with the embedded successor fixed, so the rational
+-- identities are discharged once.
+--
+-- 同一实例化，后继的嵌入固定，故有理恒等式一次结清。
 base-bound : ∀ k →
   1/ embed (4 *ℕ suc k) + 1/ embed (suc (2 *ℕ suc k)) < ε k
 base-bound k =
@@ -686,6 +787,10 @@ k+4≤2k+4 k =
           ∎
   in ≤N-trans mid (≤N-reflexive (sym a≡))
 
+-- The product of two nearby successors of the argument stays below the
+-- corresponding power of two.
+--
+-- 自变量附近两个后继之积不超过相应的二的幂。
 prod≤2^ : ∀ k →
   suc (suc k) *ℕ suc (suc (suc k)) ≤N 2 ^ suc (suc (suc k))
 prod≤2^ zero =
@@ -722,6 +827,10 @@ prod≤2^ (suc k) =
        ≤ℕ⟨ p3 ⟩ 2 *ℕ (2 ^ b)
        ≤ℕ∎
 
+-- A strict bound between naturals transfers to the embedded product:
+-- embedding is strictly monotone.
+--
+-- 自然数间的严格界传递到嵌入之积：嵌入严格单调。
 embed-prod< : ∀ a b c → a *ℕ b <N c → embed a * embed b < embed c
 embed-prod< a b c ab<c =
   ≤-<-trans (≤-reflexive (embed-* a b))
@@ -748,9 +857,15 @@ four-a a =
     2 *ℕ (2 *ℕ a)
       ∎
 
+-- The successor is the argument plus one.
+--
+-- 后继即自变量加一。
 sk≡k+1 : ∀ k → suc k ≡ k +ℕ 1
 sk≡k+1 k = trans (sym (1+n≡ k)) (+-commℕ 1 k)
 
+-- Two successors are the argument plus two.
+--
+-- 两个后继即自变量加二。
 ssk≡k+2 : ∀ k → suc (suc k) ≡ k +ℕ 2
 ssk≡k+2 k =
   begin
@@ -761,6 +876,10 @@ ssk≡k+2 k =
     k +ℕ 2
       ∎
 
+-- The base case of the power comparison: eight below sixteen, decided on
+-- literals.
+--
+-- 幂比较的基例：八小于十六，在字面量上判定。
 base8<16 : 4 *ℕ 2 <N 16
 base8<16 = s≤s (s≤s (s≤s (s≤s (s≤s (s≤s (s≤s (s≤s (s≤s z≤n))))))))
 
@@ -783,6 +902,9 @@ base8<16 = s≤s (s≤s (s≤s (s≤s (s≤s (s≤s (s≤s (s≤s (s≤s z≤n))
            (cong (r +ℕ_) (sym (*-identityˡℕ r)))
            step
 
+-- Every natural lies strictly below itself plus two.
+--
+-- 每个自然数都严格低于它加二后的值。
 n<2+n : ∀ x → x <N x +ℕ 2
 n<2+n x =
   let
@@ -840,15 +962,28 @@ n<2+n x =
         ∎
   in subst (λ z → m <N z) eq (n<2+n m)
 
+-- The argument of the budget scheme: two successors of the index.
+--
+-- 预算方案所用的自变量：索引的两个后继。
 hb-a : ℕ → ℕ
 hb-a k = suc (suc k)
 
+-- The embedded budget denominator: four times the shifted argument.
+--
+-- 嵌入的预算分母：平移自变量的四倍。
 hb-e : ℕ → ℚ
 hb-e k = embed (4 *ℕ hb-a k)
 
+-- The budget rational read through the second sampling index.
+--
+-- 经第二采样下标读出的预算有理数。
 hb-p : ℕ → ℚ
 hb-p k = 2ℚ * embed (2ss k)
 
+-- The closed form of the sampling index: twice the index plus three, then a
+-- successor.
+--
+-- 采样下标的闭式：索引的两倍加三再取后继。
 hb-eq-2ss : ∀ k → 2ss k ≡ suc (2 *ℕ k +ℕ 3)
 hb-eq-2ss k =
   begin
@@ -863,16 +998,25 @@ hb-eq-2ss k =
     suc (2 *ℕ k +ℕ 3)
     ∎
 
+-- The embedded sampling index is positive, read off its closed form.
+--
+-- 嵌入的采样下标为正，由闭式读出。
 hb-pos-2ss : ∀ k → Positive (embed (2ss k))
 hb-pos-2ss k =
   positive (subst (λ z → 0ℚ < embed z) (sym (hb-eq-2ss k))
              (0<embed (2 *ℕ k +ℕ 3)))
 
+-- The budget rational is nonzero, being twice a positive embedded natural.
+--
+-- 预算有理数非零，它是一个正嵌入自然数的两倍。
 hb-p-nz : ∀ k → NonZero (hb-p k)
 hb-p-nz k =
   pos⇒nonZero (hb-p k)
     {{pos*pos⇒pos 2ℚ (embed (2ss k)) {{hb-pos-2ss k}}}}
 
+-- Twice the shifted argument is the sampling index.
+--
+-- 平移自变量的两倍即采样下标。
 hb-2a≡2ss : ∀ k → 2 *ℕ hb-a k ≡ 2ss k
 hb-2a≡2ss k =
   begin

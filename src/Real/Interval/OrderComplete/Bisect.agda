@@ -66,6 +66,9 @@ d-half-pair d =
     d
       ∎
 
+-- Two quarters add up to one half, so the doubled quarter term collapses to a single half term.
+--
+-- 两个四分之一合成一半，故双四分之一项收成单个半项。
 d-quarter-pair : ∀ (d : ℚ) → d * quarter + d * quarter ≡ d * half
 d-quarter-pair d =
   begin
@@ -76,9 +79,15 @@ d-quarter-pair d =
     d * half
       ∎
 
+-- Three quarters are distributed as one half plus one quarter.
+--
+-- 四分之三按一半加四分之一分配。
 d-3/4 : ∀ (d : ℚ) → d * 3/4 ≡ d * half + d * quarter
 d-3/4 d = *-distribˡ-+ d half quarter
 
+-- Removing one half leaves the other half, since the two halves make d.
+--
+-- 去掉一半后剩另一半，因为两半之和为 d。
 d-minus-half : ∀ (d : ℚ) → d - d * half ≡ d * half
 d-minus-half d =
   begin
@@ -93,9 +102,15 @@ d-minus-half d =
     d * half
       ∎
 
+-- Halving carries positivity of d to the product.
+--
+-- 折半把 d 的正性传给乘积。
 d-half-pos : ∀ (d : ℚ) → 0ℚ < d → 0ℚ < d * half
 d-half-pos d 0<d = *-monoˡ-<-pos half {{positive 0<half}} 0<d
 
+-- Quartering preserves positivity as well.
+--
+-- 取四分之一同样保持正性。
 d-quarter-pos : ∀ (d : ℚ) → 0ℚ < d → 0ℚ < d * quarter
 d-quarter-pos d 0<d = *-monoˡ-<-pos quarter {{positive 0<quarter}} 0<d
 
@@ -122,6 +137,9 @@ bracket-b-eq a b =
     ((a + (b - a) * half) + (b - a) * quarter) + (b - a) * quarter
       ∎
 
+-- The gap from the midpoint to the right end is exactly one half of the width.
+--
+-- 中点到右端的间隙恰为宽度的一半。
 bracket-bm-eq : ∀ (a b : ℚ) →
   b - (a + (b - a) * half) ≡ (b - a) * half
 bracket-bm-eq a b =
@@ -137,6 +155,9 @@ bracket-bm-eq a b =
     (b - a) * half
       ∎
 
+-- The gap from the left end to the three-quarter point is one half plus one quarter of the width.
+--
+-- 左端到四分之三点之间的间隙是宽度的一半加四分之一。
 bracket-ra-eq : ∀ (a b : ℚ) →
   ((a + (b - a) * half) + (b - a) * quarter) - a ≡
   (b - a) * half + (b - a) * quarter
@@ -151,6 +172,9 @@ bracket-ra-eq a b =
     (b - a) * half + (b - a) * quarter
       ∎
 
+-- In the first case the right gap stays below three quarters of the width, the strictness coming from the extra quarter.
+--
+-- 第一情形中右间隙低于宽度的四分之三，严格性来自多出的四分之一。
 bracket-case1 : ∀ (a b : ℚ) → a < b →
   b - (a + (b - a) * half) ≤ (b - a) * 3/4
 bracket-case1 a b a<b =
@@ -159,6 +183,9 @@ bracket-case1 a b a<b =
       (<⇒≤ (x<x+ ((b - a) * half)
               (d-quarter-pos (b - a) (pos-diff a b a<b)))))
 
+-- In the second case the left gap equals three quarters of the width, so the bound is reflexive.
+--
+-- 第二情形中左间隙恰为宽度的四分之三，故界是自反的。
 bracket-case2 : ∀ (a b : ℚ) → a < b →
   ((a + (b - a) * half) + (b - a) * quarter) - a ≤ (b - a) * 3/4
 bracket-case2 a b a<b =
@@ -183,6 +210,9 @@ d-cube-assoc d =
     d * ((3/4 * 3/4) * 3/4)
       ∎
 
+-- Three quarter factors multiply to at most one half, so the cube contracts by half.
+--
+-- 三个四分之一因子之积不超过一半，故立方收缩一半。
 d-cube≤half : ∀ (d : ℚ) → 0ℚ ≤ d →
   d * ((3/4 * 3/4) * 3/4) ≤ d * half
 d-cube≤half d 0≤d =

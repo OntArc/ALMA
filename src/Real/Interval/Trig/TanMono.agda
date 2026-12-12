@@ -24,7 +24,7 @@ open import Real.Interval.Mul.Laws using
   (*ℝ-comm; *ℝ-assoc; *ℝ-identityˡ; *ℝ-identityʳ)
 open import Real.Interval.Order using (_<ℝ_)
 open import Real.Interval.OrderComplete.Base using (_≤ℝ_; ≤ℝ-trans)
-open import Real.Interval.OrderLe using (<-≤ℝ-trans; <⇒≤ℝ)
+open import Real.Interval.OrderLe using (<⇒≤ℝ)
 open import Real.Interval.Recip using (recipℝ)
 open import Real.Interval.RecipLaws using (recipℝ-pos)
 open import Real.Interval.RecipOrder using (inv-right)

@@ -29,7 +29,7 @@ open import Real.Interval.Equiv using (_≈ℝ_; ≈ℝ-refl)
 open import Real.Interval.OrderLe using (≤ℝ-resp-≈)
 open import Real.Interval.OrderComplete.Base using (_≤ℝ_)
 open import Real.Interval.Trig.Term using (cosAbs; cosIdx)
-open import Real.Interval.Trig.Order using (cosqW; cosW-mod)
+open import Real.Interval.Trig.Order using (cosqW)
 open import Real.Interval.Trig.WideMono using (cosSeqW; cosqW-antitone)
 
 ------------------------------------------------------------------------

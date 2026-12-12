@@ -360,6 +360,72 @@ continuous-translate c x k =
 --
 -- 加法的联合连续
 
+-- The lower conjunct of the sum estimate.
+--
+-- 和估计中的下界合取项。
+add-lower : ∀ (x y x' y' : RealI) (d : ℚ) (E : RealI) →
+  E ≈ℝ embedℚ d +ℝ embedℚ d →
+  x -ℝ embedℚ d <ℝ x' → y -ℝ embedℚ d <ℝ y' →
+  (x +ℝ y) -ℝ E <ℝ x' +ℝ y'
+add-lower x y x' y' d E emb hx hy = lower
+  where
+    e : RealI
+    e = embedℚ d
+
+    s₁ : (x -ℝ e) +ℝ (y -ℝ e) <ℝ x' +ℝ (y -ℝ e)
+    s₁ = <-+mono (x -ℝ e) x' (y -ℝ e) hx
+
+    s₂ : x' +ℝ (y -ℝ e) <ℝ x' +ℝ y'
+    s₂ =
+      ≈-<-respʳ (+ℝ-comm y' x')
+        (≈-<-resp (+ℝ-comm (y -ℝ e) x')
+          (<-+mono (y -ℝ e) y' x' hy))
+
+    s₃ : (x -ℝ e) +ℝ (y -ℝ e) <ℝ x' +ℝ y'
+    s₃ = <-trans s₁ s₂
+
+    r₁ : (x +ℝ y) -ℝ (e +ℝ e) ≈ℝ (x -ℝ e) +ℝ (y -ℝ e)
+    r₁ = sub-add-Real x y d d
+
+    r₂ : (x +ℝ y) -ℝ E ≈ℝ (x +ℝ y) -ℝ (e +ℝ e)
+    r₂ = +ℝ-cong ≈ℝ-refl (≈-neg emb)
+
+    lower : (x +ℝ y) -ℝ E <ℝ x' +ℝ y'
+    lower = ≈-<-resp (≈ℝ-sym (≈ℝ-trans r₂ r₁)) s₃
+
+-- The upper conjunct of the sum estimate.
+--
+-- 和估计中的上界合取项。
+add-upper : ∀ (x y x' y' : RealI) (d : ℚ) (E : RealI) →
+  E ≈ℝ embedℚ d +ℝ embedℚ d →
+  x' <ℝ x +ℝ embedℚ d → y' <ℝ y +ℝ embedℚ d →
+  x' +ℝ y' <ℝ (x +ℝ y) +ℝ E
+add-upper x y x' y' d E emb hx hy = upper
+  where
+    e : RealI
+    e = embedℚ d
+
+    t₁ : x' +ℝ y' <ℝ (x +ℝ e) +ℝ y'
+    t₁ = <-+mono x' (x +ℝ e) y' hx
+
+    t₂ : (x +ℝ e) +ℝ y' <ℝ (x +ℝ e) +ℝ (y +ℝ e)
+    t₂ =
+      ≈-<-respʳ (+ℝ-comm (y +ℝ e) (x +ℝ e))
+        (≈-<-resp (+ℝ-comm y' (x +ℝ e))
+          (<-+mono y' (y +ℝ e) (x +ℝ e) hy))
+
+    t₃ : x' +ℝ y' <ℝ (x +ℝ e) +ℝ (y +ℝ e)
+    t₃ = <-trans t₁ t₂
+
+    u₁ : (x +ℝ y) +ℝ (e +ℝ e) ≈ℝ (x +ℝ e) +ℝ (y +ℝ e)
+    u₁ = add-split x y d d
+
+    u₂ : (x +ℝ y) +ℝ E ≈ℝ (x +ℝ y) +ℝ (e +ℝ e)
+    u₂ = +ℝ-cong ≈ℝ-refl emb
+
+    upper : x' +ℝ y' <ℝ (x +ℝ y) +ℝ E
+    upper = ≈-<-respʳ (≈ℝ-trans (≈ℝ-sym u₁) (≈ℝ-sym u₂)) t₃
+
 -- Addition is jointly continuous.
 --
 -- 加法联合连续。
@@ -382,50 +448,9 @@ continuous-+-at x y k =
 
     body : ∀ x' y' → Close d x x' → Close d y y' →
       Close (ε k) (x +ℝ y) (x' +ℝ y')
-    body x' y' (hx₁ , hx₂) (hy₁ , hy₂) = lower , upper
-      where
-        s₁ : (x -ℝ e) +ℝ (y -ℝ e) <ℝ x' +ℝ (y -ℝ e)
-        s₁ = <-+mono (x -ℝ e) x' (y -ℝ e) hx₁
-
-        s₂ : x' +ℝ (y -ℝ e) <ℝ x' +ℝ y'
-        s₂ =
-          ≈-<-respʳ (+ℝ-comm y' x')
-            (≈-<-resp (+ℝ-comm (y -ℝ e) x')
-              (<-+mono (y -ℝ e) y' x' hy₁))
-
-        s₃ : (x -ℝ e) +ℝ (y -ℝ e) <ℝ x' +ℝ y'
-        s₃ = <-trans s₁ s₂
-
-        r₁ : (x +ℝ y) -ℝ (e +ℝ e) ≈ℝ (x -ℝ e) +ℝ (y -ℝ e)
-        r₁ = sub-add-Real x y d d
-
-        r₂ : (x +ℝ y) -ℝ E ≈ℝ (x +ℝ y) -ℝ (e +ℝ e)
-        r₂ = +ℝ-cong ≈ℝ-refl (≈-neg emb-eq)
-
-        lower : (x +ℝ y) -ℝ E <ℝ x' +ℝ y'
-        lower = ≈-<-resp (≈ℝ-sym (≈ℝ-trans r₂ r₁)) s₃
-
-        t₁ : x' +ℝ y' <ℝ (x +ℝ e) +ℝ y'
-        t₁ = <-+mono x' (x +ℝ e) y' hx₂
-
-        t₂ : (x +ℝ e) +ℝ y' <ℝ (x +ℝ e) +ℝ (y +ℝ e)
-        t₂ =
-          ≈-<-respʳ (+ℝ-comm (y +ℝ e) (x +ℝ e))
-            (≈-<-resp (+ℝ-comm y' (x +ℝ e))
-              (<-+mono y' (y +ℝ e) (x +ℝ e) hy₂))
-
-        t₃ : x' +ℝ y' <ℝ (x +ℝ e) +ℝ (y +ℝ e)
-        t₃ = <-trans t₁ t₂
-
-        u₁ : (x +ℝ y) +ℝ (e +ℝ e) ≈ℝ (x +ℝ e) +ℝ (y +ℝ e)
-        u₁ = add-split x y d d
-
-        u₂ : (x +ℝ y) +ℝ E ≈ℝ (x +ℝ y) +ℝ (e +ℝ e)
-        u₂ = +ℝ-cong ≈ℝ-refl emb-eq
-
-        upper : x' +ℝ y' <ℝ (x +ℝ y) +ℝ E
-        upper =
-          ≈-<-respʳ (≈ℝ-trans (≈ℝ-sym u₁) (≈ℝ-sym u₂)) t₃
+    body x' y' (hx₁ , hx₂) (hy₁ , hy₂) =
+      add-lower x y x' y' d E emb-eq hx₁ hy₁
+      , add-upper x y x' y' d E emb-eq hx₂ hy₂
 
 -- Global joint continuity of addition.
 --

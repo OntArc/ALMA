@@ -100,6 +100,9 @@ mul-absorb-recip a b 0<b =
     a
       ∎ℝ
 
+-- A negative exponent is a reciprocal: `expq-total (- m)` is the reciprocal of `expq-total m`.
+--
+-- 负指数即取倒数：`expq-total (- m)` 是 `expq-total m` 的倒数。
 recip-of-total-neg : (m : ℚ) (0<m : 0ℚ < m) →
   expq-total (- m) ≈ℝ recipℝ (expq-total m) (expq-total-pos m)
 recip-of-total-neg m 0<m =
@@ -123,6 +126,9 @@ neg-right-gap p m =
     m
   ∎
 
+-- Splitting the exponent at `m`: the exponential of `p` is the exponential of `p - m` multiplied by the exponential of `m`.
+--
+-- 在 `m` 处拆开指数：`p` 的指数等于 `p - m` 的指数乘上 `m` 的指数。
 expq-neg-right-split :
   (p m : ℚ) (0≤p : 0ℚ ≤ p) (0<m : 0ℚ < m) (0≤s : 0ℚ ≤ p + (- m)) →
   expq-total p ≈ℝ expq-total (p + (- m)) *ℝ expq-total m
@@ -131,6 +137,9 @@ expq-neg-right-split p m 0≤p 0<m 0≤s =
     (sub-shift-cancel p m)
     (expq-mul-nonNeg (p + (- m)) m 0≤s (<⇒≤ 0<m))
 
+-- The product law for one negative exponent, in the case where the shifted exponent stays nonnegative.
+--
+-- 单个负指数的乘法律，其中平移后的指数保持非负。
 expq-mul-neg-right-nonNeg :
   (p m : ℚ) (0≤p : 0ℚ ≤ p) (0<m : 0ℚ < m) (0≤s : 0ℚ ≤ p + (- m)) →
   expq-total (p + (- m)) ≈ℝ expq-total p *ℝ expq-total (- m)
@@ -158,6 +167,9 @@ expq-mul-neg-right-nonNeg p m 0≤p 0<m 0≤s =
     expq-total p *ℝ expq-total (- m)
       ∎ℝ
 
+-- Moving the negative part across: `expq-total m` is the exponential of the gap multiplied by the exponential of `p`.
+--
+-- 把负的部分移到另一侧：`expq-total m` 是缺口的指数乘上 `p` 的指数。
 expq-neg-right-move :
   (p m : ℚ) (0≤p : 0ℚ ≤ p) (0<m : 0ℚ < m) (s<0 : p + (- m) < 0ℚ) →
   expq-total m ≈ℝ expq-total (- (p + (- m))) *ℝ expq-total p
@@ -167,6 +179,9 @@ expq-neg-right-move p m 0≤p 0<m s<0 =
     (expq-mul-nonNeg (- (p + (- m))) p
       (neg-of-nonpos {x = p + (- m)} (<⇒≤ s<0)) 0≤p)
 
+-- The same move with the gap inverted, so that the exponential of `m` leads.
+--
+-- 同样的移法但缺口取倒数，于是 `m` 的指数居于首位。
 expq-neg-right-star :
   (p m : ℚ) (0≤p : 0ℚ ≤ p) (0<m : 0ℚ < m) (s<0 : p + (- m) < 0ℚ) →
   expq-total p ≈ℝ
@@ -188,6 +203,9 @@ expq-neg-right-star p m 0≤p 0<m s<0 =
     expq-total m *ℝ recipℝ (expq-total (- (p + (- m)))) (expq-total-pos (- (p + (- m))))
   ∎ℝ
 
+-- Flipping the reciprocal: multiplying by the reciprocal of `expq-total m` equals the reciprocal of the gap.
+--
+-- 翻转倒数：乘上 `expq-total m` 的倒数，等于缺口的倒数。
 expq-neg-flip :
   (p m : ℚ) (0≤p : 0ℚ ≤ p) (0<m : 0ℚ < m) (s<0 : p + (- m) < 0ℚ) →
   expq-total p *ℝ recipℝ (expq-total m) (expq-total-pos m)
@@ -213,6 +231,9 @@ expq-neg-flip p m 0≤p 0<m s<0 =
       (mul-absorb-recip (recipℝ (expq-total (- (p + (- m)))) (expq-total-pos (- (p + (- m)))))
         (expq-total m) (expq-total-pos m)))
 
+-- The remaining case, where the shifted exponent is negative, closed through the reciprocal form.
+--
+-- 剩下的情形：平移后的指数为负，经倒数形式闭合。
 expq-mul-neg-right-neg :
   (p m : ℚ) (0≤p : 0ℚ ≤ p) (0<m : 0ℚ < m) (s<0 : p + (- m) < 0ℚ) →
   expq-total (p + (- m)) ≈ℝ expq-total p *ℝ expq-total (- m)
@@ -240,6 +261,9 @@ expq-mul-neg-right-neg p m 0≤p 0<m s<0 =
     expq-total p *ℝ expq-total (- m)
       ∎ℝ
 
+-- The three-way case split on the sign of `p - m`, each branch discharging the one-sided law.
+--
+-- 按 `p - m` 的符号三分，每一支都化归到单侧定律。
 expq-mul-neg-right-branch :
   (p m : ℚ) (0≤p : 0ℚ ≤ p) (0<m : 0ℚ < m) →
   Tri (0ℚ < p + (- m)) (0ℚ ≡ p + (- m)) (p + (- m) < 0ℚ) →
@@ -251,6 +275,9 @@ expq-mul-neg-right-branch p m 0≤p 0<m (tri≈ _ eq _) =
 expq-mul-neg-right-branch p m 0≤p 0<m (tri> _ _ gt) =
   expq-mul-neg-right-neg p m 0≤p 0<m gt
 
+-- The product law with one negative exponent, decided by comparing `p - m` with zero.
+--
+-- 含一个负指数的乘法律，由 `p - m` 与零的比较定夺。
 expq-mul-neg-right :
   (p m : ℚ) (0≤p : 0ℚ ≤ p) (0<m : 0ℚ < m) →
   expq-total (p + (- m)) ≈ℝ expq-total p *ℝ expq-total (- m)
@@ -265,14 +292,23 @@ expq-mul-neg-right p m 0≤p 0<m =
 zero-lt-neg : (p : ℚ) (p<0 : p < 0ℚ) → 0ℚ < - p
 zero-lt-neg p p<0 = subst (λ z → z < - p) (sym neg-0) (neg-antimono-< p<0)
 
+-- The sum of two positive rationals is positive.
+--
+-- 两个正有理数之和为正。
 sum-pos : (r t : ℚ) (0<r : 0ℚ < r) (0<t : 0ℚ < t) → 0ℚ < r + t
 sum-pos r t 0<r 0<t =
   subst (λ z → z < r + t) (+-identityˡ 0ℚ) (+-mono-<-≤ 0<r (<⇒≤ 0<t))
 
+-- The negated sum exponentiates to the reciprocal of the sum.
+--
+-- 取负的和，其指数是和的倒数。
 neg-sum-inv : (r t : ℚ) (0<r : 0ℚ < r) (0<t : 0ℚ < t) →
   expq-total (- (r + t)) ≈ℝ recipℝ (expq-total (r + t)) (expq-total-pos (r + t))
 neg-sum-inv r t 0<r 0<t = recip-of-total-neg (r + t) (sum-pos r t 0<r 0<t)
 
+-- Two negative exponents: the exponential of the negated sum splits into the product of the two reciprocals.
+--
+-- 两个负指数：取负之和的指数拆成两个倒数之积。
 neg-neg-step :
   (r t : ℚ) (0<r : 0ℚ < r) (0<t : 0ℚ < t) →
   expq-total (- (r + t)) ≈ℝ expq-total (- r) *ℝ expq-total (- t)
@@ -296,6 +332,9 @@ neg-neg-step r t 0<r 0<t =
     expq-total (- r) *ℝ expq-total (- t)
       ∎ℝ
 
+-- The product law for two negative exponents, after rewriting the sum of the negations.
+--
+-- 两个负指数的乘法律，先把两个取负之和改写。
 expq-mul-neg-neg :
   (r t : ℚ) (0<r : 0ℚ < r) (0<t : 0ℚ < t) →
   expq-total ((- r) + (- t)) ≈ℝ expq-total (- r) *ℝ expq-total (- t)
@@ -314,6 +353,9 @@ expq-total-transport s s' s'≡s =
   subst (λ r → expq-total r ≈ℝ expq-total s') s'≡s
     (≈ℝ-refl {x = expq-total s'})
 
+-- The mixed case with a nonnegative first exponent, transported to the one-sided form.
+--
+-- 首个指数非负的混合情形，搬运到单侧形式。
 expq-mul-pos-neg : (p q : ℚ) (0≤p : 0ℚ ≤ p) (q<0 : q < 0ℚ) →
   expq-total (p + q) ≈ℝ expq-total p *ℝ expq-total q
 expq-mul-pos-neg p q 0≤p q<0 =
@@ -330,6 +372,9 @@ expq-mul-pos-neg p q 0≤p q<0 =
     expq-total p *ℝ expq-total q
   ∎ℝ
 
+-- The mixed case with a negative first exponent, swapped by commutativity and carried to the one-sided form.
+--
+-- 首个指数为负的混合情形，经交换律换序后搬运到单侧形式。
 expq-mul-neg-pos : (p q : ℚ) (p<0 : p < 0ℚ) (0≤q : 0ℚ ≤ q) →
   expq-total (p + q) ≈ℝ expq-total p *ℝ expq-total q
 expq-mul-neg-pos p q p<0 0≤q =
@@ -348,6 +393,9 @@ expq-mul-neg-pos p q p<0 0≤q =
     expq-total p *ℝ expq-total q
   ∎ℝ
 
+-- Two negative exponents, transported to the law for double negative exponents.
+--
+-- 两个负指数，搬运到双负指数的定律。
 expq-mul-neg-neg-case : (p q : ℚ) (p<0 : p < 0ℚ) (q<0 : q < 0ℚ) →
   expq-total (p + q) ≈ℝ expq-total p *ℝ expq-total q
 expq-mul-neg-neg-case p q p<0 q<0 =
@@ -364,6 +412,9 @@ expq-mul-neg-neg-case p q p<0 q<0 =
     expq-total p *ℝ expq-total q
   ∎ℝ
 
+-- The nine combinations of signs, each discharged by a law already proved.
+--
+-- 符号的九种组合，各自由已证的定律消去。
 expq-mul-branch :
   (p q : ℚ) →
   Tri (0ℚ < p) (0ℚ ≡ p) (p < 0ℚ) → Tri (0ℚ < q) (0ℚ ≡ q) (q < 0ℚ) →
@@ -387,6 +438,9 @@ expq-mul-branch p q (tri> _ _ gp) (tri≈ _ eqq _) =
 expq-mul-branch p q (tri> _ _ gp) (tri> _ _ gq) =
   expq-mul-neg-neg-case p q gp gq
 
+-- The unrestricted product law, decided by comparing each exponent with zero.
+--
+-- 无限定的乘法律，由两个指数各自与零比较定夺。
 expq-mul-total : (p q : ℚ) →
   expq-total (p + q) ≈ℝ expq-total p *ℝ expq-total q
 expq-mul-total p q = expq-mul-branch p q (<-cmp 0ℚ p) (<-cmp 0ℚ q)

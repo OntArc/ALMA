@@ -107,12 +107,21 @@ qpow : ℚ → ℕ → ℚ
 qpow x zero    = 1ℚ
 qpow x (suc n) = qpow x n * x
 
+-- The zeroth power is one, by definition.
+--
+-- 零次幂为一，由定义直接给出。
 qpow-zero : (x : ℚ) → qpow x 0 ≡ 1ℚ
 qpow-zero x = refl
 
+-- Each successor step multiplies by the base once, by definition.
+--
+-- 每一个后继步把底数乘上一次，由定义直接给出。
 qpow-suc : (x : ℚ) (n : ℕ) → qpow x (suc n) ≡ qpow x n * x
 qpow-suc x n = refl
 
+-- Powers of a nonnegative base stay nonnegative.
+--
+-- 非负底数的幂保持非负。
 qpow-nonNeg : (x : ℚ) → 0ℚ ≤ x → (n : ℕ) → 0ℚ ≤ qpow x n
 qpow-nonNeg x 0≤x zero    = 0≤1
 qpow-nonNeg x 0≤x (suc n) =
@@ -120,6 +129,9 @@ qpow-nonNeg x 0≤x (suc n) =
     (*-mono-≤-nonNeg {a = 0ℚ} {a' = qpow x n} {b = x} {b' = x}
       (≤-refl {0ℚ}) (qpow-nonNeg x 0≤x n) 0≤x (≤-refl {x}))
 
+-- Powers of a base in the unit interval stay at most one.
+--
+-- 底数落在单位区间内时，其幂不超过一。
 qpow-le-one : (x : ℚ) → 0ℚ ≤ x → x ≤ 1ℚ → (n : ℕ) → qpow x n ≤ 1ℚ
 qpow-le-one x 0≤x x≤1 zero    = ≤-refl {1ℚ}
 qpow-le-one x 0≤x x≤1 (suc n) =
@@ -127,6 +139,9 @@ qpow-le-one x 0≤x x≤1 (suc n) =
     (*-mono-≤-nonNeg {a = qpow x n} {a' = 1ℚ} {b = x} {b' = 1ℚ}
       (qpow-nonNeg x 0≤x n) (qpow-le-one x 0≤x x≤1 n) 0≤x x≤1)
 
+-- Exponents add: the power of `m + n` is the power of `m` multiplied by the power of `n`, by induction on the second exponent.
+--
+-- 指数相加：`m + n` 的幂等于 `m` 的幂乘 `n` 的幂，对第二个指数归纳。
 qpow-add : (x : ℚ) (m n : ℕ) → qpow x (m +ℕ n) ≡ qpow x m * qpow x n
 qpow-add x m zero = begin
   qpow x (m +ℕ 0)          ≡⟨ cong (qpow x) (NP.+-identityʳ m) ⟩
@@ -140,12 +155,21 @@ qpow-add x m (suc n) = begin
   qpow x m * (qpow x n * x)      ≡⟨ cong (qpow x m *_) (sym (qpow-suc x n)) ⟩
   qpow x m * qpow x (suc n)      ∎
 
+-- The square of the base is the base multiplied by itself.
+--
+-- 底数的平方即底数自乘。
 qpow-two : (x : ℚ) → qpow x 2 ≡ x * x
 qpow-two x = cong (λ z → z * x) (*-identityˡ x)
 
+-- Two successor steps amount to multiplying by the square, with the factors reassociated.
+--
+-- 两个后继步等于乘上平方，因子按结合律重排。
 qpow-step2 : (x : ℚ) (n : ℕ) → qpow x (suc (suc n)) ≡ qpow x n * (x * x)
 qpow-step2 x n = *-assoc (qpow x n) x x
 
+-- For a base in the unit interval the powers drop every two steps, since the square never exceeds one.
+--
+-- 底数落在单位区间内时，幂每两步下降一次，因为平方不超过一。
 qpow-dec : (x : ℚ) → 0ℚ ≤ x → x ≤ 1ℚ → (n : ℕ)
          → qpow x (suc (suc n)) ≤ qpow x n
 qpow-dec x 0≤x x≤1 n =
@@ -175,12 +199,21 @@ qpow-dec x 0≤x x≤1 n =
 idx : ℕ → ℕ
 idx n = suc (n +ℕ n)
 
+-- One successor law of addition rewrites `idx (suc n)` into `suc (suc (idx n))`, so the decrease argument needs a single rewrite.
+--
+-- 一次加法后继律就把 `idx (suc n)` 改写成 `suc (suc (idx n))`，故递减论证只需一次改写。
 idx-suc : (n : ℕ) → idx (suc n) ≡ suc (suc (idx n))
 idx-suc n = cong (λ k → suc k) (NP.+-suc (suc n) n)
 
+-- The odd index, once embedded, is nonzero, witnessed by its positivity.
+--
+-- 奇下标经嵌入后非零，见证取其正性。
 idx-nz : (n : ℕ) → NonZero (embed (idx n))
 idx-nz n = pos⇒nonZero (embed (idx n)) {{positive (0<embed (n +ℕ n))}}
 
+-- The odd index grows with the argument, one successor step at a time.
+--
+-- 奇下标随自变量增长，每次一个后继步。
 idx-inc : (n : ℕ) → idx n NB.≤ idx (suc n)
 idx-inc n =
   subst (λ k → idx n NB.≤ k) (sym (idx-suc n))
@@ -199,6 +232,9 @@ idx-inc n =
 atanInv : ℕ → ℚ
 atanInv n = 1/_ (embed (idx n)) {{idx-nz n}}
 
+-- The term of the arctangent series: the odd power of the base divided by the matching odd index.
+--
+-- 反正切级数的通项：底数的奇次幂除以对应的奇下标。
 atanTerm : ℚ → ℕ → ℚ
 atanTerm q n = qpow q (idx n) * atanInv n
 
@@ -209,11 +245,17 @@ atanTerm q n = qpow q (idx n) * atanInv n
 idx·inv≡1 : (n : ℕ) → embed (idx n) * atanInv n ≡ 1ℚ
 idx·inv≡1 n = *-inverseʳ (embed (idx n)) {{idx-nz n}}
 
+-- The reciprocal of the odd index is nonnegative.
+--
+-- 奇下标的倒数非负。
 atanInv-nonNeg : (n : ℕ) → 0ℚ ≤ atanInv n
 atanInv-nonNeg n =
   <⇒≤ (positive⁻¹ (atanInv n)
     {{1/pos⇒pos (embed (idx n)) {{positive (0<embed (n +ℕ n))}}}})
 
+-- The terms are nonnegative once the base is.
+--
+-- 底数非负时，各项亦非负。
 atanTerm-nonNeg : (q : ℚ) (0≤q : 0ℚ ≤ q) (n : ℕ) → 0ℚ ≤ atanTerm q n
 atanTerm-nonNeg q 0≤q n =
   subst (λ z → z ≤ qpow q (idx n) * atanInv n) (*-zeroˡ (atanInv n))
@@ -222,6 +264,9 @@ atanTerm-nonNeg q 0≤q n =
       (≤-refl {0ℚ}) (qpow-nonNeg q 0≤q (idx n))
       (atanInv-nonNeg n) (≤-refl {atanInv n}))
 
+-- A base in the unit interval gives terms bounded by the reciprocal of the index alone.
+--
+-- 底数落在单位区间内时，各项被下标本身的倒数界定。
 atanTerm-bound : (q : ℚ) (0≤q : 0ℚ ≤ q) (q≤1 : q ≤ 1ℚ) (n : ℕ)
                → atanTerm q n ≤ atanInv n
 atanTerm-bound q 0≤q q≤1 n =
@@ -231,6 +276,9 @@ atanTerm-bound q 0≤q q≤1 n =
       (qpow-nonNeg q 0≤q (idx n)) (qpow-le-one q 0≤q q≤1 (idx n))
       (atanInv-nonNeg n) (≤-refl {atanInv n}))
 
+-- The terms decrease in the index: the power drops by two steps and the reciprocal is antitone.
+--
+-- 各项随下标递减：幂每两步下降，倒数又严格反单调。
 atanTerm-dec : (q : ℚ) (0≤q : 0ℚ ≤ q) (q≤1 : q ≤ 1ℚ) (n : ℕ)
              → atanTerm q (suc n) ≤ atanTerm q n
 atanTerm-dec q 0≤q q≤1 n =
@@ -271,6 +319,9 @@ sign : ℕ → ℚ
 sign zero    = 1ℚ
 sign (suc n) = neg (sign n)
 
+-- The sign is either one or minus one, a definitional consequence of the step rule.
+--
+-- 符号非一即负一，这是步进律的定义性推论。
 sign-eq : (n : ℕ) → (sign n ≡ 1ℚ) ⊎ (sign n ≡ neg 1ℚ)
 sign-eq zero    = inj₁ refl
 sign-eq (suc n) with sign-eq n
@@ -297,6 +348,9 @@ altSum : (ℕ → ℚ) → ℕ → ℚ
 altSum a zero    = 0ℚ
 altSum a (suc d) = altSum a d + sign d * a d
 
+-- Extending the partial sum by one term adds the signed next term, definitionally.
+--
+-- 部分和延展一项，即加上带符号的下一项，由定义直接给出。
 altSum-suc : (a : ℕ → ℚ) (d : ℕ)
            → altSum a (suc d) ≡ altSum a d + sign d * a d
 altSum-suc a d = refl
@@ -323,6 +377,9 @@ AltInfo a d =
   × ((sign d ≡ 1ℚ) → altSum a d + a d ≤ a 0)
   × ((sign d ≡ neg 1ℚ) → a d ≤ altSum a d)
 
+-- One step of the invariant: split on the parity of the index, and in each branch exactly one of the two parity-dependent clauses has a false premise.
+--
+-- 不变式的一步：按下标的奇偶分情况，每一支里两条依赖奇偶的子句恰有一条前提为假。
 altSum-step : (a : ℕ → ℚ) (dec : ∀ n → a (suc n) ≤ a n)
               (0≤a : ∀ n → 0ℚ ≤ a n) (d : ℕ)
             → AltInfo a d → AltInfo a (suc d)
@@ -420,6 +477,9 @@ sign-add zero n = sym (*-identityˡ (sign n))
 sign-add (suc m) n =
   trans (cong neg (sign-add m n)) (neg-distribˡ-* (sign m) (sign n))
 
+-- Shifting the partial sum: from index `n` on, the tail factors out the sign and starts over from zero.
+--
+-- 部分和的平移：自下标 `n` 起，尾段把符号提出并从零重新起算。
 shift : (a : ℕ → ℚ) (n d : ℕ)
       → altSum a (n +ℕ d)
         ≡ altSum a n + sign n * altSum (λ j → a (n +ℕ j)) d
@@ -467,12 +527,18 @@ shift a n (suc d) = begin
 one-abs : ∣ 1ℚ ∣ ≡ 1ℚ
 one-abs = 0≤p⇒∣p∣≡p {1ℚ} 0≤1
 
+-- The absolute value of the sign is one, whatever the index.
+--
+-- 无论下标为何，符号的绝对值都为一。
 sign-abs : (n : ℕ) → ∣ sign n ∣ ≡ 1ℚ
 sign-abs n with sign-eq n
 ... | inj₁ e = subst (λ z → ∣ z ∣ ≡ 1ℚ) (sym e) one-abs
 ... | inj₂ e = subst (λ z → ∣ z ∣ ≡ 1ℚ) (sym e)
                  (trans (∣-p∣≡∣p∣ 1ℚ) one-abs)
 
+-- The tail of the alternating sum is bounded by its first term, because the tail is itself an alternating sum sitting in `[0, a n]`.
+--
+-- 交错和尾段由首项界定，因为尾段本身是落在 `[0, a n]` 内的交错和。
 altSum-tail : (a : ℕ → ℚ) (dec : ∀ k → a (suc k) ≤ a k)
               (0≤a : ∀ k → 0ℚ ≤ a k) (n d : ℕ)
             → ∣ altSum a (n +ℕ d) - altSum a n ∣ ≤ a n
@@ -537,6 +603,9 @@ atanInv-lt-ε k n k≤n =
   in strict-recip (embed (suc k)) (embed (idx n)) (0<embed k)
        (embed-mono-< hLt)
 
+-- Two sufficiently late partial sums differ by less than the tolerance: the tail bound is monotone and the reciprocal is strict.
+--
+-- 两个足够靠后的部分和之差小于容差：尾界单调，倒数严格。
 atan-pair : (q : ℚ) (0≤q : 0ℚ ≤ q) (q≤1 : q ≤ 1ℚ) (k n m : ℕ)
           → suc k NB.≤ n → suc k NB.≤ m
           → ∣ altSum (atanTerm q) n - altSum (atanTerm q) m ∣ < ε k
@@ -575,6 +644,9 @@ atan-pair q 0≤q q≤1 k n m n≥ m≥ with NP.≤-total n m
               (cong (altSum (atanTerm q)) e) tail ⟩≤⟨
        atanTerm-bound q 0≤q q≤1 m ⟩<[ atanInv-lt-ε k m m≥ ]
 
+-- The modulus is the successor: from index `suc k` on, the tail bound already sits below the tolerance.
+--
+-- 模数取后继：自下标 `suc k` 起，尾界已低于容差。
 atan-cauchy : (q : ℚ) (0≤q : 0ℚ ≤ q) (q≤1 : q ≤ 1ℚ) (k : ℕ)
             → Σ ℕ (λ N → ∀ n m → N NB.≤ n → N NB.≤ m
                           → ∣ altSum (atanTerm q) n - altSum (atanTerm q) m ∣
@@ -582,6 +654,9 @@ atan-cauchy : (q : ℚ) (0≤q : 0ℚ ≤ q) (q≤1 : q ≤ 1ℚ) (k : ℕ)
 atan-cauchy q 0≤q q≤1 k =
   suc k , λ n m n≥ m≥ → atan-pair q 0≤q q≤1 k n m n≥ m≥
 
+-- The arctangent series as a Cauchy sequence, ready for the completion bridge.
+--
+-- 反正切级数作为柯西列，可直接交给完备化桥。
 atanSeq : (q : ℚ) (0≤q : 0ℚ ≤ q) (q≤1 : q ≤ 1ℚ) → CauchySeq
 atanSeq q 0≤q q≤1 = record
   { f      = λ n → altSum (atanTerm q) n
