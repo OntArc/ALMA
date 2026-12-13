@@ -114,9 +114,15 @@ node-+ℝ : (x y : RealI) (n : ℕ) →
 node-+ℝ x y zero    = refl
 node-+ℝ x y (suc n) = cong RealI.next (node-+ℝ x y n)
 
+-- The lower endpoint is additive in the sum.
+--
+-- 下端点对加法可加。
 l-hom : (x y : RealI) (n : ℕ) → l (x +ℝ y) n ≡ l x n + l y n
 l-hom x y n = cong RealI.l (node-+ℝ x y n)
 
+-- The upper endpoint is additive in the sum.
+--
+-- 上端点对加法可加。
 u-hom : (x y : RealI) (n : ℕ) → u (x +ℝ y) n ≡ u x n + u y n
 u-hom x y n = cong RealI.u (node-+ℝ x y n)
 
@@ -152,12 +158,21 @@ node-negℝ : (x : RealI) (n : ℕ) → node (negℝ x) n ≡ negℝ (node x n)
 node-negℝ x zero    = refl
 node-negℝ x (suc n) = cong RealI.next (node-negℝ x n)
 
+-- The lower endpoint of a negation is the negated upper endpoint.
+--
+-- 取负的下端点是原上端点的取负。
 l-neg : (x : RealI) (n : ℕ) → l (negℝ x) n ≡ neg (u x n)
 l-neg x n = cong RealI.l (node-negℝ x n)
 
+-- The upper endpoint of a negation is the negated lower endpoint.
+--
+-- 取负的上端点是原下端点的取负。
 u-neg : (x : RealI) (n : ℕ) → u (negℝ x) n ≡ neg (l x n)
 u-neg x n = cong RealI.u (node-negℝ x n)
 
+-- Negation flips the sign of the centre.
+--
+-- 取负使中心变号。
 centre-neg : (x : RealI) (n : ℕ) →
   centre (negℝ x) n ≡ neg (centre x n)
 centre-neg x n =
@@ -178,6 +193,9 @@ centre-neg x n =
     neg (centre x n)
       ∎
 
+-- The centre of a difference is the difference of the centres.
+--
+-- 差式的中心是中心的差。
 centre-sub : (x y : RealI) (n : ℕ) →
   centre (x -ℝ y) n ≡ centre x n - centre y n
 centre-sub x y n = begin
@@ -223,6 +241,9 @@ centre-0ℝ n =
     0ℚ
       ∎
 
+-- The centre of one is one at every level.
+--
+-- 一的中心在每一层都是一。
 centre-1ℝ : (n : ℕ) → centre 1ℝ n ≡ 1ℚ
 centre-1ℝ n =
   let
@@ -292,11 +313,17 @@ mul-pair a b h = begin
   (a * b) * (h * h)
     ∎
 
+-- The product of two non-negative rationals is non-negative.
+--
+-- 两个非负有理数之积非负。
 mul-nonNeg : ∀ {p q : ℚ} → 0ℚ ≤ p → 0ℚ ≤ q → 0ℚ ≤ p * q
 mul-nonNeg {p} {q} 0≤p 0≤q =
   subst (λ z → z ≤ p * q) (*-zeroˡ 0ℚ)
         (*-mono-≤-nonNeg (≤-refl {0ℚ}) 0≤p (≤-refl {0ℚ}) 0≤q)
 
+-- The sum of two non-negative rationals is non-negative.
+--
+-- 两个非负有理数之和非负。
 add2-nonNeg : ∀ {p q : ℚ} → 0ℚ ≤ p → 0ℚ ≤ q → 0ℚ ≤ p + q
 add2-nonNeg {p} {q} 0≤p 0≤q =
   subst (λ z → z ≤ p + q) (+-identityˡ 0ℚ) (+-mono-≤ 0≤p 0≤q)
@@ -304,6 +331,9 @@ add2-nonNeg {p} {q} 0≤p 0≤q =
 0≤width-n : (r : RealI) (n : ℕ) → 0ℚ ≤ width r n
 0≤width-n r n = <⇒≤ (0<width (node r n))
 
+-- A rational in the unit interval is not increased by squaring.
+--
+-- 单位区间内的有理数平方后不增。
 rr≤r : ∀ {r : ℚ} → 0ℚ ≤ r → r ≤ 1ℚ → r * r ≤ r
 rr≤r {r} 0≤r r≤1 =
   begin≤
@@ -314,6 +344,11 @@ rr≤r {r} 0≤r r≤1 =
     r
   ≤∎
 
+-- Products of contracted factors stay contracted: if a ≤ a′·r and b ≤ b′·r
+-- with r in the unit interval, then a·b ≤ (a′·b′)·r.
+--
+-- 收缩因子的乘积仍收缩：若 a ≤ a′·r 且 b ≤ b′·r，r 在单位区间内，
+-- 则 a·b ≤ (a′·b′)·r。
 prod-rec : ∀ {a a' b b' r : ℚ} → 0ℚ ≤ r → r ≤ 1ℚ →
             a ≤ a' * r → b ≤ b' * r →
             0ℚ ≤ a → 0ℚ ≤ b → 0ℚ ≤ a' → 0ℚ ≤ b' →
@@ -346,6 +381,9 @@ width-+ x y n = begin
   width x n + width y n
     ∎
 
+-- Doubling the level shrinks the width to the initial width times 2^{-n}.
+--
+-- 层数加倍后宽度收缩为初始宽度乘以 2^{-n}。
 width-rec : (x : RealI) (n : ℕ) → width x (2 ℕ* n) ≤ width x 0 * recipPow2 n
 width-rec x n =
   begin≤
@@ -357,6 +395,9 @@ width-rec x n =
     width x 0 * recipPow2 n
   ≤∎
 
+-- The same estimate at level 4n, using 2^{-4n} ≤ 2^{-n}.
+--
+-- 第 4n 层的同样估计，利用 2^{-4n} ≤ 2^{-n}。
 width-rec4 : (x : RealI) (n : ℕ) → width x (4 ℕ* n) ≤ width x 0 * recipPow2 n
 width-rec4 x n =
   begin≤
@@ -368,6 +409,10 @@ width-rec4 x n =
     width x 0 * recipPow2 n
   ≤∎
 
+-- The width of a sum at level 2n is bounded by the sum of the initial widths
+-- times 2^{-n}.
+--
+-- 和式在第 2n 层的宽度不超过初始宽度之和乘以 2^{-n}。
 width-sum-rec : (x y : RealI) (n : ℕ) →
   width (x +ℝ y) (2 ℕ* n) ≤ (width x 0 + width y 0) * recipPow2 n
 width-sum-rec x y n =
@@ -381,6 +426,10 @@ width-sum-rec x y n =
     (width x 0 + width y 0) * recipPow2 n
   ≤∎
 
+-- The product of the widths at level 2n is bounded by the product of the
+-- initial widths times 2^{-n}.
+--
+-- 第 2n 层两个宽度的乘积不超过初始宽度之积乘以 2^{-n}。
 width-prod : (x y : RealI) (n : ℕ) →
   width x (2 ℕ* n) * width y (2 ℕ* n)
     ≤ (width x 0 * width y 0) * recipPow2 n
@@ -394,6 +443,9 @@ width-prod x y n =
     (width x 0 * width y 0) * recipPow2 n
   ≤∎
 
+-- The width of one factor times the width of a sum obeys the same bound.
+--
+-- 一个因子与和式宽度之积服从同样的界。
 width-x-sum : (x y z : RealI) (n : ℕ) →
   width x (2 ℕ* n) * width (y +ℝ z) (2 ℕ* n)
     ≤ (width x 0 * (width y 0 + width z 0)) * recipPow2 n

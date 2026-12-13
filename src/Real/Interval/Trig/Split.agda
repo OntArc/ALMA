@@ -17,7 +17,7 @@ open import Relation.Binary.Definitions using (Tri; tri<; tri≈; tri>)
 open import Relation.Binary.PropositionalEquality using
   (_≡_; refl; sym; trans; cong; cong₂; subst)
 
-open import Real.Interval.Trig.ParitySum using (bc; bc-zero; bc-succ; bc-over)
+open import Real.Interval.Trig.ParitySum using (bc; bc-zero; bc-over)
 open import Real.Interval.Trig.Fac using (nfac; bc-one; sub-step)
 
 ------------------------------------------------------------------------

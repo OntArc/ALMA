@@ -10,13 +10,13 @@ module Real.Interval.OrderLe where
 
 open import Data.Empty using (⊥-elim)
 open import Data.Product using (_×_; _,_)
-open import Data.Sum using (inj₁; inj₂)
 open import Data.Rational using (ℚ; 0ℚ; _+_; _-_; _*_; _≤_; _<_; ∣_∣)
   renaming (-_ to neg)
 open import Data.Rational.Properties as RatP using
   (≤-refl; ≤-reflexive; +-mono-≤; +-assoc; +-comm; +-identityˡ; ≮⇒≥; +-identityʳ
   ; +-inverseˡ; +-inverseʳ; *-distribʳ-+; neg-antimono-≤; neg-distrib-+
   ; ∣p∣≡p∨∣p∣≡-p)
+open import Data.Sum using (inj₁; inj₂)
 open import Relation.Nullary using (¬_)
 open import Relation.Binary.PropositionalEquality using
   (_≡_; refl; sym; cong; cong₂; module ≡-Reasoning)
@@ -402,6 +402,21 @@ sub-pos-lt x d 0<d =
     q , (y<q , q<x) = dense {x = y} {y = x} y<x
   in
   h q y<q q<x
+
+-- To place the smaller side under the larger one it suffices to place every
+-- rational below the larger side under the smaller one: a rational squeezed
+-- between the two would contradict one of those bounds.
+--
+-- 要证较小的一侧在较大的一侧之下，只需把较大一侧之下的每个有理数放到较小
+-- 一侧之下：夹在两侧之间的有理数会与其中一条界冲突。
+≤-of-rat-below :
+  (x y : RealI) (h : (q : ℚ) → embedℚ q <ℝ y → embedℚ q ≤ℝ x)
+  → y ≤ℝ x
+≤-of-rat-below x y h x<y =
+  let
+    q , (x<q , q<y) = dense {x = x} {y = y} x<y
+  in
+  h q q<y x<q
 
 -- To place `x` below `y` it suffices to place every non-negative rational
 -- below `y` under `x`: density supplies a rational squeezed between `x` and

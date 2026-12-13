@@ -68,9 +68,9 @@ neg-incr-nonNeg h h<0 = <⇒≤ℝ (0<neg-incr h h<0)
 -- 层级上的左侧界
 
 -- The left reading of a bound: the increments are negative, the tolerance
--- grows with `-h`, and the radius is stated on the negated increment
+-- grows with `-h`, and the radius is stated on the negated increment.
 --
--- 界的左侧读法：增量为负，容差随 `-h` 增长，半径陈述在取负的增量上
+-- 界的左侧读法：增量为负，容差随 `-h` 增长，半径陈述在取负的增量上。
 BoundsAtˡ : (f : (y : RealI) → 0ℝ ≤ℝ y → RealI) (x : RealI)
   (0≤x : 0ℝ ≤ℝ x) (l : RealI) (n : ℕ) (r : ℚ) → Set
 BoundsAtˡ f x 0≤x l n r =
@@ -100,10 +100,10 @@ narrow-boundsˡ f x 0≤x l n r df le h h<0 h>negd 0≤x+h =
 
 -- A left derivative of a sum is the sum of the two left derivatives
 -- The residual splits as on the right; the two halves of a precision are
--- added at the size of the increment, which is here `-h`
+-- added at the size of the increment, which is here `-h`.
 --
 -- 和之左导数是两个左导数之和
--- 残差如右侧一样分裂；两份半数精度按增量的大小相加，此处即 `-h`
+-- 残差如右侧一样分裂；两份半数精度按增量的大小相加，此处即 `-h`。
 deriv-sumˡ :
   (f g : (y : RealI) → 0ℝ ≤ℝ y → RealI) (x : RealI)
   (0≤x : 0ℝ ≤ℝ x) (lf lg : RealI) (rk : ℕ → ℚ) →
@@ -143,9 +143,9 @@ deriv-sumˡ f g x 0≤x lf lg rk 0<rk bf bg k =
           (proj₂ (bg k h h<0 h>negd 0≤x+h)) )
 
 -- Two left derivatives at one point compose into the left derivative of
--- their sum; the shared radius is the smaller of the two
+-- their sum; the shared radius is the smaller of the two.
 --
--- 同一点的两个左导数合成其和之左导数；共用半径取二者中较小者
+-- 同一点的两个左导数合成其和之左导数；共用半径取二者中较小者。
 deriv-sum-domˡ : (f g : (y : RealI) → 0ℝ ≤ℝ y → RealI) (x : RealI)
   (0≤x : 0ℝ ≤ℝ x) (lf lg : RealI) →
   DerivAtˡ-dom-at f x 0≤x lf → DerivAtˡ-dom-at g x 0≤x lg →
@@ -186,10 +186,10 @@ deriv-sum-domˡ f g x 0≤x lf lg dlf dlg =
 
 -- The residual of a negated function is the negation of its residual, so
 -- the two sides swap roles; the tolerance term is the same shape on both
--- readings, only its size argument differs
+-- readings, only its size argument differs.
 --
 -- 取负后的残差是原残差的取负，故两侧互换角色；容差项在两种读法上形状相同，
--- 只有它的大小参数不同
+-- 只有它的大小参数不同。
 neg-boundsˡ : (f : (y : RealI) → 0ℝ ≤ℝ y → RealI) (x : RealI)
   (0≤x : 0ℝ ≤ℝ x) (l : RealI) (n : ℕ) (r : ℚ) →
   BoundsAtˡ f x 0≤x l n r →
@@ -255,9 +255,9 @@ neg-boundsˡ f x 0≤x l n r bf h h<0 h>negd 0≤x+h =
   in
     (upper , lower)
 
--- A negated function has the negated left derivative
+-- A negated function has the negated left derivative.
 --
--- 取负后的函数有取负的左导数
+-- 取负后的函数有取负的左导数。
 deriv-negˡ :
   (f : (y : RealI) → 0ℝ ≤ℝ y → RealI) (x : RealI) (0≤x : 0ℝ ≤ℝ x)
   (l : RealI) (rk : ℕ → ℚ) →
@@ -270,9 +270,9 @@ deriv-negˡ f x 0≤x l rk 0<rk bf k =
       neg-boundsˡ f x 0≤x l k (rk k) (bf k) h h<0 h>negd 0≤x+h )
 
 -- The bounds are taken at the summand's own radius, so no narrowing is
--- needed on either side
+-- needed on either side.
 --
--- 界取在被加项自身的半径上，故两侧都不必收窄
+-- 界取在被加项自身的半径上，故两侧都不必收窄。
 deriv-neg-domˡ : (f : (y : RealI) → 0ℝ ≤ℝ y → RealI) (x : RealI)
   (0≤x : 0ℝ ≤ℝ x) (l : RealI) →
   DerivAtˡ-dom-at f x 0≤x l →

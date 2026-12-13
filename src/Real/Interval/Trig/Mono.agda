@@ -23,7 +23,7 @@ open import Real.Interval.Atan.Core using
   (altSum; altSum-suc; sign; altSum-neg; altSum-diff; altSum-bounds)
 open import Real.Interval.Exp.Core using (term; term-suc; sub-nonNeg)
 open import Real.Interval.Exp.Order using (term-mono)
-open import Real.Interval.Trig.Term using (cosIdx; cosIdx-eq; cosAbs; cosAbs-nonNeg)
+open import Real.Interval.Trig.Term using (cosIdx; cosAbs; cosAbs-nonNeg)
 open import Real.Interval.Trig.Step using (cosDiff-dec; neg; le-of-nonPos-diff)
 open import Real.Interval.Trig.Order using (altSum-shift-one)
 

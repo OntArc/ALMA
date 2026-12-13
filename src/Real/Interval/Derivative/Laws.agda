@@ -46,10 +46,10 @@ open import Real.Interval.Sqrt.Bounds using (embedℚ-reflect; embedℚ-≤)
 
 -- The residual of a sum splits into the two residuals
 -- The subtracted predictions are merged first, then the negations are
--- distributed, and the four terms are transposed twice
+-- distributed, and the four terms are transposed twice.
 --
 -- 和的残差分裂为两个残差
--- 先把被减的预测合并，再把取负分配到两项，最后把四项转置两次
+-- 先把被减的预测合并，再把取负分配到两项，最后把四项转置两次。
 sum-res : (fa fb ga gb lf lg h : RealI) →
   ((fa +ℝ ga) -ℝ (fb +ℝ gb)) -ℝ ((lf +ℝ lg) *ℝ h)
   ≈ℝ ((fa -ℝ fb) -ℝ (lf *ℝ h)) +ℝ ((ga -ℝ gb) -ℝ (lg *ℝ h))
@@ -87,9 +87,9 @@ sum-res fa fb ga gb lf lg h =
 -- 具名半径与具名层级的界
 
 -- The two bounds of a right derivative at one precision level, on a
--- rectangle of increments with a fixed rational radius
+-- rectangle of increments with a fixed rational radius.
 --
--- 右导数在一个精度层级上的两条界，定义在半径固定的增量矩形上
+-- 右导数在一个精度层级上的两条界，定义在半径固定的增量矩形上。
 BoundsAt : (f : (y : RealI) → 0ℝ ≤ℝ y → RealI) (x : RealI)
   (0≤x : 0ℝ ≤ℝ x) (l : RealI) (n : ℕ) (r : ℚ) → Set
 BoundsAt f x 0≤x l n r =
@@ -117,9 +117,9 @@ narrow-bounds f x 0≤x l n r df le h 0<h h<r 0≤x+h =
 --
 -- 和律
 
--- Two halves of a precision at one level add up to the precision above
+-- Two halves of a precision at one level add up to the precision above.
 --
--- 同一层级的两份半数精度相加回到上一层精度
+-- 同一层级的两份半数精度相加回到上一层精度。
 precise-pair : (k : ℕ) (h : RealI) →
   (embedℚ (ε (k1 k)) *ℝ h) +ℝ (embedℚ (ε (k1 k)) *ℝ h)
   ≈ℝ embedℚ (ε k) *ℝ h
@@ -135,11 +135,11 @@ precise-pair k h =
 -- The two bounds of the sum follow from the two bounds of the summands
 -- The upper side folds two copies of the deeper precision into one
 -- precision of the level; the lower side cancels the two zero prefixes
--- of the negated predictions
+-- of the negated predictions.
 --
 -- 和的界由两个加项的界推出
 -- 上侧把两份更深精度的副本折成该层级的一份精度；下侧消去两个被取负预测
--- 的零前缀
+-- 的零前缀。
 sum-sides : (k : ℕ) (h fr gr sumr : RealI) →
   sumr ≈ℝ (fr +ℝ gr) →
   fr ≤ℝ embedℚ (ε (k1 k)) *ℝ h →
@@ -217,10 +217,10 @@ sum-sides k h fr gr sumr r≈ fr≤ gr≤ frl grl =
 
 -- A right derivative of a sum is the sum of the right derivatives
 -- The radius of the sum at each level is the radius shared by the two
--- summands, whose bounds are stated one level deeper
+-- summands, whose bounds are stated one level deeper.
 --
 -- 和之右导数是两个右导数之和
--- 和在各层级的半径取两个加项共用的半径，二者的界则在更深一层的层级上陈述
+-- 和在各层级的半径取两个加项共用的半径，二者的界则在更深一层的层级上陈述。
 deriv-sum :
   (f g : (y : RealI) → 0ℝ ≤ℝ y → RealI) (x : RealI)
   (0≤x : 0ℝ ≤ℝ x) (lf lg : RealI) (rk : ℕ → ℚ) →
@@ -267,11 +267,11 @@ deriv-sum f g x 0≤x lf lg rk 0<rk bf bg k =
 -- The residual of a negated function is the negation of its residual
 -- Both sides are brought to the common form of the negated shift plus
 -- the prediction, the left side through double negation and the right
--- side through the distribution of the negation over the bracket
+-- side through the distribution of the negation over the bracket.
 --
 -- 取负后的函数的残差是其残差的取负
 -- 两侧都归到「取负的移动量加预测」这一共同形式，左侧经双重取负，右侧经
--- 取负对括号的分配
+-- 取负对括号的分配。
 res-neg : (fa fb l h : RealI) →
   ((negℝ fa -ℝ negℝ fb) -ℝ ((negℝ l) *ℝ h))
   ≈ℝ negℝ ((fa -ℝ fb) -ℝ (l *ℝ h))
@@ -323,11 +323,11 @@ res-neg fa fb l h =
 -- Local bounds for a negated function
 -- The two halves exchange their roles: the lower bound of the function
 -- becomes the upper bound of its negation, and the zero prefix of the
--- negated precision is cancelled on the way
+-- negated precision is cancelled on the way.
 --
 -- 取负后函数的局部界
 -- 两侧互换角色：原函数的下界成为取负后函数的上界，被取负的精度在途中消去
--- 零前缀
+-- 零前缀。
 neg-bounds : (f : (y : RealI) → 0ℝ ≤ℝ y → RealI) (x : RealI)
   (0≤x : 0ℝ ≤ℝ x) (l : RealI) (n : ℕ) (r : ℚ) →
   BoundsAt f x 0≤x l n r →
@@ -393,9 +393,9 @@ neg-bounds f x 0≤x l n r bf h 0<h h<r 0≤x+h =
   in
     (upper , lower)
 
--- A negated function has the negated right derivative
+-- A negated function has the negated right derivative.
 --
--- 取负后的函数有取负的右导数
+-- 取负后的函数有取负的右导数。
 deriv-neg :
   (f : (y : RealI) → 0ℝ ≤ℝ y → RealI) (x : RealI) (0≤x : 0ℝ ≤ℝ x)
   (l : RealI) (rk : ℕ → ℚ) →
@@ -409,10 +409,10 @@ deriv-neg f x 0≤x l rk 0<rk bf k =
 
 -- A difference of two right derivatives is the difference of the two
 -- The sum law is applied to the negation of the subtrahend, whose bounds
--- sit one level deeper, exactly where the sum law asks for them
+-- sit one level deeper, exactly where the sum law asks for them.
 --
 -- 两个右导数之差是二者之差
--- 和律作用于减数的取负，其界位于更深一层的层级，正是和律所求的位置
+-- 和律作用于减数的取负，其界位于更深一层的层级，正是和律所求的位置。
 deriv-diff :
   (f g : (y : RealI) → 0ℝ ≤ℝ y → RealI) (x : RealI)
   (0≤x : 0ℝ ≤ℝ x) (lf lg : RealI) (rk : ℕ → ℚ) →
@@ -429,9 +429,9 @@ deriv-diff f g x 0≤x lf lg rk 0<rk bf bg =
 --
 -- 常数倍
 
--- The residual of a constant multiple is the multiple of the residual
+-- The residual of a constant multiple is the multiple of the residual.
 --
--- 常数倍的残差是残差的常数倍
+-- 常数倍的残差是残差的常数倍。
 const-res : (c fa fb l h : RealI) →
   ((c *ℝ fa -ℝ c *ℝ fb) -ℝ ((c *ℝ l) *ℝ h))
   ≈ℝ c *ℝ ((fa -ℝ fb) -ℝ (l *ℝ h))
@@ -467,9 +467,9 @@ const-res c fa fb l h =
     c *ℝ ((fa -ℝ fb) -ℝ (l *ℝ h))
   ∎ℝ
 
--- A nonnegative factor scales the derivative and its bounds
+-- A nonnegative factor scales the derivative and its bounds.
 --
--- 非负因子缩放导数及其界
+-- 非负因子缩放导数及其界。
 deriv-const-mul :
   (f : (y : RealI) → 0ℝ ≤ℝ y → RealI) (x : RealI) (0≤x : 0ℝ ≤ℝ x)
   (l c : RealI) (0≤c : 0ℝ ≤ℝ c) →
@@ -547,9 +547,9 @@ deriv-const-mul f x 0≤x l c 0≤c df k =
 --
 -- 搬运导数值
 
--- The predicted term of the residual may be replaced by an equal point
+-- The predicted term of the residual may be replaced by an equal point.
 --
--- 残差中的预测项可以用等价的点替换
+-- 残差中的预测项可以用等价的点替换。
 deriv-cong : (f : (y : RealI) → 0ℝ ≤ℝ y → RealI) (x : RealI) (0≤x : 0ℝ ≤ℝ x)
   (l l' : RealI) → l ≈ℝ l' →
   DerivAtʳ-dom f x 0≤x l → DerivAtʳ-dom f x 0≤x l'
@@ -590,10 +590,10 @@ deriv-cong f x 0≤x l l' l≈l' df k =
 
 -- The derivative is unchanged when the function is replaced pointwise
 -- Both sides of the residual are moved by the pointwise equality, the
--- prediction is common to both, and the bounds are transported
+-- prediction is common to both, and the bounds are transported.
 --
 -- 函数逐点替换时导数不变
--- 残差两端由逐点等式搬运，预测项为二者共有，界随之搬运
+-- 残差两端由逐点等式搬运，预测项为二者共有，界随之搬运。
 deriv-fun-cong :
   (f g : (y : RealI) → 0ℝ ≤ℝ y → RealI) (x : RealI) (0≤x : 0ℝ ≤ℝ x)
   (l : RealI) → (∀ y p → f y p ≈ℝ g y p) →
@@ -632,10 +632,10 @@ deriv-fun-cong f g x 0≤x l f≈g df k =
 
 -- A nonpositive factor is handled by negating twice
 -- The factor is written as a negation, the negation law flips the
--- derivative back, and the pointwise reading is matched at the end
+-- derivative back, and the pointwise reading is matched at the end.
 --
 -- 非正因子经两次取负处理
--- 因子先写成取负形式，取负律把导数翻回来，最后对齐逐点读法
+-- 因子先写成取负形式，取负律把导数翻回来，最后对齐逐点读法。
 deriv-const-mul-neg :
   (f : (y : RealI) → 0ℝ ≤ℝ y → RealI) (x : RealI) (0≤x : 0ℝ ≤ℝ x)
   (l c : RealI) (c≤0 : c ≤ℝ 0ℝ) →
@@ -673,10 +673,10 @@ deriv-const-mul-neg f x 0≤x l c c≤0 df =
 
 -- The radius of the sum at each level is the smaller of the two radii
 -- of the summands, so both summands keep their own moduli
--- The bounds of each summand are then narrowed onto that radius
+-- The bounds of each summand are then narrowed onto that radius.
 --
 -- 和在各层级的半径取两个加项半径中较小者，故两个加项各自保留自己的模数
--- 随后把各加项的界收窄到该半径上
+-- 随后把各加项的界收窄到该半径上。
 deriv-sum-dom :
   (f g : (y : RealI) → 0ℝ ≤ℝ y → RealI) (x : RealI)
   (0≤x : 0ℝ ≤ℝ x) (lf lg : RealI) →
@@ -718,10 +718,10 @@ deriv-sum-dom f g x 0≤x lf lg df dg =
 
 -- A derivative of a negated function is the negation of the derivative
 -- The bounds are taken at the summand's own radius, so no narrowing is
--- needed
+-- needed.
 --
 -- 取负后的函数的导数是被取负的导数
--- 界取在被加项自身的半径上，故不必收窄
+-- 界取在被加项自身的半径上，故不必收窄。
 deriv-neg-dom : (f : (y : RealI) → 0ℝ ≤ℝ y → RealI) (x : RealI)
   (0≤x : 0ℝ ≤ℝ x) (l : RealI) →
   DerivAtʳ-dom f x 0≤x l →
@@ -739,9 +739,9 @@ deriv-neg-dom f x 0≤x l df =
   in
     deriv-neg f x 0≤x l rk 0<rk bf
 
--- A difference of two differentiable functions is differentiable
+-- A difference of two differentiable functions is differentiable.
 --
--- 两个可微函数之差可微
+-- 两个可微函数之差可微。
 deriv-diff-dom : (f g : (y : RealI) → 0ℝ ≤ℝ y → RealI) (x : RealI)
   (0≤x : 0ℝ ≤ℝ x) (lf lg : RealI) →
   DerivAtʳ-dom f x 0≤x lf → DerivAtʳ-dom g x 0≤x lg →
@@ -751,9 +751,9 @@ deriv-diff-dom f g x 0≤x lf lg df dg =
     (deriv-neg-dom g x 0≤x lg dg)
 
 -- A nonnegative linear combination of two differentiable functions is
--- differentiable, with the same combination of the slopes
+-- differentiable, with the same combination of the slopes.
 --
--- 两个可微函数的非负线性组合可微，斜率作同样的组合
+-- 两个可微函数的非负线性组合可微，斜率作同样的组合。
 deriv-lin-comb : (f g : (y : RealI) → 0ℝ ≤ℝ y → RealI) (x : RealI)
   (0≤x : 0ℝ ≤ℝ x) (lf lg a b : RealI) (0≤a : 0ℝ ≤ℝ a)
   (0≤b : 0ℝ ≤ℝ b) →

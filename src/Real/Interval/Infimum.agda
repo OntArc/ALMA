@@ -9,17 +9,17 @@
 module Real.Interval.Infimum where
 
 open import Data.Product using (Σ; _,_; proj₁; proj₂; _×_)
-open import Data.Sum using (_⊎_; inj₁; inj₂)
 open import Data.Rational using (ℚ; _<_) renaming (-_ to neg)
 open import Data.Rational.Properties using (neg-antimono-<)
+open import Data.Sum using (_⊎_; inj₁; inj₂)
 open import Function.Base using (case_of_)
 
 open import Real.Interval using (RealI; embedℚ)
 open import Real.Interval.Arith using (negℝ)
 open import Real.Interval.ArithLaws using (negℝ-negℝ)
 open import Real.Interval.Equiv using (_≈ℝ_; ≈ℝ-sym; ≈ℝ-refl; ≈ℝ-trans)
-open import Real.Interval.Embed using (embedℚ-neg)
 open import Real.Interval.Mul.Order using (≈-<-respʳ; ≈-neg)
+open import Real.Interval.NegLaws using (neg-emb-neg)
 open import Real.Interval.Order using (_<ℝ_)
 open import Real.Interval.OrderComplete.Base using
   (Subset; Located; Upper; Occupied; ≤ℝ-trans; _≤ℝ_)
@@ -69,13 +69,6 @@ LocatedBelow P = ∀ (p q : ℚ) → p < q → Lower P p ⊎ OccupiedBelow P q
 -- Transfer of lower locatedness to the reflected set
 --
 -- 下定位性向反射集的转移
-
--- The double-negated rational embedding recovers the original
--- embedding.
---
--- 有理嵌入两次取负后回到原嵌入。
-neg-emb-neg : (q : ℚ) → negℝ (embedℚ (neg q)) ≈ℝ embedℚ q
-neg-emb-neg q = ≈ℝ-trans (≈-neg (embedℚ-neg q)) (negℝ-negℝ (embedℚ q))
 
 -- A lower bound on the reflected side yields an upper bound on the
 -- original side.

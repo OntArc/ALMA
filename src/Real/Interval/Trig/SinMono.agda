@@ -13,8 +13,8 @@ import Data.Nat.Properties as NP
 open import Data.Product using (proj₁)
 open import Data.Rational using (ℚ; 0ℚ; 1ℚ; _≤_; _<_; _*_; _-_; _+_; -_)
 open import Data.Rational.Properties using
-  (≤-refl; ≤-trans; ≤-reflexive; +-identityˡ; +-identityʳ; +-inverseʳ
-  ; *-identityˡ; *-identityʳ; *-comm; +-comm; *-distribʳ-+; positive⁻¹; +-mono-≤
+  (≤-refl; ≤-trans; ≤-reflexive; +-identityˡ; +-identityʳ; *-identityˡ
+  ; *-identityʳ; *-comm; +-comm; *-distribʳ-+; positive⁻¹; +-mono-≤
   ; neg-antimono-≤; <⇒≤)
 open import Relation.Binary.PropositionalEquality using
   (_≡_; refl; cong; cong₂; sym; trans; subst; module ≡-Reasoning)

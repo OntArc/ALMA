@@ -30,7 +30,7 @@ open ≡-Reasoning
 
 open import Base.RationalRing using
   (0≤1; 0<1; neg-involutive; neg-0; neg-neg-mul; neg-sub; sub-sum-swap
-  ; sub-add-split)
+  ; sub-add-split; neg-diff-abs)
 open import Real using (embed; 0<embed; embed-mono-≤; embed-mono-<; ε; CauchySeq)
 open CauchySeq
 open import Real.CauchyToInterval using (cauchy→realI; centre-cauchy→realI; M)
@@ -786,35 +786,6 @@ altSum-neg a a' h (suc d) =
     neg (altSum a d + sign d * a d)
   ≡⟨ cong neg (sym (altSum-suc a d)) ⟩
     neg (altSum a (suc d))
-  ∎
-
--- A difference of negations is the negation of the difference.
---
--- 两个取负之差等于差值的取负。
-neg-diff : (p q : ℚ) → neg p - neg q ≡ neg (p - q)
-neg-diff p q =
-  begin
-    neg p - neg q
-  ≡⟨ cong (neg p +_) (neg-involutive q) ⟩
-    neg p + q
-  ≡⟨ +-comm (neg p) q ⟩
-    q + neg p
-  ≡⟨ sym (neg-sub p q) ⟩
-    neg (p - q)
-  ∎
-
--- The absolute difference of negated values is the absolute difference
--- of the values.
---
--- 取负后差值的绝对值等于原差值的绝对值。
-neg-diff-abs : (p q : ℚ) → ∣ neg p - neg q ∣ ≡ ∣ p - q ∣
-neg-diff-abs p q =
-  begin
-    ∣ neg p - neg q ∣
-  ≡⟨ cong ∣_∣ (neg-diff p q) ⟩
-    ∣ neg (p - q) ∣
-  ≡⟨ ∣-p∣≡∣p∣ (p - q) ⟩
-    ∣ p - q ∣
   ∎
 
 -- Negating every value of a Cauchy sequence keeps it Cauchy.

@@ -107,7 +107,7 @@ range f x = Σ ℕ λ n → x ≈ℝ f n
 -- 经 `Complete.complete` 的一条路只是替换而非去掉该假设：它要求
 -- `CauchyI f`，而单调序列的模数来自把其尾部压进一个容差，这同样要判定
 -- 序列在哪里稳定下来。
-module _ {f : ℕ → RealI}
+module Mono {f : ℕ → RealI}
          (mono : ∀ n → f n ≤ℝ f (suc n))
          {bnd : RealI}
          (bounded : ∀ n → f n ≤ℝ bnd)
@@ -1641,3 +1641,23 @@ module _ {f : ℕ → RealI}
                 in ≤-<-trans abs≤ d<εt
           in subst (λ c → ∣ reg (f n) t - c ∣ < ε t) (sym cL) total
     in N , body
+
+------------------------------------------------------------------------
+-- The exported convergence
+--
+-- 导出的收敛结论
+
+-- The monotone located sequence converges to the lower-endpoint limit at
+-- every layer from one upwards; the anonymous module above kept this result
+-- out of reach, and this name is the public entry.
+--
+-- 单调定位序列自第一层起逐层收敛到下端点极限；此前的匿名模块使该结论不可
+-- 引用，此名即公开入口。
+mono-converges :
+  {f : ℕ → RealI} (mono : ∀ n → f n ≤ℝ f (suc n))
+  {bnd : RealI} (bounded : ∀ n → f n ≤ℝ bnd) (loc : Located (range f)) →
+  Σ RealI (λ L → ∀ k → Σ ℕ (λ N → ∀ n → n ≥N N →
+    ∣ reg (f n) (suc k) - centre L (suc k) ∣ < ε (suc k)))
+mono-converges {f} mono {bnd} bounded loc =
+  Mono.L {f} mono {bnd} bounded loc
+    , Mono.converges {f} mono {bnd} bounded loc

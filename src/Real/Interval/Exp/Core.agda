@@ -43,6 +43,11 @@ open import Real.Interval.Series.Bounds using
   (recipPow2-suc; geom; geom-le; geom-nonNeg; le-self-add)
 
 infix 4 _≤ℕ_
+
+-- The natural order is renamed locally so that it never collides with
+-- the rational order.
+--
+-- 自然数序在此局部改名，以免与有理数序相撞。
 _≤ℕ_ : ℕ → ℕ → Set
 _≤ℕ_ m n = Nat._≤_ m n
 
@@ -102,6 +107,9 @@ term : ℚ → ℕ → ℚ
 term q zero    = 1ℚ
 term q (suc k) = term q k * _÷_ q (embed (suc k)) {{sucNonZero k}}
 
+-- The recurrence unfolds definitionally at a successor.
+--
+-- 递推在后继处按定义展开。
 term-suc : (q : ℚ) (k : ℕ)
          → term q (suc k) ≡ term q k * _÷_ q (embed (suc k)) {{sucNonZero k}}
 term-suc q k = refl
@@ -153,12 +161,21 @@ sumQ : (ℕ → ℚ) → ℕ → ℚ
 sumQ f zero    = 0ℚ
 sumQ f (suc m) = sumQ f m + f m
 
+-- The partial sum of the first m terms of the series.
+--
+-- 级数前 m 项的部分和。
 expPartial : ℚ → ℕ → ℚ
 expPartial q = sumQ (term q)
 
+-- The empty partial sum is zero.
+--
+-- 空部分和为零。
 expPartial-zero : (q : ℚ) → expPartial q zero ≡ 0ℚ
 expPartial-zero q = refl
 
+-- Adding one more term appends it to the partial sum.
+--
+-- 再加一项即把它接在部分和之后。
 expPartial-suc : (q : ℚ) (m : ℕ)
                → expPartial q (suc m) ≡ expPartial q m + term q m
 expPartial-suc q m = refl
@@ -198,6 +215,9 @@ expPartial-nonNeg : (q : ℚ) (0≤q : 0ℚ ≤ q) (m : ℕ)
                   → 0ℚ ≤ expPartial q m
 expPartial-nonNeg q 0≤q = sumQ-nonNeg (term q) (term-nonNeg q 0≤q)
 
+-- Non-negative terms make the partial sums increase by one step.
+--
+-- 通项非负使部分和单步上升。
 expPartial-step-mono : (q : ℚ) (0≤q : 0ℚ ≤ q) (m : ℕ)
                     → expPartial q m ≤ expPartial q (suc m)
 expPartial-step-mono q 0≤q = sumQ-step-mono (term q) (term-nonNeg q 0≤q)
@@ -235,9 +255,16 @@ inv-s-mul s =
       2ℚ
     ∎
 
+-- A half times two is one, by commutativity and the kit identity.
+--
+-- 一半乘二为一，由交换律与 Kit 的恒等式得到。
 half-mul-two : half * 2ℚ ≡ 1ℚ
 half-mul-two = trans (*-comm half 2ℚ) 2ℚ*half≡1
 
+-- Cross-multiplication by the positive 2*s turns the quotient bound into
+-- the hypothesis 2q ≤ s.
+--
+-- 通过与正的 2*s 交叉相乘，商界化归为假设 2q ≤ s。
 div-le-half : (q s : ℚ) {{_ : Positive s}} → 2ℚ * q ≤ s
             → _÷_ q s {{pos⇒nonZero s}} ≤ half
 div-le-half q s 2q≤s =
@@ -304,6 +331,10 @@ two-q-nonNeg q 0≤q =
     (*-mono-≤-nonNeg {a = 0ℚ} {a' = 2ℚ} {b = 0ℚ} {b' = q}
       (≤-refl {0ℚ}) (<⇒≤ (0<embed (suc zero))) (≤-refl {0ℚ}) 0≤q)
 
+-- Archimedes supplies an index beyond which 2q fits under every later
+-- increment denominator.
+--
+-- 阿基米德性给出指标，使 2q 落在其后每个增量分母之下。
 halve-threshold : (q : ℚ) (0≤q : 0ℚ ≤ q)
                 → Σ ℕ (λ n₀ → ∀ k → n₀ ≤ℕ k → 2ℚ * q ≤ embed (suc k))
 halve-threshold q 0≤q =
@@ -369,16 +400,25 @@ sumQ-cong : (f g : ℕ → ℚ) (e : ∀ i → f i ≡ g i) (m : ℕ) → sumQ f
 sumQ-cong f g e zero    = refl
 sumQ-cong f g e (suc m) = cong₂ _+_ (sumQ-cong f g e m) (e m)
 
+-- Pointwise comparison of terms carries over to the partial sums.
+--
+-- 通项的逐点比较传到部分和。
 sumQ-mono : (f g : ℕ → ℚ) (h : ∀ i → f i ≤ g i) (m : ℕ) → sumQ f m ≤ sumQ g m
 sumQ-mono f g h zero    = ≤-refl
 sumQ-mono f g h (suc m) = +-mono-≤ (sumQ-mono f g h m) (h m)
 
+-- A scaled geometric sequence sums to the scale times its geometric mass.
+--
+-- 按比例缩放的几何序列，其和等于比例乘以几何质量。
 sumQ-scaled : (c : ℚ) (m : ℕ) → sumQ (λ i → c * recipPow2 i) m ≡ c * geom m
 sumQ-scaled c zero    = sym (*-zeroʳ c)
 sumQ-scaled c (suc m) =
   trans (cong₂ _+_ (sumQ-scaled c m) refl)
         (sym (*-distribˡ-+ c (geom m) (recipPow2 m)))
 
+-- Splitting j into N₀ + i puts the geometric bound at the shifted index.
+--
+-- 把 j 拆成 N₀ + i，几何界落在平移后的指标上。
 term-geo-shift : (q : ℚ) (0≤q : 0ℚ ≤ q) (n₀ : ℕ)
                  (H : ∀ k → n₀ ≤ℕ k → 2ℚ * q ≤ embed (suc k))
                  (N₀ : ℕ) (i : ℕ)
@@ -392,6 +432,9 @@ term-geo-shift q 0≤q n₀ H N₀ i =
             (sym (*-assoc (term q n₀) (recipPow2 N₀) (recipPow2 i)))
   in subst (λ z → term q (n₀ +ℕ (N₀ +ℕ i)) ≤ z) A g
 
+-- Twice a non-negative term is non-negative.
+--
+-- 非负通项的二倍非负。
 two-term-nonNeg : (q : ℚ) (0≤q : 0ℚ ≤ q) (n₀ : ℕ) → 0ℚ ≤ 2ℚ * term q n₀
 two-term-nonNeg q 0≤q n₀ =
   subst (λ z → z ≤ 2ℚ * term q n₀) (*-zeroʳ 0ℚ)
@@ -399,6 +442,9 @@ two-term-nonNeg q 0≤q n₀ =
       (≤-refl {0ℚ}) (<⇒≤ (0<embed (suc zero))) (≤-refl {0ℚ})
       (term-nonNeg q 0≤q n₀))
 
+-- The tail from n₀ + N₀ is bounded uniformly by (2 * term q n₀) * recipPow2 N₀.
+--
+-- 从 n₀ + N₀ 起的尾部一致地被 (2 * term q n₀) * recipPow2 N₀ 界定。
 exp-tail-geo : (q : ℚ) (0≤q : 0ℚ ≤ q) (n₀ : ℕ)
                (H : ∀ k → n₀ ≤ℕ k → 2ℚ * q ≤ embed (suc k))
                (N₀ : ℕ) (m : ℕ)
@@ -431,6 +477,10 @@ exp-tail-geo q 0≤q n₀ H N₀ m =
       ≈⟨ step3 ⟩ (2ℚ * term q n₀) * recipPow2 N₀
       ≤∎
 
+-- Any positive tolerance admits an index past which every tail sum stays
+-- below it.
+--
+-- 任何正容差都有指标，使其后每个尾和都低于它。
 exp-tail : (q : ℚ) (0≤q : 0ℚ ≤ q) (d : ℚ) (0<d : 0ℚ < d)
          → Σ ℕ (λ N → ∀ m → sumQ (λ i → term q (N +ℕ i)) m < d)
 exp-tail q 0≤q d 0<d =
@@ -447,6 +497,7 @@ exp-tail q 0≤q d 0<d =
        in subst (λ z → z < d) e
             (≤-<-trans (exp-tail-geo q 0≤q n₀ H N₀ m)
                        (hN₀ N₀ ≤ℕ-refl)))
+
 ------------------------------------------------------------------------
 -- Bracket width of a rational exponential
 --
@@ -488,6 +539,9 @@ sumQ-split f n (suc d) =
       sumQ f n + sumQ (λ i → f (n +ℕ i)) (suc d)
     ∎
 
+-- Partial sums grow with the index, by splitting off a non-negative tail.
+--
+-- 部分和随指标增长：拆出非负的尾段。
 expPartial-mono : (q : ℚ) (0≤q : 0ℚ ≤ q) (n d : ℕ)
                 → expPartial q n ≤ expPartial q (n +ℕ d)
 expPartial-mono q 0≤q n zero =
@@ -502,6 +556,9 @@ expPartial-mono q 0≤q n (suc d) =
                (le-self-add (term-nonNeg q 0≤q (n +ℕ d)))
   in ≤-trans (expPartial-mono q 0≤q n d) step
 
+-- One index confines every later partial sum to [a N, a N + d].
+--
+-- 一个指标把其后一切部分和关进 [a N, a N + d]。
 exp-bracket : (q : ℚ) (0≤q : 0ℚ ≤ q) (d : ℚ) (0<d : 0ℚ < d)
             → Σ ℕ (λ N → ∀ j
                 → (expPartial q N ≤ expPartial q (N +ℕ j))
@@ -516,6 +573,7 @@ exp-bracket q 0≤q d 0<d =
            second = subst (λ z → z ≤ expPartial q N + d) H
                       (+-monoʳ-≤ (expPartial q N) (<⇒≤ (hN j)))
        in expPartial-mono q 0≤q N j , second)
+
 ------------------------------------------------------------------------
 -- The rational exponential partial sums are Cauchy
 --
@@ -542,14 +600,24 @@ exp-bracket q 0≤q d 0<d =
 sub-le-shift : (p q r : ℚ) → p ≤ r + q → p - q ≤ r
 sub-le-shift p q r h = le-shift-sub p q r (subst (λ z → p ≤ z) (+-comm r q) h)
 
+-- A difference of ordered rationals is non-negative.
+--
+-- 有序有理数之差非负。
 sub-nonNeg : (p q : ℚ) → p ≤ q → 0ℚ ≤ q - p
 sub-nonNeg p q p≤q = 0≤diff {p} {q} p≤q
 
+-- An absolute value below q follows from both p and its negation being
+-- below q.
+--
+-- p 与其相反数都不超过 q，则绝对值也不超过 q。
 abs-le : (p q : ℚ) → p ≤ q → neg p ≤ q → ∣ p ∣ ≤ q
 abs-le p q p≤q np≤q with ∣p∣≡p∨∣p∣≡-p p
 ... | inj₁ e = subst (λ z → z ≤ q) (sym e) p≤q
 ... | inj₂ e = subst (λ z → z ≤ q) (sym e) np≤q
 
+-- Monotonicity of the partial sums in the index.
+--
+-- 部分和对指标单调。
 expPartial-le : (q : ℚ) (0≤q : 0ℚ ≤ q) (n m : ℕ) → n ≤ℕ m
               → expPartial q n ≤ expPartial q m
 expPartial-le q 0≤q n m n≤m =
@@ -557,6 +625,9 @@ expPartial-le q 0≤q n m n≤m =
     (m+[n∸m]≡n {n} {m} n≤m)
     (expPartial-mono q 0≤q n (m ∸ n))
 
+-- The bracket of exp-bracket, restated for all indices past N.
+--
+-- 把 exp-bracket 的括号改写成对 N 之后一切指标成立。
 exp-bracket-le : (q : ℚ) (0≤q : 0ℚ ≤ q) (d : ℚ) (0<d : 0ℚ < d)
                → Σ ℕ (λ N
                    → (∀ m → N ≤ℕ m → expPartial q N ≤ expPartial q m)
@@ -570,6 +641,9 @@ exp-bracket-le q 0≤q d 0<d =
               in subst (λ z → expPartial q z ≤ expPartial q N + d) e
                    (proj₂ (br (m ∸ N))) ) )
 
+-- Past one index, two partial sums differ by at most d in absolute value.
+--
+-- 过了同一指标，两个部分和之差的绝对值不超过 d。
 expPartial-cauchy-half : (q : ℚ) (0≤q : 0ℚ ≤ q) (d : ℚ) (0<d : 0ℚ < d)
                        → Σ ℕ (λ N → ∀ n m → N ≤ℕ n → N ≤ℕ m
                            → ∣ expPartial q n - expPartial q m ∣ ≤ d)
@@ -594,6 +668,9 @@ expPartial-cauchy-half q 0≤q d 0<d =
                      (sub-le-shift (expPartial q m) (expPartial q n) d am≤d+an)
        in abs-le (expPartial q n - expPartial q m) d bound1 bound2)
 
+-- The partial sums are Cauchy at every tolerance ε k.
+--
+-- 部分和对每个容差 ε k 都是柯西的。
 expPartial-cauchy : (q : ℚ) (0≤q : 0ℚ ≤ q) (k : ℕ)
                   → Σ ℕ (λ N → ∀ n m → N ≤ℕ n → N ≤ℕ m
                       → ∣ expPartial q n - expPartial q m ∣ < ε k)
@@ -604,6 +681,7 @@ expPartial-cauchy q 0≤q k =
               {{pos*pos⇒pos (ε k) {{positive (0<ε k)}} half {{positive 0<half}}}}
       N , h = expPartial-cauchy-half q 0≤q d 0<d
   in N , (λ n m n≥ m≥ → ≤-<-trans (h n m n≥ m≥) (ε-half< k))
+
 ------------------------------------------------------------------------
 -- The exponential of a non-negative rational
 --
@@ -623,5 +701,8 @@ expSeq q 0≤q = record
   ; cauchy = λ k n m n≥ m≥ → proj₂ (expPartial-cauchy q 0≤q k) n m n≥ m≥
   }
 
+-- The rational exponential as a real, built from its Cauchy sequence.
+--
+-- 有理指数作为实数，由它的柯西列构造。
 expq : (q : ℚ) → 0ℚ ≤ q → RealI
 expq q 0≤q = cauchy→realI (expSeq q 0≤q)

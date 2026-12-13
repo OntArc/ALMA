@@ -52,19 +52,19 @@ open import Real.Interval.Sqrt.Bounds using (embedℚ-reflect; embedℚ-≤)
 --
 -- 点、证明，以及残差的外形
 
--- The membership proof of `0ℝ +ℝ h` from a positive increment
+-- The membership proof of `0ℝ +ℝ h` from a positive increment.
 --
--- 正向增量下 `0ℝ +ℝ h` 的成员证明
+-- 正向增量下 `0ℝ +ℝ h` 的成员证明。
 0≤0+h : (h : RealI) (0<h : 0ℝ <ℝ h) → 0ℝ ≤ℝ 0ℝ +ℝ h
 0≤0+h h 0<h = ≤ℝ-resp-≈ ≈ℝ-refl (≈ℝ-sym (+ℝ-identityˡ h)) (<⇒≤ℝ 0<h)
 
 -- The residual at a point is the point multiplied by the residual of
 -- the increment
 -- The moved point is first replaced through the addition law, the zero
--- point is carried along, and the factor is pulled out at the end
+-- point is carried along, and the factor is pulled out at the end.
 --
 -- 点处的残差是点与增量残差之积
--- 移动点在加法律下先被替换，零点随之搬运，因子在最后被提出
+-- 移动点在加法律下先被替换，零点随之搬运，因子在最后被提出。
 point-res : (x h : RealI) (0≤x : 0ℝ ≤ℝ x) (0≤h : 0ℝ ≤ℝ h)
   (p : 0ℝ ≤ℝ x +ℝ h) (0≤0h : 0ℝ ≤ℝ 0ℝ +ℝ h) →
   ((expℝ (x +ℝ h) p -ℝ expℝ x 0≤x) -ℝ (expℝ x 0≤x *ℝ h))
@@ -168,9 +168,9 @@ point-res x h 0≤x 0≤h p 0≤0h =
 -- 一般点处的导数
 
 -- The exponential is differentiable at every point of its domain,
--- with derivative equal to its value there
+-- with derivative equal to its value there.
 --
--- 指数在定义域每一点可导，导数等于该点的函数值
+-- 指数在定义域每一点可导，导数等于该点的函数值。
 exp-deriv-any : (x : RealI) (0≤x : 0ℝ ≤ℝ x) → DerivAtʳ-dom expℝ x 0≤x (expℝ x 0≤x)
 exp-deriv-any x 0≤x k =
   let
@@ -268,17 +268,17 @@ exp-deriv-any x 0≤x k =
 --
 -- 指数函数的常数倍
 
--- Multiplying by a nonnegative constant scales the derivative
+-- Multiplying by a nonnegative constant scales the derivative.
 --
--- 乘以非正常数使导数同倍缩放
+-- 乘以非正常数使导数同倍缩放。
 exp-deriv-mul : (x : RealI) (0≤x : 0ℝ ≤ℝ x) (c : RealI) (0≤c : 0ℝ ≤ℝ c) →
   DerivAtʳ-dom (λ y p → c *ℝ expℝ y p) x 0≤x (c *ℝ expℝ x 0≤x)
 exp-deriv-mul x 0≤x c 0≤c =
   deriv-const-mul expℝ x 0≤x (expℝ x 0≤x) c 0≤c (exp-deriv-any x 0≤x)
 
--- The same for a nonpositive constant
+-- The same for a nonpositive constant.
 --
--- 非正常数同样
+-- 非正常数同样。
 exp-deriv-mul-neg : (x : RealI) (0≤x : 0ℝ ≤ℝ x) (c : RealI) (c≤0 : c ≤ℝ 0ℝ) →
   DerivAtʳ-dom (λ y p → c *ℝ expℝ y p) x 0≤x (c *ℝ expℝ x 0≤x)
 exp-deriv-mul-neg x 0≤x c c≤0 =
@@ -286,10 +286,10 @@ exp-deriv-mul-neg x 0≤x c c≤0 =
 
 -- Placing the factor on the right is a pointwise commutation
 -- The product is moved inside the function and the value is moved back
--- at the end
+-- at the end.
 --
 -- 把因子放到右边只需逐点交换
--- 乘积先在函数内换位，末了再把导数值换回来
+-- 乘积先在函数内换位，末了再把导数值换回来。
 exp-deriv-comm : (x : RealI) (0≤x : 0ℝ ≤ℝ x) (c : RealI) (0≤c : 0ℝ ≤ℝ c) →
   DerivAtʳ-dom (λ y p → expℝ y p *ℝ c) x 0≤x (expℝ x 0≤x *ℝ c)
 exp-deriv-comm x 0≤x c 0≤c =
@@ -308,9 +308,9 @@ exp-deriv-comm x 0≤x c 0≤c =
 -- 指数增量的双侧界
 
 -- The derivative at any point delivers a two-sided bound for the
--- increment of the exponential on a right neighbourhood
+-- increment of the exponential on a right neighbourhood.
 --
--- 任意点的导数给出指数增量在右邻域上的双侧界
+-- 任意点的导数给出指数增量在右邻域上的双侧界。
 exp-lip : (x : RealI) (0≤x : 0ℝ ≤ℝ x) →
   Σ RealI (λ M → Σ ℚ (λ r → (0ℚ < r) × LipAt expℝ x 0≤x M r
     × (expℝ x 0≤x ≤ℝ M) × (negℝ (expℝ x 0≤x) ≤ℝ M)))
@@ -322,9 +322,9 @@ exp-lip x 0≤x =
 --
 -- 指数函数加常数
 
--- Adding a constant to the exponential keeps the derivative
+-- Adding a constant to the exponential keeps the derivative.
 --
--- 指数加常数，导数不变
+-- 指数加常数，导数不变。
 exp-deriv-shift : (x : RealI) (0≤x : 0ℝ ≤ℝ x) (c : RealI) →
   DerivAtʳ-dom (λ y p → expℝ y p +ℝ c) x 0≤x (expℝ x 0≤x)
 exp-deriv-shift x 0≤x c =
@@ -337,10 +337,10 @@ exp-deriv-shift x 0≤x c =
 
 -- A slope times the variable plus the exponential is differentiable
 -- The slope passes through unchanged, the exponential contributes its
--- own value
+-- own value.
 --
 -- 斜率乘自变量再加指数可微
--- 斜率原样通过，指数贡献自身的值
+-- 斜率原样通过，指数贡献自身的值。
 exp-deriv-affine : (x : RealI) (0≤x : 0ℝ ≤ℝ x) (a : RealI) →
   DerivAtʳ-dom (λ y p → (a *ℝ y) +ℝ expℝ y p) x 0≤x (a +ℝ expℝ x 0≤x)
 exp-deriv-affine x 0≤x a =
@@ -352,9 +352,9 @@ exp-deriv-affine x 0≤x a =
 -- 指数函数的两种仿射组合
 
 -- A scaled exponential plus a constant slope times the variable is
--- differentiable, the slope and the scaled value adding up
+-- differentiable, the slope and the scaled value adding up.
 --
--- 缩放后的指数加常数斜率乘自变量可微，斜率与缩放后的值相加
+-- 缩放后的指数加常数斜率乘自变量可微，斜率与缩放后的值相加。
 exp-deriv-affine-mul : (x : RealI) (0≤x : 0ℝ ≤ℝ x) (a b : RealI)
   (0≤b : 0ℝ ≤ℝ b) →
   DerivAtʳ-dom (λ y p → (a *ℝ y) +ℝ (b *ℝ expℝ y p)) x 0≤x
@@ -364,9 +364,9 @@ exp-deriv-affine-mul x 0≤x a b 0≤b =
     (deriv-const-mul expℝ x 0≤x (expℝ x 0≤x) b 0≤b (exp-deriv-any x 0≤x))
 
 -- The exponential minus a linear term is differentiable, the slope
--- subtracted from the value
+-- subtracted from the value.
 --
--- 指数减线性项可微，斜率从点值中减去
+-- 指数减线性项可微，斜率从点值中减去。
 exp-deriv-minus-lin : (x : RealI) (0≤x : 0ℝ ≤ℝ x) (a : RealI) →
   DerivAtʳ-dom (λ y p → expℝ y p -ℝ (a *ℝ y)) x 0≤x
     (expℝ x 0≤x -ℝ a)
@@ -379,18 +379,18 @@ exp-deriv-minus-lin x 0≤x a =
 --
 -- 指数与恒等映射的复合
 
--- The exponential plus the variable is differentiable
+-- The exponential plus the variable is differentiable.
 --
--- 指数加自变量可微
+-- 指数加自变量可微。
 exp-deriv-plus-id : (x : RealI) (0≤x : 0ℝ ≤ℝ x) →
   DerivAtʳ-dom (λ y p → y +ℝ expℝ y p) x 0≤x (1ℝ +ℝ expℝ x 0≤x)
 exp-deriv-plus-id x 0≤x =
   deriv-sum-dom (λ y p → y) expℝ x 0≤x 1ℝ (expℝ x 0≤x)
     (deriv-id-dom x 0≤x) (exp-deriv-any x 0≤x)
 
--- The exponential minus the variable is differentiable
+-- The exponential minus the variable is differentiable.
 --
--- 指数减自变量可微
+-- 指数减自变量可微。
 exp-deriv-minus-id : (x : RealI) (0≤x : 0ℝ ≤ℝ x) →
   DerivAtʳ-dom (λ y p → expℝ y p -ℝ y) x 0≤x (expℝ x 0≤x -ℝ 1ℝ)
 exp-deriv-minus-id x 0≤x =
@@ -398,10 +398,10 @@ exp-deriv-minus-id x 0≤x =
     (exp-deriv-any x 0≤x) (deriv-id-dom x 0≤x)
 
 -- The exponential plus the variable plus a constant is differentiable
--- The shift is layered on top of the sum
+-- The shift is layered on top of the sum.
 --
 -- 指数加自变量再加常数可微
--- 平移叠在和之上
+-- 平移叠在和之上。
 exp-deriv-plus-id-shift : (x : RealI) (0≤x : 0ℝ ≤ℝ x) (c : RealI) →
   DerivAtʳ-dom (λ y p → (y +ℝ expℝ y p) +ℝ c) x 0≤x
     (1ℝ +ℝ expℝ x 0≤x)

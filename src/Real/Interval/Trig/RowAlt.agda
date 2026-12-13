@@ -17,31 +17,26 @@ open import Data.Rational as ℚR using (ℚ; 0ℚ; 1ℚ; _+_; _*_; _-_; -_; ∣
 open import Data.Rational.Properties using
   (*-assoc; *-comm; *-identityˡ; *-identityʳ; *-distribˡ-+; *-distribʳ-+
   ; *-cancelˡ-≤-pos; neg-distribˡ-*; +-assoc; +-identityˡ; +-comm
-  ; ≤-reflexive; ≤-<-trans; *-zeroʳ; +-identityʳ; ≤-refl; ≤-trans; +-mono-≤
+  ; ≤-reflexive; ≤-<-trans; +-identityʳ; ≤-refl; ≤-trans; +-mono-≤
   ; ∣p*q∣≡∣p∣*∣q∣; ∣p+q∣≤∣p∣+∣q∣; 0≤p⇒∣p∣≡p; 0≤∣p∣; ∣-p∣≡∣p∣
-  ; *-zeroˡ; +-inverseʳ; +-inverseˡ)
+  ; *-zeroˡ)
 open import Relation.Binary.PropositionalEquality using
   (_≡_; refl; sym; trans; cong; cong₂; module ≡-Reasoning)
 open ≡-Reasoning
 
-open import Base.RationalRing using (flip3; swap-mid)
+open import Base.RationalRing using (flip3)
 open import Real using
   (embed; ε; 2ℚ; embed-*; embed-mono-≤; 0≤embed; embed-suc-pos; 2ℚ≡1+1)
 open import Real.Interval.Atan.Core using
-  (idx; altSum; altSum-suc; altSum-bounds; altSum-diff; shift; sign; sign-add
-  ; sign-abs)
+  (altSum; altSum-suc; altSum-bounds; shift; sign)
 open import Real.Interval.Kit using (*-mono-≤-nonNeg)
 open import Real.Interval.Reasoning using (begin≤_; _≤⟨_⟩_; _≈⟨_⟩_; _≤∎)
-open import Real.Interval.Trig.Term using
-  (cosAbs; sinAbs; cosIdx; cosIdx-eq; cosAbs-dec; cosAbs-nonNeg; sinAbs-nonNeg)
+open import Real.Interval.Trig.Term using (cosAbs; sinAbs; cosIdx; sinAbs-nonNeg)
 open import Real.Interval.Trig.Order using
   (cosq; cosqW; cosPairW; cosW-mod; sinAbs-zero≡q)
-open import Real.Interval.Trig.Limit using
-  (centre-altLimit; altSum-cong; altLimit-cong-eq)
+open import Real.Interval.Trig.Limit using (altSum-cong)
 open import Real.Interval.Trig.Coeff using (nsumQ; coef)
-open import Real.Interval.Trig.SumShift using
-  (row; row-term; nsumQ-mul; nsumQ-cong; nsumQ-dbl; nsumQ-add; nsumQ-prefix-≤
-  ; dbl-add; dbl-∸; dbl-∸-suc; dbl-suc-∸; powQ-add-binom)
+open import Real.Interval.Trig.SumShift using (nsumQ-mul; nsumQ-cong; dbl-∸)
 open import Real.Interval.Trig.RowConv
 open import Real.Interval.Trig.SumSquare
 open import Real.Interval.Trig.SinStepBound

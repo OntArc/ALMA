@@ -31,12 +31,16 @@ open import Real.Interval.Atan.Total using (one<half-pi)
 open import Real.Interval.Continuity using (0<embedℚ; embedℚ-mono)
 open import Real.Interval.Embed using (embedℚ-*)
 open import Real.Interval.Equiv using (≈ℝ-sym)
+open import Real.Interval.Mul using (_*ℝ_)
 open import Real.Interval.Mul.Laws using (*ℝ-comm)
-open import Real.Interval.Mul.Order using (*ℝ-≤-mono)
+open import Real.Interval.Mul.Order using (*ℝ-≤-mono; <-*mono)
 open import Real.Interval.Order using (_<ℝ_)
 open import Real.Interval.OrderLe using (≤ℝ-resp-≈; ≤ℝ-<trans; <⇒≤ℝ)
 open import Real.Interval.OrderComplete.Base using (_≤ℝ_)
-open import Real.Interval.Pi.Core using (atan1; atanPartial; sample; half-pi)
+open import Real.Interval.Pi.Core using
+  (atan1; atanPartial; sample; half-pi; pi; pi≈two-half-pi; four≈two-two)
+open import Real.Interval.Reasoning.Order using
+  (beginℝ<_; _≈ℝ⟨_⟩<_; _<ℝ⟨_⟩≈[_])
 open import Real.Interval.Trig.Upper using (limit≤bound)
 
 ------------------------------------------------------------------------
@@ -161,6 +165,12 @@ atan1≤13/15 = limit≤bound sample (+ 13 / 15) atan-sampled-bound
 0≤two : 0ℝ ≤ℝ embedℚ 2ℚ
 0≤two = <⇒≤ℝ (0<embedℚ 2ℚ (from-yes (0ℚ <? 2ℚ)))
 
+-- Two is positive as a real, the same estimate read as a strict bound.
+--
+-- 二作为实数为正，即同一估计读作严格界。
+0<two : 0ℝ <ℝ embedℚ 2ℚ
+0<two = 0<embedℚ 2ℚ (from-yes (0ℚ <? 2ℚ))
+
 -- Half pi is at most twice thirteen fifteenths.
 --
 -- π/2 不超过十三分之十五的二倍。
@@ -187,3 +197,23 @@ half-pi<two = ≤ℝ-<trans half-pi≤26/15 (embedℚ-mono ((+ 13 / 15) * 2ℚ) 
 -- π/2 严格位于一与二之间。
 half-pi-bracket : (1ℝ <ℝ half-pi) × (half-pi <ℝ embedℚ 2ℚ)
 half-pi-bracket = one<half-pi , half-pi<two
+
+------------------------------------------------------------------------
+-- Pi is below four
+--
+-- π 低于四
+
+-- Twice pi/2 is below twice two, and pi is twice pi/2, so pi is below the
+-- product of two with itself, which is four.
+--
+-- 二倍的 π/2 低于二乘二，而 π 是二倍的 π/2，故 π 低于二与自身之积，即四。
+π<4 : pi <ℝ embedℚ (+ 4 / 1)
+π<4 =
+  beginℝ<
+    pi
+  ≈ℝ⟨ pi≈two-half-pi ⟩<
+    embedℚ 2ℚ *ℝ half-pi
+  ≈ℝ⟨ ≈ℝ-sym (*ℝ-comm half-pi (embedℚ 2ℚ)) ⟩<
+    half-pi *ℝ embedℚ 2ℚ
+  <ℝ⟨ <-*mono half-pi (embedℚ 2ℚ) (embedℚ 2ℚ) half-pi<two 0<two ⟩≈[
+    ≈ℝ-sym four≈two-two ]

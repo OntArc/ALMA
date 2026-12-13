@@ -11,13 +11,13 @@ module Base.RationalRing where
 open import Algebra.Properties.Group using (⁻¹-involutive)
 open import Algebra.Properties.CommutativeMonoid using (medial)
 open import Algebra.Properties.Ring using ([-x][-y]≈xy; [y-z]x≈yx-zx; x[y-z]≈xy-xz)
-open import Data.Rational using (ℚ; 0ℚ; 1ℚ; _+_; _*_; _-_; -_; _<_; _≤_)
+open import Data.Rational using (ℚ; 0ℚ; 1ℚ; _+_; _*_; _-_; -_; _<_; _≤_; ∣_∣)
 open import Data.Rational.Properties using
   (+-assoc; +-comm; +-identityˡ; +-identityʳ; +-inverseˡ; *-assoc; *-comm
   ; *-identityˡ; *-zeroˡ; *-distribˡ-+; *-distribʳ-+; neg-distrib-+; positive⁻¹
   ; neg-distribʳ-*; <⇒≤; +-0-group; +-*-ring; +-0-commutativeMonoid
   ; *-1-commutativeMonoid; +-monoˡ-<; +-monoˡ-≤; neg-antimono-<; +-inverseʳ
-  ; +-monoʳ-<; <-trans)
+  ; +-monoʳ-<; <-trans; ∣-p∣≡∣p∣)
 open import Relation.Binary.PropositionalEquality using
   (_≡_; refl; sym; trans; cong; cong₂; subst; module ≡-Reasoning)
 open ≡-Reasoning
@@ -652,3 +652,37 @@ neg-sub : (p q : ℚ) → -_ (p - q) ≡ q - p
 neg-sub p q =
   trans (neg-distrib-+ p (-_ q))
     (trans (cong (-_ p +_) (neg-involutive q)) (+-comm (-_ p) q))
+
+------------------------------------------------------------------------
+-- Differences of negated values
+--
+-- 取负值之差
+
+-- Subtracting a negated value is adding the value: the difference of two
+-- negations is the negation of the difference.
+--
+-- 减去取负值等于加上原值：两个取负值之差是原差值的取负。
+neg-diff : (p q : ℚ) → -_ p - -_ q ≡ -_ (p - q)
+neg-diff p q =
+  begin
+    -_ p - -_ q
+  ≡⟨ cong (-_ p +_) (neg-involutive q) ⟩
+    -_ p + q
+  ≡⟨ +-comm (-_ p) q ⟩
+    q + -_ p
+  ≡⟨ sym (neg-sub p q) ⟩
+    -_ (p - q)
+  ∎
+
+-- Negation leaves the absolute difference unchanged.
+--
+-- 取负不改变差值的绝对值。
+neg-diff-abs : (p q : ℚ) → ∣ -_ p - -_ q ∣ ≡ ∣ p - q ∣
+neg-diff-abs p q =
+  begin
+    ∣ -_ p - -_ q ∣
+  ≡⟨ cong ∣_∣ (neg-diff p q) ⟩
+    ∣ -_ (p - q) ∣
+  ≡⟨ ∣-p∣≡∣p∣ (p - q) ⟩
+    ∣ p - q ∣
+  ∎

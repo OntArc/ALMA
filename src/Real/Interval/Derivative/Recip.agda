@@ -55,9 +55,9 @@ open import Real.Interval.Sqrt.Bounds using (embedℚ-≤)
 -- 缩放后的差
 
 -- The difference of two reciprocals, scaled by the product of the
--- arguments, is the difference of the arguments
+-- arguments, is the difference of the arguments.
 --
--- 两个倒数之差乘上两个自变量的乘积，等于两个自变量之差
+-- 两个倒数之差乘上两个自变量的乘积，等于两个自变量之差。
 recip-diff-scaled :
   (u v : RealI) (0<u : 0ℝ <ℝ u) (0<v : 0ℝ <ℝ v) →
   (recipℝ v 0<v -ℝ recipℝ u 0<u) *ℝ (u *ℝ v) ≈ℝ u -ℝ v
@@ -133,9 +133,9 @@ recip-diff-scaled u v 0<u 0<v =
 -- 商差
 
 -- The difference of two reciprocals is the difference of the arguments
--- multiplied by the reciprocal of their product
+-- multiplied by the reciprocal of their product.
 --
--- 两个倒数之差等于两个自变量之差乘上它们乘积的倒数
+-- 两个倒数之差等于两个自变量之差乘上它们乘积的倒数。
 recip-diff :
   (u v : RealI) (0<u : 0ℝ <ℝ u) (0<v : 0ℝ <ℝ v) →
   recipℝ v 0<v -ℝ recipℝ u 0<u

@@ -10,6 +10,7 @@ module Real.Interval.Elementary.ExpTotalLaws where
 
 open import Data.Nat using (ℕ)
 open import Data.Product using (Σ; _,_; proj₁; proj₂)
+open import Data.Sum using (_⊎_)
 
 open import Real using (embed)
 open import Real.Interval using (RealI; embedℚ)
@@ -19,18 +20,21 @@ open import Real.Interval.Equiv using (_≈ℝ_; ≈ℝ-refl; ≈ℝ-sym; ≈ℝ
 open import Real.Interval.Elementary.Exp using (expℝ)
 open import Real.Interval.Elementary.ExpLaws using (expℝ-cong; expℝ-pos)
 open import Real.Interval.Elementary.ExpNeg using (expInv)
-open import Real.Interval.Elementary.ExpSigned using (expℝ'-add-nonneg)
+open import Real.Interval.Elementary.ExpSigned using
+  (expℝ'-add-nonneg; expℝ'-mono; expℝ'-strict-mono)
 open import Real.Interval.Elementary.ExpTotal using
-  (arch-shift-nonNeg; expT; shift-e-nonNeg; shift-real)
+  (arch-shift-nonNeg; expT; expT-eq; shift-e-nonNeg; shift-real)
 open import Real.Interval.Exp.AddReal using (0≤add)
 open import Real.Interval.Inverse using (*ℝ-inverse-pos)
 open import Real.Interval.Mul using (_*ℝ_)
 open import Real.Interval.Mul.Cong using (*ℝ-cong)
 open import Real.Interval.Mul.Laws using
   (*ℝ-assoc; *ℝ-comm; *ℝ-identityˡ; *ℝ-identityʳ)
-open import Real.Interval.Mul.Order using (+ℝ-cong; pos*pos)
+open import Real.Interval.Mul.Order using (+ℝ-cong; pos*pos; ≈-<-respʳ)
 open import Real.Interval.Order using (_<ℝ_)
 open import Real.Interval.OrderComplete.Base using (_≤ℝ_)
+open import Real.Interval.OrderLaws using (≈-<-resp)
+open import Real.Interval.OrderLe using (≤ℝ-resp-≈)
 open import Real.Interval.Recip using (recipℝ)
 open import Real.Interval.RecipLaws using (recipℝ-cong; recipℝ-mul)
 open import Real.Interval.Reasoning.Equiv using (beginℝ_; _≈ℝ⟨_⟩_; _∎ℝ)
@@ -416,3 +420,37 @@ expT-add x y =
               (shift-e-nonNeg (proj₁ (arch-shift-nonNeg x))) (shift-e-nonNeg (proj₁ (arch-shift-nonNeg y))))
      ∎ℝ)
     (≈ℝ-sym (exp-mul x y))
+
+------------------------------------------------------------------------
+-- Monotonicity of the total exponential
+--
+-- 全域指数的单调性
+
+-- The total exponential is monotone under any pair of sign data: both values
+-- are replaced by the signed exponential at the supplied signs, and the
+-- monotonicity of the signed exponential closes the comparison.
+--
+-- 对任意一对符号数据，全域指数单调：两个值都换成所给符号处的带符号指数，
+-- 再由带符号指数的单调性收口。
+expT-mono :
+  (x y : RealI) (sx : (0ℝ ≤ℝ x) ⊎ (x <ℝ 0ℝ))
+  (sy : (0ℝ ≤ℝ y) ⊎ (y <ℝ 0ℝ)) → x ≤ℝ y →
+  expT x ≤ℝ expT y
+expT-mono x y sx sy x≤y =
+  ≤ℝ-resp-≈
+    (≈ℝ-sym (expT-eq x sx))
+    (≈ℝ-sym (expT-eq y sy))
+    (expℝ'-mono x y sx sy x≤y)
+
+-- Strict monotonicity follows the same replacement on both sides, the
+-- strict order being moved across the two equalities.
+--
+-- 严格单调性在两侧做同样的替换，严格序跨过两个等式。
+expT-strict-mono :
+  (x y : RealI) (sx : (0ℝ ≤ℝ x) ⊎ (x <ℝ 0ℝ))
+  (sy : (0ℝ ≤ℝ y) ⊎ (y <ℝ 0ℝ)) → x <ℝ y →
+  expT x <ℝ expT y
+expT-strict-mono x y sx sy x<y =
+  ≈-<-resp
+    (≈ℝ-sym (expT-eq x sx))
+    (≈-<-respʳ (≈ℝ-sym (expT-eq y sy)) (expℝ'-strict-mono x y sx sy x<y))

@@ -288,6 +288,9 @@ add-self W =
   1ℚ
   ∎
 
+-- Two halves add up to one.
+--
+-- 两个一半相加等于一。
 half+half≡1 : half + half ≡ 1ℚ
 half+half≡1 =
   begin
@@ -298,6 +301,9 @@ half+half≡1 =
     1ℚ
   ∎
 
+-- Two copies of a product by a half add back to the factor.
+--
+-- 一个数与一半的乘积取两份相加还原该数。
 two-half : ∀ X → X * half + X * half ≡ X
 two-half X =
   begin
@@ -316,12 +322,18 @@ two-half X =
 0≤half : 0ℚ ≤ half
 0≤half = <⇒≤ 0<half
 
+-- A half is at most one.
+--
+-- 一半不大于一。
 half≤1 : half ≤ 1ℚ
 half≤1 =
   *-cancelˡ-≤-pos 2ℚ {{embed-suc-pos {1}}}
     (begin≤ (2ℚ * half) ≈⟨ 2ℚ*half≡1 ⟩
        1ℚ ≤⟨ embed-mono-≤ {1} {2} (s≤s z≤n) ⟩≈[ sym (*-identityʳ 2ℚ) ])
 
+-- Contracting a non-negative value by a half keeps it below the other factor.
+--
+-- 非负值乘半后不超过另一个因子。
 half-drop : ∀ {a b : ℚ} → 0ℚ ≤ a → a ≤ b → a * half ≤ b
 half-drop {a} {b} 0≤a a≤b =
   ≤-trans (*-mono-≤-nonNeg 0≤a a≤b 0≤half half≤1)
@@ -562,6 +574,9 @@ npos⇒∣p∣≡neg {x} x≤0 =
 halveQ : ℚ → ℚ
 halveQ x = x * half
 
+-- Halving is monotone.
+--
+-- 取半单调。
 halveQ-mono : {a b : ℚ} → a ≤ b → halveQ a ≤ halveQ b
 halveQ-mono {a} {b} p =
   let embed2-pos : Positive (embed 2)
@@ -579,9 +594,15 @@ halveQ-mono {a} {b} p =
 0≤halveQ {x} 0≤x =
   subst (λ z → z ≤ halveQ x) (sym (*-zeroˡ half)) (halveQ-mono 0≤x)
 
+-- Halving distributes over addition.
+--
+-- 取半对加法分配。
 halveQ-distrib : (a b : ℚ) → halveQ (a + b) ≡ halveQ a + halveQ b
 halveQ-distrib a b = *-distribʳ-+ half a b
 
+-- Halving a doubled value returns it.
+--
+-- 取半把加倍的值还原。
 halveQ-double : (x : ℚ) → halveQ (x + x) ≡ x
 halveQ-double x =
   begin (x + x) * half
@@ -590,6 +611,9 @@ halveQ-double x =
     ≡⟨ cong (x *_) half+half≡1 ⟩ x * 1ℚ
     ≡⟨ *-identityʳ x ⟩ x ∎
 
+-- Halving commutes with negation.
+--
+-- 取半与取负交换。
 halveQ-neg : (a : ℚ) → halveQ (neg a) ≡ neg (halveQ a)
 halveQ-neg a = sym (neg-distribˡ-* a half)
 
@@ -608,6 +632,9 @@ same⇒diff0 {a} {b} eq =
 0≤diff {a} {b} a≤b =
   ≤-trans (≤-reflexive (sym (+-inverseʳ a))) (+-mono-≤ a≤b ≤-refl)
 
+-- Moving the subtrahend to the right: a - b ≤ w gives a ≤ b + w.
+--
+-- 把减数移到右边：a - b ≤ w 得 a ≤ b + w。
 move-≤ : {a b w : ℚ} → a - b ≤ w → a ≤ b + w
 move-≤ {a} {b} {w} h =
   let e : (a + neg b) + b ≡ a
@@ -622,6 +649,9 @@ move-≤ {a} {b} {w} h =
        (subst (λ z → (a + neg b) + b ≤ z) (+-comm w b)
               (+-mono-≤ h ≤-refl))
 
+-- The converse movement: a ≤ b + w gives a - b ≤ w.
+--
+-- 反向搬运：a ≤ b + w 得 a - b ≤ w。
 move-≤-back : {a b w : ℚ} → a ≤ b + w → a - b ≤ w
 move-≤-back {a} {b} {w} h =
   let e : (b + w) + neg b ≡ w
@@ -643,10 +673,16 @@ move-≤-back {a} {b} {w} h =
 nz2n : (n : ℕ) → NonZero (embed (2 ^ n))
 nz2n n = pos⇒nonZero (embed (2 ^ n)) {{pos-2^t n}}
 
+-- The successor of a power of two minus one is nonzero once embedded.
+--
+-- 二的幂减一再加一，其嵌入非零。
 nzSuc : (n : ℕ) → NonZero (embed (suc (2 ^ n ∸ 1)))
 nzSuc n = pos⇒nonZero (embed (suc (2 ^ n ∸ 1)))
   {{positive (embed-mono-< (s≤s z≤n))}}
 
+-- A reciprocal power is the reciprocal of the embedded power of two.
+--
+-- 倒数幂是嵌入的二的幂的倒数。
 recipPow2≡ : (n : ℕ) →
   recipPow2 n ≡ (1/_) (embed (2 ^ n)) {{nz2n n}}
 recipPow2≡ n =
@@ -654,6 +690,9 @@ recipPow2≡ n =
     {{nzSuc n}} {{nz2n n}}
     (embed-suc∸1 n)
 
+-- Every reciprocal power is positive.
+--
+-- 每个倒数幂为正。
 recipPow2-pos : (n : ℕ) → Positive (recipPow2 n)
 recipPow2-pos n =
   let e-pos : Positive (embed (2 ^ n))
@@ -661,6 +700,9 @@ recipPow2-pos n =
   in subst Positive (sym (recipPow2≡ n))
        (1/pos⇒pos (embed (2 ^ n)) {{e-pos}})
 
+-- Reciprocal powers multiply by adding their indices.
+--
+-- 倒数幂相乘时指数相加。
 recipPow2-mul : (a b : ℕ) →
   recipPow2 (a +ℕ b) ≡ recipPow2 a * recipPow2 b
 recipPow2-mul a b =
@@ -696,6 +738,9 @@ recipPow2-mul a b =
        ≡⟨ cong₂ (λ p q → p * q) (sym (recipPow2≡ a)) (sym (recipPow2≡ b)) ⟩
      recipPow2 a * recipPow2 b ∎
 
+-- Every reciprocal power is at most one.
+--
+-- 每个倒数幂不大于一。
 recipPow2-n≤1 : (n : ℕ) → recipPow2 n ≤ 1ℚ
 recipPow2-n≤1 n =
   let e = embed (2 ^ n)
@@ -744,6 +789,10 @@ frac-< d e 0<d {e-pos} C h =
                 (*-monoʳ-<-pos ie {{ie-pos}} h)
   in subst (λ z → z < d) (sym (*-comm C ie)) ie·C<
 
+-- For a bound C and a tolerance d there is a level past which C times the
+-- reciprocal power stays below d.
+--
+-- 对界 C 与容差 d，存在一层之后 C 乘倒数幂低于 d。
 tail-bound : (C : ℚ) → 0ℚ ≤ C → (d : ℚ) → 0ℚ < d →
   Σ ℕ (λ N → ∀ n → N ≤ℕ n → C * recipPow2 n < d)
 tail-bound C 0≤C d 0<d =
@@ -783,6 +832,9 @@ tail-bound C 0≤C d 0<d =
              (frac-< d e 0<d {e-pos} C d·e>C)
   in K , proof
 
+-- Absolute values add up: bounds on the summands bound the sum.
+--
+-- 绝对值相加：两个加数的界给出和的界。
 add-right : {a b k l : ℚ} → ∣ a ∣ ≤ k → ∣ b ∣ ≤ l → ∣ a + b ∣ ≤ k + l
 add-right {a} {b} {k} {l} pa pb =
   ≤-trans (∣p+q∣≤∣p∣+∣q∣ a b) (+-mono-≤ pa pb)

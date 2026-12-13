@@ -8,21 +8,25 @@
 
 module Real.Interval.Derivative.Domain where
 
-open import Data.Product using (Σ; _,_; _×_; proj₁; proj₂)
+open import Data.Empty using (⊥; ⊥-elim)
 open import Data.Nat using (ℕ)
-open import Data.Rational using (ℚ; 0ℚ; _<_)
+open import Data.Product using (Σ; _,_; _×_; proj₁; proj₂)
+open import Data.Rational using (ℚ; 0ℚ; 1ℚ; _<_)
 open import Data.Sum.Base using (_⊎_; inj₁; inj₂)
 
+open import Base.RationalRing using (0<1)
 open import Real using (ε)
 open import Real.Interval using (RealI; embedℚ)
 open import Real.Interval.Arith using (0ℝ; _+ℝ_; _-ℝ_; negℝ)
-open import Real.Interval.ArithLaws using (negℝ-0ℝ)
+open import Real.Interval.ArithLaws using (negℝ-0ℝ; +ℝ-identityˡ)
 open import Real.Interval.Continuity using (0<embedℚ)
+open import Real.Interval.Equiv using (≈ℝ-sym)
 open import Real.Interval.Mul using (_*ℝ_)
 open import Real.Interval.Mul.Order using (≈-<-respʳ)
 open import Real.Interval.Order using (_<ℝ_; <-trans)
 open import Real.Interval.OrderComplete.Base using (_≤ℝ_)
-open import Real.Interval.OrderLaws using (<-neg)
+open import Real.Interval.OrderLe using (≤ℝ-refl)
+open import Real.Interval.OrderLaws using (<-neg; ≈-<-resp)
 
 ------------------------------------------------------------------------
 -- The right derivative inside a domain
@@ -51,7 +55,6 @@ DerivAtʳ-dom f x 0≤x l =
         ( ((f (x +ℝ h) 0≤x+h -ℝ f x 0≤x) -ℝ (l *ℝ h)) ≤ℝ embedℚ (ε k) *ℝ h )
         × ( (0ℝ -ℝ (embedℚ (ε k) *ℝ h)) ≤ℝ ((f (x +ℝ h) 0≤x+h -ℝ f x 0≤x) -ℝ (l *ℝ h)) ) )
 
-
 ------------------------------------------------------------------------
 -- The left derivative inside a domain
 --
@@ -72,7 +75,6 @@ DerivAtˡ-dom f c l =
       × ( (0ℝ -ℝ (embedℚ (ε k) *ℝ negℝ h))
           ≤ℝ ((f h h<0 -ℝ c) -ℝ (l *ℝ h)) ) )
 
-
 ------------------------------------------------------------------------
 -- The size of a signed increment
 --
@@ -87,7 +89,6 @@ DerivAtˡ-dom f c l =
 incr-size : (h : RealI) → (h <ℝ 0ℝ) ⊎ (0ℝ <ℝ h) → RealI
 incr-size h (inj₁ _) = negℝ h
 incr-size h (inj₂ _) = h
-
 
 ------------------------------------------------------------------------
 -- The two-sided derivative inside a domain
@@ -160,6 +161,26 @@ DerivAtˡ-dom-at f x 0≤x l =
           ≤ℝ embedℚ (ε k) *ℝ negℝ h )
       × ( (0ℝ -ℝ (embedℚ (ε k) *ℝ negℝ h))
           ≤ℝ ((f (x +ℝ h) 0≤x+h -ℝ f x 0≤x) -ℝ (l *ℝ h)) ) )
+
+------------------------------------------------------------------------
+-- The left reading is vacuous at the origin
+--
+-- 左读法在原点处空真
+
+-- At the origin the two hypotheses on the increment cannot hold together:
+-- a negative increment moves the point below zero, while the membership
+-- proof demands the moved point be non-negative. Every slope therefore
+-- satisfies the left reading there, and the punctured two-sided reading
+-- above is the one to take at the origin.
+--
+-- 在原点处关于增量的两个前提不能同时成立：负增量把点移到零以下，而成员证明
+-- 要求移动后的点非负。于是任何斜率在该处都满足左读法，原点处应改用上文的穿孔
+-- 双侧读法。
+deriv-left-at-origin-vacuous : (f : (y : RealI) → 0ℝ ≤ℝ y → RealI) (l : RealI)
+  → DerivAtˡ-dom-at f 0ℝ ≤ℝ-refl l
+deriv-left-at-origin-vacuous f l k =
+  1ℚ , 0<1 , λ h h<0 h>negd 0≤0+h →
+    ⊥-elim (0≤0+h (≈-<-resp (≈ℝ-sym (+ℝ-identityˡ h)) h<0))
 
 ------------------------------------------------------------------------
 -- The two-sided reading implies each one-sided reading

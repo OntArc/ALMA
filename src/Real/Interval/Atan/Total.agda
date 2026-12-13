@@ -33,8 +33,7 @@ open import Real.Interval using (RealI; δ; δ-pos; embedℚ)
 open import Real.Interval.Arith using (0ℝ; 1ℝ; _+ℝ_; negℝ)
 open import Real.Interval.ArithLaws using
   (+ℝ-assoc; +ℝ-inverseˡ; +ℝ-inverseʳ; +ℝ-identityʳ; negℝ-0ℝ; negℝ-negℝ)
-open import Real.Interval.Atan.Core using
-  (atanq; atanSeq; atanTerm; altSum; neg-diff-abs)
+open import Real.Interval.Atan.Core using (atanq; atanSeq; atanTerm; altSum)
 open import Real.Interval.Atan.Order using (atanq≤1; atanq-nonNeg)
 open import Real.Interval.Atan.Series using (altSum-base-mono)
 open import Real.Interval.Atan.Pos using
@@ -48,7 +47,7 @@ open import Real.Interval.Mul using (_*ℝ_)
 open import Real.Interval.Mul.Cong using (*ℝ-cong)
 open import Real.Interval.Mul.Laws using (*ℝ-comm; *ℝ-identityʳ; *ℝ-distribˡ-+)
 open import Real.Interval.Mul.Order using (<-*mono; ≈-<-respʳ; +ℝ-cong)
-open import Real.Interval.Node using (centre-neg)
+open import Real.Interval.NegLaws using (negℝ-cong)
 open import Real.Interval.Order using (_<ℝ_; <-trans)
 open import Real.Interval.OrderLe using
   (≤ℝ-<trans; ≤ℝ-+-mono; ≤ℝ-+-monoˡ; ≤ℝ-resp-≈; ≤ℝ-neg; <⇒≤ℝ; ≈⇒≤ℝ
@@ -486,24 +485,6 @@ atan-ext-base q .q refl p p′ = atan-ext-irrel q p p′
 -- Oddness of the total arctangent
 --
 -- 全域反正切的奇性
-
--- Negation leaves the distance of two centres of the same real
--- unchanged.
---
--- 取负不改变同一个实数两个中心的距离。
-negℝ-centre-abs : (x y : RealI) (n : ℕ)
-  → ∣ centre (negℝ x) n - centre (negℝ y) n ∣ ≡ ∣ centre x n - centre y n ∣
-negℝ-centre-abs x y n =
-  trans (cong ∣_∣ (cong₂ _-_ (centre-neg x n) (centre-neg y n)))
-        (neg-diff-abs (centre x n) (centre y n))
-
--- Equivalence is preserved by negation.
---
--- 等价关系被取负保持。
-negℝ-cong : {x y : RealI} → x ≈ℝ y → negℝ x ≈ℝ negℝ y
-negℝ-cong {x} {y} h k =
-  proj₁ (h k) , λ n n≥ →
-    subst (λ z → z < ε k) (sym (negℝ-centre-abs x y n)) (proj₂ (h k) n n≥)
 
 -- A rational whose negation vanishes is itself zero.
 --

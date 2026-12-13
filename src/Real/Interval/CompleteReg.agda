@@ -29,7 +29,7 @@ open import Real.CauchyToInterval using
   (K; M; μ≤M; K≥k; cauchy→realI; centre-cauchy→realI)
 open import Real.Interval using (RealI)
 open import Real.Interval.Complete using (CauchyR)
-open import Real.Interval.Continuity using (Close)
+open import Real.Interval.Continuity using (Close; Close-self)
 open import Real.Interval.Kit using
   (0<half; two-half; half<1; pos-lt-double; tri-diff)
 open import Real.Interval.LimitLaws using (ε-mono)
@@ -55,6 +55,18 @@ CauchyC : (ℕ → RealI) → Set
 CauchyC f =
   ∀ (e : ℚ) (0<e : 0ℚ < e) →
     Σ ℕ (λ N → ∀ n m → n ≥ N → m ≥ N → Close e (f n) (f m))
+
+------------------------------------------------------------------------
+-- A canonical inhabitant
+--
+-- 一个典范居留者
+
+-- The constant family is Cauchy in the metric sense: the zeroth level meets
+-- every tolerance, and closeness is reflexive at that point.
+--
+-- 常族在度量意义下柯西：零层即满足任意容差，贴近在该点自反。
+CauchyC-const : (x : RealI) → CauchyC (λ _ → x)
+CauchyC-const x e 0<e = zero , λ n m _ _ → Close-self e 0<e x
 
 ------------------------------------------------------------------------
 -- Budgets for the bridge
