@@ -8,35 +8,47 @@
 
 module Real.Interval.Trig.ConvTail where
 
+open import Data.Empty using (⊥)
 open import Data.Nat using (ℕ; zero; suc; _∸_)
-  renaming (_≤_ to _≤ℕ_; _*_ to _ℕ*_)
+  renaming (_+_ to _+ℕ_; _≤_ to _≤ℕ_; _*_ to _ℕ*_)
+import Data.Nat.Properties as NP
 open import Data.Product.Base using (Σ; _,_; proj₁; proj₂)
 open import Data.Rational using (ℚ; 0ℚ; 1ℚ; _+_; _-_; _*_; -_; ∣_∣; _≤_; _<_)
 open import Data.Rational.Properties using
-  (≤-trans; ≤-reflexive; <⇒≤; +-assoc; +-mono-≤; +-identityˡ; +-comm
-  ; +-identityʳ; +-inverseˡ; *-identityˡ; neg-distrib-+; neg-distribˡ-*
-  ; 0≤p⇒∣p∣≡p; <-trans)
+  (≤-refl; <-≤-trans; <-irrefl; ≤-trans; ≤-reflexive; <⇒≤; +-assoc; +-mono-≤
+  ; +-identityˡ; +-comm; +-identityʳ; +-inverseˡ; *-identityˡ; neg-distrib-+
+  ; neg-distribˡ-*; 0≤p⇒∣p∣≡p; <-trans)
 open import Relation.Binary.PropositionalEquality using
   (_≡_; refl; sym; trans; cong; cong₂; module ≡-Reasoning)
 open ≡-Reasoning
 
 open import Real using (ε; 2ℚ; 2ℚ≡1+1; 0<embed)
-open import Real.Interval.Atan.Core using (altSum; sign; altSum-bounds)
-open import Real.Interval.Kit using (recipPow2-bound)
+open import Real.CauchyToInterval using (K; M; μ≤M)
+open import Real.IntervalEquiv using (centre; centre-l; l; u; recipPow2; n<2^n)
+open import Real.Interval using (dyadic; embedℚ; δ; δ-pos)
+open import Real.Interval.Atan.Core using
+  (altSum; sign; altSum-bounds; altSum-tail; altSum-first)
+open import Real.Interval.Kit using (recipPow2-bound; recipPow2-mono)
 open import Real.Interval.Mul.Limit using (eps-add-below; eps-chunk<; sum3-below)
-open import Real.Interval.Node using (mul-nonNeg)
+open import Real.Interval.Node using (mul-nonNeg; u-dyadic)
+open import Real.Interval.OrderComplete.Base using (_≤ℝ_)
+open import Real.Interval.Reasoning.Nat using (beginℕ≤_; _≤ℕ⟨_⟩_; _≤ℕ∎)
 open import Real.Interval.Reasoning using
   (begin≤_; begin<_; _≤⟨_⟩_; _≤⟨_⟩≤⟨_⟩<[_]; _≤∎)
 open import Real.Interval.Trig.Coeff using (nsumQ)
-open import Real.Interval.Trig.Order using (cosAbs-zero≡1; sinAbs-zero≡q)
+open import Real.Interval.Trig.Order using
+  (cosAbs-zero≡1; sinAbs-zero≡q; cosq; sinq)
 open import Real.Interval.Trig.Term using
   (cosAbs; sinAbs; cosAbs-dec; sinAbs-dec; cosAbs-nonNeg; sinAbs-nonNeg
-  ; cosAbs-lt-ε)
+  ; cosAbs-lt-ε; cosAbs≤recipPow2; sinAbs≤recipPow2)
 open import Real.Interval.Trig.SumShift using (nsumQ-cong; nsumQ-head)
 open import Real.Interval.Trig.SumSquare using
   (up-term; convRow; cosRowB; nsumQ-nonNeg; altSum-nsumQ; altSum-mul-diag)
 open import Real.Interval.Trig.SinStepBound
   using (convS; cosProd-sub; up-bound; le-add-nonNeg; sub-add-cancelʳ)
+open import Real.Interval.Trig.Limit using (centre-altLimit)
+open import Real.Interval.Trig.SinHalfSplit using (convS-zero; convS-suc)
+open import Real.Interval.Trig.Series using (altLimit; altSeq; cosPair; sinPair)
 
 ------------------------------------------------------------------------
 -- Non-negativity of the upper-triangle bound
@@ -104,34 +116,6 @@ add-nonNeg q r 0≤q 0≤r = ≤-trans 0≤q (le-add-nonNeg q r 0≤r)
 add-le-two : (q r : ℚ) → q ≤ 1ℚ → r ≤ 1ℚ → q + r ≤ 2ℚ
 add-le-two q r q≤1 r≤1 =
   ≤-trans (+-mono-≤ q≤1 r≤1) (≤-reflexive (sym 2ℚ≡1+1))
-
-------------------------------------------------------------------------
--- The sine convolution shifts onto the cosine convolution row
---
--- 正弦卷积移至余弦卷积行
-
--- At the empty index the sine convolution vanishes.
---
--- 空下标处正弦卷积为零。
-convS-zero : (q r : ℚ) → convS q r 0 ≡ 0ℚ
-convS-zero q r = refl
-
--- Truncating two indices at once leaves the difference of the arguments.
---
--- 两侧同时截去首项，差仍是两自变量的差。
-suc∸suc : (m i : ℕ) → suc m ∸ suc i ≡ m ∸ i
-suc∸suc m zero = refl
-suc∸suc zero (suc i) = refl
-suc∸suc (suc m) (suc i) = suc∸suc m i
-
--- The sine convolution at a successor is the sine convolution row.
---
--- 后继处的正弦卷积即正弦卷积行。
-convS-suc : (q r : ℚ) (m : ℕ) → convS q r (suc m) ≡ convRow (sinAbs q) (sinAbs r) m
-convS-suc q r m =
-  nsumQ-cong (λ i → sinAbs q i * sinAbs r (suc m ∸ suc i))
-             (λ i → sinAbs q i * sinAbs r (m ∸ i)) (suc m)
-             (λ i _ → cong (λ z → sinAbs q i * sinAbs r z) (suc∸suc m i))
 
 ------------------------------------------------------------------------
 -- Uniform bounds on the partial sums
@@ -373,3 +357,215 @@ eps5-below x1 x2 x3 x4 x5 k l1 l2 l3 l4 l5 =
     (sum3-below x1 x2 x3 (a1 k) l1 l2 l3)
     (eps-add-below x4 x5 (a1 k)
       (<-trans l4 (eps-a3< k)) (<-trans l5 (eps-a3< k)))
+
+-- A partial sum differs from any later partial sum by at most one term.
+--
+-- 部分和与其后任意部分和之差不超过一项。
+altSum-gap : (a : ℕ → ℚ) (dec : ∀ k → a (suc k) ≤ a k)
+             (0≤a : ∀ k → 0ℚ ≤ a k)
+             (n m : ℕ) (n≤m : n ≤ℕ m)
+           → ∣ altSum a m - altSum a n ∣ ≤ a n
+altSum-gap a dec 0≤a n m n≤m =
+  ≤-trans
+    (≤-reflexive
+      (cong (λ z → ∣ z - altSum a n ∣)
+        (sym (cong (altSum a) (NP.m+[n∸m]≡n {m = n} {n = m} n≤m)))))
+    (altSum-tail a dec 0≤a n (m ∸ n))
+
+-- The centre of an alternating limit differs from the shifted partial sum by
+-- at most the tail term at that shift.
+--
+-- 交错极限的中心与平移后的部分和之差不超过平移处的尾部项。
+altLimit-centre-tail :
+  (a : ℕ → ℚ) (μ : ℕ → ℕ)
+  (p : (k n m : ℕ) → μ k ≤ℕ n → μ k ≤ℕ m
+     → ∣ altSum a n - altSum a m ∣ < ε k)
+  (dec : ∀ k → a (suc k) ≤ a k) (0≤a : ∀ k → 0ℚ ≤ a k)
+  (n d : ℕ) (e : M (altSeq a μ p) n ≡ suc n +ℕ d)
+  → ∣ centre (altLimit a μ p) n - altSum a (suc n) ∣ ≤ a (suc n)
+altLimit-centre-tail a μ p dec 0≤a n d e =
+  ≤-trans
+    (≤-reflexive
+      (cong (λ z → ∣ z - altSum a (suc n) ∣)
+        (trans (centre-altLimit a μ p n) (cong (altSum a) e))))
+    (altSum-tail a dec 0≤a (suc n) d)
+
+-- The sampling index of the cosine limit at a given depth.
+--
+-- 给定深度上余弦极限的采样下标。
+cosq-idx : (q : ℚ) (0≤q : 0ℚ ≤ q) (q≤1 : q ≤ 1ℚ) (n : ℕ) → ℕ
+cosq-idx q 0≤q q≤1 n = M (altSeq (cosAbs q) (λ k → suc (suc k)) (cosPair q 0≤q q≤1)) n
+
+-- The sampling index of the sine limit at a given depth.
+--
+-- 给定深度上正弦极限的采样下标。
+sinq-idx : (q : ℚ) (0<q : 0ℚ < q) (q≤1 : q ≤ 1ℚ) (n : ℕ) → ℕ
+sinq-idx q 0<q q≤1 n = M (altSeq (sinAbs q) (λ k → suc k) (sinPair q (<⇒≤ 0<q) q≤1)) n
+
+-- The sampling index reaches past the depth of the centre.
+--
+-- 采样下标越过中心所在的深度。
+altSeq-M-lower :
+  (a : ℕ → ℚ) (μ : ℕ → ℕ)
+  (p : (k n m : ℕ) → μ k ≤ℕ n → μ k ≤ℕ m
+     → ∣ altSum a n - altSum a m ∣ < ε k)
+  (h : ∀ k → suc k ≤ℕ μ k) (n : ℕ)
+  → suc n ≤ℕ M (altSeq a μ p) n
+altSeq-M-lower a μ p h n =
+  beginℕ≤ suc n
+    ≤ℕ⟨ NP.n≤1+n (suc n) ⟩
+      suc (suc n)
+    ≤ℕ⟨ NP.<⇒≤ (n<2^n (suc (suc n))) ⟩
+      K n
+    ≤ℕ⟨ NP.n≤1+n (K n) ⟩
+      suc (K n)
+    ≤ℕ⟨ h (K n) ⟩
+      μ (K n)
+    ≤ℕ⟨ μ≤M (altSeq a μ p) n ⟩
+      M (altSeq a μ p) n
+    ≤ℕ∎
+
+-- The cosine centre agrees with the shifted partial sum to one binary step.
+--
+-- 余弦中心与平移后的部分和之差不超过一个二进步。
+cosq-centre-tail : (q : ℚ) (0≤q : 0ℚ ≤ q) (q≤1 : q ≤ 1ℚ) (n : ℕ)
+                 → ∣ centre (cosq q 0≤q q≤1) n - altSum (cosAbs q) (suc n) ∣
+                   ≤ recipPow2 n
+cosq-centre-tail q 0≤q q≤1 n =
+  begin≤ ∣ centre (cosq q 0≤q q≤1) n - altSum (cosAbs q) (suc n) ∣
+    ≤⟨ altLimit-centre-tail (cosAbs q) (λ k → suc (suc k)) (cosPair q 0≤q q≤1)
+         (cosAbs-dec q 0≤q q≤1) (cosAbs-nonNeg q 0≤q) n
+         (cosq-idx q 0≤q q≤1 n ∸ suc n)
+         (sym (NP.m+[n∸m]≡n {m = suc n} {n = cosq-idx q 0≤q q≤1 n}
+           (altSeq-M-lower (cosAbs q) (λ k → suc (suc k)) (cosPair q 0≤q q≤1)
+             (λ k → NP.n≤1+n (suc k)) n))) ⟩
+    cosAbs q (suc n)
+    ≤⟨ cosAbs≤recipPow2 q 0≤q q≤1 (suc n) ⟩
+    recipPow2 (suc n)
+    ≤⟨ recipPow2-mono {n = n} {m = suc n} (NP.n≤1+n n) ⟩
+    recipPow2 n
+  ≤∎
+
+-- The sine centre agrees with the shifted partial sum to one binary step.
+--
+-- 正弦中心与平移后的部分和之差不超过一个二进步。
+sinq-centre-tail : (q : ℚ) (0<q : 0ℚ < q) (q≤1 : q ≤ 1ℚ) (n : ℕ)
+                 → ∣ centre (sinq q 0<q q≤1) n - altSum (sinAbs q) (suc n) ∣
+                   ≤ recipPow2 n
+sinq-centre-tail q 0<q q≤1 n =
+  begin≤ ∣ centre (sinq q 0<q q≤1) n - altSum (sinAbs q) (suc n) ∣
+    ≤⟨ altLimit-centre-tail (sinAbs q) (λ k → suc k) (sinPair q (<⇒≤ 0<q) q≤1)
+         (sinAbs-dec q (<⇒≤ 0<q) q≤1) (sinAbs-nonNeg q (<⇒≤ 0<q)) n
+         (sinq-idx q 0<q q≤1 n ∸ suc n)
+         (sym (NP.m+[n∸m]≡n {m = suc n} {n = sinq-idx q 0<q q≤1 n}
+           (altSeq-M-lower (sinAbs q) (λ k → suc k) (sinPair q (<⇒≤ 0<q) q≤1)
+             (λ k → NP.≤-refl) n))) ⟩
+    sinAbs q (suc n)
+    ≤⟨ sinAbs≤recipPow2 q (<⇒≤ 0<q) q≤1 (suc n) ⟩
+    recipPow2 (suc n)
+    ≤⟨ recipPow2-mono {n = n} {m = suc n} (NP.n≤1+n n) ⟩
+    recipPow2 n
+  ≤∎
+
+-- The lower endpoint of the sine interval stays below its rational argument.
+--
+-- 正弦区间的下端点不超过其有理参数。
+sinq-l≤q : (q : ℚ) (0<q : 0ℚ < q) (q≤1 : q ≤ 1ℚ) (n : ℕ)
+           → l (sinq q 0<q q≤1) n ≤ q
+sinq-l≤q q 0<q q≤1 n =
+  begin≤ l (sinq q 0<q q≤1) n
+    ≤⟨ centre-l (sinq q 0<q q≤1) n ⟩
+    centre (sinq q 0<q q≤1) n
+    ≤⟨ ≤-reflexive (centre-altLimit (sinAbs q) (λ k → suc k)
+        (sinPair q (<⇒≤ 0<q) q≤1) n) ⟩
+    altSum (sinAbs q) (M (altSeq (sinAbs q) (λ k → suc k) (sinPair q (<⇒≤ 0<q) q≤1)) n)
+    ≤⟨ altSum-first (sinAbs q) (sinAbs-dec q (<⇒≤ 0<q) q≤1)
+        (sinAbs-nonNeg q (<⇒≤ 0<q)) (M (altSeq (sinAbs q) (λ k → suc k) (sinPair q (<⇒≤ 0<q) q≤1)) n) ⟩
+    sinAbs q 0
+    ≤⟨ ≤-reflexive (sinAbs-zero≡q q) ⟩
+    q
+  ≤∎
+
+-- The rational argument stays below the dyadic upper endpoint.
+--
+-- 有理参数不超过二进区间的上端点。
+dyadic-u≥q : (q : ℚ) (n : ℕ) → q ≤ u (dyadic q 0) n
+dyadic-u≥q q n =
+  begin≤ q
+    ≤⟨ ≤-reflexive {x = q} {y = q + 0ℚ} (sym (+-identityʳ q)) ⟩
+    q + 0ℚ
+    ≤⟨ +-mono-≤ {x = q} {y = q} {u = 0ℚ} {v = δ n}
+       ≤-refl (<⇒≤ (δ-pos n)) ⟩
+    q + δ n
+    ≤⟨ ≤-reflexive (+-comm q (δ n)) ⟩
+    δ n + q
+    ≤⟨ ≤-reflexive (sym (u-dyadic q n)) ⟩
+    u (dyadic q 0) n
+  ≤∎
+
+-- The sine lower endpoint lies below the dyadic upper endpoint.
+--
+-- 正弦下端点位于二进上端点之下。
+sinq-l≤u : (q : ℚ) (0<q : 0ℚ < q) (q≤1 : q ≤ 1ℚ) (n : ℕ)
+         → l (sinq q 0<q q≤1) n ≤ u (dyadic q 0) n
+sinq-l≤u q 0<q q≤1 n =
+  ≤-trans (sinq-l≤q q 0<q q≤1 n) (dyadic-u≥q q n)
+
+-- A dyadic upper endpoint cannot lie below the sine lower endpoint.
+--
+-- 二进上端点不可能落在正弦下端点的下方。
+sinq-embed-gap : (q : ℚ) (0<q : 0ℚ < q) (q≤1 : q ≤ 1ℚ) (n : ℕ)
+               → u (dyadic q 0) n < l (sinq q 0<q q≤1) n → ⊥
+sinq-embed-gap q 0<q q≤1 n h =
+  <-irrefl refl (<-≤-trans h (sinq-l≤u q 0<q q≤1 n))
+
+-- The sine of a small rational stays below that rational.
+--
+-- 小角正弦不超过该有理数本身。
+sinq-le-embed : (q : ℚ) (0<q : 0ℚ < q) (q≤1 : q ≤ 1ℚ)
+              → sinq q 0<q q≤1 ≤ℝ embedℚ q
+sinq-le-embed q 0<q q≤1 p =
+  sinq-embed-gap q 0<q q≤1 (proj₁ p) (proj₂ p)
+
+-- The cosine lower endpoint stays below one.
+--
+-- 余弦区间的下端点不超过一。
+cosq-l≤1 : (q : ℚ) (0≤q : 0ℚ ≤ q) (q≤1 : q ≤ 1ℚ) (n : ℕ)
+           → l (cosq q 0≤q q≤1) n ≤ 1ℚ
+cosq-l≤1 q 0≤q q≤1 n =
+  begin≤ l (cosq q 0≤q q≤1) n
+    ≤⟨ centre-l (cosq q 0≤q q≤1) n ⟩
+    centre (cosq q 0≤q q≤1) n
+    ≤⟨ ≤-reflexive (centre-altLimit (cosAbs q) (λ k → suc (suc k))
+        (cosPair q 0≤q q≤1) n) ⟩
+    altSum (cosAbs q) (M (altSeq (cosAbs q) (λ k → suc (suc k)) (cosPair q 0≤q q≤1)) n)
+    ≤⟨ altSum-first (cosAbs q) (cosAbs-dec q 0≤q q≤1)
+        (cosAbs-nonNeg q 0≤q) (M (altSeq (cosAbs q) (λ k → suc (suc k)) (cosPair q 0≤q q≤1)) n) ⟩
+    cosAbs q 0
+    ≤⟨ ≤-reflexive (cosAbs-zero≡1 q) ⟩
+    1ℚ
+  ≤∎
+
+-- The cosine lower endpoint lies below the dyadic upper endpoint of one.
+--
+-- 余弦下端点位于一的上端点之下。
+cosq-l≤u : (q : ℚ) (0≤q : 0ℚ ≤ q) (q≤1 : q ≤ 1ℚ) (n : ℕ)
+         → l (cosq q 0≤q q≤1) n ≤ u (embedℚ 1ℚ) n
+cosq-l≤u q 0≤q q≤1 n =
+  ≤-trans (cosq-l≤1 q 0≤q q≤1 n) (dyadic-u≥q 1ℚ n)
+
+-- A dyadic upper endpoint of one cannot lie below the cosine lower endpoint.
+--
+-- 一的上端点不可能落在余弦下端点的下方。
+cosq-embed-gap : (q : ℚ) (0≤q : 0ℚ ≤ q) (q≤1 : q ≤ 1ℚ) (n : ℕ)
+               → u (embedℚ 1ℚ) n < l (cosq q 0≤q q≤1) n → ⊥
+cosq-embed-gap q 0≤q q≤1 n h =
+  <-irrefl refl (<-≤-trans h (cosq-l≤u q 0≤q q≤1 n))
+
+-- The cosine of a small rational stays below one.
+--
+-- 小角余弦不超过一本身。
+cosq-le-embed : (q : ℚ) (0≤q : 0ℚ ≤ q) (q≤1 : q ≤ 1ℚ)
+              → cosq q 0≤q q≤1 ≤ℝ embedℚ 1ℚ
+cosq-le-embed q 0≤q q≤1 p =
+  cosq-embed-gap q 0≤q q≤1 (proj₁ p) (proj₂ p)

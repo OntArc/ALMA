@@ -9,51 +9,57 @@
 module Real.Interval.Kit where
 
 import Data.Integer.Properties as ℤP
-open import Data.Nat using (ℕ; suc; _^_; _∸_; s≤s; z≤n)
+open import Data.Nat using (ℕ; zero; suc; _^_; _∸_; s≤s; z≤n)
   renaming (_*_ to _ℕ*_; _≤_ to _≤ℕ_; _+_ to _+ℕ_)
 open import Data.Nat.Properties as ℕP using (m≤m+n; ^-monoʳ-≤)
-  renaming (≤-trans to ≤-transℕ; ≤-reflexive to ≤-reflexiveℕ; *-assoc to *-assocℕ)
+  renaming (≤-trans to ≤-transℕ; ≤-reflexive to ≤-reflexiveℕ
+  ; *-assoc to *-assocℕ)
 open import Data.Product using (_,_; Σ; proj₁; proj₂)
-open import Data.Rational.Base using (1/_; _÷_; positive)
 open import Data.Rational using
   (ℚ; 0ℚ; 1ℚ; _+_; _-_; _*_; _≤_; _<_; ∣_∣; nonNegative; NonZero
   ; Positive; NonNegative)  renaming (-_ to neg)
+open import Data.Rational.Base using (1/_; _÷_; positive)
 open import Data.Rational.Properties using
-  (+-inverseʳ; +-identityˡ; +-mono-≤; *-identityˡ; *-identityʳ; *-assoc; *-comm
-  ; *-inverseʳ; *-inverseˡ; *-distribʳ-+; *-distribˡ-+; ≤-refl; ≤-reflexive
-  ; ≤-trans; 0≤p⇒∣p∣≡p; pos⇒nonZero; positive⁻¹; 1/pos⇒pos; pos*pos⇒pos
-  ; pos⇒nonNeg; <-≤-trans; ≤-<-trans; <⇒≤; *-monoˡ-≤-nonNeg; *-monoʳ-≤-nonNeg
-  ; *-cancelˡ-≤-pos; *-cancelˡ-<-nonNeg; ∣p+q∣≤∣p∣+∣q∣; ∣-p∣≡∣p∣
-  ; +-monoʳ-<; +-assoc; +-comm; +-inverseˡ; +-identityʳ; *-zeroˡ; *-monoʳ-<-pos
+  (neg-antimono-≤; ∣p∣≡p∨∣p∣≡-p; +-inverseʳ; +-identityˡ; +-mono-≤
+  ; *-identityˡ; *-identityʳ; *-assoc; *-comm; *-inverseʳ; *-inverseˡ
+  ; *-distribʳ-+; *-distribˡ-+; ≤-refl; ≤-reflexive; ≤-trans; 0≤p⇒∣p∣≡p
+  ; pos⇒nonZero; positive⁻¹; 1/pos⇒pos; pos*pos⇒pos; pos⇒nonNeg; <-≤-trans
+  ; ≤-<-trans; <⇒≤; *-monoˡ-≤-nonNeg; *-monoʳ-≤-nonNeg; *-cancelˡ-≤-pos
+  ; *-cancelˡ-<-nonNeg; ∣p+q∣≤∣p∣+∣q∣; ∣-p∣≡∣p∣; +-mono-<; +-monoʳ-<
+  ; +-assoc; +-comm; +-inverseˡ; +-identityʳ; *-zeroˡ; *-monoʳ-<-pos
   ; *-monoˡ-<-pos; neg-distribˡ-*)
+open import Data.Sum using (_⊎_; inj₁; inj₂)
 open import Relation.Binary.PropositionalEquality using
   (_≡_; refl; cong; cong₂; sym; trans; subst; module ≡-Reasoning)
 open ≡-Reasoning
 
-open import Base.RationalRing using (0<1; telescope)
+open import Base.RationalRing using
+  (0<1; telescope; lt-add; *ʳ-sub; *ˡ-sub; neg-sub; neg-0)
 open import Real using
   (embed; half; embed2-nonZero; 2ℚ; 2ℚ≡1+1; ε; 0<ε; embed-mono-≤; embed-suc-pos
-  ; 0<embed; embed-mono-<; reciprocal-cong; embed-*-hom)
+  ; 0<embed; 0≤embed; embed-mono-<; reciprocal-cong; embed-*-hom; embed1≡1
+  ; embed-+-hom; ε-half)
 open import Real.IntervalEquiv using
   (centre; recipPow2; bound-w; pos-2^t; frac-strict; B<2^sucB; 2m; n<2^n; 1≤2^n
   ; recip≤1)
 open import Real.Interval using (RealI)
 open import Real.Interval.Equiv using (_≈ℝ_)
-open import Real.Interval.Rational using (suc∸1; 0<2^t; negsub; recip-*-hom)
+open import Real.Interval.Mul.Near using (sub-nonpos)
+open import Real.Interval.Rational using
+  (suc∸1; 0<2^t; negsub; recip-*-hom; powQ; powQ-suc)
 open import Real.Interval.Reasoning using
-  (begin≤_; begin<_; _≈⟨_⟩_; _≤⟨_⟩_; _≤⟨_⟩≈[_]; _≤⟨_⟩<⟨_⟩≤[_])
+  (begin≤_; begin<_; _≈⟨_⟩_; _≤⟨_⟩_; _≤∎; _≤⟨_⟩≈[_]; _≤⟨_⟩<⟨_⟩≤[_]; _<⟨_⟩≈[_])
 
 ------------------------------------------------------------------------
 -- Convergence engines
 --
--- ≈ℝ-of-eq   pointwise centre equality -> _≈ℝ_
--- ≈ℝ-of-rec  |centre difference| ≤ C · recipPow2 n -> _≈ℝ_
---
 -- 收敛引擎
+
+-- ≈ℝ-of-eq   pointwise centre equality -> _≈ℝ_.
+-- ≈ℝ-of-rec  |centre difference| ≤ C · recipPow2 n -> _≈ℝ_.
 --
 -- 由逐点中心相等得到 _≈ℝ_。
 -- 误差被逐层几何衰减界控制得到 _≈ℝ_。
-
 ≈ℝ-of-eq : (x y : RealI)
          → (∀ n → centre x n ≡ centre y n) → x ≈ℝ y
 ≈ℝ-of-eq x y h k = 0 , λ n _ →
@@ -101,11 +107,34 @@ embed-suc∸1 k = begin
 0≤recipPow2 n = <⇒≤ (0<recipPow2 n)
 
 ------------------------------------------------------------------------
+-- Embedding arithmetic
+--
+-- 嵌入算术
+
+-- The embedded successor of a successor adds one, since the embedding
+-- splits over the sum and one embeds to the rational one.
+--
+-- 后继的后继加一：嵌入对和可拆，且一的嵌入即有理数一。
+embed-suc-eq : (k : ℕ) → embed (suc (suc k)) ≡ embed (suc k) + 1ℚ
+embed-suc-eq k = begin
+  embed (suc (suc k))
+    ≡⟨ cong embed (sym (trans (ℕP.+-suc (suc k) zero)
+                              (cong suc (ℕP.+-identityʳ (suc k))))) ⟩
+  embed (suc k +ℕ 1)
+    ≡⟨ embed-+-hom (suc k) 1 ⟩
+  embed (suc k) + embed 1
+    ≡⟨ cong (λ z → embed (suc k) + z) embed1≡1 ⟩
+  embed (suc k) + 1ℚ
+  ∎
+
+------------------------------------------------------------------------
 -- Reciprocal antitone
 --
--- 0 < a ≤ b ⟹ 1/b ≤ 1/a
---
 -- 倒数反单调
+
+-- 0 < a ≤ b ⟹ 1/b ≤ 1/a.
+--
+-- 若 0 < a ≤ b，则 1/b ≤ 1/a。
 
 recip-antitone : ∀ {a b : ℚ} (0<a : 0ℚ < a) (a≤b : a ≤ b) →
    1/_ (b) {{pos⇒nonZero b {{positive (<-≤-trans 0<a a≤b)}}}}
@@ -160,10 +189,11 @@ recipPow2-mono {n} {m} n≤m =
 ------------------------------------------------------------------------
 -- Natural-number inequalities
 --
--- n ≤ 2n ≤ 4n
---
 -- 自然数不等式
 
+-- n ≤ 2n ≤ 4n.
+--
+-- 自然数上 n ≤ 2n ≤ 4n。
 n≤2n : ∀ n → n ≤ℕ 2 ℕ* n
 n≤2n n = ≤-transℕ (m≤m+n n n) (≤-reflexiveℕ (sym (2m n)))
 
@@ -180,6 +210,9 @@ n≤2n n = ≤-transℕ (m≤m+n n n) (≤-reflexiveℕ (sym (2m n)))
 2n≤4n : ∀ n → 2 ℕ* n ≤ℕ 4 ℕ* n
 2n≤4n n = ≤-transℕ (n≤2n (2 ℕ* n)) (≤-reflexiveℕ (2*2n≡4n n))
 
+-- Every index is at most four times itself.
+--
+-- 任意指标不超过自身的四倍。
 n≤4n : ∀ n → n ≤ℕ 4 ℕ* n
 n≤4n n = ≤-transℕ (n≤2n n) (2n≤4n n)
 
@@ -197,13 +230,12 @@ n≤4n n = ≤-transℕ (n≤2n n) (2n≤4n n)
 ------------------------------------------------------------------------
 -- Archimedean tail
 --
+-- 阿基米德收尾
+
 -- The decaying geometric term eventually falls below the given
 -- precision.
 --
--- 阿基米德收尾
---
 -- 几何衰减项最终落在给定精度之下。
-
 recipPow2-bound : (C : ℚ) → 0ℚ ≤ C → (k : ℕ) →
   Σ ℕ (λ N → ∀ n → N ≤ℕ n → C * recipPow2 n < ε k)
 recipPow2-bound C 0≤C k =
@@ -245,6 +277,9 @@ abs-swap a b = begin
   ∣ b - a ∣
   ∎
 
+-- Triangle inequality for the absolute difference.
+--
+-- 绝对差的三角不等式。
 tri-diff : ∀ a b c → ∣ a - c ∣ ≤ ∣ a - b ∣ + ∣ b - c ∣
 tri-diff a b c =
   subst (λ z → ∣ z ∣ ≤ ∣ a - b ∣ + ∣ b - c ∣) (telescope a b c)
@@ -322,9 +357,26 @@ two-half X =
 0≤half : 0ℚ ≤ half
 0≤half = <⇒≤ 0<half
 
--- A half is at most one.
+-- A half is at most one, and one minus a half is a half by regrouping
+-- the sum and cancelling.
 --
--- 一半不大于一。
+-- 一半不大于一；一减去一半还是一半：重组和式后消去。
+1-half≡half : 1ℚ - half ≡ half
+1-half≡half = begin
+  1ℚ - half
+    ≡⟨ cong (λ w → w - half) (sym half+half≡1) ⟩
+  (half + half) - half
+    ≡⟨ +-assoc half half (neg half) ⟩
+  half + (half + neg half)
+    ≡⟨ cong (half +_) (+-inverseʳ half) ⟩
+  half + 0ℚ
+    ≡⟨ +-identityʳ half ⟩
+  half
+  ∎
+
+-- One half is at most one.
+--
+-- 二分之一不超过一。
 half≤1 : half ≤ 1ℚ
 half≤1 =
   *-cancelˡ-≤-pos 2ℚ {{embed-suc-pos {1}}}
@@ -838,3 +890,364 @@ tail-bound C 0≤C d 0<d =
 add-right : {a b k l : ℚ} → ∣ a ∣ ≤ k → ∣ b ∣ ≤ l → ∣ a + b ∣ ≤ k + l
 add-right {a} {b} {k} {l} pa pb =
   ≤-trans (∣p+q∣≤∣p∣+∣q∣ a b) (+-mono-≤ pa pb)
+
+-- A power of a non-negative base stays non-negative.
+--
+-- 非负底数的幂仍非负。
+powQ-nonNeg : (q : ℚ) (0≤q : 0ℚ ≤ q) (n : ℕ) → 0ℚ ≤ powQ q n
+powQ-nonNeg q 0≤q zero = <⇒≤ 0<1
+powQ-nonNeg q 0≤q (suc n) =
+  begin≤ 0ℚ
+    ≤⟨ ≤-reflexive (sym (*-zeroˡ (powQ q n))) ⟩
+  0ℚ * powQ q n
+    ≤⟨ *-mono-≤-nonNeg (≤-refl) 0≤q (powQ-nonNeg q 0≤q n) (≤-refl) ⟩
+  q * powQ q n
+    ≤⟨ ≤-reflexive (sym (powQ-suc q n)) ⟩
+  powQ q (suc n)
+  ≤∎
+
+-- A directed difference below a tolerance lifts to a strict bound.
+--
+-- 定向差低于容差时抬升为严格界。
+sub-lt-add : (a b e : ℚ) → a - b < e → a < b + e
+sub-lt-add a b e h =
+  a <⟨ lt-add a e b h ⟩≈[ +-comm e b ]
+
+-- The oriented difference of a smaller left endpoint is inside any tolerance.
+--
+-- 较小下端点的定向差落在任意容差之内。
+diff-lt : (a b : ℚ) (j : ℕ) → a ≤ b → a - b < ε j
+diff-lt a b j a≤b = ≤-<-trans (sub-nonpos a b a≤b) (0<ε j)
+
+-- The sum of a number and its multiple is a product by the next factor.
+--
+-- 一数与其倍数之和等于乘以次一因子。
+nat-dist : (a c : ℕ) → a +ℕ c ℕ* a ≡ (c +ℕ 1) ℕ* a
+nat-dist a c =
+  begin
+    a +ℕ c ℕ* a
+  ≡⟨ cong (λ z → z +ℕ c ℕ* a) (sym (ℕP.*-identityˡ a)) ⟩
+    1 ℕ* a +ℕ c ℕ* a
+  ≡⟨ sym (ℕP.*-distribʳ-+ a 1 c) ⟩
+    (1 +ℕ c) ℕ* a
+  ≡⟨ cong (_ℕ* a) (ℕP.+-comm 1 c) ⟩
+    (c +ℕ 1) ℕ* a
+  ∎
+
+-- Three factors reassociate.
+--
+-- 三个因子重新结合。
+nat-reassoc : (a c : ℕ) → 2 ℕ* (c ℕ* a) ≡ (2 ℕ* c) ℕ* a
+nat-reassoc a c = sym (ℕP.*-assoc 2 c a)
+
+-- A doubled left factor carries over to the right factor.
+--
+-- 左侧的二倍因子转移到右侧因子。
+nat-rot : (n a : ℕ) → (2 ℕ* n) ℕ* a ≡ n ℕ* (2 ℕ* a)
+nat-rot n a =
+  begin
+    (2 ℕ* n) ℕ* a
+  ≡⟨ cong (_ℕ* a) (ℕP.*-comm 2 n) ⟩
+    (n ℕ* 2) ℕ* a
+  ≡⟨ ℕP.*-assoc n 2 a ⟩
+    n ℕ* (2 ℕ* a)
+  ∎
+
+-- Twice a number plus one stays below twice its successor.
+--
+-- 一数的二倍加一不超过其后继的二倍。
+nat-succ-le : (b : ℕ) → 2 ℕ* b +ℕ 1 ≤ℕ 2 ℕ* suc b
+nat-succ-le b =
+  ℕP.≤-trans (ℕP.+-mono-≤ (ℕP.≤-refl {2 ℕ* b}) (s≤s z≤n))
+             (ℕP.≤-reflexive (trans (ℕP.+-comm (2 ℕ* b) 2) (sym (ℕP.*-suc 2 b))))
+
+-- One is below every power of two.
+--
+-- 一低于二的每一幂。
+one≤pow2 : (k : ℕ) → 1 ≤ℕ 2 ^ k
+one≤pow2 zero = s≤s z≤n
+one≤pow2 (suc k) = ℕP.*-mono-≤ {1} {2} {1} {2 ^ k} (s≤s z≤n) (one≤pow2 k)
+
+-- Two times a number is the number plus itself.
+--
+-- 二乘一个数即该数加自身。
+two-mul-ℕ : (x : ℕ) → 2 ℕ* x ≡ x +ℕ x
+two-mul-ℕ x = cong (x +ℕ_) (ℕP.+-identityʳ x)
+
+-- A positive number is below its double.
+--
+-- 正数低于其两倍。
+suc≤dbl : (x : ℕ) → 1 ≤ℕ x → suc x ≤ℕ 2 ℕ* x
+suc≤dbl x h =
+  ℕP.≤-trans (ℕP.+-mono-≤ {1} {x} {x} {x} h (ℕP.≤-reflexive refl))
+    (ℕP.≤-reflexive (sym (two-mul-ℕ x)))
+
+-- Two powers of two outgrow the linear factor.
+--
+-- 二的幂压过线性因子。
+pow2-ge-lin : (j : ℕ) → ((j +ℕ 2) +ℕ 2) ≤ℕ 2 ^ (j +ℕ 2)
+pow2-ge-lin zero = s≤s (s≤s (s≤s (s≤s z≤n)))
+pow2-ge-lin (suc j) =
+  ℕP.≤-trans (s≤s (pow2-ge-lin j)) (suc≤dbl (2 ^ (j +ℕ 2)) (one≤pow2 (j +ℕ 2)))
+
+-- The linear factor is below the power at the same index.
+--
+-- 线性因子低于同指数的幂。
+pow2-ge-add2 : (m : ℕ) → 2 ≤ℕ m → m +ℕ 2 ≤ℕ 2 ^ m
+pow2-ge-add2 m h =
+  ℕP.≤-trans (ℕP.≤-reflexive (sym (cong (λ z → z +ℕ 2) (ℕP.m∸n+n≡m h))))
+    (ℕP.≤-trans (pow2-ge-lin (m ∸ 2))
+      (ℕP.≤-reflexive (cong (2 ^_) (ℕP.m∸n+n≡m h))))
+
+-- A base below two has all its powers dominated by the dyadic powers.
+--
+-- 底数不超过二时，它的各次幂都被二进幂压住。
+powQ-le-pow2 : (q : ℚ) (0≤q : 0ℚ ≤ q) (q≤2 : q ≤ 2ℚ) (j : ℕ) →
+  powQ q j ≤ embed (2 ^ j)
+powQ-le-pow2 q 0≤q q≤2 zero = ≤-refl
+powQ-le-pow2 q 0≤q q≤2 (suc j) =
+  begin≤ (powQ q (suc j))
+    ≈⟨ powQ-suc q j ⟩
+  q * powQ q j
+    ≤⟨ *-mono-≤-nonNeg {a = q} {a' = 2ℚ} {b = powQ q j} {b' = embed (2 ^ j)}
+         0≤q q≤2 (powQ-nonNeg q 0≤q j) (powQ-le-pow2 q 0≤q q≤2 j) ⟩
+  2ℚ * embed (2 ^ j)
+    ≈⟨ sym (embed-*-hom 2 (2 ^ j)) ⟩
+  embed (2 ℕ* 2 ^ j)
+  ≤∎
+
+-- The power is monotone in the base on non-negative bases.
+--
+-- 在非负底数上，幂对底数单调。
+powQ-mono : (q r : ℚ) (0≤q : 0ℚ ≤ q) (q≤r : q ≤ r) (j : ℕ) →
+  powQ q j ≤ powQ r j
+powQ-mono q r 0≤q q≤r zero = ≤-refl
+powQ-mono q r 0≤q q≤r (suc j) =
+  begin≤ (powQ q (suc j))
+    ≈⟨ powQ-suc q j ⟩
+  q * powQ q j
+    ≤⟨ *-mono-≤-nonNeg {a = q} {a' = r} {b = powQ q j} {b' = powQ r j}
+         0≤q q≤r (powQ-nonNeg q 0≤q j)
+         (powQ-mono q r 0≤q q≤r j) ⟩
+  r * powQ r j
+    ≈⟨ sym (powQ-suc r j) ⟩
+  powQ r (suc j)
+  ≤∎
+
+-- The coefficient sum equals the successor coefficient carried by the
+-- same power.
+--
+-- 系数和等于同一幂所载的次一系数。
+powQ-coef-eqA : (j : ℕ) →
+  2 ^ j +ℕ 2 ℕ* ((j +ℕ 2) ℕ* 2 ^ j) ≡ (2 ℕ* (j +ℕ 2) +ℕ 1) ℕ* 2 ^ j
+powQ-coef-eqA j =
+  trans (cong (λ z → 2 ^ j +ℕ z) (nat-reassoc (2 ^ j) (j +ℕ 2)))
+        (nat-dist (2 ^ j) (2 ℕ* (j +ℕ 2)))
+
+-- The doubled coefficient rotates onto the successive power.
+--
+-- 二倍系数旋转到后继的幂上。
+powQ-coef-eqB : (j : ℕ) →
+  (2 ℕ* suc (j +ℕ 2)) ℕ* 2 ^ j ≡ (suc j +ℕ 2) ℕ* 2 ^ suc j
+powQ-coef-eqB j = nat-rot (suc (j +ℕ 2)) (2 ^ j)
+
+-- The coefficient slack of one inductive step.
+--
+-- 一步归纳的系数余量。
+powQ-coef-le : (j : ℕ) →
+  2 ^ j +ℕ 2 ℕ* ((j +ℕ 2) ℕ* 2 ^ j) ≤ℕ (suc j +ℕ 2) ℕ* 2 ^ suc j
+powQ-coef-le j =
+  ℕP.≤-trans (ℕP.≤-reflexive (powQ-coef-eqA j))
+    (ℕP.≤-trans (ℕP.*-mono-≤ (nat-succ-le (j +ℕ 2)) (ℕP.≤-refl {2 ^ j}))
+                (ℕP.≤-reflexive (powQ-coef-eqB j)))
+
+------------------------------------------------------------------------
+-- Coefficient slack
+--
+-- 系数的余量
+
+-- Multiplication over subtraction splits a difference of products into
+-- two adjacent differences.
+--
+-- 乘法对减法分配，把乘积之差拆成两个相邻的差。
+powQ-diff-split : (q r A B : ℚ) → (q - r) * A + r * (A - B) ≡ q * A - r * B
+powQ-diff-split q r A B =
+  begin
+    (q - r) * A + r * (A - B)
+  ≡⟨ cong₂ _+_ (*ʳ-sub q r A) (*ˡ-sub r A B) ⟩
+    (q * A - r * A) + (r * A - r * B)
+  ≡⟨ telescope (q * A) (r * A) (r * B) ⟩
+    q * A - r * B
+  ∎
+
+-- At level zero the difference of powers vanishes, so it lies below any
+-- non-negative multiple of the embedding of two.
+--
+-- 零层的幂差为零，故不高于二的嵌入与任意非负因子之积。
+powQ-diff-base : (q r d : ℚ) (0≤d : 0ℚ ≤ d) →
+  powQ q 0 - powQ r 0 ≤ embed 2 * d
+powQ-diff-base q r d 0≤d =
+  begin≤ 0ℚ
+    ≈⟨ sym (*-zeroˡ d) ⟩
+  0ℚ * d
+    ≤⟨ *-mono-≤-nonNeg {a = 0ℚ} {a' = embed 2} {b = d} {b' = d}
+         (≤-refl {0ℚ}) (0≤embed 2) 0≤d (≤-refl {d}) ⟩
+  embed 2 * d
+  ≤∎
+
+-- Powers of two elements below two differ by the geometric multiple of
+-- the gap.
+--
+-- 二以下两元素的幂差由间隙的几何倍控制。
+powQ-diff : (q r d : ℚ) (0≤r : 0ℚ ≤ r) (r≤q : r ≤ q) (q≤2 : q ≤ 2ℚ)
+          (qrd : q - r ≤ d) (j : ℕ) →
+          powQ q j - powQ r j ≤ embed ((j +ℕ 2) ℕ* 2 ^ j) * d
+powQ-diff q r d 0≤r r≤q q≤2 qrd zero =
+  powQ-diff-base q r d (≤-trans (0≤diff r≤q) qrd)
+powQ-diff q r d 0≤r r≤q q≤2 qrd (suc j) =
+  begin≤ (powQ q (suc j) - powQ r (suc j))
+    ≈⟨ cong₂ _-_ (powQ-suc q j) (powQ-suc r j) ⟩
+  q * powQ q j - r * powQ r j
+    ≈⟨ sym (powQ-diff-split q r (powQ q j) (powQ r j)) ⟩
+  (q - r) * powQ q j + r * (powQ q j - powQ r j)
+    ≤⟨ +-mono-≤
+        (*-mono-≤-nonNeg (0≤diff r≤q) qrd
+          (powQ-nonNeg q (≤-trans 0≤r r≤q) j)
+          (powQ-le-pow2 q (≤-trans 0≤r r≤q) q≤2 j))
+        (*-mono-≤-nonNeg 0≤r (≤-trans r≤q q≤2)
+          (0≤diff (powQ-mono r q 0≤r r≤q j))
+          (powQ-diff q r d 0≤r r≤q q≤2 qrd j)) ⟩
+  d * embed (2 ^ j) + 2ℚ * (embed ((j +ℕ 2) ℕ* 2 ^ j) * d)
+    ≈⟨ cong₂ _+_ (*-comm d (embed (2 ^ j)))
+        (sym (*-assoc 2ℚ (embed ((j +ℕ 2) ℕ* 2 ^ j)) d)) ⟩
+  embed (2 ^ j) * d + (2ℚ * embed ((j +ℕ 2) ℕ* 2 ^ j)) * d
+    ≈⟨ sym (*-distribʳ-+ d (embed (2 ^ j)) (2ℚ * embed ((j +ℕ 2) ℕ* 2 ^ j))) ⟩
+  (embed (2 ^ j) + 2ℚ * embed ((j +ℕ 2) ℕ* 2 ^ j)) * d
+    ≈⟨ cong (λ z → (embed (2 ^ j) + z) * d)
+        (sym (embed-*-hom 2 ((j +ℕ 2) ℕ* 2 ^ j))) ⟩
+  (embed (2 ^ j) + embed (2 ℕ* ((j +ℕ 2) ℕ* 2 ^ j))) * d
+    ≈⟨ cong (_* d) (sym (embed-+-hom (2 ^ j) (2 ℕ* ((j +ℕ 2) ℕ* 2 ^ j)))) ⟩
+  embed (2 ^ j +ℕ 2 ℕ* ((j +ℕ 2) ℕ* 2 ^ j)) * d
+    ≤⟨ *-mono-≤-nonNeg (0≤embed (2 ^ j +ℕ 2 ℕ* ((j +ℕ 2) ℕ* 2 ^ j)))
+        (embed-mono-≤ (powQ-coef-le j))
+        (≤-trans (0≤diff r≤q) qrd) (≤-refl {d}) ⟩
+  embed ((suc j +ℕ 2) ℕ* 2 ^ suc j) * d
+  ≤∎
+
+-- The absolute difference of powers obeys the same geometric multiple of
+-- the gap.
+--
+-- 幂差的绝对值服从同一间隙几何倍。
+powQ-diff-abs : (q r d : ℚ) (0≤r : 0ℚ ≤ r) (r≤q : r ≤ q) (q≤2 : q ≤ 2ℚ)
+              (qrd : q - r ≤ d) (j : ℕ) →
+              ∣ powQ q j - powQ r j ∣ ≤ embed ((j +ℕ 2) ℕ* 2 ^ j) * d
+powQ-diff-abs q r d 0≤r r≤q q≤2 qrd j =
+  begin≤ ∣ powQ q j - powQ r j ∣
+    ≈⟨ 0≤p⇒∣p∣≡p (0≤diff (powQ-mono r q 0≤r r≤q j)) ⟩
+  powQ q j - powQ r j
+    ≤⟨ powQ-diff q r d 0≤r r≤q q≤2 qrd j ⟩
+  embed ((j +ℕ 2) ℕ* 2 ^ j) * d
+  ≤∎
+
+-- The coefficient stays below the fourth power.
+--
+-- 系数不超过四的幂。
+coef-le-pow4 : (m : ℕ) → (m +ℕ 2) ≤ℕ 2 ^ m
+             → (m +ℕ 2) ℕ* 2 ^ m ≤ℕ 4 ^ m
+coef-le-pow4 m h =
+  ℕP.≤-trans (ℕP.*-mono-≤ {m +ℕ 2} {2 ^ m} {2 ^ m} {2 ^ m} h (ℕP.≤-reflexive refl))
+    (ℕP.≤-reflexive (sym (ℕP.^-distribʳ-* m 2 2)))
+
+-- The negation of a non-negative rational is non-positive, whence the
+-- difference of two rationals does not exceed its minuend.
+--
+-- 非负有理数取负后非正，故两有理数之差不超过其被减数。
+sub≤self : (a b : ℚ) (0≤b : 0ℚ ≤ b) → a + neg b ≤ a
+sub≤self a b 0≤b =
+  ≤-trans
+    (+-mono-≤ {a} {a} {neg b} {0ℚ} (≤-refl {a})
+      (≤-trans (neg-antimono-≤ 0≤b) (≤-reflexive neg-0)))
+    (≤-reflexive (+-identityʳ a))
+
+-- Splitting on which of the two signed forms the absolute value takes, the
+-- bound is read off the matching side.
+--
+-- 按绝对值取哪一种带号形式分类，界从相符的一侧读出。
+abs-lt-two-split : (t C : ℚ) (t<C : t < C) (-t<C : neg t < C)
+  → (∣ t ∣ ≡ t) ⊎ (∣ t ∣ ≡ neg t) → ∣ t ∣ < C
+abs-lt-two-split t C t<C -t<C (inj₁ e) =
+  ≤-<-trans (≤-reflexive e) t<C
+abs-lt-two-split t C t<C -t<C (inj₂ e) =
+  ≤-<-trans (≤-reflexive e) -t<C
+
+-- A rational below a tolerance in both directions has its absolute value
+-- below that tolerance.
+--
+-- 两侧都低于某容差的有理数，其绝对值也低于该容差。
+abs-lt-two : (t C : ℚ) (t<C : t < C) (-t<C : neg t < C) → ∣ t ∣ < C
+abs-lt-two t C t<C -t<C =
+  abs-lt-two-split t C t<C -t<C (∣p∣≡p∨∣p∣≡-p t)
+
+------------------------------------------------------------------------
+-- The cosine sequence of a bounded representative
+--
+-- 有界代表的余弦序列
+
+-- A non-negative rational is at most its double.
+--
+-- 非负有理数不超过它的二倍。
+one≤two-mul : (p : ℚ) (0≤p : 0ℚ ≤ p) → p ≤ 2ℚ * p
+one≤two-mul p 0≤p =
+  begin≤ p
+  ≤⟨ ≤-reflexive (sym (+-identityʳ p)) ⟩
+  p + 0ℚ
+  ≤⟨ +-mono-≤ (≤-refl {p}) 0≤p ⟩
+  p + p
+  ≤⟨ ≤-reflexive (add-self p) ⟩
+  2ℚ * p
+  ≤∎
+
+-- One plus one halves back to one.
+--
+-- 一加一再折半回到一。
+one-one-half : (1ℚ + 1ℚ) * half ≡ 1ℚ
+one-one-half =
+  trans (*-distribʳ-+ half 1ℚ 1ℚ) (two-half 1ℚ)
+
+-- Doubling after the fixed factor cancels the half, since two times a
+-- half is one.
+--
+-- 带固定因子的二倍抵消半步：二乘二分之一等于一。
+two-half-mul : (q : ℚ) → (2ℚ * half) * q ≡ q
+two-half-mul q = trans (cong (_* q) 2ℚ*half≡1) (*-identityˡ q)
+
+-- The half step inside a double is absorbed.
+--
+-- 二倍内部的半步被吸收。
+two-half-assoc : (q : ℚ) → 2ℚ * (half * q) ≡ q
+two-half-assoc q = trans (sym (*-assoc 2ℚ half q)) (two-half-mul q)
+
+-- The absolute difference of an empty tail vanishes.
+--
+-- 空尾部的绝对差为零。
+abs-self-diff : (p : ℚ) → ∣ p - p ∣ ≡ 0ℚ
+abs-self-diff p =
+  trans (cong ∣_∣ (+-inverseʳ p)) (0≤p⇒∣p∣≡p {0ℚ} (≤-refl {0ℚ}))
+
+-- Two copies of the base difference stay below the tolerance, the doubled
+-- half level being the full tolerance.
+--
+-- 两份底数差之和低于容差：两份半层相加即完整容差。
+close-half : (q r : ℚ) (k : ℕ)
+           → r - q < ε (suc (2 ℕ* k)) → (r - q) + (r - q) < ε k
+close-half q r k rq =
+  <-≤-trans (+-mono-< rq rq) (≤-reflexive (ε-half k))
+
+-- Twice the base difference stays below the tolerance, the doubling being
+-- the sum with itself.
+--
+-- 两倍底数差低于容差：加倍即与自身相加。
+close-increase : (q r : ℚ) (k : ℕ)
+               → r - q < ε (suc (2 ℕ* k)) → 2ℚ * (r - q) < ε k
+close-increase q r k rq =
+  ≤-<-trans (≤-reflexive (sym (add-self (r - q)))) (close-half q r k rq)

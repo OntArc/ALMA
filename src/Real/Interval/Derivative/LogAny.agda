@@ -14,7 +14,7 @@ open import Data.Rational using (ℚ; 0ℚ; 1ℚ; _<_; _≤_; _*_; NonZero)
 open import Data.Rational.Base using (1/_; positive)
 open import Data.Rational.Properties as ℚP using (<⇒≤; pos⇒nonZero)
 
-open import Real using (ε; 0<ε)
+open import Real using (ε; 0<ε; embed1≡1)
 open import Real.Archimedean using (rat-shrink; ε-≤-1)
 open import Real.Interval using (RealI; embedℚ)
 open import Real.Interval.Arith using (0ℝ; 1ℝ; _+ℝ_; _-ℝ_; negℝ)
@@ -28,7 +28,6 @@ open import Real.Interval.Derivative.Core using (add-sub-self)
 open import Real.Interval.Derivative.Domain using (DerivAtʳ-dom)
 open import Real.Interval.Embed using (embedℚ-*; embedℚ-cong; 0ℝ<ℝ1ℝ)
 open import Real.Interval.Equiv using (_≈ℝ_; ≈ℝ-refl; ≈ℝ-sym; ≈ℝ-trans)
-open import Real.Interval.Exp.Lipschitz using (embed-1)
 open import Real.Interval.Elementary.Continuous using (rat-below-of-pos)
 open import Real.Interval.Elementary.ExpRat using (embed-nonNeg)
 open import Real.Interval.Elementary.LogMul using (log-mul-general)
@@ -295,7 +294,7 @@ rel-le-one y 0<y k j h 0<h h≤ cap = λ 1<u →
         embedℚ (ε j)
           ≤ℝ⟨ embedℚ-≤ (ε j) 1ℚ (ε-≤-1 j) ⟩
         embedℚ 1ℚ
-          ≈ℝ⟨ embedℚ-cong embed-1 ⟩≤
+          ≈ℝ⟨ embedℚ-cong embed1≡1 ⟩≤
         1ℝ
           ≤ℝ∎
 
@@ -304,7 +303,7 @@ rel-le-one y 0<y k j h 0<h h≤ cap = λ 1<u →
         E0 k
           ≤ℝ⟨ embedℚ-≤ (ε k) 1ℚ (ε-≤-1 k) ⟩
         embedℚ 1ℚ
-          ≈ℝ⟨ embedℚ-cong embed-1 ⟩≤
+          ≈ℝ⟨ embedℚ-cong embed1≡1 ⟩≤
         1ℝ
           ≤ℝ∎
 

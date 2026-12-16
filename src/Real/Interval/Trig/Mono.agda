@@ -9,20 +9,21 @@
 module Real.Interval.Trig.Mono where
 
 open import Data.Nat using (ℕ; zero; suc; z≤n; s≤s)
-open import Data.Product using (proj₁)
-open import Data.Rational using (ℚ; 0ℚ; 1ℚ; _≤_; _<_; _*_; _-_; _+_; -_)
+open import Data.Product using (proj₁; proj₂)
+open import Data.Rational using (ℚ; 0ℚ; 1ℚ; _≤_; _<_; _*_; _-_; _+_; -_; ∣_∣)
 open import Data.Rational.Properties using
   (≤-refl; ≤-trans; ≤-reflexive; +-identityˡ; +-inverseʳ; neg-antimono-≤; <⇒≤)
 open import Relation.Binary.PropositionalEquality using
   (_≡_; refl; cong; cong₂; sym; trans; subst; module ≡-Reasoning)
 open ≡-Reasoning
 
-open import Base.RationalRing using (neg-0)
+open import Base.RationalRing using (neg-0; neg-involutive)
 open import Real using (embed; 2ℚ; 0<embed; embed-*-hom; embed-mono-≤)
 open import Real.Interval.Atan.Core using
   (altSum; altSum-suc; sign; altSum-neg; altSum-diff; altSum-bounds)
-open import Real.Interval.Exp.Core using (term; term-suc; sub-nonNeg)
+open import Real.Interval.Exp.Core using (term; term-suc; sub-nonNeg; abs-le)
 open import Real.Interval.Exp.Order using (term-mono)
+open import Real.Interval.Reasoning using (begin≤_; _≤⟨_⟩_; _≤∎)
 open import Real.Interval.Trig.Term using (cosIdx; cosAbs; cosAbs-nonNeg)
 open import Real.Interval.Trig.Step using (cosDiff-dec; neg; le-of-nonPos-diff)
 open import Real.Interval.Trig.Order using (altSum-shift-one)
@@ -151,3 +152,95 @@ cosAbs-altSum-le q r 0≤q q≤r r≤2 m =
     (altSum (cosAbs q) (suc (suc m)))
     (subst (λ z → z ≤ 0ℚ) (sym (cosDiff-altSum q r m))
       (cosDiff-altSum-nonPos q r 0≤q q≤r r≤2 (suc (suc m))))
+
+------------------------------------------------------------------------
+-- The gap series stays between its first tail coefficient and zero
+--
+-- 差级数夹在首个尾系数与零之间
+
+-- The tail partial sums do not exceed the leading coefficient, their
+-- terms being non-negative and decreasing.
+--
+-- 尾部部分和不超过首个系数，其各项非负且递减。
+cosDiff-tail-le : (q r : ℚ) (0≤q : 0ℚ ≤ q) (q≤r : q ≤ r)
+                  (r≤2 : r ≤ 2ℚ) (m : ℕ)
+                → altSum (λ i → cosDiff r q (suc i)) m ≤ cosDiff r q 1
+cosDiff-tail-le q r 0≤q q≤r r≤2 m =
+  proj₂ (altSum-bounds (λ i → cosDiff r q (suc i))
+    (λ n → cosDiff-step q r 0≤q q≤r r≤2 n)
+    (λ n → cosDiff-nonNeg q r 0≤q q≤r (suc n)) m)
+
+-- The partial sums stay at or above the negated leading coefficient, the
+-- tail being at most that coefficient and the shift turning its negation
+-- back into the sum.
+--
+-- 部分和不低于首个系数的相反数：尾部不超该系数，取负再经平移转回部分和。
+cosDiff-altSum-ge : (q r : ℚ) (0≤q : 0ℚ ≤ q) (q≤r : q ≤ r) (r≤2 : r ≤ 2ℚ)
+                    (m : ℕ)
+                  → neg (altSum (cosDiff r q) (suc m)) ≤ cosDiff r q 1
+cosDiff-altSum-ge q r 0≤q q≤r r≤2 m =
+  ≤-trans (≤-reflexive (begin
+    neg (altSum (cosDiff r q) (suc m))
+      ≡⟨ cong neg (cosDiff-shift q r m) ⟩
+    neg (neg (altSum (λ i → cosDiff r q (suc i)) m))
+      ≡⟨ neg-involutive (altSum (λ i → cosDiff r q (suc i)) m) ⟩
+    altSum (λ i → cosDiff r q (suc i)) m
+      ∎))
+    (cosDiff-tail-le q r 0≤q q≤r r≤2 m)
+
+-- The gap series is bounded in absolute value by the leading coefficient,
+-- lying between its negation and zero.
+--
+-- 差级数的绝对值被首个系数控制：它夹在该系数的相反数与零之间。
+cosDiff-altSum-abs-le : (q r : ℚ) (0≤q : 0ℚ ≤ q) (q≤r : q ≤ r)
+                        (r≤2 : r ≤ 2ℚ) (m : ℕ)
+                      → ∣ altSum (cosDiff r q) (suc m) ∣ ≤ cosDiff r q 1
+cosDiff-altSum-abs-le q r 0≤q q≤r r≤2 m =
+  abs-le (altSum (cosDiff r q) (suc m)) (cosDiff r q 1)
+    (≤-trans (cosDiff-altSum-nonPos q r 0≤q q≤r r≤2 (suc m))
+             (cosDiff-nonNeg q r 0≤q q≤r 1))
+    (cosDiff-altSum-ge q r 0≤q q≤r r≤2 m)
+
+-- The difference of the two cosine partial sums inherits the same bound,
+-- being the alternating sum of the gaps.
+--
+-- 两条余弦部分和之差承袭同一上界，因为它是差序列的交错和。
+cosAbs-altSum-le-one : (q r : ℚ) (0≤q : 0ℚ ≤ q) (q≤r : q ≤ r)
+                       (r≤2 : r ≤ 2ℚ) (m : ℕ)
+  → altSum (cosAbs r) (suc (suc m)) - altSum (cosAbs q) (suc (suc m))
+    ≤ cosDiff r q 1
+cosAbs-altSum-le-one q r 0≤q q≤r r≤2 m =
+  begin≤
+    altSum (cosAbs r) (suc (suc m)) - altSum (cosAbs q) (suc (suc m))
+      ≤⟨ ≤-reflexive (cosDiff-altSum q r m) ⟩
+    altSum (cosDiff r q) (suc (suc m))
+      ≤⟨ cosDiff-altSum-nonPos q r 0≤q q≤r r≤2 (suc (suc m)) ⟩
+    0ℚ
+      ≤⟨ cosDiff-nonNeg q r 0≤q q≤r 1 ⟩
+    cosDiff r q 1
+      ≤∎
+
+-- The negated difference obeys the same bound, by negating the alternating
+-- sum of the gaps.
+--
+-- 取负后的差同受该界：对差序列的交错和取负即得。
+cosAbs-altSum-ge-one : (q r : ℚ) (0≤q : 0ℚ ≤ q) (q≤r : q ≤ r)
+                       (r≤2 : r ≤ 2ℚ) (m : ℕ)
+  → neg (altSum (cosAbs r) (suc (suc m)) - altSum (cosAbs q) (suc (suc m)))
+    ≤ cosDiff r q 1
+cosAbs-altSum-ge-one q r 0≤q q≤r r≤2 m =
+  ≤-trans (≤-reflexive (cong neg (cosDiff-altSum q r m)))
+          (cosDiff-altSum-ge q r 0≤q q≤r r≤2 (suc m))
+
+-- The name kept for the absolute-value form of the two bounds.
+--
+-- 两条界的绝对值形式保留原名。
+cosAbs-altSum-abs-le : (q r : ℚ) (0≤q : 0ℚ ≤ q) (q≤r : q ≤ r)
+                       (r≤2 : r ≤ 2ℚ) (m : ℕ)
+  → ∣ altSum (cosAbs r) (suc (suc m)) - altSum (cosAbs q) (suc (suc m)) ∣
+    ≤ cosDiff r q 1
+cosAbs-altSum-abs-le q r 0≤q q≤r r≤2 m =
+  abs-le (altSum (cosAbs r) (suc (suc m)) - altSum (cosAbs q) (suc (suc m)))
+         (cosDiff r q 1)
+    (cosAbs-altSum-le-one q r 0≤q q≤r r≤2 m)
+    (cosAbs-altSum-ge-one q r 0≤q q≤r r≤2 m)

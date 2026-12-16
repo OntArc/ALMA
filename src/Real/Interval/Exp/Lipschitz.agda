@@ -24,7 +24,7 @@ open import Relation.Binary.PropositionalEquality using
 open ≡-Reasoning
 
 open import Base.RationalRing using (+interchange; 0≤1)
-open import Real using (embed; 0<embed; embed-+-hom)
+open import Real using (embed; 0<embed; embed-+-hom; embed1≡1)
 open import Real.Archimedean using (le-add-right)
 open import Real.Interval using (embedℚ; RealI)
 open import Real.Interval.Arith using (_+ℝ_; _-ℝ_; 0ℝ)
@@ -40,6 +40,7 @@ open import Real.Interval.Exp.Core as ExpCore using
 open import Real.Interval.Exp.Order using (term-one; expq-mono)
 open import Real.Interval.Exp.Bracket using (expq-bracket)
 open import Real.Interval.Exp.PartialLe using (expPartial-le-expq)
+open import Real.Interval.Kit using (embed-suc-eq)
 open import Real.Interval.Mul.Order using (≈-<-respʳ)
 open import Real.Interval.Node using (mul-nonNeg; add2-nonNeg)
 open import Real.Interval.Order using (_<ℝ_)
@@ -58,32 +59,12 @@ open import Real.Interval.Sqrt.Bounds using (embedℚ-≤)
 prod-nonNeg : (a b : ℚ) (0≤a : 0ℚ ≤ a) (0≤b : 0ℚ ≤ b) → 0ℚ ≤ a * b
 prod-nonNeg a b 0≤a 0≤b = mul-nonNeg {a} {b} 0≤a 0≤b
 
+-- The reciprocal of a positive rational is non-negative.
+--
+-- 正有理数的倒数非负。
 inv-nonNeg : (z : ℚ) (P : Positive z) → 0ℚ ≤ 1/_ z {{pos⇒nonZero z {{P}}}}
 inv-nonNeg z P =
   <⇒≤ (positive⁻¹ (1/_ z {{pos⇒nonZero z {{P}}}}) {{1/pos⇒pos z {{P}}}})
-
-------------------------------------------------------------------------
--- embed 1 = 1
---
--- embed 1 = 1（嵌入保 1）
-
-embed-1 : embed (suc zero) ≡ 1ℚ
-embed-1 = refl
-
-nat-suc-eq : (k : ℕ) → suc k +ℕ 1 ≡ suc (suc k)
-nat-suc-eq k = trans (NatP.+-suc (suc k) zero) (cong suc (NatP.+-identityʳ (suc k)))
-
-embed-suc-eq : (k : ℕ) → embed (suc (suc k)) ≡ embed (suc k) + 1ℚ
-embed-suc-eq k =
-  begin
-    embed (suc (suc k))
-      ≡⟨ sym (cong embed (nat-suc-eq k)) ⟩
-    embed (suc k +ℕ 1)
-      ≡⟨ embed-+-hom (suc k) 1 ⟩
-    embed (suc k) + embed 1
-      ≡⟨ cong (λ z → embed (suc k) + z) embed-1 ⟩
-    embed (suc k) + 1ℚ
-  ∎
 
 ------------------------------------------------------------------------
 -- (x * E) / E = x
@@ -392,6 +373,9 @@ shift-sum-bnd r C bnd (suc m) =
   subst (λ z → z ≤ 1ℚ + C) (sym (shift-sum-eq r m))
         (+-monoʳ-≤ 1ℚ (bnd m))
 
+-- The parameter shift bound for the partial sums.
+--
+-- 部分和的参数移位界。
 expPartial-param-bnd : (p h : ℚ) (0≤p : 0ℚ ≤ p) (0≤h : 0ℚ ≤ h)
                        (n : ℕ) (C : ℚ) (bnd : ∀ j → expPartial (p + h) j ≤ C)
                      → expPartial (p + h) n ≤ expPartial p n + h * (1ℚ + C)

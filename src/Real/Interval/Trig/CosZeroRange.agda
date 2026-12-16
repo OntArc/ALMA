@@ -8,9 +8,10 @@
 
 module Real.Interval.Trig.CosZeroRange where
 
-open import Data.Product.Base using (_×_; _,_)
+open import Data.Product.Base using (_×_; _,_; uncurry)
 open import Data.Rational using (ℚ; 0ℚ; _≤_; _<_)
 open import Data.Rational.Properties as RP using (≤-trans; ≰⇒>)
+open import Data.Sum using (_⊎_; inj₁; inj₂)
 open import Relation.Nullary.Negation using (¬_)
 
 open import Real using (2ℚ)
@@ -88,3 +89,39 @@ cosqW-zero-locus q 0≤q q≤2 c≈0 =
         c≈0))
   , ≰⇒> (λ hi2≤q →
     cosqW-no-zero-above q 0≤q hi2≤q q≤2 c≈0)
+
+------------------------------------------------------------------------
+-- The bracket is not degenerate at a zero
+--
+-- 零点处的细带不退化为空
+
+-- A zero forces the two endpoints to be strictly ordered, so the window it
+-- is confined to is non-empty.
+--
+-- 零点迫使两个端点严格有序，故它所处的窗口非空。
+cosqW-window-bite : (q : ℚ) (0≤q : 0ℚ ≤ q) (q≤2 : q ≤ 2ℚ)
+  → cosqW q 0≤q q≤2 ≈ℝ 0ℝ
+  → q-lo2 < q-hi2
+cosqW-window-bite q 0≤q q≤2 c≈0 =
+  uncurry RP.<-trans (cosqW-zero-locus q 0≤q q≤2 c≈0)
+
+------------------------------------------------------------------------
+-- No zero lies outside the bracket, in either direction
+--
+-- 细带两侧都不含零点
+
+-- The two one-sided exclusions packaged over the disjunction of the two
+-- placement cases; the domain witness is transported by proof irrelevance.
+--
+-- 把两个单向排除打包到「两种位置情形」的析取上；域见证由证明无关性搬运。
+cosqW-no-zero-outside :
+  (q : ℚ) (0≤q : 0ℚ ≤ q) (q≤2 : q ≤ 2ℚ)
+  → (q ≤ q-lo2) ⊎ (q-hi2 ≤ q)
+  → ¬_ (cosqW q 0≤q q≤2 ≈ℝ 0ℝ)
+cosqW-no-zero-outside q 0≤q q≤2 (inj₁ q≤lo2) c≈0 =
+  cosqW-no-zero-below q 0≤q q≤lo2
+    (≈ℝ-trans
+      (cosqW-irr q 0≤q 0≤q (≤-trans q≤lo2 q-lo2≤2) q≤2)
+      c≈0)
+cosqW-no-zero-outside q 0≤q q≤2 (inj₂ hi2≤q) =
+  cosqW-no-zero-above q 0≤q hi2≤q q≤2

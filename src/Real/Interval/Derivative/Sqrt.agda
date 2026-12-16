@@ -23,7 +23,7 @@ open import Real.Interval using (RealI; embedℚ)
 open import Real.Interval.Arith using (0ℝ; 1ℝ; _+ℝ_; _-ℝ_; negℝ)
 open import Real.Interval.ArithLaws using
   (+ℝ-comm; +ℝ-assoc; +ℝ-identityˡ; +ℝ-identityʳ; +ℝ-inverseʳ; negℝ-negℝ
-  ; sub-add-cancelℝ)
+  ; sub-add-cancelℝ) renaming (-ℝ-anti to neg-swap)
 open import Real.Interval.Continuity using (0<embedℚ; embedℚ-mono)
 open import Real.Interval.DensityArch using (dense)
 open import Real.Interval.Derivative.Affine using (shift-cancel)
@@ -42,7 +42,6 @@ open import Real.Interval.Mul.Cong using (*ℝ-cong)
 open import Real.Interval.Mul.Uniqueness using (inverse-unique)
 open import Real.Interval.Mul.Order using
   (*ℝ-nonNeg; *ℝ-≤-mono; ≈-neg; ≈-<-respʳ; pos*pos; +ℝ-cong; *ℝ-neg)
-open import Real.Interval.NegLaws using (negℝ-+-distrib)
 open import Real.Interval.Order using (_<ℝ_; <-trans)
 open import Real.Interval.OrderLe using
   (≤ℝ-neg; <⇒≤ℝ; ≤ℝ-refl; ≤ℝ-antisym; ≤ℝ-resp-≈; ≤ℝ-+-mono; ≤ℝ-self-add)
@@ -71,6 +70,9 @@ open import Real.Interval.Sqrt.Laws using (sqrt-mono; sqrt-pos; sqrt-square)
 subtract-le : (x y : RealI) → x ≤ℝ y → (x -ℝ y) +ℝ y ≤ℝ y
 subtract-le x y x≤y = ≤ℝ-resp-≈ (≈ℝ-sym (sub-add-cancelℝ x y)) ≈ℝ-refl x≤y
 
+-- A difference taken against the order is nonpositive.
+--
+-- 与序相抵的差为非正。
 sub-nonPos : (x y : RealI) → x ≤ℝ y → x -ℝ y ≤ℝ 0ℝ
 sub-nonPos x y x≤y =
   ≤ℝ-resp-≈
@@ -85,22 +87,6 @@ sub-nonPos x y x≤y =
          ∎ℝ)
     (+ℝ-inverseʳ y)
     (≤ℝ-+-mono {z = negℝ y} (subtract-le x y x≤y))
-
--- Negating a difference swaps its ends.
---
--- 取负一个差即交换其两端。
-neg-swap : (a b : RealI) → a -ℝ b ≈ℝ negℝ (b -ℝ a)
-neg-swap a b =
-  ≈ℝ-sym
-    (beginℝ
-       negℝ (b -ℝ a)
-         ≈ℝ⟨ negℝ-+-distrib b (negℝ a) ⟩
-       negℝ b +ℝ negℝ (negℝ a)
-         ≈ℝ⟨ +ℝ-cong ≈ℝ-refl (negℝ-negℝ a) ⟩
-       negℝ b +ℝ a
-         ≈ℝ⟨ +ℝ-comm (negℝ b) a ⟩
-       a +ℝ negℝ b
-         ∎ℝ)
 
 ------------------------------------------------------------------------
 -- The difference of two reciprocals
@@ -126,6 +112,10 @@ recip-formˡ a b 0<a 0<b =
     (recipℝ a 0<a *ℝ recipℝ b 0<b) *ℝ b
       ∎ℝ
 
+-- The second reciprocal rewritten against the shared product and `a`,
+-- the mirror of `recip-formˡ`.
+--
+-- 第二个倒数按共享乘积与 `a` 重写，是 `recip-formˡ` 的镜像。
 recip-formʳ :
   (a b : RealI) (0<a : 0ℝ <ℝ a) (0<b : 0ℝ <ℝ b) →
   recipℝ b 0<b ≈ℝ (recipℝ a 0<a *ℝ recipℝ b 0<b) *ℝ a
@@ -142,6 +132,10 @@ recip-formʳ a b 0<a 0<b =
     (recipℝ a 0<a *ℝ recipℝ b 0<b) *ℝ a
       ∎ℝ
 
+-- The difference of two reciprocals factors through the shared product
+-- and the difference of the operands.
+--
+-- 两个倒数之差经共享乘积与两个操作数之差提出。
 recip-diff :
   (a b : RealI) (0<a : 0ℝ <ℝ a) (0<b : 0ℝ <ℝ b) →
   recipℝ a 0<a -ℝ recipℝ b 0<b
@@ -241,12 +235,17 @@ sqrt-cong-fwd a b 0<a 0<b a≈b =
   sqrt-least a 0<a (sqrtℝ b 0<b)
     (λ x (0≤x , xx<a) → sqrt-upper b 0<b x (0≤x , ≈-<-respʳ a≈b xx<a))
 
+-- Equal operands order their square roots the same way, backwards side.
+--
+-- 相等的操作数给出同序的平方根，反向一侧。
 sqrt-cong-bwd : (a b : RealI) (0<a : 0ℝ <ℝ a) (0<b : 0ℝ <ℝ b) → a ≈ℝ b
               → sqrtℝ b 0<b ≤ℝ sqrtℝ a 0<a
 sqrt-cong-bwd a b 0<a 0<b a≈b =
-  sqrt-least b 0<b (sqrtℝ a 0<a)
-    (λ x (0≤x , xx<b) → sqrt-upper a 0<a x (0≤x , ≈-<-respʳ (≈ℝ-sym a≈b) xx<b))
+  sqrt-cong-fwd b a 0<b 0<a (≈ℝ-sym a≈b)
 
+-- The square root respects equality of positive operands.
+--
+-- 平方根尊重正操作数之间的相等。
 sqrt-cong : (a b : RealI) (0<a : 0ℝ <ℝ a) (0<b : 0ℝ <ℝ b) → a ≈ℝ b
           → sqrtℝ a 0<a ≈ℝ sqrtℝ b 0<b
 sqrt-cong a b 0<a 0<b a≈b = ≤ℝ-antisym
@@ -266,34 +265,59 @@ floor-probe : (y : RealI) (0<y : 0ℝ <ℝ y)
             → Σ ℚ (λ q → (0ℝ <ℝ embedℚ q) × (embedℚ q <ℝ y))
 floor-probe y 0<y = dense {x = 0ℝ} {y = y} 0<y
 
+-- The rational that the density probe places below `y`.
+--
+-- 稠密性探针放在 `y` 下方的那个有理数。
 floor-q : (y : RealI) (0<y : 0ℝ <ℝ y) → ℚ
 floor-q y 0<y = proj₁ (floor-probe y 0<y)
 
+-- The probe rational is positive.
+--
+-- 该探针有理数为正。
 floor-0<q : (y : RealI) (0<y : 0ℝ <ℝ y) → 0ℚ < floor-q y 0<y
 floor-0<q y 0<y =
   embedℚ-reflect 0ℚ (floor-q y 0<y)
     (proj₁ (proj₂ (floor-probe y 0<y)))
 
+-- The probe rational stays below `y`.
+--
+-- 该探针有理数位于 `y` 之下。
 floor-q<y : (y : RealI) (0<y : 0ℝ <ℝ y)
          → embedℚ (floor-q y 0<y) <ℝ y
 floor-q<y y 0<y = proj₂ (proj₂ (floor-probe y 0<y))
 
+-- A rational square strictly below the probe rational exists.
+--
+-- 存在严格位于该探针有理数下方的有理平方。
 floor-wid : (y : RealI) (0<y : 0ℝ <ℝ y)
           → Σ ℚ (λ r → (0ℚ < r) × (r * r < floor-q y 0<y))
 floor-wid y 0<y =
   sq-widen 0ℚ (floor-q y 0<y) (≤-refl {0ℚ})
     (subst (λ z → z < floor-q y 0<y) (sym (*-zeroˡ 0ℚ)) (floor-0<q y 0<y))
 
+-- The rational whose square sits below the probe rational.
+--
+-- 其平方位于探针有理数下方的那个有理数。
 floor-r : (y : RealI) (0<y : 0ℝ <ℝ y) → ℚ
 floor-r y 0<y = proj₁ (floor-wid y 0<y)
 
+-- The square-root witness is positive.
+--
+-- 平方根见证为正。
 floor-0<r : (y : RealI) (0<y : 0ℝ <ℝ y) → 0ℚ < floor-r y 0<y
 floor-0<r y 0<y = proj₁ (proj₂ (floor-wid y 0<y))
 
+-- The witness squares below the probe rational.
+--
+-- 该见证的平方低于探针有理数。
 floor-rr<q : (y : RealI) (0<y : 0ℝ <ℝ y)
            → floor-r y 0<y * floor-r y 0<y < floor-q y 0<y
 floor-rr<q y 0<y = proj₂ (proj₂ (floor-wid y 0<y))
 
+-- Every positive real dominates a rational square, the bracket that the
+-- square root consumes.
+--
+-- 每个正实数都压住某个有理平方，即平方根所消费的括号。
 floor : (y : RealI) (0<y : 0ℝ <ℝ y)
       → Σ ℚ (λ r → (0ℚ < r) × (embedℚ r *ℝ embedℚ r <ℝ y))
 floor y 0<y =

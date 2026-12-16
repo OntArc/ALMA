@@ -24,40 +24,18 @@ open import Relation.Binary.PropositionalEquality using (module ≡-Reasoning)
 open ≡-Reasoning
 
 open import Base.RationalRing using (0≤1)
-open import Real using (embed; embed-+-hom; 0≤embed)
+open import Real using (embed; embed-+-hom; 0≤embed; embed1≡1)
 open import Real.Interval.Atan.Core using
   (qpow; qpow-nonNeg; qpow-zero; atanTerm; atanInv; idx; idx-suc; atanInv-nonNeg
   ; idx·inv≡1)
-open import Real.Interval.Kit using (*-mono-≤-nonNeg; 0≤diff)
+open import Real.Interval.Kit using (*-mono-≤-nonNeg; 0≤diff; embed-suc-eq)
+open import Real.Interval.Mul.Near using (mul-sub-left)
 open import Real.Interval.Rational using (0≤sum)
 
 ------------------------------------------------------------------------
 -- Powers and their differences
 --
 -- 幂与幂差
-
--- The embedding of one is the rational one definitionally, so the
--- successor law for the embedding needs no separate constant lemma.
---
--- 嵌入在一处按定义即为有理数一，故嵌入的后继律无需另设常值引理。
-embed-one : embed 1 ≡ 1ℚ
-embed-one = refl
-
--- The embedded successor adds one, because the embedding of the sum
--- splits and the embedding of one is the rational one.
---
--- 嵌入的后继加一：和式的嵌入可拆，而一的嵌入即有理数一。
-embed-suc : (k : ℕ) → embed (suc (suc k)) ≡ embed (suc k) + 1ℚ
-embed-suc k = begin
-  embed (suc (suc k))
-    ≡⟨ cong embed (sym (trans (NP.+-suc (suc k) 0)
-                              (cong suc (NP.+-identityʳ (suc k))))) ⟩
-  embed (Data.Nat._+_ (suc k) 1)
-    ≡⟨ embed-+-hom (suc k) 1 ⟩
-  embed (suc k) + embed 1
-    ≡⟨ cong (embed (suc k) +_) embed-one ⟩
-  embed (suc k) + 1ℚ
-    ∎
 
 -- A product of two non-negative rationals is non-negative: the product
 -- bound at zero kills the left factor.
@@ -147,7 +125,7 @@ geomDiff-lower q q' 0≤q q≤q' (suc k) = step
   e-expand : embed (suc (suc k)) * qpow q (suc k) ≡ X * q + qpow q (suc k)
   e-expand = begin
     embed (suc (suc k)) * qpow q (suc k)
-      ≡⟨ cong (λ z → z * qpow q (suc k)) (embed-suc k) ⟩
+      ≡⟨ cong (λ z → z * qpow q (suc k)) (embed-suc-eq k) ⟩
     (embed (suc k) + 1ℚ) * qpow q (suc k)
       ≡⟨ *-distribʳ-+ (qpow q (suc k)) (embed (suc k)) 1ℚ ⟩
     embed (suc k) * qpow q (suc k) + 1ℚ * qpow q (suc k)
@@ -353,9 +331,9 @@ geomDiff-crux q q' 0≤q q≤q' q'≤1 k = final
   e2 : embed (suc (suc (suc k))) ≡ E + TWO
   e2 = begin
     embed (suc (suc (suc k)))
-      ≡⟨ embed-suc (suc k) ⟩
+      ≡⟨ embed-suc-eq (suc k) ⟩
     embed (suc (suc k)) + 1ℚ
-      ≡⟨ cong (_+ 1ℚ) (embed-suc k) ⟩
+      ≡⟨ cong (_+ 1ℚ) (embed-suc-eq k) ⟩
     (E + 1ℚ) + 1ℚ
       ≡⟨ +-assoc E 1ℚ 1ℚ ⟩
     E + TWO
@@ -370,15 +348,6 @@ geomDiff-crux q q' 0≤q q≤q' q'≤1 k = final
 -- The difference sequence decreases
 --
 -- 差序列递减
-
--- One factor of the term difference is a plain difference of powers, so
--- grouping the two terms of a difference by their common reciprocal
--- turns the whole difference into one product.
---
--- 通项差的一个因子是纯幂差，故把差的两项按公共倒数归并即把整个差化为一个乘积。
-diff-factor : (A B C : ℚ) → A * C - B * C ≡ (A - B) * C
-diff-factor A B C =
-  solve 3 (λ X Y Z → (X :* Z) :- (Y :* Z) := (X :- Y) :* Z) refl A B C
 
 -- The crux, read at the two odd levels the term comparison uses: the
 -- odd index below, two levels up at the next odd index.
@@ -528,7 +497,7 @@ diff-lhs : (q q' : ℚ) (k : ℕ)
            ≡ ((q' - q) * geomDiff q' q (idx (suc k))) * atanInv (suc k)
 diff-lhs q q' k = begin
   atanTerm q' (suc k) - atanTerm q (suc k)
-    ≡⟨ diff-factor (qpow q' (idx (suc k))) (qpow q (idx (suc k)))
+    ≡⟨ mul-sub-left (qpow q' (idx (suc k))) (qpow q (idx (suc k)))
            (atanInv (suc k)) ⟩
   (qpow q' (idx (suc k)) - qpow q (idx (suc k))) * atanInv (suc k)
     ≡⟨ cong (_* atanInv (suc k)) (facDiff q' q (idx (suc k))) ⟩
@@ -543,7 +512,7 @@ diff-rhs : (q q' : ℚ) (k : ℕ)
            ≡ ((q' - q) * geomDiff q' q (idx k)) * atanInv k
 diff-rhs q q' k = begin
   atanTerm q' k - atanTerm q k
-    ≡⟨ diff-factor (qpow q' (idx k)) (qpow q (idx k)) (atanInv k) ⟩
+    ≡⟨ mul-sub-left (qpow q' (idx k)) (qpow q (idx k)) (atanInv k) ⟩
   (qpow q' (idx k) - qpow q (idx k)) * atanInv k
     ≡⟨ cong (_* atanInv k) (facDiff q' q (idx k)) ⟩
   ((q' - q) * geomDiff q' q (idx k)) * atanInv k

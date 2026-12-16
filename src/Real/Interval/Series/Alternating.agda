@@ -20,6 +20,7 @@ open import Real.Interval using (RealI)
 open import Real.Interval.Arith using (0ℝ; negℝ; _+ℝ_; _-ℝ_)
 open import Real.Interval.ArithLaws using
   (+ℝ-assoc; +ℝ-identityʳ; +ℝ-inverseʳ; negℝ-0ℝ; x-ℝx)
+  renaming (-ℝ-identity to sub-zero)
 open import Real.Interval.Equiv using (_≈ℝ_; ≈ℝ-refl; ≈ℝ-sym; ≈ℝ-trans)
 open import Real.Interval.Kit using (≈ℝ-of-eq)
 open import Real.Interval.Mul.Order using (+ℝ-cong)
@@ -75,6 +76,9 @@ negNonNeg {x} 0≤x =
 pair : (ℕ → RealI) → ℕ → RealI
 pair a n = a n -ℝ a (suc n)
 
+-- The alternating sum rebuilt out of pairs, carrying no parity test.
+--
+-- 由配对重建的交错和，不含奇偶测试。
 alt : (ℕ → RealI) → ℕ → RealI
 alt a zero           = 0ℝ
 alt a (suc zero)     = a zero
@@ -166,14 +170,14 @@ sub-add-sub x y z = ≈ℝ-of-eq _ _ λ n →
 --
 -- 伸缩
 
--- The sum of consecutive differences collapses to the outer difference:
---     Σ_{j<m} (b j - b (j+1)) ≈ b 0 - b m
+-- The sum of consecutive differences collapses to the outer difference,
+-- namely Σ_{j<m} (b j - b (j+1)) ≈ b 0 - b m.
 -- This is the engine of the remainder estimate: the alternating tail is a
 -- sum of pairs, each pair dominated by a consecutive difference, so the
 -- tail is dominated by one difference of the term sequence.
---     Σ_{j<m} (b j - b (j+1)) ≈ b 0 - b m
 --
--- 逐段差之和坍缩为两端之差：
+-- 逐段差之和坍缩为两端之差：Σ_{j<m} (b j - b (j+1)) ≈ b 0 - b m。
+-- 这就是余项估计的引擎：交错尾部是一堆配对之和，每个配对被一段相邻差
 -- 这就是余项估计的引擎：交错尾部是一堆配对之和，每个配对被一段相邻差
 -- 所支配，于是尾部被项序列的一段差所支配。
 telescope-sum : (b : ℕ → RealI) (m : ℕ)
@@ -183,6 +187,7 @@ telescope-sum b (suc m) =
   ≈ℝ-trans
     (+ℝ-cong (telescope-sum b m) ≈ℝ-refl)
     (sub-add-sub (b zero) (b m) (b (suc m)))
+
 ------------------------------------------------------------------------
 -- Adding up an inequality term by term
 --
@@ -232,6 +237,7 @@ pair-le-next : (a : ℕ → RealI) (dec : ∀ n → a (suc n) ≤ℝ a n) (k : �
              → pair a k ≤ℝ a k -ℝ a (suc (suc k))
 pair-le-next a dec k =
   sub-anti (a k) (a (suc (suc k))) (a (suc k)) (dec (suc k))
+
 ------------------------------------------------------------------------
 -- Two-step advance
 --
@@ -270,18 +276,6 @@ alt-split a n (suc m) =
     (+ℝ-cong (alt-split a n m) ≈ℝ-refl)
     (+ℝ-assoc (alt a n) (sum (λ j → pair a (twice j n)) m)
               (pair a (twice m n)))
-
-------------------------------------------------------------------------
--- Subtracting zero
---
--- 减零
-
--- x - 0 ≈ x: negℝ 0ℝ ≈ 0ℝ and then the right unit.
---
--- x - 0 ≈ x：negℝ 0ℝ ≈ 0ℝ，再用右单位。
-sub-zero : (x : RealI) → x -ℝ 0ℝ ≈ℝ x
-sub-zero x =
-  ≈ℝ-trans (+ℝ-cong ≈ℝ-refl negℝ-0ℝ) (+ℝ-identityʳ x)
 
 ------------------------------------------------------------------------
 -- The sum of pairs is below the first omitted term
@@ -327,6 +321,9 @@ alt-remainder-le a dec 0≤a n m =
     (≤ℝ-+-monoˡ {x = sum (λ j → pair a (twice j n)) m} {y = a n}
                 {z = alt a n} (sum-pair-le a dec 0≤a n m))
 
+-- The remaining alternating sum never drops below its starting value.
+--
+-- 余下的交错和不再低于其起点值。
 alt-remainder-nonNeg : (a : ℕ → RealI) (dec : ∀ n → a (suc n) ≤ℝ a n)
                        (n m : ℕ)
                      → alt a n ≤ℝ alt a (twice m n)

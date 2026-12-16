@@ -30,7 +30,7 @@ open import Real.Interval.Order using (_<ℝ_)
 open import Real.Interval.OrderComplete.Base using (_≤ℝ_)
 open import Real.Interval.OrderLe using (<-≤ℝ-trans; ≤ℝ-<trans)
 open import Real.Interval.Trig.Term using (cosAbs; cosAbs-nonNeg; cosAbs-tail-dec)
-open import Real.Interval.Trig.Order using (cosqW; cosW-mod; cosPairW)
+open import Real.Interval.Trig.Order using (cosqW; cosW-mod; cosPairW; M-chain)
 open import Real.Interval.Trig.WideLower using (bound≤limit)
 open import Real.Interval.Trig.WideMono using (cosqW-antitone)
 open import Real.Interval.Trig.Upper using (limit≤bound)
@@ -182,20 +182,12 @@ M-shift x n (suc d) =
   subst (λ z → M x n ≤ℕ z) (sym (cong (M x) (NP.+-suc n d)))
     (NP.≤-trans (M-shift x n d) (M-mono x (n +ℕ d)))
 
--- The zeroth level is the least among all sampling indices.
---
--- 第零层在所有采样下标中最小。
-M-zero-le : (x : CauchySeq) (m : ℕ) → M x 0 ≤ℕ M x m
-M-zero-le x m =
-  subst (λ z → M x 0 ≤ℕ z) (sym (cong (M x) (NP.+-identityˡ m)))
-    (M-shift x 0 m)
-
 -- Any lower bound at the zeroth level lifts to every level.
 --
 -- 第零层的任一下界提升到每一层。
 level≤M-of : (x : CauchySeq) (c : ℕ) (h0 : c ≤ℕ M x 0) (n : ℕ)
   → c ≤ℕ M x n
-level≤M-of x c h0 n = NP.≤-trans h0 (M-zero-le x n)
+level≤M-of x c h0 n = NP.≤-trans h0 (M-chain x n)
 
 -- A lower bound of four at the zeroth level lifts to every level.
 --

@@ -19,8 +19,8 @@ open import Data.Sum using (inj₁; inj₂)
 open import Relation.Binary.PropositionalEquality using (sym)
 
 open import Base.RationalRing using (0≤1)
-open import Real.Interval using (RealI)
 open import Real.IntervalEquiv using (l; u)
+open import Real.Interval using (RealI)
 open import Real.Interval.Order using (l-mono'; u-mono')
 open import Real.Interval.Rational using (r≤|r|; -r≤|r|)
 
@@ -39,13 +39,9 @@ m≤m+nℚ m n 0≤n = begin
   ∎
 
 ------------------------------------------------------------------------
--- The uniform bound
+-- The uniform bound is the sum of both absolute root endpoints plus one.
 --
--- M = |l x| + |u x| + 1, uniform in n.
---
--- 一致界
---
--- 对层级 n 一致的上界。
+-- 一致界为两个根端点绝对值之和再加一。
 
 bound : (x : RealI) → ℚ
 bound x = ∣ RealI.l x ∣ + ∣ RealI.u x ∣ + 1ℚ
@@ -59,6 +55,9 @@ bound x = ∣ RealI.l x ∣ + ∣ RealI.u x ∣ + 1ℚ
   ∣ RealI.l x ∣ + ∣ RealI.u x ∣
   ∎
 
+-- The endpoint sum adds one to reach the bound.
+--
+-- 端点绝对值之和再加一即为界。
 A+B≤bound : (x : RealI) →
   ∣ RealI.l x ∣ + ∣ RealI.u x ∣ ≤ bound x
 A+B≤bound x = begin
@@ -83,9 +82,51 @@ A+B≤bound x = begin
 --
 -- 端点在 0 层的单调性
 
+-- Each absolute endpoint sits below the bound, since the sum of both
+-- absolute endpoints plus one exceeds either of them.
+--
+-- 每个端点的绝对值都落在界之下，因为两绝对值之和加一超过其中任一个。
+abs-l≤bound : (x : RealI) → ∣ RealI.l x ∣ ≤ bound x
+abs-l≤bound x =
+  ≤-trans (m≤m+nℚ (∣ RealI.l x ∣) (∣ RealI.u x ∣) (0≤∣p∣ (RealI.u x)))
+    (A+B≤bound x)
+
+-- The right endpoint is dominated by the other summand plus one.
+--
+-- 右端点被另一加项加一控制。
+abs-u≤bound : (x : RealI) → ∣ RealI.u x ∣ ≤ bound x
+abs-u≤bound x = begin
+  ∣ RealI.u x ∣
+    ≤⟨ m≤m+nℚ (∣ RealI.u x ∣) (∣ RealI.l x ∣) (0≤∣p∣ (RealI.l x)) ⟩
+  ∣ RealI.u x ∣ + ∣ RealI.l x ∣
+    ≤⟨ ≤-reflexive (+-comm (∣ RealI.u x ∣) (∣ RealI.l x ∣)) ⟩
+  ∣ RealI.l x ∣ + ∣ RealI.u x ∣
+    ≤⟨ A+B≤bound x ⟩
+  bound x
+  ∎
+
+-- The bound dominates both endpoints, which turns any endpoint estimate
+-- into a domain estimate for the cosine series.
+--
+-- 界控制两个端点，于是任何端点估计都可转成余弦级数的域估计。
+l≤bound : (x : RealI) → RealI.l x ≤ bound x
+l≤bound x = ≤-trans (r≤|r| (RealI.l x)) (abs-l≤bound x)
+
+-- Hence the right endpoint itself stays below the bound.
+--
+-- 于是右端点本身也落在界之下。
+u≤bound : (x : RealI) → RealI.u x ≤ bound x
+u≤bound x = ≤-trans (r≤|r| (RealI.u x)) (abs-u≤bound x)
+
+-- The left endpoint increases along the nesting, so its root is minimal.
+--
+-- 左端点沿嵌套递增，故其根端点为最小。
 l0≤ln : (x : RealI) (n : ℕ) → l x 0 ≤ l x n
 l0≤ln x n = l-mono' x {n = 0} {m = n} z≤n
 
+-- The right endpoint decreases along the nesting, so its root is maximal.
+--
+-- 右端点沿嵌套递减，故其根端点为最大。
 un≤u0 : (x : RealI) (n : ℕ) → u x n ≤ u x 0
 un≤u0 x n = u-mono' x {n = 0} {m = n} z≤n
 
@@ -97,6 +138,9 @@ un≤u0 x n = u-mono' x {n = 0} {m = n} z≤n
 a≤ux0 : (x : RealI) (n : ℕ) (a : ℚ) → a ≤ u x n → a ≤ u x 0
 a≤ux0 x n a a≤uxn = ≤-trans a≤uxn (un≤u0 x n)
 
+-- An element bounded by the right endpoint stays below the endpoint sum.
+--
+-- 被右端点界住的元素不超过端点绝对值之和。
 a≤A+B : (x : RealI) (a : ℚ) → a ≤ u x 0 →
   a ≤ ∣ RealI.l x ∣ + ∣ RealI.u x ∣
 a≤A+B x a a≤ux0 = begin
@@ -111,6 +155,9 @@ a≤A+B x a a≤ux0 = begin
   ∣ RealI.l x ∣ + ∣ RealI.u x ∣
   ∎
 
+-- The root left endpoint is below any element dominating a nested left one.
+--
+-- 根左端点不超过任何控制嵌套左端点的元素。
 l0≤a : (x : RealI) (n : ℕ) (a : ℚ) → l x n ≤ a → l x 0 ≤ a
 l0≤a x n a lxn≤a = ≤-trans (l0≤ln x n) lxn≤a
 

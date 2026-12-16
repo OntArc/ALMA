@@ -242,9 +242,12 @@ gap-contradiction {A} {B} {f} {j} convA convB gap =
     g<2ε = g ≤⟨ g≤sep ⟩<[ sep<2ε ]
   in ⊥-elim (<-irrefl refl (<-trans g<2ε 2ε<g))
 
--- Two limits of the same sequence are equivalent.
+-- Two limits of the same sequence are equivalent. No caller remains after
+-- `Exp/Order` moved to `RegTendsto-unique`; the lemma stays as the legacy
+-- statement of uniqueness on this relation.
 --
--- 同一序列的两个极限彼此等价。
+-- 同一序列的两个极限彼此等价。`Exp/Order` 改读 `RegTendsto-unique` 后已无
+-- 调用者；本条保留为该关系上的旧口径。
 ⟶-unique : ∀ {f L M} → f ⟶ L → f ⟶ M → L ≈ℝ M
 ⟶-unique {f} {L} {M} convL convM = tight ¬L#M
   where

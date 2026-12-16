@@ -24,14 +24,14 @@ open import Real using
   (embed; embed-*-hom; embed-mono-≤; embed-suc-pos; 2ℚ; 2ℚ≡1+1; 0≤embed)
 open import Real.Interval.Atan.Core using (idx; idx-suc)
 open import Real.Interval.Exp.Core using (term; term-suc; sub-nonNeg)
-open import Real.Interval.Kit using (*-mono-≤-nonNeg)
+open import Real.Interval.Kit using (*-mono-≤-nonNeg; powQ-nonNeg; powQ-mono)
 open import Real.Interval.Reasoning using (begin≤_; _≈⟨_⟩_; _≤⟨_⟩_; _≤∎)
 open import Real.Interval.Rational using (powQ; powQ-suc)
-open import Real.Interval.Trig.Term using (sinAbs; powQ-nonNeg)
+open import Real.Interval.Trig.Term using (sinAbs)
 open import Real.Interval.Trig.Step using
   (cosStepDiv; div-cancel-step; four≤; cosFact; cosFact-pos; mul-subʳ; mul-subˡ
-  ; mul-nonNeg; powQ-base-mono; sub4; le-of-nonNeg-diff; le-cancel-pos
-  ; stepA-diff; term-pow-fact; triple-assoc; mul-rotate)
+  ; mul-nonNeg; sub4; le-of-nonNeg-diff; le-cancel-pos; stepA-diff; term-pow-fact
+  ; triple-assoc; mul-rotate)
 
 ------------------------------------------------------------------------
 -- The sine step factor
@@ -311,7 +311,7 @@ pow-diff-term1 r q 0≤q q≤r r≤1 k = begin≤ powQ r (suc k) * (r - q)
        (+-identityʳ (powQ r k * (r - q)))
        (+-mono-≤ (≤-refl {powQ r k * (r - q)})
          (mul-nonNeg q (powQ r k - powQ q k) 0≤q
-           (sub-nonNeg (powQ q k) (powQ r k) (powQ-base-mono q r 0≤q q≤r k)))) ⟩
+           (sub-nonNeg (powQ q k) (powQ r k) (powQ-mono q r 0≤q q≤r k)))) ⟩
   powQ r k * (r - q) + q * (powQ r k - powQ q k)
   ≤⟨ ≤-reflexive (pow-diff-split r q k) ⟩
   (powQ r (suc k) - powQ q (suc k))
@@ -331,7 +331,7 @@ pow-diff-term2 r q 0≤q q≤r q≤1 k =
          {b' = powQ r (suc k) - powQ q (suc k)}
          0≤q q≤1
          (sub-nonNeg (powQ q (suc k)) (powQ r (suc k))
-           (powQ-base-mono q r 0≤q q≤r (suc k)))
+           (powQ-mono q r 0≤q q≤r (suc k)))
          (≤-refl {powQ r (suc k) - powQ q (suc k)}) ⟩
     1ℚ * (powQ r (suc k) - powQ q (suc k))
     ≈⟨ *-identityˡ (powQ r (suc k) - powQ q (suc k)) ⟩
@@ -354,7 +354,7 @@ powDiff-le r q 0≤q q≤r r≤1 K 3≤K k =
     (powQ r (suc k) - powQ q (suc k)) + (powQ r (suc k) - powQ q (suc k))
     ≤⟨ two-diff-le (powQ r (suc k) - powQ q (suc k)) K
          (sub-nonNeg (powQ q (suc k)) (powQ r (suc k))
-           (powQ-base-mono q r 0≤q q≤r (suc k)))
+           (powQ-mono q r 0≤q q≤r (suc k)))
          (≤-trans (embed-mono-≤ {2} {3} (s≤s (s≤s z≤n))) 3≤K) ⟩
     K * (powQ r (suc k) - powQ q (suc k))
     ≤∎
@@ -375,7 +375,7 @@ pow-gap9 r q 0≤q q≤r r≤1 m =
          {b' = embed 3 * (powQ r (suc m) - powQ q (suc m))}
          (0≤embed 3) (≤-refl {embed 3})
          (sub-nonNeg (powQ q (suc (suc m))) (powQ r (suc (suc m)))
-           (powQ-base-mono q r 0≤q q≤r (suc (suc m))))
+           (powQ-mono q r 0≤q q≤r (suc (suc m))))
          (powDiff-le r q 0≤q q≤r r≤1 (embed 3) (≤-refl {embed 3}) m) ⟩
     embed 3 * (embed 3 * (powQ r (suc m) - powQ q (suc m)))
     ≈⟨ sym (*-assoc (embed 3) (embed 3)
@@ -438,7 +438,7 @@ poly-gap-le q r 0≤q q≤r r≤1 K 9≤K m =
     embed 9 * (powQ r (suc m) - powQ q (suc m))
     ≤⟨ nine-absorb (powQ r (suc m) - powQ q (suc m)) K
          (sub-nonNeg (powQ q (suc m)) (powQ r (suc m))
-           (powQ-base-mono q r 0≤q q≤r (suc m))) 9≤K ⟩
+           (powQ-mono q r 0≤q q≤r (suc m))) 9≤K ⟩
     K * (powQ r (suc m) - powQ q (suc m))
     ≈⟨ factor-gap K (powQ r (suc m)) (powQ q (suc m)) ⟩
     powQ r (suc m) * K - powQ q (suc m) * K

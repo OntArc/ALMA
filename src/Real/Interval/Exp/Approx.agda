@@ -10,7 +10,7 @@ module Real.Interval.Exp.Approx where
 
 open import Data.Nat as Nat using (ℕ; zero; suc; z≤n; s≤s; _≥_)
 import Data.Nat.Properties as NatP
-open import Data.Product using (_,_; proj₁; proj₂)
+open import Data.Product using (Σ; _,_; proj₁; proj₂)
 open import Data.Rational using (ℚ; 0ℚ; 1ℚ; _≤_; _<_; _+_; _-_; ∣_∣)
   renaming (-_ to neg)
 open import Data.Rational.Properties using
@@ -28,7 +28,6 @@ open import Real.CauchyToInterval using
 open import Real.IntervalEquiv using (centre; l; u)
 open import Real.Interval using (δ; δ-pos; δ-half)
 open import Real.Interval.Arith using (0ℝ)
-open import Real.Interval.Complete using (_⟶_)
 open import Real.Interval.ContinuityRecipBasic using
   (l-cauchy→realI; u-cauchy→realI)
 open import Real.Interval.Embed using (δ0≡half)
@@ -45,9 +44,9 @@ open import Real.Interval.RegTendsto using (RegTendsto)
 open import Real.Interval.Reasoning using (_<⟨_⟩≤⟨_⟩≤⟨_⟩≤[_])
 
 ------------------------------------------------------------------------
--- The partial sums converge to expq q as rational points
+-- The partial sums approach expq q layer by layer
 --
--- 部分和作为有理点收敛于 expq q
+-- 部分和逐层逼近 expq q
 
 -- Core built expq : (q : ℚ) → 0 ≤ q → RealI as the completion of the
 -- rational partial sums, and deliberately stopped there. The laws are
@@ -61,7 +60,7 @@ open import Real.Interval.Reasoning using (_<⟨_⟩≤⟨_⟩≤⟨_⟩≤[_])
 -- have to fight the width of the nested brackets each time, while at the
 -- level of points the same argument is a statement about rational partial
 -- sums, which Core already controls.
--- Slice 1 (this section) is the bridge itself: expq-approx.
+-- Slice 1 (this section) is the per-layer bound itself: expq-approx.
 --     approx q = λ n → point (expPartial q n)
 -- The k-th centre of expq q is the sampled partial sum at index M k, and
 -- the k-th centre of point c is exactly c, so the distance to be bounded
@@ -75,13 +74,15 @@ open import Real.Interval.Reasoning using (_<⟨_⟩≤⟨_⟩≤⟨_⟩≤[_])
 -- 再借极限唯一性搬到 expq q 上。这正是本模块存在的理由：在区间构造层
 -- 重复论证，每次都要和嵌套区间宽度纠缠；而在点序列层，同一论证只是关于
 -- 有理部分和的陈述，而后者已由 Core 控制。
--- 第 1 片（本节）就是这个桥：expq-approx。
+-- 第 1 片（本节）就是这个逐层界：expq-approx。
 -- expq q 的第 k 层中心是下标 M k 处的采样部分和，而 point c 的第 k 层
 -- 中心恰为 c，故要界的距离是两个部分和之差：一个在 n，一个在 M k。
 -- Core 在精度 K k 处的柯西模同时覆盖两者，因为 M k ≥ μ (K k)，且由
 -- K k ≥ k 得 ε (K k) ≤ ε k。
-expq-approx : (q : ℚ) (0≤q : 0ℚ ≤ q)
-            → (λ n → point (expPartial q n)) ⟶ expq q 0≤q
+expq-approx : (q : ℚ) (0≤q : 0ℚ ≤ q) (k : ℕ)
+            → Σ ℕ (λ N → ∀ n → N ≤ℕ n
+                → ∣ centre (point (expPartial q n)) k
+                  - centre (expq q 0≤q) k ∣ < ε k)
 expq-approx q 0≤q k =
   let μK : ℕ
       μK = proj₁ (expPartial-cauchy q 0≤q (K k))
@@ -203,9 +204,9 @@ expq-nonNeg q 0≤q (n , w) =
 -- 实指数严格为正
 
 -- This slice deliberately avoids Core's sampling index M and instead
--- reuses the approximation bridge of slice 1: expq-approx states that
--- point (expPartial q n) converges to expq q. At level k = 2 we obtain
--- an N such that |centre x 2 - expPartial q n| < ε 2 for n ≥ N. Taking
+-- reuses the per-layer bound of slice 1: expq-approx bounds the centre
+-- distance between point (expPartial q n) and expq q. At level k = 2 we
+-- obtain an N such that |centre x 2 - expPartial q n| < ε 2 for n ≥ N.
 -- n = suc N gives expPartial q (suc N) ≥ 1 (expPartial-suc-ge), hence
 -- expPartial q (suc N) - ε 2 < centre x 2, i.e. 1 - ε 2 ≤ centre x 2
 -- (eps2≤half and oneMinusHalf push 1 - ε 2 above half). On the other
@@ -219,9 +220,9 @@ expq-nonNeg q 0≤q (n , w) =
 -- expPartial-cauchy. Second, the bridge's bound already has the shape
 -- abs<⇒lower wants: a distance between a point value and the centre.
 --
--- 这一片不走 Core 的采样指标 M，而是走第 1 片已经证好的逼近桥：
--- expq-approx 说 point (expPartial q n) 收敛到 expq q。取层 k = 2，
--- 得到某个 N 使 n ≥ N 时 |centre x 2 - expPartial q n| < ε 2。再取
+-- 这一片不走 Core 的采样指标 M，而是走第 1 片已经证好的逐层界：
+-- expq-approx 给出 point (expPartial q n) 与 expq q 的逐层中心距离界。
+-- 取层 k = 2，得到某个 N 使 n ≥ N 时 |centre x 2 - expPartial q n| < ε 2。再取
 -- n = suc N，则 expPartial q (suc N) ≥ 1（expPartial-suc-ge），于是
 -- expPartial q (suc N) - ε 2 < centre x 2，也就是
 -- 1 - ε 2 ≤ centre x 2（eps2≤half 与 oneMinusHalf 把 1 - ε 2 压到
@@ -243,6 +244,9 @@ expPartial-suc-ge q 0≤q (suc m) =
                     (+-identityʳ 1ℚ) step
   in subst (λ z → 1ℚ ≤ z) (sym (expPartial-suc q (suc m))) step'
 
+-- From index 1 on, every partial sum is at least 1.
+--
+-- 自下标 1 起，每个部分和都不小于 1。
 expPartial-ge-one : (q : ℚ) (0≤q : 0ℚ ≤ q) (m : ℕ) → 1 ≤ℕ m
                   → 1ℚ ≤ expPartial q m
 expPartial-ge-one q 0≤q zero ()
@@ -267,6 +271,9 @@ delta1<half =
 eps2≤half : ε 2 ≤ half
 eps2≤half = ε-mono {1} {2} (s≤s z≤n)
 
+-- Subtracting half from 1 returns half, since half + half ≡ 1.
+--
+-- 从 1 减去 half 仍得 half：因 half + half ≡ 1。
 oneMinusHalf : 1ℚ + neg half ≡ half
 oneMinusHalf =
   begin
@@ -281,12 +288,20 @@ oneMinusHalf =
     half
   ∎
 
+-- Half stays below 1 - ε 2, since ε 2 ≤ half and negation reverses order.
+--
+-- half 落在 1 - ε 2 之下：ε 2 ≤ half，取负后序反向。
 half≤one-minus-ε2 : half ≤ 1ℚ - ε 2
 half≤one-minus-ε2 =
   let add1 : 1ℚ + neg half ≤ 1ℚ + neg (ε 2)
       add1 = +-monoʳ-≤ 1ℚ (neg-antimono-≤ eps2≤half)
   in subst (λ z → z ≤ 1ℚ + neg (ε 2)) (sym oneMinusHalf) add1
 
+-- Level 2 alone suffices: the tail bound puts centre x 2 above 1 - ε 2,
+-- which lies above half, and δ 2 + δ 2 ≡ δ 1 < half closes the endpoints.
+--
+-- 只取第 2 层即可：尾段界把 centre x 2 抬到 1 - ε 2 之上，而它高于
+-- half，又 δ 2 + δ 2 ≡ δ 1 < half，端点比较随之闭合。
 expq-pos : (q : ℚ) (0≤q : 0ℚ ≤ q) → 0ℝ <ℝ expq q 0≤q
 expq-pos q 0≤q =
   let cs = expSeq q 0≤q

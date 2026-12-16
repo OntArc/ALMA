@@ -26,8 +26,9 @@ open import Real using (ε; 0<ε; ε-half; embed; embed-suc-pos; embed-mono-<)
 open import Real.Archimedean using (lt-add-right)
 open import Real.CauchyToInterval using (K; M; μ≤M; centre-cauchy→realI)
 open import Real.IntervalEquiv using (centre; n<2^n)
-open import Real.Interval.Atan.Core using (altSum; sign)
+open import Real.Interval.Atan.Core using (altSum; altSum-cong; sign)
 open import Real.Interval.Equiv using (_≈ℝ_)
+open import Real.Interval.Kit using (abs-self-diff)
 open import Real.Interval.Rational using (recip-lt-of-lt)
 open import Real.Interval.Reasoning using (_≤⟨_⟩<[_]; _<⟨_⟩<[_]; _<⟨_⟩≈[_])
 open import Real.Interval.Trig.Series using (altLimit; altSeq)
@@ -315,22 +316,6 @@ altLimit-cong a b μ ν pa pb close k =
 --
 -- 每个下标处被加项相等
 
--- Partial sums respect pointwise equality of the terms.
---
--- 部分和对被加项的逐点相等保持相等。
-altSum-cong : (a b : ℕ → ℚ) (h : ∀ j → a j ≡ b j) (n : ℕ)
-            → altSum a n ≡ altSum b n
-altSum-cong a b h zero = refl
-altSum-cong a b h (suc n) =
-  cong₂ _+_ (altSum-cong a b h n) (cong (λ z → sign n * z) (h n))
-
--- The absolute value of a rational subtracted from itself is zero.
---
--- 有理数自减的绝对值是零。
-abs-self-zero : (x : ℚ) → ∣ x - x ∣ ≡ 0ℚ
-abs-self-zero x =
-  trans (cong ∣_∣ (+-inverseʳ x)) (0≤p⇒∣p∣≡p (≤-refl {0ℚ}))
-
 -- Equal terms make the sampled difference vanish at every index.
 --
 -- 被加项相等使每个下标处的采样差为零。
@@ -338,7 +323,7 @@ sum-diff-zero : (a b : ℕ → ℚ) (h : ∀ j → a j ≡ b j) (n : ℕ)
               → ∣ altSum a n - altSum b n ∣ ≡ 0ℚ
 sum-diff-zero a b h n =
   trans (cong (λ z → ∣ z - altSum b n ∣) (altSum-cong a b h n))
-        (abs-self-zero (altSum b n))
+        (abs-self-diff (altSum b n))
 
 -- Pointwise equal terms meet the closeness premise at every level.
 --

@@ -8,21 +8,22 @@
 
 module Real.Interval.ArithLaws where
 
-open import Data.Rational using (_+_) renaming (-_ to neg)
+open import Data.Rational using (_+_; _-_; _<_; ∣_∣) renaming (-_ to neg)
 open import Data.Rational.Base using (0ℚ)
 open import Data.Rational.Properties using
-  (+-identityˡ; +-identityʳ; +-inverseˡ; +-inverseʳ; +-assoc; +-comm)
+  (+-identityˡ; +-identityʳ; +-inverseˡ; +-inverseʳ; +-assoc; +-comm
+  ; neg-distrib-+)
 open import Relation.Binary.PropositionalEquality using
-  (_≡_; cong; sym; module ≡-Reasoning)
+  (_≡_; cong; cong₂; sym; trans; module ≡-Reasoning)
 open ≡-Reasoning
 
-open import Base.RationalRing using (neg-involutive)
+open import Base.RationalRing using (neg-involutive; neg-0; sub-cancel-common)
 open import Real.IntervalEquiv using (centre)
 open import Real.Interval using (RealI)
 open import Real.Interval.Arith using (0ℝ; _+ℝ_; negℝ; _-ℝ_)
-open import Real.Interval.Equiv using (_≈ℝ_)
+open import Real.Interval.Equiv using (_≈ℝ_; ≈ℝ-refl; ≈ℝ-sym; ≈ℝ-trans)
 open import Real.Interval.Kit using (≈ℝ-of-eq)
-open import Real.Interval.Node using (centre-add; centre-neg; centre-0ℝ)
+open import Real.Interval.Node using (centre-add; centre-neg; centre-sub; centre-0ℝ)
 
 ------------------------------------------------------------------------
 -- Associativity
@@ -160,6 +161,9 @@ negℝ-negℝ x = ≈ℝ-of-eq _ _ λ n →
     centre x n
   ∎
 
+-- The negation of zero is zero.
+--
+-- 零的相反数是零。
 negℝ-0ℝ : negℝ 0ℝ ≈ℝ 0ℝ
 negℝ-0ℝ = ≈ℝ-of-eq _ _ λ n →
   begin
@@ -267,3 +271,111 @@ sub-add-cancelℝ x y = ≈ℝ-of-eq _ _ λ n →
     ≡⟨ +-identityʳ cx ⟩
       cx
     ∎
+
+------------------------------------------------------------------------
+-- Zero on the right of a difference
+--
+-- 差运算右端的零
+
+-- Subtracting zero leaves a real unchanged.
+--
+-- 减去零不改变实数。
+-ℝ-identity : (x : RealI) → x -ℝ 0ℝ ≈ℝ x
+-ℝ-identity x = ≈ℝ-of-eq _ _ λ n → begin
+    centre (x -ℝ 0ℝ) n
+  ≡⟨ centre-add x (negℝ 0ℝ) n ⟩
+    centre x n + centre (negℝ 0ℝ) n
+  ≡⟨ cong (λ w → centre x n + w) (centre-neg 0ℝ n) ⟩
+    centre x n + neg (centre 0ℝ n)
+  ≡⟨ cong (λ w → centre x n + neg w) (centre-0ℝ n) ⟩
+    centre x n + neg 0ℚ
+  ≡⟨ cong (λ w → centre x n + w) neg-0 ⟩
+    centre x n + 0ℚ
+  ≡⟨ +-identityʳ (centre x n) ⟩
+    centre x n
+  ∎
+
+-- Zero minus a real is its negation.
+--
+-- 零减去实数等于其相反数。
+-ℝ-zeroˡ : (x : RealI) → 0ℝ -ℝ x ≈ℝ negℝ x
+-ℝ-zeroˡ x = ≈ℝ-of-eq _ _ λ n → begin
+    centre (0ℝ -ℝ x) n
+  ≡⟨ centre-add 0ℝ (negℝ x) n ⟩
+    centre 0ℝ n + centre (negℝ x) n
+  ≡⟨ cong (λ w → w + centre (negℝ x) n) (centre-0ℝ n) ⟩
+    0ℚ + centre (negℝ x) n
+  ≡⟨ cong (λ w → 0ℚ + w) (centre-neg x n) ⟩
+    0ℚ + neg (centre x n)
+  ≡⟨ +-identityˡ (neg (centre x n)) ⟩
+    neg (centre x n)
+  ≡⟨ sym (centre-neg x n) ⟩
+    centre (negℝ x) n
+  ∎
+
+------------------------------------------------------------------------
+-- Antisymmetry of the difference
+--
+-- 差的反对称性
+
+-- Subtracting in the other order is the negation of the difference.
+-- One chain walks from the centre of the negated difference to the
+-- centre of the difference, `+-comm` swapping the two summands mid-way.
+--
+-- 换个次序相减等于差的相反数。
+-- 一条链从取负后的差的中心走到差的中心，中途由 `+-comm` 交换两个加数。
+-ℝ-anti : (x y : RealI) → x -ℝ y ≈ℝ negℝ (y -ℝ x)
+-ℝ-anti x y = ≈ℝ-of-eq _ _ λ n → begin
+    centre (x +ℝ negℝ y) n
+  ≡⟨ centre-add x (negℝ y) n ⟩
+    centre x n + centre (negℝ y) n
+  ≡⟨ cong (λ w → centre x n + w) (centre-neg y n) ⟩
+    centre x n + neg (centre y n)
+  ≡⟨ +-comm (centre x n) (neg (centre y n)) ⟩
+    neg (centre y n) + centre x n
+  ≡⟨ cong (λ w → neg (centre y n) + w)
+       (sym (neg-involutive (centre x n))) ⟩
+    neg (centre y n) + neg (neg (centre x n))
+  ≡⟨ sym (neg-distrib-+ (centre y n) (neg (centre x n))) ⟩
+    neg (centre y n + neg (centre x n))
+  ≡⟨ cong (λ w → neg (centre y n + w)) (sym (centre-neg x n)) ⟩
+    neg (centre y n + centre (negℝ x) n)
+  ≡⟨ cong neg (sym (centre-add y (negℝ x) n)) ⟩
+    neg (centre (y -ℝ x) n)
+  ≡⟨ sym (centre-neg (y -ℝ x) n) ⟩
+    centre (negℝ (y -ℝ x)) n
+  ∎
+
+------------------------------------------------------------------------
+-- Negated difference of negations
+--
+-- 相反数之差的相反侧
+
+-- Negating both operands of a difference reverses the difference.
+-- The double negation on the second centre is removed by involution.
+--
+-- 两个操作数同时取相反数会把差反向。
+-- 第二个中心上的双重否定经对合律消去。
+negℝ-sub-negℝ : (x y : RealI) → negℝ x -ℝ negℝ y ≈ℝ y -ℝ x
+negℝ-sub-negℝ x y = ≈ℝ-of-eq _ _ λ n → begin
+    centre (negℝ x +ℝ negℝ (negℝ y)) n
+  ≡⟨ centre-add (negℝ x) (negℝ (negℝ y)) n ⟩
+    centre (negℝ x) n + centre (negℝ (negℝ y)) n
+  ≡⟨ cong (λ w → w + centre (negℝ (negℝ y)) n)
+       (centre-neg x n) ⟩
+    neg (centre x n) + centre (negℝ (negℝ y)) n
+  ≡⟨ cong (λ w → neg (centre x n) + w)
+       (centre-neg (negℝ y) n) ⟩
+    neg (centre x n) + neg (centre (negℝ y) n)
+  ≡⟨ cong (λ w → neg (centre x n) + neg w) (centre-neg y n) ⟩
+    neg (centre x n) + neg (neg (centre y n))
+  ≡⟨ cong (λ w → neg (centre x n) + w)
+       (neg-involutive (centre y n)) ⟩
+    neg (centre x n) + centre y n
+  ≡⟨ +-comm (neg (centre x n)) (centre y n) ⟩
+    centre y n + neg (centre x n)
+  ≡⟨ cong (λ w → centre y n + w) (sym (centre-neg x n)) ⟩
+    centre y n + centre (negℝ x) n
+  ≡⟨ sym (centre-add y (negℝ x) n) ⟩
+    centre (y +ℝ negℝ x) n
+  ∎

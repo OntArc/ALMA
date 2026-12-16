@@ -40,6 +40,7 @@ open import Real.Interval.Arith using (negℝ)
 open import Real.Interval.Equiv using (_≈ℝ_)
 open import Real.Interval.Kit using
   (*-mono-≤-nonNeg; recip-antitone; strict-recip; 0≤diff; ≈ℝ-of-eq)
+open import Real.Interval.Mul.Near using (mul-sub-right)
 open import Real.Interval.Node using (centre-neg)
 open import Real.Interval.Reasoning using
   (begin≤_; begin<_; _≈⟨_⟩_; _≤⟨_⟩_; _≤⟨_⟩≤⟨_⟩<[_]; _≤∎)
@@ -354,6 +355,15 @@ altSum a (suc d) = altSum a d + sign d * a d
 altSum-suc : (a : ℕ → ℚ) (d : ℕ)
            → altSum a (suc d) ≡ altSum a d + sign d * a d
 altSum-suc a d = refl
+
+-- Partial sums respect pointwise equality of the terms.
+--
+-- 部分和对被加项的逐点相等保持相等。
+altSum-cong : (a b : ℕ → ℚ) (h : ∀ j → a j ≡ b j) (n : ℕ)
+            → altSum a n ≡ altSum b n
+altSum-cong a b h zero = refl
+altSum-cong a b h (suc n) =
+  cong₂ _+_ (altSum-cong a b h n) (cong (λ z → sign n * z) (h n))
 
 ------------------------------------------------------------------------
 -- The strengthened invariant and its step
@@ -854,17 +864,6 @@ atan-neg r 0≤r r≤1 = cauchy-neg (atanSeq r 0≤r r≤1)
 --
 -- 交错部分和的定律
 
--- Distributing a factor over a difference on the right.
---
--- 因子在右侧对差式分配。
-mul-arg-diff : (A B C : ℚ) → A * B - A * C ≡ A * (B - C)
-mul-arg-diff A B C = begin
-  A * B - A * C
-    ≡⟨ cong (λ z → A * B + z) (neg-distribʳ-* A C) ⟩
-  A * B + A * neg C
-    ≡⟨ sym (*-distribˡ-+ A B (neg C)) ⟩
-  A * (B + neg C) ∎
-
 -- The partial sums are additive in the coefficient sequence.
 --
 -- 部分和关于系数列可加。
@@ -877,7 +876,17 @@ altSum-diff a b (suc m) = begin
   (altSum a m + sign m * a m) - (altSum b m + sign m * b m)
     ≡⟨ sub-add-split (altSum a m) (altSum b m) (sign m * a m) (sign m * b m) ⟩
   (altSum a m - altSum b m) + (sign m * a m - sign m * b m)
-    ≡⟨ cong₂ _+_ (altSum-diff a b m) (mul-arg-diff (sign m) (a m) (b m)) ⟩
+    ≡⟨ cong₂ _+_ (altSum-diff a b m) (mul-sub-right (sign m) (a m) (b m)) ⟩
   altSum (λ j → a j - b j) m + sign m * (a m - b m)
     ≡⟨ sym (altSum-suc (λ j → a j - b j) m) ⟩
   altSum (λ j → a j - b j) (suc m) ∎
+
+-- Every partial sum of a decreasing non-negative alternating series stays
+-- at most its first term.
+--
+-- 递减非负交错级数的每个部分和都不超过首项。
+altSum-first : (a : ℕ → ℚ) (dec : ∀ n → a (suc n) ≤ a n)
+             (0≤a : ∀ n → 0ℚ ≤ a n) (d : ℕ)
+           → altSum a d ≤ a 0
+altSum-first a dec 0≤a d =
+  proj₁ (proj₂ (altSum-info a dec 0≤a d))

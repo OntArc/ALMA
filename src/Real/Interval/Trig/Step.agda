@@ -33,14 +33,14 @@ open import Real.IntervalEquiv using (recip≤1; 1≤embed-suc)
 open import Real.Interval.Exp.Core using
   (term; term-suc; div-suc-nonNeg; sucNonZero; sub-nonNeg)
 open import Real.Interval.Exp.Order using (div-mono; term-mono)
-open import Real.Interval.Kit using (*-mono-≤-nonNeg)
+open import Real.Interval.Kit using (*-mono-≤-nonNeg; powQ-nonNeg; powQ-mono)
 open import Real.Interval.OrderLe using (sub-mono)
 open import Real.Interval.Reasoning using (begin≤_; _≈⟨_⟩_; _≤⟨_⟩_; _≤∎)
 open import Real.Interval.Rational using
   (powQ; powQ-suc; ÷-cancel; tri-elim; *-<-mono-right; plus-diff)
-open import Real.Interval.Trig.Term using (cosIdx-eq;
-  cosIdx; cosAbs; cosAbs-nonNeg; cosStep-third; cosStep-fourth; cosStep-num
-  ; cosStep-ratio-three; cosStep-ratio-four; powQ-nonNeg)
+open import Real.Interval.Trig.Term using
+  (cosIdx-eq; cosIdx; cosAbs; cosAbs-nonNeg; cosStep-third; cosStep-fourth
+  ; cosStep-num; cosStep-ratio-three; cosStep-ratio-four)
 
 ------------------------------------------------------------------------
 -- Prefix negation
@@ -242,23 +242,6 @@ mul-nonNeg a b 0≤a 0≤b =
     (*-mono-≤-nonNeg {a = 0ℚ} {a' = a} {b = b} {b' = b}
       (≤-refl {0ℚ}) 0≤a 0≤b (≤-refl {b}))
 
--- The power is monotone in its base on the non-negative side.
---
--- 在非负一侧，幂关于底数单调。
-powQ-base-mono : (q p : ℚ) (0≤q : 0ℚ ≤ q) (q≤p : q ≤ p) (n : ℕ)
-               → powQ q n ≤ powQ p n
-powQ-base-mono q p 0≤q q≤p zero = ≤-refl
-powQ-base-mono q p 0≤q q≤p (suc n) =
-  begin≤ (powQ q (suc n))
-    ≈⟨ powQ-suc q n ⟩
-  q * powQ q n
-    ≤⟨ *-mono-≤-nonNeg 0≤q q≤p (powQ-nonNeg q 0≤q n)
-         (powQ-base-mono q p 0≤q q≤p n) ⟩
-  p * powQ p n
-    ≈⟨ sym (powQ-suc p n) ⟩
-  powQ p (suc n)
-  ≤∎
-
 -- A difference multiplied on the right distributes over its subtrahend.
 --
 -- 差式右乘把减项分配进各乘积。
@@ -322,7 +305,7 @@ pow-cross-le R Q (suc m) 0≤Q Q≤R Q≤4 =
            (*-mono-≤-nonNeg (≤-trans 0≤Q Q≤R)
              (≤-refl {R})
              (powQ-nonNeg Q 0≤Q (suc m))
-             (powQ-base-mono Q R 0≤Q Q≤R (suc m))))
+             (powQ-mono Q R 0≤Q Q≤R (suc m))))
          (sub-mono (≤-refl {R * powQ R (suc m)})
            (*-mono-≤-nonNeg 0≤Q Q≤R
              (powQ-nonNeg Q 0≤Q (suc m)) (≤-refl {powQ Q (suc m)}))) ⟩
@@ -378,7 +361,7 @@ pow-diff-succ-le R Q m 0≤Q Q≤R Q≤4 R≤4 =
     ≤⟨ +-mono-≤
          (*-mono-≤-nonNeg (≤-trans 0≤Q Q≤R) R≤4
            (sub-nonNeg (powQ Q (suc m)) (powQ R (suc m))
-             (powQ-base-mono Q R 0≤Q Q≤R (suc m)))
+             (powQ-mono Q R 0≤Q Q≤R (suc m)))
            (≤-refl {powQ R (suc m) - powQ Q (suc m)}))
          (pow-cross-le R Q m 0≤Q Q≤R Q≤4) ⟩
   embed 4 * (powQ R (suc m) - powQ Q (suc m))
@@ -593,7 +576,7 @@ pow-step-le R Q m 0≤Q Q≤R Q≤4 R≤4 K 8≤K =
         (≤-trans (pow-diff-succ-le R Q m 0≤Q Q≤R Q≤4 R≤4)
           (*-mono-≤-nonNeg (<⇒≤ (0<embed 7)) 8≤K
             (sub-nonNeg (powQ Q (suc m)) (powQ R (suc m))
-              (powQ-base-mono Q R 0≤Q Q≤R (suc m)))
+              (powQ-mono Q R 0≤Q Q≤R (suc m)))
             (≤-refl {powQ R (suc m) - powQ Q (suc m)})))))
 
 ------------------------------------------------------------------------

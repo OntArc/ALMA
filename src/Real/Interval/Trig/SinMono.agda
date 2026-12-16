@@ -27,13 +27,12 @@ open import Real.Interval.Atan.Core using
   (idx; altSum; altSum-diff; altSum-bounds; altSum-neg)
 open import Real.Interval.Exp.Core using (term; term-suc; sub-nonNeg)
 open import Real.Interval.Exp.Order using (term-mono)
-open import Real.Interval.Kit using (*-mono-≤-nonNeg)
+open import Real.Interval.Kit using (*-mono-≤-nonNeg; powQ-nonNeg; powQ-mono)
 open import Real.Interval.Rational using (powQ)
 open import Real.Interval.Reasoning using (begin≤_; _≈⟨_⟩_; _≤⟨_⟩_; _≤∎)
-open import Real.Interval.Trig.Term using (sinAbs; sinAbs-nonNeg; powQ-nonNeg)
+open import Real.Interval.Trig.Term using (sinAbs; sinAbs-nonNeg)
 open import Real.Interval.Trig.Step using
-  (neg; cosFact; cosFact-pos; mul-subʳ; term-pow-fact; powQ-base-mono
-  ; le-cancel-pos)
+  (neg; cosFact; cosFact-pos; mul-subʳ; term-pow-fact; le-cancel-pos)
 open import Real.Interval.Trig.Order using (sinAbs-zero≡q)
 open import Real.Interval.Trig.SinStep using
   (sinDiff-dec; powQ-step2; pow-diff-split)
@@ -197,7 +196,7 @@ cube-gap-three q r 0≤q q≤r r≤1 =
              {b = powQ r 2 - powQ q 2} {b' = powQ r 2 - powQ q 2}
              0≤q (≤-trans q≤r r≤1)
              (sub-nonNeg (powQ q 2) (powQ r 2)
-               (powQ-base-mono q r 0≤q q≤r 2))
+               (powQ-mono q r 0≤q q≤r 2))
              (≤-refl {powQ r 2 - powQ q 2}))
            (≤-reflexive (*-identityˡ (powQ r 2 - powQ q 2))))
        ⟩

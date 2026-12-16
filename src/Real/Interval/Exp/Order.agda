@@ -11,7 +11,7 @@ module Real.Interval.Exp.Order where
 open import Data.Empty using (⊥-elim)
 open import Data.Nat as Nat using (ℕ; zero; suc; _^_) renaming (_+_ to _+ℕ_)
 import Data.Nat.Properties as NatP
-open import Data.Product using (_,_)
+open import Data.Product using (Σ; _×_; _,_; proj₁)
 open import Data.Rational using (ℚ; 0ℚ; 1ℚ; _≤_; _<_; _+_; _-_; _*_; ∣_∣)
   renaming (-_ to neg)
 open import Data.Rational.Base using (_÷_; 1/_; positive)
@@ -19,7 +19,7 @@ open import Data.Rational.Properties using
   (≤-refl; ≤-trans; <⇒≤; <-≤-trans; <-trans; <-asym; +-mono-≤; +-monoˡ-<
   ; +-identityˡ; +-identityʳ; +-inverseˡ; +-inverseʳ; +-assoc; +-monoˡ-≤
   ; +-monoʳ-<; 1/pos⇒pos; positive⁻¹; ≤-<-trans; +-comm; *-zeroˡ; *-zeroʳ
-  ; *-identityˡ; *-identityʳ)
+  ; *-identityˡ; *-identityʳ; ≤-reflexive; 0≤p⇒∣p∣≡p)
 open import Relation.Binary.PropositionalEquality using
   (_≡_; refl; sym; trans; cong; cong₂; subst; subst₂; module ≡-Reasoning)
 open ≡-Reasoning
@@ -27,27 +27,29 @@ open ≡-Reasoning
 open import Base.RationalRing using
   (cancel-add; sub-cancel-common; sub-add-split; sub-shift-cancel; lt-sub
   ; lt-add; lt-shift; le-sub-shift; sub-lt; sub-sub)
+open import Real.Archimedean using (ε-archimedean)
 open import Real using (ε; CauchySeq; embed; 0<embed; embed-mono-≤; 0<ε)
-open import Real.CauchyToInterval using (point; centre-point; M; K; μ≤M)
+open import Real.CauchyToInterval using (point; M; K; μ≤M)
 open import Real.IntervalEquiv using (centre; l; u)
 open import Real.Interval using (δ; δ-half; pos-pow)
 open import Real.Interval.Arith using (1ℝ)
 open import Real.Interval.ContinuityRecipBasic using
   (l-cauchy→realI; u-cauchy→realI)
-open import Real.Interval.Complete using (_⟶_)
 open import Real.Interval.Equiv using (_≈ℝ_)
 open import Real.Interval.Exp.Core as ExpCore using
-  (term; term-nonNeg; expPartial; expSeq; expq; expPartial-zero; expPartial-suc
+  (term; term-zero-suc; term-nonNeg; expPartial; expSeq; expq; expPartial-zero; expPartial-suc
   ; sumQ-mono; div-suc-nonNeg; sucNonZero; sub-nonNeg; _≤ℕ_)
-open import Real.Interval.Exp.Approx using (expq-approx; expq-approx-reg)
+open import Real.Interval.Exp.Approx using (expq-approx-reg; reg-point)
 open import Real.Interval.Embed using (centre-embedℚ)
 open import Real.Interval.Kit using (abs-swap; *-mono-≤-nonNeg; recip-antitone)
 open import Real.Interval.LimitLaws using
-  (abs<⇒lower; abs<⇒upper; add-right-<; ⟶-unique)
+  (abs<⇒lower; abs<⇒upper; add-right-<)
 open import Real.Interval.Mul.Order using (δ-below)
 open import Real.Interval.Order using (_<ℝ_)
 open import Real.Interval.OrderComplete.Base using (_≤ℝ_)
-open import Real.Interval.RegTendsto using (RegTendsto; RegTendsto-≈)
+open import Real.Interval.RegLimitLaws using (RegTendsto-unique)
+open import Real.Interval.RegTendsto using (RegTendsto)
+open import Real.Interval.RegularRep using (reg; i)
 open import Real.Interval.Reasoning using
   (begin<_; _≤⟨_⟩_; _≤⟨_⟩<_; _≤⟨_⟩<[_]; _<⟨_⟩≤_)
 
@@ -222,19 +224,17 @@ expq-mono q p 0≤q q≤p (j , gap) =
 
 -- At q = 0 the zeroth term is 1 and every later term is 0, so the partial
 -- sums are constantly 1 from index 1 on. The sequence of points therefore
--- converges to 1ℝ, and uniqueness of limits turns that into equality with
--- expq 0 0<=0.
+-- converges regularly to 1ℝ, and regular uniqueness turns that into equality
+-- with expq 0 0<=0.
 --
 -- q = 0 时第零项为 1、其后每项为 0，故从下标 1 起部分和恒等于 1。于是点序列
--- 收敛到 1ℝ，再由极限唯一性得到与 expq 0 0≤0 的相等。
+-- 正则收敛到 1ℝ，再由正则唯一性得到与 expq 0 0≤0 的相等。
 term-zero-0 : term 0ℚ zero ≡ 1ℚ
 term-zero-0 = refl
 
-term-zero-suc : (k : ℕ) → term 0ℚ (suc k) ≡ 0ℚ
-term-zero-suc k =
-  trans (cong (λ z → term 0ℚ k * z) (*-zeroˡ (1/_ (embed (suc k)) {{sucNonZero k}})))
-        (*-zeroʳ (term 0ℚ k))
-
+-- From index one on the partial sums at zero are one.
+--
+-- 自下标一起零处的部分和都是一。
 expPartial-one : (m : ℕ) → expPartial 0ℚ (suc m) ≡ 1ℚ
 expPartial-one zero =
   begin
@@ -257,37 +257,75 @@ expPartial-one (suc m) =
     1ℚ
   ∎
 
+-- The same value holds at every index at least one.
+--
+-- 同一值对每个不小于一的指标成立。
 expPartial-one-le : (n : ℕ) → 1 ≤ℕ n → expPartial 0ℚ n ≡ 1ℚ
 expPartial-one-le zero ()
 expPartial-one-le (suc m) _ = expPartial-one m
 
-expq-zero-point : (λ n → point (expPartial 0ℚ n)) ⟶ 1ℝ
-expq-zero-point k =
-  let N = suc zero
-      h : ∀ n → N ≤ℕ n → ∣ centre (point (expPartial 0ℚ n)) k - centre 1ℝ k ∣ < ε k
-      h = λ n n≥ →
-        let e1 : centre (point (expPartial 0ℚ n)) k ≡ expPartial 0ℚ n
-            e1 = centre-point (expPartial 0ℚ n) k
-            e2 : centre 1ℝ k ≡ 1ℚ
-            e2 = centre-embedℚ 1ℚ k
-            e3 : expPartial 0ℚ n ≡ 1ℚ
-            e3 = expPartial-one-le n n≥
-            z : centre (point (expPartial 0ℚ n)) k - centre 1ℝ k ≡ 0ℚ
-            z =
-              begin
-                centre (point (expPartial 0ℚ n)) k - centre 1ℝ k
-                  ≡⟨ cong₂ (λ a b → a - b) e1 e2 ⟩
-                expPartial 0ℚ n - 1ℚ
-                  ≡⟨ cong (λ a → a - 1ℚ) e3 ⟩
-                1ℚ - 1ℚ
-                  ≡⟨ +-inverseʳ 1ℚ ⟩
-                0ℚ
-              ∎
-        in subst (λ v → ∣ v ∣ < ε k) (sym z) (0<ε k)
-  in N , h
+-- The constant one has regular value one at every paired layer.
+--
+-- 常一在任意配对层的正则值都是一。
+reg-one : (t : ℕ) → reg 1ℝ t ≡ 1ℚ
+reg-one t = centre-embedℚ 1ℚ (i 1ℝ t)
 
+-- Past the first index the zero point sequence is the constant one, so its
+-- regular gap to that constant vanishes.
+--
+-- 自第一指标起零点序列就是常一，故它与该常一的正则间隙为零。
+reg-zero-gap : (t n : ℕ) → 1 ≤ℕ n →
+  reg (point (expPartial 0ℚ n)) t - reg 1ℝ t ≡ 0ℚ
+reg-zero-gap t n 1≤n =
+  begin
+    reg (point (expPartial 0ℚ n)) t - reg 1ℝ t
+      ≡⟨ cong₂ (λ a b → a - b) (reg-point (expPartial 0ℚ n) t) (reg-one t) ⟩
+    expPartial 0ℚ n - 1ℚ
+      ≡⟨ cong (λ a → a - 1ℚ) (expPartial-one-le n 1≤n) ⟩
+    1ℚ - 1ℚ
+      ≡⟨ +-inverseʳ 1ℚ ⟩
+    0ℚ
+  ∎
+
+-- The absolute regular gap is bounded by zero.
+--
+-- 正则间隙的绝对值被零界住。
+reg-zero-abs : (t n : ℕ) → 1 ≤ℕ n →
+  ∣ reg (point (expPartial 0ℚ n)) t - reg 1ℝ t ∣ ≤ 0ℚ
+reg-zero-abs t n 1≤n =
+  ≤-reflexive
+    (trans (cong ∣_∣ (reg-zero-gap t n 1≤n))
+      (0≤p⇒∣p∣≡p {0ℚ} ≤-refl))
+
+-- A zero regular gap closes every tolerance from the first index on.
+--
+-- 零正则间隙自第一指标起闭合任意容差。
+reg-tail : (d : ℚ) (0<d : 0ℚ < d) (t : ℕ) (εt<d : ε t < d) →
+  Σ ℕ (λ N → ∀ n → N ≤ℕ n →
+    ∣ reg (point (expPartial 0ℚ n)) t - reg 1ℝ t ∣ < d)
+reg-tail d 0<d t εt<d =
+  1 , λ n 1≤n → ≤-<-trans (reg-zero-abs t n 1≤n) 0<d
+
+-- The paired layer and the first index assemble into a regular limit.
+--
+-- 配对层与首指标装配成一条正则极限。
+reg-tail-of : (d : ℚ) (0<d : 0ℚ < d) → Σ ℕ (λ t → ε t < d) →
+  Σ ℕ (λ t → (ε t < d) × Σ ℕ (λ N → ∀ n → N ≤ℕ n →
+    ∣ reg (point (expPartial 0ℚ n)) t - reg 1ℝ t ∣ < d))
+reg-tail-of d 0<d (t , εt<d) = t , εt<d , reg-tail d 0<d t εt<d
+
+-- The zero point sequence converges regularly to one.
+--
+-- 零点序列正则收敛到一。
+expq-zero-point-reg : RegTendsto (λ n → point (expPartial 0ℚ n)) 1ℝ
+expq-zero-point-reg d 0<d = reg-tail-of d 0<d (ε-archimedean d 0<d)
+
+-- The zero value of expq is one, read through regular uniqueness instead of
+-- the layer-wise relation.
+--
+-- expq 的零值是一：经正则唯一性读出，不再走逐层关系。
 expq-zero : expq 0ℚ (≤-refl {0ℚ}) ≈ℝ 1ℝ
-expq-zero = ⟶-unique (expq-approx 0ℚ (≤-refl {0ℚ})) expq-zero-point
+expq-zero = RegTendsto-unique (expq-approx-reg 0ℚ (≤-refl {0ℚ})) expq-zero-point-reg
 
 ------------------------------------------------------------------------
 -- L6: strict monotonicity of expq
@@ -356,6 +394,10 @@ diff-lower q p 0≤q q≤p (suc m) =
       m1 = subst (λ z → z ≤ (A0 - B0) + (u - v)) (+-identityʳ (p - q)) mono
   in subst (λ z → p - q ≤ z) (sym (sub-add-split A0 B0 u v)) m1
 
+-- Strict monotonicity: a strictly larger argument gives a strictly larger
+-- value.
+--
+-- 严格单调：严格更大的自变量给出严格更大的值。
 expq-strict-mono : (q p : ℚ) (0≤q : 0ℚ ≤ q) (q<p : q < p)
                  → expq q 0≤q <ℝ expq p (≤-trans 0≤q (<⇒≤ q<p))
 expq-strict-mono q p 0≤q q<p =
@@ -452,18 +494,3 @@ expq-strict-mono q p 0≤q q<p =
       lEqP : l (expq p 0≤p) j ≡ ap + neg (δ j)
       lEqP = l-cauchy→realI csP j
   in j , subst₂ (λ x y → x < y) (sym uEqQ) (sym lEqP) h4
-
-------------------------------------------------------------------------
--- The zero-argument sequence under the regular notion
---
--- 零参数序列在正则概念下
-
--- The zero-argument point sequence converges to 1ℝ under the regular
--- notion as well: expq 0ℚ is equivalent to 1ℝ by expq-zero, and the
--- regular convergence of the sequence to expq 0ℚ is carried across.
---
--- 零参数点序列在正则概念下同样收敛到 1ℝ：expq-zero 给出 expq 0ℚ 与 1ℝ
--- 的等价，序列到 expq 0ℚ 的正则收敛随之搬移。
-expq-zero-point-reg : RegTendsto (λ n → point (expPartial 0ℚ n)) 1ℝ
-expq-zero-point-reg =
-  RegTendsto-≈ expq-zero (expq-approx-reg 0ℚ (≤-refl {0ℚ}))

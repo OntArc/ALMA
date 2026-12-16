@@ -27,12 +27,12 @@ open ≡-Reasoning
 open import Real using
   (embed; 0<embed; embed-mono-≤; 2ℚ; ε; CauchySeq; _s≈_; 0<ε)
 open import Real.Interval using (RealI)
-open import Real.Interval.Atan.Core using (idx; altSum; altSum-tail)
+open import Real.Interval.Atan.Core using (altSum-cong; idx; altSum; altSum-tail)
 open import Real.Interval.Equiv using (_≈ℝ_)
 open import Real.Interval.Exp.Core using
   (term; term-suc; term-nonNeg; div-suc-nonNeg; sucNonZero)
 open import Real.Interval.Kit using
-  (*-mono-≤-nonNeg; recipPow2-bound; abs-swap)
+  (*-mono-≤-nonNeg; recipPow2-bound; abs-swap; powQ-nonNeg)
 open import Real.Interval.Rational using (powQ; powQ-suc; suc∸1)
 open import Real.Interval.Reasoning using
   (begin≤_; begin<_; _≈⟨_⟩_; _≤⟨_⟩_; _≤∎; _≤⟨_⟩≤⟨_⟩<[_])
@@ -42,10 +42,9 @@ open import Real.Interval.Trig.Order using
 open import Real.Interval.Trig.Series using (altLimit)
 open import Real.Interval.Trig.Step using (cosStep-third≤1)
 open import Real.Interval.Trig.Wide using (unit≤2)
-open import Real.Interval.Trig.Limit using (altSum-cong)
 open import Real.Interval.Trig.Term using
   (sinAbs; sinAbs-nonNeg; cosStep-term; cosStep-third; cosStep-third-nonNeg
-  ; cosGeo-shift; term-one≡q; quot-le-suc; powQ-nonNeg; powQ-le-recipPow2)
+  ; cosGeo-shift; term-one≡q; quot-le-suc; powQ-le-recipPow2)
 
 ------------------------------------------------------------------------
 -- The odd index in its own recursion

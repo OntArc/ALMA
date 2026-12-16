@@ -15,7 +15,7 @@ open import Data.Rational.Properties using (+-identityˡ; *-identityˡ)
 open import Relation.Binary.PropositionalEquality using
   (_≡_; refl; sym; trans; cong; cong₂)
 
-open import Real using (embed; embed-*-hom)
+open import Real using (embed; embed-*-hom; embed1≡1)
 open import Real.Interval.DensityArch using (1/1≡1)
 open import Real.Interval.Exp.Factorial using (prod; prod-suc; invProd)
 open import Real.Interval.Trig.Fac using (nfac; nfac-suc)
@@ -25,12 +25,6 @@ open import Real.Interval.Trig.ParitySum using (dbl)
 -- The rational factorial is the embedded natural factorial
 --
 -- 有理阶乘是自然阶乘的嵌入
-
--- The embedding of one is the rational unit.
---
--- 一的嵌入是有理单位。
-embed-one : embed (suc zero) ≡ 1ℚ
-embed-one = refl
 
 -- The factorial step, read through the embedding.
 --
@@ -53,7 +47,7 @@ prod-nfac-b k =
 --
 -- 有理阶乘读出自然阶乘在嵌入下的值。
 prod-nfac : (k : ℕ) → prod k ≡ embed (nfac k)
-prod-nfac zero = sym embed-one
+prod-nfac zero = sym embed1≡1
 prod-nfac (suc k) = trans (prod-nfac-mid k (prod-nfac k)) (prod-nfac-b k)
 
 -- The zeroth reciprocal factorial is the rational unit.

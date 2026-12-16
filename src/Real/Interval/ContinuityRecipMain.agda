@@ -18,8 +18,7 @@ open import Data.Rational.Properties using
   (+-assoc; +-identityˡ; +-inverseʳ; +-mono-≤-<; <-dense; ∣p∣≡p∨∣p∣≡-p
   ; 0≤∣p∣; neg-distrib-+; <⇒≤; ≤-refl; ≤-trans; ≤-<-trans; +-mono-≤
   ; +-identityʳ; neg-antimono-≤; <-≤-trans; pos⇒nonZero; pos*pos⇒pos
-  ; *-monoˡ-≤-nonNeg; *-identityʳ)
-  renaming (+-comm to +ℚ-comm)
+  ; *-monoˡ-≤-nonNeg; *-identityʳ) renaming (+-comm to +ℚ-comm)
 open import Data.Sum using (inj₁; inj₂)
 open import Relation.Binary.PropositionalEquality using
   (_≡_; refl; sym; subst; cong; trans; module ≡-Reasoning)
@@ -30,7 +29,7 @@ open import Real using (CauchySeq; ε; half; embed)
 open import Real.CauchyToInterval using
   (M; K; K≥k; μ≤M; centre-cauchy→realI; node-go)
 open import Real.IntervalEquiv using
-  (centre; u; l; node; width; centre-l; centre-u; realI→cauchy; μx-dom)
+  (centre; u; l; node; width; centre-l; centre-u; realI→cauchy; μx-dom; l≤u)
 open import Real.Interval using (RealI; δ; δ-pos)
 open import Real.Interval.Arith using (0ℝ)
 open import Real.Interval.Continuity using (Close; sub-add-cancel)
@@ -106,14 +105,6 @@ close-of-shifted :
 close-of-shifted e A B m h₁ h₂ =
   ( m , subst (λ z → z < l B m) (sym (u-sub-emb A e m)) h₁ )
   , ( m , subst (λ z → u B m < z) (sym (l-add-emb A e m)) h₂ )
-
-------------------------------------------------------------------------
--- Endpoint order at any level
---
--- 任意层上的端点次序
-
-l≤u : (r : RealI) (n : ℕ) → l r n ≤ u r n
-l≤u r n = <⇒≤ (RealI.lo (node r n))
 
 ------------------------------------------------------------------------
 -- Adding a nonnegative term on the right never decreases the value

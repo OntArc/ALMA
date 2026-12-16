@@ -20,7 +20,7 @@ open import Data.Rational.Properties using
   (≤-refl; <⇒≤; *-zeroʳ; +-identityˡ; +-identityʳ; +-mono-≤; +-monoʳ-≤
   ; +-assoc; *-assoc; *-comm; *-identityˡ; *-identityʳ; *-inverseˡ
   ; *-monoˡ-≤-nonNeg; *-cancelʳ-≤-pos; pos*pos⇒pos; ≤-trans; ≤-<-trans
-  ; *-distribˡ-+; +-comm; +-monoˡ-≤; ∣p∣≡p∨∣p∣≡-p; 1/pos⇒pos
+  ; *-distribˡ-+; +-comm; +-monoˡ-≤; ∣p∣≡p∨∣p∣≡-p; 1/pos⇒pos; *-zeroˡ
   ; pos⇒nonZero; positive⁻¹)
 open import Data.Sum.Base using (inj₁; inj₂)
 open import Relation.Binary.PropositionalEquality using
@@ -113,6 +113,15 @@ term q (suc k) = term q k * _÷_ q (embed (suc k)) {{sucNonZero k}}
 term-suc : (q : ℚ) (k : ℕ)
          → term q (suc k) ≡ term q k * _÷_ q (embed (suc k)) {{sucNonZero k}}
 term-suc q k = refl
+
+-- Every later term at zero vanishes.
+--
+-- 零处的每个后继项都消失。
+term-zero-suc : (k : ℕ) → term 0ℚ (suc k) ≡ 0ℚ
+term-zero-suc k =
+  trans (cong (λ z → term 0ℚ k * z)
+               (*-zeroˡ (1/_ (embed (suc k)) {{sucNonZero k}})))
+        (*-zeroʳ (term 0ℚ k))
 
 ------------------------------------------------------------------------
 -- Dividing by a positive increment keeps a non-negative value

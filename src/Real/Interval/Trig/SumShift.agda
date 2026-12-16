@@ -20,7 +20,7 @@ open import Relation.Binary.PropositionalEquality using
   (_≡_; refl; sym; trans; cong; cong₂)
 
 open import Base.RationalRing using (rotate-sum)
-open import Real using (embed; embed-+-hom)
+open import Real using (embed; embed-+-hom; embed1≡1)
 open import Real.Interval.Rational using (powQ; powQ-suc)
 open import Real.Interval.Trig.ParitySum using (bc; bc-zero; bc-succ; dbl)
 open import Real.Interval.Trig.Coeff using (nsumQ)
@@ -653,12 +653,6 @@ row-suc-add q r n = trans (row-suc q r n) (sym (*-distribˡ-+ (row q r n) q r))
 --
 -- 二项式展开
 
--- The embedding of the unit is the rational unit.
---
--- 单位的嵌入是有理单位。
-embed-one : embed (suc zero) ≡ 1ℚ
-embed-one = refl
-
 -- The zeroth row summand is the embedded coefficient.
 --
 -- 第零行被加项是嵌入后的系数。
@@ -672,7 +666,7 @@ row-term-zero-ab q r =
 --
 -- 第零行被加项是有理单位。
 row-term-zero : (q r : ℚ) → row-term q r 0 0 ≡ 1ℚ
-row-term-zero q r = trans (row-term-zero-ab q r) embed-one
+row-term-zero q r = trans (row-term-zero-ab q r) embed1≡1
 
 -- The zeroth row is the rational unit.
 --

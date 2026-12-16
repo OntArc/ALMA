@@ -67,6 +67,12 @@ l u : RealI → ℕ → ℚ
 l r n = RealI.l (node r n)
 u r n = RealI.u (node r n)
 
+-- The lower endpoint never exceeds the upper one, at any level.
+--
+-- 任意层的下端点都不超过上端点。
+l≤u : (r : RealI) (n : ℕ) → l r n ≤ u r n
+l≤u r n = <⇒≤ (RealI.lo (node r n))
+
 -- Interval width at level n.
 --
 -- 第 n 层的区间宽度。
@@ -316,9 +322,11 @@ centre-u r n =
       final = ≤-trans mono (≤-reflexive chain)
   in final
 
+------------------------------------------------------------------------
 -- Nesting conditions on the endpoints
 --
 -- 端点的嵌套条件
+
 l-nest : (r : RealI) → l r 0 ≤ l (RealI.next r) 0
 l-nest r = proj₁ (RealI.nest r)
 
@@ -457,9 +465,15 @@ centre-diff≤ r t a b ta tb =
   m +N m
   ∎
 
+-- Doubling exponent identity: two to the successor is twice two to the index.
+--
+-- 二的后继次幂等于二乘以二的指标次幂。
 pp : ∀ n → 2 ^ suc n ≡ 2 ℕ* (2 ^ n)
 pp n = refl
 
+-- The same doubling written as repeated addition.
+--
+-- 同一倍增写成重复加法的形式。
 qq : ∀ n → 2 ^ n +N 2 ^ n ≡ 2 ^ suc n
 qq n = begin
   2 ^ n +N 2 ^ n
@@ -533,6 +547,7 @@ frac≤ M d =
     p * 1/_ q {{pos⇒nonZero q {{pq}}}}
       ≤⟨ *-monoˡ-≤-nonNeg p
             {{nonNeg-embed M}} (recip≤1 q (1≤embed-suc d) (pos⇒nonZero q {{pq}})) ⟩≈[ *-identityʳ p ]
+
 -- Normalization identity for the dyadic product.
 --
 -- 二进乘积的归一化恒等式。
@@ -600,21 +615,36 @@ pos-2^t t = positive (embed-mono-< (0<2^t t))
 recip2^t : (t : ℕ) → ℚ
 recip2^t = recipPow2
 
+-- Lower-endpoint candidate with denominator two to the t minus one.
+--
+-- 分母为二的 t 次幂减一的下端点候选。
 rawL : (M t : ℕ) → ℚᵘ
 rawL M t = mkℚᵘ (+ M) (2 ^ t ∸ 1)
 
+-- The reciprocal attached to a successor index.
+--
+-- 与后继指标相配的倒数。
 recip-suc : (k : ℕ) → ℚ
 recip-suc k = ε k
 
+-- A power of two with positive exponent is nonzero.
+--
+-- 正指数次的二的幂非零。
 nz-2^t : (t : ℕ) → ℕNonZero (2 ^ t)
 nz-2^t t =
   ≢-nonZero
     (≢-sym
        (ℕP.<⇒≢ (0<2^t t)))
 
+-- The lower-endpoint candidate read as a rational.
+--
+-- 读作有理数的下端点候选。
 fracL : (M t : ℕ) → ℚ
 fracL M t = fromℚᵘ (rawL M t)
 
+-- The product form of the candidate equals its fraction form.
+--
+-- 候选的乘积形式等于其分数形式。
 prod≡fracL : (M t : ℕ) → embed M * recip2^t t ≡ fracL M t
 prod≡fracL M t = prod-eq M (2 ^ t ∸ 1)
 
@@ -700,14 +730,13 @@ realI→cauchy r = record
 ------------------------------------------------------------------------
 -- The carried modulus dominates the index
 --
+-- 携带模数支配下标
+
 -- μ k = suc (M * suc k). The initial width w0 is strictly positive, so
 -- bound-w yields M ≥ 1, hence μ k ≥ k.
 --
--- 携带模数支配下标
---
 -- μ k = suc (M * suc k)。初始宽度 w0 严格为正，故 bound-w 给出
 -- M ≥ 1，从而 μ k ≥ k。
-
 μx-dom : (r : RealI) (k : ℕ) → μ (realI→cauchy r) k ≥ k
 μx-dom r zero = z≤n
 μx-dom r (suc k) = s≤s (beginℕ≤ k ≤ℕ⟨ mid ⟩ suc (suc k) ≤ℕ⟨ monoA ⟩ Mx ℕ* suc (suc k) ≤ℕ∎)

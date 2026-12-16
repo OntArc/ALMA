@@ -8,8 +8,8 @@
 
 module Real.Interval.Trig.Term where
 
-open import Data.Nat using (ℕ; zero; suc; s≤s; z≤n)
-  renaming (_+_ to _+ℕ_; _≤_ to _≤ℕ_)
+open import Data.Nat using (ℕ; zero; suc; s≤s; z≤n; _∸_)
+  renaming (_+_ to _+ℕ_; _≤_ to _≤ℕ_; _*_ to _*ℕ_; _^_ to _^ℕ_)
 import Data.Nat.Properties as NP
 open import Data.Product.Base using (proj₁; proj₂)
 open import Data.Rational using (ℚ; 0ℚ; 1ℚ; _≤_; _<_; _*_)
@@ -22,19 +22,21 @@ open import Relation.Binary.PropositionalEquality using
 open ≡-Reasoning
 
 open import Base.RationalRing using (0<1)
-open import Real using (embed; 0<embed; embed-mono-≤; 2ℚ; half; ε)
+open import Real using (embed; 0<embed; embed-mono-≤; 2ℚ; half; ε; embed-*-hom; 0≤embed; embed1≡1)
 open import Real.IntervalEquiv using (1≤embed-suc; recip≤1; recipPow2)
 open import Real.Interval.Atan.Core using
   (idx; idx-suc; atanInv; qpow; qpow-nonNeg; qpow-le-one)
 open import Real.Interval.Exp.Core using
   (term; term-suc; term-nonNeg; div-suc-nonNeg; sucNonZero)
 open import Real.Interval.Exp.Factorial using
-  (prod; prod-suc; prod-pos; invProd; term-factorial)
+  (prod; prod-suc; prod-pos; invProd; invProd-nonNeg; term-factorial)
 open import Real.Interval.Kit using
-  (*-mono-≤-nonNeg; recip-antitone; recipPow2-bound)
+  (*-mono-≤-nonNeg; recip-antitone; recipPow2-bound; embed-suc∸1; 0≤recipPow2
+  ; half≤1; 0≤half; powQ-nonNeg)
 open import Real.Interval.Reasoning using
-  (begin≤_; begin<_; _≈⟨_⟩_; _≤⟨_⟩_; _≤∎; _≤⟨_⟩≤⟨_⟩<[_])
+  (begin≤_; begin<_; _≈⟨_⟩_; _≤⟨_⟩_; _≤∎; _≤⟨_⟩≤⟨_⟩<[_]; _≤⟨_⟩<[_])
 open import Real.Interval.Rational using (powQ; powQ-suc; ÷-cancel)
+open import Real.Interval.Trig.FactDecay using (prod-nonNeg)
 open import Real.Interval.WeakArith using (half*recipPow2)
 
 ------------------------------------------------------------------------
@@ -495,6 +497,196 @@ cosAbs-geo q 0≤q q≤2 (suc j) =
     ≤∎
 
 ------------------------------------------------------------------------
+-- Cosine coefficients contract by half up to the bound three
+--
+-- 余弦系数在三的界内按二分之一收缩
+
+-- A quotient by the third increment sits below the reciprocal of five once
+-- the cosine index has reached two, so the base bound three still lands on
+-- the same contraction constant.
+--
+-- 余弦下标达到二之后，除以第三个增量之商落在五的倒数之下，故底数界三
+-- 仍落在同一个收缩常数上。
+cosHalf-recip-three : (c : ℕ) → 2 ≤ℕ c → incRecip (suc (suc c)) ≤ incRecip 4
+cosHalf-recip-three c c≥2 =
+  recip-antitone {a = embed 5} {b = embed (suc (suc (suc c)))}
+    (0<embed 4) (embed-mono-≤ {m = 5} {n = suc (suc (suc c))}
+      (s≤s (s≤s (s≤s c≥2))))
+
+-- The fourth increment obeys the same antitony against the reciprocal of
+-- six, one denominator step beyond the third.
+--
+-- 第四个增量对六的倒数服从同样的反单调性，只比第三个多一步分母。
+cosHalf-recip-four : (c : ℕ) → 2 ≤ℕ c → incRecip (suc (suc (suc c))) ≤ incRecip 5
+cosHalf-recip-four c c≥2 =
+  recip-antitone {a = embed 6} {b = embed (suc (suc (suc (suc c))))}
+    (0<embed 5) (embed-mono-≤ {m = 6} {n = suc (suc (suc (suc c)))}
+      (s≤s (s≤s (s≤s (s≤s c≥2)))))
+
+-- The first quotient of a cosine pair is a base below three multiplied by
+-- that reciprocal, hence at most three fifths.
+--
+-- 余弦对的首商是三以下的底数与该倒数之积，故不超过五分之三。
+cosHalf-ratio-three : (q : ℚ) (0≤q : 0ℚ ≤ q) (q≤3 : q ≤ embed 3) (c : ℕ) → 2 ≤ℕ c
+  → _÷_ q (embed (suc (suc (suc c)))) {{sucNonZero (suc (suc c))}}
+    ≤ embed 3 * incRecip 4
+cosHalf-ratio-three q 0≤q q≤3 c c≥2 =
+  *-mono-≤-nonNeg {a = q} {a' = embed 3} {b = incRecip (suc (suc c))} {b' = incRecip 4}
+    0≤q q≤3 (recip-suc-nonNeg (suc (suc c))) (cosHalf-recip-three c c≥2)
+
+-- The second quotient carries the same base bound against the reciprocal
+-- of six, which is looser than the fifth reciprocal it multiplies.
+--
+-- 第二商以同一底数界对六的倒数，这一界宽于它所乘的五的倒数。
+cosHalf-ratio-four : (q : ℚ) (0≤q : 0ℚ ≤ q) (q≤3 : q ≤ embed 3) (c : ℕ) → 2 ≤ℕ c
+  → _÷_ q (embed (suc (suc (suc (suc c))))) {{sucNonZero (suc (suc (suc c)))}}
+    ≤ embed 5 * incRecip 5
+cosHalf-ratio-four q 0≤q q≤3 c c≥2 =
+  *-mono-≤-nonNeg {a = q} {a' = embed 5} {b = incRecip (suc (suc (suc c)))} {b' = incRecip 5}
+    0≤q
+    (≤-trans q≤3 (embed-mono-≤ {m = 3} {n = 5} (s≤s (s≤s (s≤s (z≤n {suc (suc zero)}))))))
+    (recip-suc-nonNeg (suc (suc (suc c))))
+    (cosHalf-recip-four c c≥2)
+
+-- Three fifths against five sixths is one half, so the two quotient bounds
+-- compose into a single factor of one half.
+--
+-- 五分之三乘以六分之五为二分之一，故两个商界复合成单一的二分之一因子。
+cosHalf-num : (embed 3 * incRecip 4) * (embed 5 * incRecip 5) ≡ half
+cosHalf-num = refl
+
+-- Folding the association of the two bounds keeps the term as the outer
+-- factor.
+--
+-- 折叠两个界的结合顺序，使通项保持为最外层因子。
+cosHalf-fold : (q : ℚ) (c : ℕ)
+  → (term q (suc (suc c)) * (embed 3 * incRecip 4)) * (embed 5 * incRecip 5)
+    ≡ term q (suc (suc c)) * half
+cosHalf-fold q c =
+  trans (*-assoc (term q (suc (suc c))) (embed 3 * incRecip 4) (embed 5 * incRecip 5))
+        (cong (λ z → term q (suc (suc c)) * z) cosHalf-num)
+
+-- Three fifths is non-negative, as the product of a positive embedding and
+-- a positive reciprocal.
+--
+-- 五分之三非负，因为它是正嵌入与正倒数之积。
+cosHalf-const-nonNeg : 0ℚ ≤ embed 3 * incRecip 4
+cosHalf-const-nonNeg =
+  *-mono-≤-nonNeg {a = 0ℚ} {a' = embed 3} {b = 0ℚ} {b' = incRecip 4}
+    (≤-reflexive (sym (*-zeroˡ 0ℚ))) (<⇒≤ (0<embed 2)) (≤-refl {0ℚ}) (recip-suc-nonNeg 4)
+
+-- The term scaled by three fifths stays non-negative, which the second
+-- quotient multiplies as its bound.
+--
+-- 以五分之三缩放的通项仍非负，第二商即以它为界而乘之。
+cosHalf-outer-const-nonNeg : (q : ℚ) (0≤q : 0ℚ ≤ q) (c : ℕ)
+  → 0ℚ ≤ term q (suc (suc c)) * (embed 3 * incRecip 4)
+cosHalf-outer-const-nonNeg q 0≤q c =
+  ≤-trans (≤-reflexive (sym (*-zeroˡ 0ℚ)))
+    (*-mono-≤-nonNeg {a = 0ℚ} {a' = term q (suc (suc c))} {b = 0ℚ}
+      {b' = embed 3 * incRecip 4}
+      (≤-refl {0ℚ}) (term-nonNeg q 0≤q (suc (suc c))) (≤-refl {0ℚ})
+      cosHalf-const-nonNeg)
+
+-- The first factor of the cosine pair grows at most by its quotient
+-- bound, the term factor being non-negative.
+--
+-- 余弦对的第一因子至多按其商界增长，通项因子非负。
+cosHalf-first : (q : ℚ) (0≤q : 0ℚ ≤ q) (q≤3 : q ≤ embed 3) (c : ℕ) → 2 ≤ℕ c
+  → term q (suc (suc c)) * _÷_ q (embed (suc (suc (suc c)))) {{sucNonZero (suc (suc c))}}
+    ≤ term q (suc (suc c)) * (embed 3 * incRecip 4)
+cosHalf-first q 0≤q q≤3 c c≥2 =
+  *-mono-≤-nonNeg {a = term q (suc (suc c))} {a' = term q (suc (suc c))}
+    {b = _÷_ q (embed (suc (suc (suc c)))) {{sucNonZero (suc (suc c))}}}
+    {b' = embed 3 * incRecip 4}
+    (term-nonNeg q 0≤q (suc (suc c))) (≤-refl)
+    (div-suc-nonNeg q 0≤q (suc (suc c))) (cosHalf-ratio-three q 0≤q q≤3 c c≥2)
+
+-- The second quotient multiplies the scaled term without changing the
+-- outer factor, so its own bound closes the step.
+--
+-- 第二商乘在缩放后的通项上而不改外层因子，其自身的界随即收口该步。
+cosHalf-second : (q : ℚ) (0≤q : 0ℚ ≤ q) (q≤3 : q ≤ embed 3) (c : ℕ) → 2 ≤ℕ c
+  → (term q (suc (suc c)) * (embed 3 * incRecip 4))
+      * _÷_ q (embed (suc (suc (suc (suc c))))) {{sucNonZero (suc (suc (suc c)))}}
+    ≤ (term q (suc (suc c)) * (embed 3 * incRecip 4)) * (embed 5 * incRecip 5)
+cosHalf-second q 0≤q q≤3 c c≥2 =
+  *-mono-≤-nonNeg {a = term q (suc (suc c)) * (embed 3 * incRecip 4)}
+    {a' = term q (suc (suc c)) * (embed 3 * incRecip 4)}
+    {b = _÷_ q (embed (suc (suc (suc (suc c))))) {{sucNonZero (suc (suc (suc c)))}}}
+    {b' = embed 5 * incRecip 5}
+    (cosHalf-outer-const-nonNeg q 0≤q c) (≤-refl)
+    (div-suc-nonNeg q 0≤q (suc (suc (suc c)))) (cosHalf-ratio-four q 0≤q q≤3 c c≥2)
+
+-- One cosine step contracts by one half from index two on; the two
+-- quotient bounds carry the step and the constant fold closes it.
+--
+-- 自下标二起余弦单步按二分之一收缩；两个商界承担该步，常数折叠收口。
+cosStep-term-half : (q : ℚ) (0≤q : 0ℚ ≤ q) (q≤3 : q ≤ embed 3) (c : ℕ) → 2 ≤ℕ c
+  → term q (suc (suc (suc (suc c)))) ≤ term q (suc (suc c)) * half
+cosStep-term-half q 0≤q q≤3 c c≥2 =
+  begin≤ (term q (suc (suc (suc (suc c)))))
+    ≤⟨ *-mono-≤-nonNeg
+         {a = term q (suc (suc c)) * _÷_ q (embed (suc (suc (suc c)))) {{sucNonZero (suc (suc c))}}}
+         {a' = term q (suc (suc c)) * (embed 3 * incRecip 4)}
+         {b = _÷_ q (embed (suc (suc (suc (suc c))))) {{sucNonZero (suc (suc (suc c)))}}}
+         {b' = _÷_ q (embed (suc (suc (suc (suc c))))) {{sucNonZero (suc (suc (suc c)))}}}
+         (cosStep-outer-nonNeg q 0≤q c)
+         (cosHalf-first q 0≤q q≤3 c c≥2)
+         (div-suc-nonNeg q 0≤q (suc (suc (suc c))))
+         (≤-refl) ⟩
+         (term q (suc (suc c)) * (embed 3 * incRecip 4))
+           * _÷_ q (embed (suc (suc (suc (suc c))))) {{sucNonZero (suc (suc (suc c)))}}
+    ≤⟨ cosHalf-second q 0≤q q≤3 c c≥2 ⟩
+         (term q (suc (suc c)) * (embed 3 * incRecip 4)) * (embed 5 * incRecip 5)
+    ≈⟨ cosHalf-fold q c ⟩
+         term q (suc (suc c)) * half
+    ≤∎
+
+-- Read through the cosine coefficients, the contraction of the wide cosine
+-- holds up to the base bound three, stated one pair past the second.
+--
+-- 经由余弦系数读取，宽域余弦的收缩在三这一底数界内仍然成立，最高一对写在
+-- 第二对之后。
+cosAbs-half-step : (q : ℚ) (0≤q : 0ℚ ≤ q) (q≤3 : q ≤ embed 3) (j : ℕ)
+  → cosAbs q (suc (suc (suc j))) ≤ cosAbs q (suc (suc j)) * half
+cosAbs-half-step q 0≤q q≤3 j =
+  cosStep-term-half q 0≤q q≤3 (cosIdx (suc j)) (s≤s (s≤s (z≤n {cosIdx j})))
+
+-- A base at most three lies below the third denominator of the cosine step.
+--
+-- 不超过三的底数落在余弦步的第三个分母之下。
+tail-bound-three-three : (q : ℚ) (q≤3 : q ≤ embed 3) (j : ℕ)
+                       → q ≤ embed (suc (suc (suc (cosIdx j))))
+tail-bound-three-three q q≤3 j =
+  ≤-trans q≤3
+    (embed-mono-≤ {m = 3} {n = suc (suc (suc (cosIdx j)))}
+      (s≤s (s≤s (s≤s (z≤n {cosIdx j})))))
+
+-- A base at most three also lies below the fourth denominator.
+--
+-- 不超过三的底数也落在第四个分母之下。
+tail-bound-four-three : (q : ℚ) (q≤3 : q ≤ embed 3) (j : ℕ)
+                      → q ≤ embed (suc (suc (suc (suc (cosIdx j)))))
+tail-bound-four-three q q≤3 j =
+  ≤-trans q≤3
+    (embed-mono-≤ {m = 3} {n = suc (suc (suc (suc (cosIdx j))))}
+      (s≤s (s≤s (s≤s (z≤n {suc (cosIdx j)})))))
+
+-- Cosine coefficients decrease between consecutive even indices at the
+-- wider base bound as well.
+--
+-- 在更宽的底数界之下，余弦系数同样在相邻偶下标之间递减。
+cosAbs-tail-dec-three : (q : ℚ) (0≤q : 0ℚ ≤ q) (q≤3 : q ≤ embed 3) (j : ℕ)
+                      → cosAbs q (suc (suc j)) ≤ cosAbs q (suc j)
+cosAbs-tail-dec-three q 0≤q q≤3 j =
+  ≤-trans
+    (term-dec-of q 0≤q (suc (suc (suc (cosIdx j))))
+      (tail-bound-four-three q q≤3 j))
+    (term-dec-of q 0≤q (suc (suc (cosIdx j)))
+      (tail-bound-three-three q q≤3 j))
+
+------------------------------------------------------------------------
 -- Wide cosine coefficients fall below the precision
 --
 -- 宽域余弦系数落在精度之下
@@ -507,21 +699,6 @@ cosStep-third≤half : cosStep-third ≤ half
 cosStep-third≤half =
   recip-antitone {a = embed 2} {b = embed 3} (0<embed 1)
     (embed-mono-≤ (s≤s (s≤s (z≤n {1}))))
-
--- A power of a non-negative base stays non-negative.
---
--- 非负底数的幂仍非负。
-powQ-nonNeg : (q : ℚ) (0≤q : 0ℚ ≤ q) (n : ℕ) → 0ℚ ≤ powQ q n
-powQ-nonNeg q 0≤q zero = <⇒≤ 0<1
-powQ-nonNeg q 0≤q (suc n) =
-  begin≤ 0ℚ
-    ≤⟨ ≤-reflexive (sym (*-zeroˡ (powQ q n))) ⟩
-  0ℚ * powQ q n
-    ≤⟨ *-mono-≤-nonNeg (≤-refl) 0≤q (powQ-nonNeg q 0≤q n) (≤-refl) ⟩
-  q * powQ q n
-    ≤⟨ ≤-reflexive (sym (powQ-suc q n)) ⟩
-  powQ q (suc n)
-  ≤∎
 
 -- The one-third power is dominated term by term by the dyadic power.
 --
@@ -598,6 +775,122 @@ cosAbs-lt-ε q 0≤q q≤2 k n N≤n =
     proj₂ (recipPow2-bound 2ℚ (<⇒≤ (0<embed 1)) k) n N≤n ]
 
 ------------------------------------------------------------------------
+-- Cosine coefficients fall below the precision up to the bound three
+--
+-- 余弦系数在三这一界内落在精度之下
+
+-- A quotient by two stays below its numerator, so the first coefficient
+-- is at most the numerator squared.
+--
+-- 除以二之商不高于其分子，故首个系数至多为分子的平方。
+quot-le-self : (q : ℚ) (0≤q : 0ℚ ≤ q) → _÷_ q (embed 2) {{sucNonZero 1}} ≤ q
+quot-le-self q 0≤q =
+  begin≤ (_÷_ q (embed 2) {{sucNonZero 1}})
+    ≤⟨ *-mono-≤-nonNeg {a = q} {a' = q} {b = incRecip 1} {b' = 1ℚ}
+        0≤q (≤-refl) (recip-suc-nonNeg 1) half≤1 ⟩
+    q * 1ℚ
+    ≈⟨ *-identityʳ q ⟩
+    q
+  ≤∎
+
+-- The same first-coefficient estimate at an arbitrary non-negative bound:
+-- a numerator below B keeps the first cosine coefficient below B squared.
+--
+-- 同一首系数估计在任意非负界上的形式：分子不超过 B 时，首个余弦系数落在
+-- B 的平方之下。
+cosAbs-one≤sq : (q : ℚ) (0≤q : 0ℚ ≤ q) (B : ℚ) (0≤B : 0ℚ ≤ B) (q≤B : q ≤ B)
+              → cosAbs q 1 ≤ B * B
+cosAbs-one≤sq q 0≤q B 0≤B q≤B =
+  begin≤ (cosAbs q 1)
+    ≈⟨ sym (term-suc q 1) ⟩
+         term q 1 * _÷_ q (embed 2) {{sucNonZero 1}}
+    ≤⟨ *-mono-≤-nonNeg (term-nonNeg q 0≤q 1)
+         (≤-trans (≤-reflexive (term-one≡q q)) q≤B)
+         (div-suc-nonNeg q 0≤q 1)
+         (≤-trans (quot-le-self q 0≤q) q≤B) ⟩
+         B * B
+    ≤∎
+
+-- The first cosine coefficient stays below the ninth embedding, which
+-- serves as the constant of the modified tail estimate.
+--
+-- 首个余弦系数落在九这一嵌入之下，它充当改版尾部估计的常数。
+cosAbs-one≤nine : (q : ℚ) (0≤q : 0ℚ ≤ q) (q≤3 : q ≤ embed 3) → cosAbs q 1 ≤ embed 9
+cosAbs-one≤nine q 0≤q q≤3 =
+  ≤-trans (cosAbs-one≤sq q 0≤q (embed 3) (0≤embed 3) q≤3)
+    (≤-reflexive (sym (embed-*-hom 3 3)))
+
+-- The second cosine coefficient inherits the constant through the
+-- decrease of the wide coefficients.
+--
+-- 第二个余弦系数经由宽域系数的递减继承该常数。
+cosAbs-two≤nine : (q : ℚ) (0≤q : 0ℚ ≤ q) (q≤3 : q ≤ embed 3) → cosAbs q 2 ≤ embed 9
+cosAbs-two≤nine q 0≤q q≤3 =
+  ≤-trans (cosAbs-tail-dec-three q 0≤q q≤3 0) (cosAbs-one≤nine q 0≤q q≤3)
+
+-- The third cosine coefficient inherits it once more.
+--
+-- 第三个余弦系数再继承一次。
+cosAbs-three≤nine : (q : ℚ) (0≤q : 0ℚ ≤ q) (q≤3 : q ≤ embed 3) → cosAbs q 3 ≤ embed 9
+cosAbs-three≤nine q 0≤q q≤3 =
+  ≤-trans (cosAbs-tail-dec-three q 0≤q q≤3 1) (cosAbs-two≤nine q 0≤q q≤3)
+
+-- Moving one factor of one half past the constant rewrites the dyadic
+-- reciprocal at the next index.
+--
+-- 把一个二分之一因子移到常数之外，即在下一下标处重写二进倒数。
+cosGeo-half-fold : (m : ℕ)
+  → (embed 9 * recipPow2 m) * half ≡ embed 9 * recipPow2 (suc m)
+cosGeo-half-fold m =
+  trans (*-assoc (embed 9) (recipPow2 m) half)
+        (cong (λ z → embed 9 * z)
+          (trans (*-comm (recipPow2 m) half) (half*recipPow2 m)))
+
+-- The constant scaled by a dyadic reciprocal is non-negative, which the
+-- second factor of the contracting step multiplies.
+--
+-- 以二进倒数缩放的常数非负，收缩步的第二因子即乘在它上面。
+cosGeo-const-nonNeg : (m : ℕ) → 0ℚ ≤ embed 9 * recipPow2 m
+cosGeo-const-nonNeg m =
+  ≤-trans (≤-reflexive (sym (*-zeroˡ 0ℚ)))
+    (*-mono-≤-nonNeg {a = 0ℚ} {a' = embed 9} {b = 0ℚ} {b' = recipPow2 m}
+      (≤-refl {0ℚ}) (0≤embed 9) (≤-refl {0ℚ}) (0≤recipPow2 m))
+
+-- Iterating the half contraction gives a geometric bound for the cosine
+-- coefficients up to the bound three, anchored at the third coefficient.
+--
+-- 迭代二分之一收缩给出余弦系数在三这一界内的几何界，锚在第三个系数上。
+cosAbs-geo-three : (q : ℚ) (0≤q : 0ℚ ≤ q) (q≤3 : q ≤ embed 3) (m : ℕ)
+  → cosAbs q (suc (suc (suc m))) ≤ embed 9 * recipPow2 m
+cosAbs-geo-three q 0≤q q≤3 zero =
+  ≤-trans (cosAbs-three≤nine q 0≤q q≤3)
+    (≤-reflexive (sym (*-identityʳ (embed 9))))
+cosAbs-geo-three q 0≤q q≤3 (suc m) =
+  begin≤ (cosAbs q (suc (suc (suc (suc m)))))
+    ≤⟨ cosAbs-half-step q 0≤q q≤3 (suc m) ⟩
+         cosAbs q (suc (suc (suc m))) * half
+    ≤⟨ *-mono-≤-nonNeg (cosAbs-nonNeg q 0≤q (suc (suc (suc m))))
+         (cosAbs-geo-three q 0≤q q≤3 m) 0≤half (≤-refl) ⟩
+         (embed 9 * recipPow2 m) * half
+    ≈⟨ cosGeo-half-fold m ⟩
+         embed 9 * recipPow2 (suc m)
+    ≤∎
+
+-- The cosine coefficients fall below the k-th precision once the index
+-- passes the dyadic modulus of the ninth embedding, throughout the bound
+-- three.
+--
+-- 下标越过九这一嵌入的二进模数之后，余弦系数在三这一界内全程落在第 k 层
+-- 精度之下。
+cosAbs-lt-ε-three : (q : ℚ) (0≤q : 0ℚ ≤ q) (q≤3 : q ≤ embed 3) (k m : ℕ)
+  → proj₁ (recipPow2-bound (embed 9) (0≤embed 9) k) ≤ℕ m
+  → cosAbs q (suc (suc (suc m))) < ε k
+cosAbs-lt-ε-three q 0≤q q≤3 k m N≤m =
+  begin< (cosAbs q (suc (suc (suc m))))
+    ≤⟨ cosAbs-geo-three q 0≤q q≤3 m ⟩<[
+    proj₂ (recipPow2-bound (embed 9) (0≤embed 9) k) m N≤m ]
+
+------------------------------------------------------------------------
 -- Bounds of the trigonometric coefficients
 --
 -- 三角系数的界
@@ -629,30 +922,13 @@ cosIdx-eq (suc n) =
 cosIdx-suc : (n : ℕ) → cosIdx (suc n) ≡ suc (idx n)
 cosIdx-suc n = cong suc (cong suc (cosIdx-eq n))
 
--- The reciprocal factorial is non-negative, because its denominator is
--- positive.
---
--- 阶乘倒数非负，因为其分母为正。
-invProd-nonNeg : (k : ℕ) → 0ℚ ≤ invProd k
-invProd-nonNeg k =
-  <⇒≤ (positive⁻¹ (invProd k) {{1/pos⇒pos (prod k) {{prod-pos k}}}})
-
--- The factorial is non-negative.
---
--- 阶乘非负。
-prod-nonNeg : (k : ℕ) → 0ℚ ≤ prod k
-prod-nonNeg k = <⇒≤ (positive⁻¹ (prod k) {{prod-pos k}})
-
 -- An embedded positive number is bounded by its factorial: the factorial
 -- carries that very factor, and one more factor at most.
 --
 -- 嵌入的正数被其阶乘界定：阶乘恰含该因子，至多多出一个因子。
 prod-lower-suc : (j : ℕ) → embed (suc j) ≤ prod (suc j)
 prod-lower-suc zero =
-  subst (λ z → z ≤ prod (suc zero)) (sym embed-one) (≤-refl {1ℚ})
-  where
-  embed-one : embed (suc zero) ≡ 1ℚ
-  embed-one = refl
+  subst (λ z → z ≤ prod (suc zero)) (sym embed1≡1) (≤-refl {1ℚ})
 prod-lower-suc (suc i) =
   subst (λ z → embed (suc (suc i)) ≤ z) (sym (prod-suc (suc i)))
     (subst (λ z → z ≤ prod (suc i) * embed (suc (suc i)))
@@ -731,6 +1007,10 @@ prod-bound : (n : ℕ) → embed (idx n) ≤ prod (cosIdx (suc n))
 prod-bound n =
   subst (λ z → embed (idx n) ≤ prod z) (sym (cosIdx-suc n)) (prod-step n)
 
+-- Cosine coefficients sit below the inverse factorial sum of the cosine
+-- index.
+--
+-- 余弦系数落在余弦下标的逆阶乘和之下。
 cosAbs-bound : (q : ℚ) (0≤q : 0ℚ ≤ q) (q≤1 : q ≤ 1ℚ) (n : ℕ)
              → cosAbs q (suc n) ≤ atanInv n
 cosAbs-bound q 0≤q q≤1 n =
@@ -752,4 +1032,160 @@ cosAbs-bound q 0≤q q≤1 n =
     ≤⟨ recip-antitone {a = embed (idx n)} {b = prod (cosIdx (suc n))}
          (0<embed (n +ℕ n)) (prod-bound n) ⟩
          atanInv n
+    ≤∎
+
+------------------------------------------------------------------------
+-- A factorial dominates the dyadic denominator
+--
+-- 阶乘压过二进分母
+
+-- A double step multiplies the factorial by two consecutive increments,
+-- whose product already exceeds two.
+--
+-- 一次双步把阶乘乘以两个相邻增量，二者之积已超过二。
+prod-step-two : (k : ℕ) → 2ℚ ≤ embed (suc k) * embed (suc (suc k))
+prod-step-two k =
+  begin≤ 2ℚ
+    ≈⟨ sym (*-identityˡ 2ℚ) ⟩
+      1ℚ * 2ℚ
+    ≤⟨ *-mono-≤-nonNeg {a = 1ℚ} {a' = embed (suc k)}
+                        {b = 2ℚ} {b' = embed (suc (suc k))}
+         (<⇒≤ 0<1) (1≤embed-suc k)
+         (0≤embed (suc (suc zero))) (embed-mono-≤ (s≤s (s≤s z≤n))) ⟩
+      embed (suc k) * embed (suc (suc k))
+    ≤∎
+
+-- A double step at least doubles the factorial.
+--
+-- 一次双步至少把阶乘翻倍。
+prod-step-double : (k : ℕ) → 2ℚ * prod k ≤ prod (suc (suc k))
+prod-step-double k =
+  begin≤ 2ℚ * prod k
+    ≤⟨ *-mono-≤-nonNeg {a = 2ℚ} {a' = embed (suc k) * embed (suc (suc k))}
+                        {b = prod k} {b' = prod k}
+         (0≤embed (suc (suc zero))) (prod-step-two k)
+         (<⇒≤ (positive⁻¹ (prod k) {{prod-pos k}})) (≤-refl) ⟩
+      (embed (suc k) * embed (suc (suc k))) * prod k
+    ≈⟨ *-comm (embed (suc k) * embed (suc (suc k))) (prod k) ⟩
+      prod k * (embed (suc k) * embed (suc (suc k)))
+    ≈⟨ sym (*-assoc (prod k) (embed (suc k)) (embed (suc (suc k)))) ⟩
+      (prod k * embed (suc k)) * embed (suc (suc k))
+    ≈⟨ refl ⟩
+      prod (suc (suc k))
+    ≤∎
+
+-- The dyadic denominator at even indices stays below the factorial.
+--
+-- 偶下标处的二进分母不超过阶乘。
+pow2≤prod : (n : ℕ) → embed (2 ^ℕ n) ≤ prod (cosIdx n)
+pow2≤prod zero = ≤-refl
+pow2≤prod (suc n) =
+  begin≤ embed (2 ^ℕ suc n)
+    ≈⟨ refl ⟩
+      embed (2 *ℕ 2 ^ℕ n)
+    ≈⟨ embed-*-hom 2 (2 ^ℕ n) ⟩
+      2ℚ * embed (2 ^ℕ n)
+    ≤⟨ *-mono-≤-nonNeg {a = 2ℚ} {a' = 2ℚ}
+                        {b = embed (2 ^ℕ n)} {b' = prod (cosIdx n)}
+         (0≤embed (suc (suc zero))) (≤-refl)
+         (0≤embed (2 ^ℕ n)) (pow2≤prod n) ⟩
+      2ℚ * prod (cosIdx n)
+    ≤⟨ prod-step-double (cosIdx n) ⟩
+      prod (suc (suc (cosIdx n)))
+    ≈⟨ refl ⟩
+      prod (cosIdx (suc n))
+    ≤∎
+
+-- The dyadic denominator at odd indices stays below the factorial.
+--
+-- 奇下标处的二进分母不超过阶乘。
+pow2≤prod-idx : (n : ℕ) → embed (2 ^ℕ n) ≤ prod (idx n)
+pow2≤prod-idx zero = ≤-refl
+pow2≤prod-idx (suc n) =
+  begin≤ embed (2 ^ℕ suc n)
+    ≈⟨ refl ⟩
+      embed (2 *ℕ 2 ^ℕ n)
+    ≈⟨ embed-*-hom 2 (2 ^ℕ n) ⟩
+      2ℚ * embed (2 ^ℕ n)
+    ≤⟨ *-mono-≤-nonNeg {a = 2ℚ} {a' = 2ℚ}
+                        {b = embed (2 ^ℕ n)} {b' = prod (idx n)}
+         (0≤embed (suc (suc zero))) (≤-refl)
+         (0≤embed (2 ^ℕ n)) (pow2≤prod-idx n) ⟩
+      2ℚ * prod (idx n)
+    ≤⟨ prod-step-double (idx n) ⟩
+      prod (suc (suc (idx n)))
+    ≈⟨ cong prod (sym (idx-suc n)) ⟩
+      prod (idx (suc n))
+    ≤∎
+
+-- The reciprocal factorial at even indices stays below the dyadic
+-- reciprocal.
+--
+-- 偶下标处的阶乘倒数不超过二进倒数。
+invProd≤recipPow2 : (n : ℕ) → invProd (cosIdx n) ≤ recipPow2 n
+invProd≤recipPow2 n =
+  begin≤ invProd (cosIdx n)
+    ≤⟨ recip-antitone {a = embed (suc (2 ^ℕ n ∸ 1))} {b = prod (cosIdx n)}
+         (0<embed (2 ^ℕ n ∸ 1))
+         (≤-trans (≤-reflexive (embed-suc∸1 n)) (pow2≤prod n)) ⟩
+      recipPow2 n
+    ≤∎
+
+-- The reciprocal factorial at odd indices stays below the dyadic
+-- reciprocal.
+--
+-- 奇下标处的阶乘倒数不超过二进倒数。
+invProd≤recipPow2-idx : (n : ℕ) → invProd (idx n) ≤ recipPow2 n
+invProd≤recipPow2-idx n =
+  begin≤ invProd (idx n)
+    ≤⟨ recip-antitone {a = embed (suc (2 ^ℕ n ∸ 1))} {b = prod (idx n)}
+         (0<embed (2 ^ℕ n ∸ 1))
+         (≤-trans (≤-reflexive (embed-suc∸1 n)) (pow2≤prod-idx n)) ⟩
+      recipPow2 n
+    ≤∎
+
+-- The cosine coefficients are bounded by the dyadic reciprocal.
+--
+-- 余弦系数被二进倒数界住。
+cosAbs≤recipPow2 : (q : ℚ) (0≤q : 0ℚ ≤ q) (q≤1 : q ≤ 1ℚ) (n : ℕ)
+                 → cosAbs q n ≤ recipPow2 n
+cosAbs≤recipPow2 q 0≤q q≤1 n =
+  begin≤ term q (cosIdx n)
+    ≈⟨ term-factorial q (cosIdx n) ⟩
+      powQ q (cosIdx n) * invProd (cosIdx n)
+    ≈⟨ cong (λ z → z * invProd (cosIdx n)) (powQ-qpow q (cosIdx n)) ⟩
+      qpow q (cosIdx n) * invProd (cosIdx n)
+    ≤⟨ *-mono-≤-nonNeg {a = qpow q (cosIdx n)} {a' = 1ℚ}
+                        {b = invProd (cosIdx n)} {b' = invProd (cosIdx n)}
+         (qpow-nonNeg q 0≤q (cosIdx n))
+         (qpow-le-one q 0≤q q≤1 (cosIdx n))
+         (invProd-nonNeg (cosIdx n)) (≤-refl) ⟩
+      1ℚ * invProd (cosIdx n)
+    ≤⟨ ≤-reflexive (*-identityˡ (invProd (cosIdx n))) ⟩
+      invProd (cosIdx n)
+    ≤⟨ invProd≤recipPow2 n ⟩
+      recipPow2 n
+    ≤∎
+
+-- The sine coefficients are bounded by the dyadic reciprocal.
+--
+-- 正弦系数被二进倒数界住。
+sinAbs≤recipPow2 : (q : ℚ) (0≤q : 0ℚ ≤ q) (q≤1 : q ≤ 1ℚ) (n : ℕ)
+                 → sinAbs q n ≤ recipPow2 n
+sinAbs≤recipPow2 q 0≤q q≤1 n =
+  begin≤ term q (idx n)
+    ≈⟨ term-factorial q (idx n) ⟩
+      powQ q (idx n) * invProd (idx n)
+    ≈⟨ cong (λ z → z * invProd (idx n)) (powQ-qpow q (idx n)) ⟩
+      qpow q (idx n) * invProd (idx n)
+    ≤⟨ *-mono-≤-nonNeg {a = qpow q (idx n)} {a' = 1ℚ}
+                        {b = invProd (idx n)} {b' = invProd (idx n)}
+         (qpow-nonNeg q 0≤q (idx n))
+         (qpow-le-one q 0≤q q≤1 (idx n))
+         (invProd-nonNeg (idx n)) (≤-refl) ⟩
+      1ℚ * invProd (idx n)
+    ≤⟨ ≤-reflexive (*-identityˡ (invProd (idx n))) ⟩
+      invProd (idx n)
+    ≤⟨ invProd≤recipPow2-idx n ⟩
+      recipPow2 n
     ≤∎

@@ -58,13 +58,6 @@ open import Real.Interval.RegularRep using (reg)
 -- `width 0ℝ 0 = 1`; the failure is proved as
 -- `Real.Interval.DensityArch.not-CauchyI-zero`, so `complete` is a statement
 -- about sequences meeting this hypothesis, not about every Cauchy sequence.
---
--- 区间代表上的带模条件：超过 μ k 的项宽度小于 ε k / 2，中心彼此在 ε k / 2 内。
--- 这不是点上的标准柯西条件，因为第 0 层要求宽度小于 `half`，而常值 `0ℝ`
--- 序列因 `width 0ℝ 0 = 1` 不满足（否定性证明见
--- `Real.Interval.DensityArch.not-CauchyI-zero`）；`complete` 是关于满足此假设
--- 的序列的陈述，而非关于每个柯西序列。
---
 -- The definition is kept as an archive. The regular layer states completeness
 -- without a width premise, at the cost of a single `width-i` theorem, so
 -- `CauchyI` preserves the earlier shape of this construction the way the
@@ -72,6 +65,11 @@ open import Real.Interval.RegularRep using (reg)
 -- `Real.Interval.WeakCompleteFromCauchyI` still consumes it, so it is neither
 -- dead code nor a candidate for removal.
 --
+-- 区间代表上的带模条件：超过 μ k 的项宽度小于 ε k / 2，中心彼此在 ε k / 2 内。
+-- 这不是点上的标准柯西条件，因为第 0 层要求宽度小于 `half`，而常值 `0ℝ`
+-- 序列因 `width 0ℝ 0 = 1` 不满足（否定性证明见
+-- `Real.Interval.DensityArch.not-CauchyI-zero`）；`complete` 是关于满足此假设
+-- 的序列的陈述，而非关于每个柯西序列。
 -- 该定义作为存档保留。正则层用一条 `width-i` 定理代替宽度前提来陈述完备性，
 -- 因此 `CauchyI` 保存的是这一构造的早期形态，正如 `SecondPass` 与
 -- `SketchPass` 两棵树保存早期 Cosmos 设计。`Real.Interval.WeakCompleteFromCauchyI`
@@ -133,7 +131,7 @@ lim f cf = cauchy→realI (toCauchy f cf)
 -- The public notion of convergence lives in
 -- `Real.Interval.Tendsto.Tendsto`; this relation stays as the legacy
 -- layer-wise form, kept because the laws above and the countermodel are
--- stated on it.
+-- stated on it. No further producer is added on it.
 --
 -- 收敛性逐层落在代表上判定：对每个精度 k，存在指标使 f n 与 L 的第 k 层中心
 -- 之差小于 ε k。由于比较的是代表，该概念对极限的代表敏感：`Countermodel.shifted`
@@ -141,7 +139,7 @@ lim f cf = cauchy→realI (toCauchy f cf)
 -- L + L（`Countermodel.sum-goal-fails`）。加法不能建立在这一关系上；
 -- `LimitLaws` 只登记常序列、取负与唯一性三条。
 -- 公开的收敛概念在 `Real.Interval.Tendsto.Tendsto`；本关系保留为遗留的
--- 逐层形态，因为上述定律与反模型都陈述在它上面。
+-- 逐层形态，因为上述定律与反模型都陈述在它上面。不再在其上新增生产者。
 _⟶_ : (ℕ → RealI) → RealI → Set
 f ⟶ L = ∀ k → Σ ℕ (λ N → ∀ n → n ≥ N →
               ∣ centre (f n) k - centre L k ∣ < ε k)

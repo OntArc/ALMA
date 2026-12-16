@@ -12,7 +12,6 @@ open import Data.Nat using (ℕ; zero; suc; z≤n; s≤s) renaming (_≤_ to _�
 import Data.Nat.Properties as NP
 open import Data.Product using (Σ; _,_)
 open import Data.Rational using (ℚ; 0ℚ; 1ℚ; ∣_∣; _*_; _÷_; _≤_; _<_; _-_; _+_)
-open import Data.Rational.Base using (NonZero; 1/_)
 import Data.Rational.Properties as RP
 open import Relation.Binary.PropositionalEquality using
   (_≡_; refl; sym; trans; cong; cong₂; subst; module ≡-Reasoning)
@@ -23,7 +22,7 @@ open import Real.CauchyToInterval using (M; centre-cauchy→realI)
 open import Real.IntervalEquiv using (centre)
 open import Real.Interval.Arith using (1ℝ)
 open import Real.Interval.Atan.Core using (altSum; sign)
-open import Real.Interval.Exp.Core using (term; term-suc)
+open import Real.Interval.Exp.Core using (term; term-suc; term-zero-suc)
 open import Real.Interval.Embed using (centre-embedℚ)
 open import Real.Interval.Equiv using (_≈ℝ_; ≈ℝ-refl)
 open import Real.Interval.OrderLe using (≤ℝ-resp-≈)
@@ -36,29 +35,6 @@ open import Real.Interval.Trig.WideMono using (cosSeqW; cosqW-antitone)
 -- The coefficients at zero
 --
 -- 零处的系数
-
--- Dividing zero by a nonzero rational gives zero.
---
--- 零除以非零有理数得零。
-0÷-zero : (q : ℚ) {{_ : NonZero q}} → 0ℚ ÷ q ≡ 0ℚ
-0÷-zero q = RP.*-zeroˡ (1/ q)
-
--- From the first index on, the series term at zero vanishes.
---
--- 从第一下标起，零处的级数项消失。
-term-zero-suc : (k : ℕ) → term 0ℚ (suc k) ≡ 0ℚ
-term-zero-suc zero =
-  trans (RP.*-identityˡ (0ℚ ÷ embed 1)) (0÷-zero (embed 1))
-term-zero-suc (suc k) =
-  begin
-    term 0ℚ (suc (suc k))
-  ≡⟨ term-suc 0ℚ (suc k) ⟩
-    term 0ℚ (suc k) * (0ℚ ÷ embed (suc (suc k)))
-  ≡⟨ cong (λ z → z * (0ℚ ÷ embed (suc (suc k)))) (term-zero-suc k) ⟩
-    0ℚ * (0ℚ ÷ embed (suc (suc k)))
-  ≡⟨ RP.*-zeroˡ (0ℚ ÷ embed (suc (suc k))) ⟩
-    0ℚ
-  ∎
 
 -- The first cosine coefficient at zero is one.
 --

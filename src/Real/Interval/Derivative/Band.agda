@@ -14,7 +14,7 @@ open import Real.Interval using (RealI)
 open import Real.Interval.Arith using (0ℝ; _+ℝ_; _-ℝ_; negℝ)
 open import Real.Interval.ArithLaws using
   (+ℝ-assoc; +ℝ-comm; +ℝ-identityˡ; +ℝ-identityʳ; +ℝ-inverseʳ; negℝ-negℝ
-  ; sub-add-cancelℝ)
+  ; sub-add-cancelℝ) renaming (-ℝ-zeroˡ to zero-sub) public
 open import Real.Interval.Equiv using (_≈ℝ_; ≈ℝ-refl; ≈ℝ-sym; ≈ℝ-trans)
 open import Real.Interval.Mul using (_*ℝ_)
 open import Real.Interval.Mul.Cong using (*ℝ-cong)
@@ -45,12 +45,6 @@ InBand u U = (u ≤ℝ U) × (0ℝ -ℝ U ≤ℝ u)
 -- Elementary shapes
 --
 -- 基本形状
-
--- The difference from zero is the negation.
---
--- 与零的差就是取负。
-zero-sub : (U : RealI) → 0ℝ -ℝ U ≈ℝ negℝ U
-zero-sub U = +ℝ-identityˡ (negℝ U)
 
 -- A nonnegated sum is nonnegative.
 --
@@ -569,6 +563,9 @@ band-mul-lower u U v V 0≤U 0≤V bu bv =
   in
     ≤ℝ-resp-≈ (≈ℝ-sym (zero-sub (U *ℝ V))) ≈ℝ-refl s2
 
+-- Bands are closed under multiplying the nonnegative side.
+--
+-- 非负一侧下，带区间对乘法封闭。
 band-mul : (u U v V : RealI) → 0ℝ ≤ℝ U → 0ℝ ≤ℝ V →
   InBand u U → InBand v V → InBand (u *ℝ v) (U *ℝ V)
 band-mul u U v V 0≤U 0≤V bu bv =

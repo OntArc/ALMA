@@ -33,7 +33,8 @@ open import Real.Interval using (RealI; embedℚ; δ; δ-pos; sub-cancel)
 open import Real.Interval.Arith using (_+ℝ_)
 open import Real.Interval.Complete using (CauchyI)
 open import Real.Interval.Kit using
-  (half<1; 0<half; half+half≡1; add-self; 2ℚ*half≡1; two-half)
+  (half<1; 0<half; half+half≡1; add-self; 2ℚ*half≡1; two-half; 1-half≡half)
+open import Real using (embed1≡1)
 open import Real.Interval.Node using (l-dyadic; u-dyadic; u-hom)
 open import Real.Interval.Order using (_<ℝ_)
 open import Real.Interval.OrderLaws using
@@ -48,9 +49,6 @@ open import Real.Interval.Reasoning using
 --
 -- 共享的有理算术
 
-embed1≡1 : embed 1 ≡ 1ℚ
-embed1≡1 = refl
-
 1/1≡1 : 1/ 1ℚ ≡ 1ℚ
 1/1≡1 = begin
   1/ 1ℚ
@@ -63,19 +61,9 @@ embed1≡1 = refl
 ε0≡1 : ε 0 ≡ 1ℚ
 ε0≡1 = 1/1≡1
 
-1-half≡half : 1ℚ - half ≡ half
-1-half≡half = begin
-  1ℚ - half
-    ≡⟨ cong (λ w → w - half) (sym half+half≡1) ⟩
-  (half + half) - half
-    ≡⟨ cong (λ w → (half + half) - w) (sym (+-identityʳ half)) ⟩
-  (half + half) - (half + 0ℚ)
-    ≡⟨ cancel-plus half half 0ℚ ⟩
-  half - 0ℚ
-    ≡⟨ +-identityʳ half ⟩
-  half
-  ∎
-
+-- The successor embedding decreased by a half equals the embedding increased by a half.
+--
+-- 后继嵌入减去半等于嵌入加上半。
 embed-suc-half : ∀ N → embed (suc N) - half ≡ embed N + half
 embed-suc-half N = begin
   embed (suc N) - half
@@ -258,6 +246,9 @@ midpoint-l a b = begin
   merge = trans (sym (*-distribˡ-+ a half half))
                 (cong (a *_) half+half≡1)
 
+-- The right endpoint above the midpoint is half of the gap.
+--
+-- 右端点高出中点的部分是间隙的一半。
 midpoint-u : ∀ a b → b - (a + b) * half ≡ (b - a) * half
 midpoint-u a b = begin
   b - (a + b) * half

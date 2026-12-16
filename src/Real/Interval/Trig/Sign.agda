@@ -18,8 +18,8 @@ open import Relation.Binary.PropositionalEquality using
   (_≡_; refl; sym; trans; subst; subst₂)
 open import Relation.Nullary.Decidable using (from-yes)
 
-open import Base.RationalRing using (lt-shift)
-open import Real using (2ℚ; embed; CauchySeq; 0≤embed)
+open import Base.RationalRing using (lt-shift) renaming (0≤1 to zero≤one)
+open import Real using (2ℚ; embed; CauchySeq)
 open import Real.CauchyToInterval using (cauchy→realI; a)
 open import Real.Interval using (δ)
 open import Real.Interval.Atan.Core using (altSum)
@@ -28,19 +28,13 @@ open import Real.Interval.Exp.Ceil using (cauchy-u)
 open import Real.Interval.Node using (l-dyadic)
 open import Real.Interval.Order using (_<ℝ_)
 open import Real.Interval.Trig.Term using (cosAbs)
-open import Real.Interval.Trig.Order using (cosqW; cosW-mod; cosPairW)
+open import Real.Interval.Trig.Order using (cosqW; cosW-mod; cosPairW; 0≤2ℚ)
 open import Real.Interval.Trig.Wide using (unit≤2; cosqW-pos)
 
 ------------------------------------------------------------------------
 -- The sampled cosine sequence at two
 --
 -- 二处的余弦采样序列
-
--- Zero is below two.
---
--- 零小于二。
-zero≤two : 0ℚ ≤ 2ℚ
-zero≤two = 0≤embed 2
 
 -- Two is at most two.
 --
@@ -55,7 +49,7 @@ cosSeqW : CauchySeq
 cosSeqW = record
   { f      = λ n → altSum (cosAbs 2ℚ) n
   ; μ      = λ k → suc (cosW-mod k)
-  ; cauchy = cosPairW 2ℚ zero≤two two≤two
+  ; cauchy = cosPairW 2ℚ 0≤2ℚ two≤two
   }
 
 ------------------------------------------------------------------------
@@ -105,14 +99,8 @@ cosW-two-neg-cauchy = level-below-zero cosSeqW 2 cosW-two-lt
 -- The wide cosine at two is negative, its value being that sample.
 --
 -- 二处的宽域余弦为负，其值即该采样。
-cosW-two-neg : cosqW 2ℚ zero≤two two≤two <ℝ 0ℝ
+cosW-two-neg : cosqW 2ℚ 0≤2ℚ two≤two <ℝ 0ℝ
 cosW-two-neg = cosW-two-neg-cauchy
-
--- Zero is below one.
---
--- 零小于一。
-zero≤one : 0ℚ ≤ 1ℚ
-zero≤one = 0≤embed 1
 
 -- One is at most one.
 --
@@ -130,5 +118,5 @@ cosW-one-pos = cosqW-pos 1ℚ zero≤one one≤one
 --
 -- 变号的夹逼：一处为正、二处为负。
 cosW-bracket : (0ℝ <ℝ cosqW 1ℚ zero≤one (unit≤2 1ℚ one≤one))
-             × (cosqW 2ℚ zero≤two two≤two <ℝ 0ℝ)
+             × (cosqW 2ℚ 0≤2ℚ two≤two <ℝ 0ℝ)
 cosW-bracket = cosW-one-pos , cosW-two-neg

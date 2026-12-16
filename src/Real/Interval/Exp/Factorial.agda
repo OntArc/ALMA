@@ -9,20 +9,24 @@
 module Real.Interval.Exp.Factorial where
 
 open import Data.Nat using (ℕ; zero; suc) renaming (_+_ to _+ℕ_)
-open import Data.Rational using (ℚ; 1ℚ; _+_; _*_; 1/_; NonZero; Positive)
+open import Data.Rational using
+  (ℚ; 0ℚ; 1ℚ; _+_; _*_; _≤_; 1/_; NonZero; Positive)
 open import Data.Rational.Base using (positive; _÷_)
 open import Data.Rational.Properties using
-  (*-assoc; *-comm; *-identityˡ; *-identityʳ; *-inverseˡ; pos⇒nonZero
-  ; pos*pos⇒pos)
+  (*-assoc; *-comm; *-identityˡ; 1/pos⇒pos; *-identityʳ; *-inverseˡ
+  ; pos⇒nonZero; pos*pos⇒pos; ≤-refl; ≤-reflexive; ≤-trans; <⇒≤; positive⁻¹)
 open import Data.Rational.Solver using (module +-*-Solver)
 open +-*-Solver
 open import Relation.Binary.PropositionalEquality using
   (_≡_; refl; sym; trans; cong; cong₂; module ≡-Reasoning)
 open ≡-Reasoning
 
-open import Base.RationalRing using (0<1; swap-mid)
+open import Base.RationalRing using (0<1; 0≤1; swap-mid)
 open import Real using (embed; embed-suc-pos; embed-+-hom; ε)
+open import Real.IntervalEquiv using (recip≤1; 1≤embed-suc)
 open import Real.Interval.Exp.Core using (term; term-suc)
+open import Real.Interval.Kit using (*-mono-≤-nonNeg)
+open import Real.Interval.Reasoning using (begin≤_; _≤⟨_⟩_; _≤∎; _≤⟨_⟩≈[_])
 open import Real.Interval.Rational using (powQ; recip-*-hom)
 
 ------------------------------------------------------------------------
@@ -215,3 +219,38 @@ coeff-step i m = begin
   (invProd (suc i) * invProd (suc m)) * 1ℚ
     ≡⟨ *-identityʳ (invProd (suc i) * invProd (suc m)) ⟩
   invProd (suc i) * invProd (suc m) ∎
+
+-- The factorial is at least one.
+--
+-- 阶乘不小于一。
+1≤prod : (k : ℕ) → 1ℚ ≤ prod k
+1≤prod zero = ≤-refl
+1≤prod (suc k) =
+  begin≤ (1ℚ)
+    ≤⟨ 1≤prod k ⟩
+  prod k
+    ≤⟨ ≤-reflexive (sym (*-identityʳ (prod k))) ⟩
+  prod k * 1ℚ
+    ≤⟨ *-mono-≤-nonNeg {a = prod k} {a' = prod k} {b = 1ℚ} {b' = embed (suc k)}
+         (<⇒≤ (positive⁻¹ (prod k) {{prod-pos k}})) (≤-refl {prod k}) 0≤1 (1≤embed-suc k) ⟩
+  prod k * embed (suc k)
+  ≤∎
+
+-- The reciprocal factorial is at most one.
+--
+-- 阶乘倒数不超过一。
+invProd≤1 : (k : ℕ) → invProd k ≤ 1ℚ
+invProd≤1 k = recip≤1 (prod k) (1≤prod k) (prod-nonZero k)
+
+------------------------------------------------------------------------
+-- Cosine terms across bases
+--
+-- 跨底数的余弦项
+
+-- The reciprocal factorial is non-negative, because its denominator is
+-- positive.
+--
+-- 阶乘倒数非负，因为其分母为正。
+invProd-nonNeg : (k : ℕ) → 0ℚ ≤ invProd k
+invProd-nonNeg k =
+  <⇒≤ (positive⁻¹ (invProd k) {{1/pos⇒pos (prod k) {{prod-pos k}}}})

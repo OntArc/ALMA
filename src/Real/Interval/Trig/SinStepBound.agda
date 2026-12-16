@@ -24,7 +24,7 @@ open import Relation.Binary.PropositionalEquality using
 open ≡-Reasoning
 
 open import Real.Interval.Atan.Core using
-  (idx; altSum; altSum-suc; altSum-bounds; altSum-diff; shift; sign; sign-add)
+  (altSum-cong; idx; altSum; altSum-suc; altSum-bounds; altSum-diff; shift; sign; sign-add)
 open import Real.Interval.Exp.Factorial using
   (invProd; prod; invProd-mul-embed; term-factorial)
 open import Real.Interval.Kit using (*-mono-≤-nonNeg)
@@ -32,7 +32,6 @@ open import Real.Interval.Rational using (powQ; powQ-suc)
 open import Real.Interval.Trig.ParitySum using (bc; dbl)
 open import Real.Interval.Trig.Term using
   (cosAbs; sinAbs; cosIdx; cosAbs-dec; cosAbs-nonNeg; sinAbs-nonNeg)
-open import Real.Interval.Trig.Limit using (altSum-cong)
 open import Real.Interval.Trig.Coeff using (nsumQ; coef)
 open import Real.Interval.Trig.SumShift using
   (row; nsumQ-mul; nsumQ-cong; nsumQ-dbl; dbl-add; dbl-∸; powQ-add-binom)

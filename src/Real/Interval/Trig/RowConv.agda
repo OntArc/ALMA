@@ -27,7 +27,7 @@ open import Real using
 open import Real.CauchyToInterval using (M)
 open import Real.IntervalEquiv using (centre)
 open import Real.Interval.Atan.Core using
-  (idx; altSum; altSum-suc; altSum-bounds; altSum-diff; shift; sign; sign-add
+  (altSum-cong; idx; altSum; altSum-suc; altSum-bounds; altSum-diff; shift; sign; sign-add
   ; sign-abs)
 open import Real.Interval.Equiv using (_≈ℝ_)
 open import Real.Interval.Exp.Factorial using
@@ -40,7 +40,7 @@ open import Real.Interval.Trig.Series using (altSeq; cosPair; altLimit)
 open import Real.Interval.Trig.Order using
   (cosq; cosqW; cosPairW; cosW-mod; sinAbs-zero≡q)
 open import Real.Interval.Trig.Limit using
-  (centre-altLimit; altSum-cong; altLimit-cong-eq)
+  (centre-altLimit; altLimit-cong-eq)
 open import Real.Interval.Trig.Coeff using (nsumQ; coef)
 open import Real.Interval.Trig.GenConv using (gen-coef-term)
 open import Real.Interval.Trig.SumShift using

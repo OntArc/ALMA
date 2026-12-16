@@ -19,11 +19,10 @@ open import Relation.Binary.PropositionalEquality using
   (_≡_; refl; sym; cong; trans; module ≡-Reasoning)
 open ≡-Reasoning
 
-open import Real using (ε; embed; embed-+-hom; embed-suc-pos)
-open import Real.Interval using (RealI)
+open import Real using (ε; embed; embed1≡1; embed-+-hom; embed-suc-pos)
 open import Real.IntervalEquiv using (width; recip2^t)
+open import Real.Interval using (RealI)
 open import Real.Interval.ContinuityProdBudget using (width-deep)
-open import Real.Interval.DensityArch using (embed1≡1)
 
 ------------------------------------------------------------------------
 -- eps 9 is one tenth
@@ -129,6 +128,9 @@ coef2 q = begin
     q + q
   ∎
 
+-- Three times a rational as repeated addition.
+--
+-- 三倍有理数写成重复加法。
 coef3 : (q : ℚ) → embed 3 * q ≡ (q + q) + q
 coef3 q = begin
     embed 3 * q
@@ -138,6 +140,9 @@ coef3 q = begin
     (q + q) + q
   ∎
 
+-- Four times a rational as repeated addition.
+--
+-- 四倍有理数写成重复加法。
 coef4 : (q : ℚ) → embed 4 * q ≡ ((q + q) + q) + q
 coef4 q = begin
     embed 4 * q
@@ -147,6 +152,9 @@ coef4 q = begin
     ((q + q) + q) + q
   ∎
 
+-- Five times a rational as repeated addition.
+--
+-- 五倍有理数写成重复加法。
 coef5 : (q : ℚ) → embed 5 * q ≡ (((q + q) + q) + q) + q
 coef5 q = begin
     embed 5 * q
@@ -156,6 +164,9 @@ coef5 q = begin
     (((q + q) + q) + q) + q
   ∎
 
+-- Six times a rational as repeated addition.
+--
+-- 六倍有理数写成重复加法。
 coef6 : (q : ℚ) → embed 6 * q ≡ ((((q + q) + q) + q) + q) + q
 coef6 q = begin
     embed 6 * q
@@ -165,6 +176,9 @@ coef6 q = begin
     ((((q + q) + q) + q) + q) + q
   ∎
 
+-- Seven times a rational as repeated addition.
+--
+-- 七倍有理数写成重复加法。
 coef7 : (q : ℚ) → embed 7 * q ≡ (((((q + q) + q) + q) + q) + q) + q
 coef7 q = begin
     embed 7 * q
@@ -174,6 +188,9 @@ coef7 q = begin
     (((((q + q) + q) + q) + q) + q) + q
   ∎
 
+-- Eight times a rational as repeated addition.
+--
+-- 八倍有理数写成重复加法。
 coef8 : (q : ℚ) → embed 8 * q ≡ ((((((q + q) + q) + q) + q) + q) + q) + q
 coef8 q = begin
     embed 8 * q

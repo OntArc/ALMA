@@ -13,8 +13,9 @@ open import Data.Nat using (ℕ; zero; suc; _∸_; _^_; s≤s; z≤n)
 open import Data.Nat.Properties using
   (m≤m+n; m≤n+m; m+[n∸m]≡n; n≤1+n; +-suc; *-suc; *-monoʳ-≤; *-distribˡ-+)
   renaming (≤-trans to ≤N-trans; ≤-refl to ≤N-refl; ≤-reflexive to ≤N-reflexive
-  ; +-comm to +-commℕ; +-assoc to +-assocℕ; *-assoc to *-assocℕ; *-comm to *-commℕ
-  ; *-identityˡ to *-identityˡℕ; +-mono-< to +-mono-<N; ≤-<-trans to ≤N-<-trans)
+  ; +-comm to +-commℕ; +-assoc to +-assocℕ; *-assoc to *-assocℕ
+  ; *-comm to *-commℕ; *-identityˡ to *-identityˡℕ; +-mono-< to +-mono-<N
+  ; ≤-<-trans to ≤N-<-trans)
 open import Data.Rational using
   (ℚ; 0ℚ; 1ℚ; _+_; _-_; _*_; _<_; _≤_; positive; Positive; NonZero)
 open import Data.Rational.Base using (1/_; -_)
@@ -31,7 +32,7 @@ open import Real using
   (ε; embed; half; embed-suc-nonZero; 2ℚ; 2*embed; halve; embed-*; 0<embed
   ; reciprocal-cong; embed-mono-<; embed-mono-≤; embed-+-hom)
 open import Real.IntervalEquiv using (2m; recipPow2; n<2^n; 1≤2^n)
-open import Real.Interval.Kit using (add-self; strict-recip)
+open import Real.Interval.Kit using (add-self; strict-recip; two-half-assoc)
 open import Real.Interval.Reasoning.Nat using (beginℕ≤_; _≤ℕ⟨_⟩_; _≈ℕ⟨_⟩_; _≤ℕ∎)
 
 ------------------------------------------------------------------------
@@ -1089,3 +1090,10 @@ H+H≡budget k =
       ≡⟨ sym (εs-half k) ⟩
     ε (suc k) * half
       ∎
+
+-- Two times the next reciprocal power is the current one.
+--
+-- 二乘下一个二进倒数等于当前二进倒数。
+two-r-step : (m : ℕ) → 2ℚ * recipPow2 (suc m) ≡ recipPow2 m
+two-r-step m =
+  trans (sym (cong (2ℚ *_) (half*recipPow2 m))) (two-half-assoc (recipPow2 m))

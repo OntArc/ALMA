@@ -26,7 +26,7 @@ open ≡-Reasoning
 open import Real using (embed; embed-mono-≤; embed-*-hom; 0≤embed; ε)
 open import Real.IntervalEquiv using (n<2^n)
 open import Real.Interval.Atan.Core using
-  (qpow; qpow-nonNeg; atanInv; atanInv-nonNeg; atanTerm; idx; altSum; altSum-suc
+  (altSum-cong; qpow; qpow-nonNeg; atanInv; atanInv-nonNeg; atanTerm; idx; altSum; altSum-suc
   ; altSum-bounds; sign; idx·inv≡1)
 open import Real.Interval.Atan.DiffDec using (diff-dec)
 open import Real.Interval.Kit using (*-mono-≤-nonNeg; 0≤diff)
@@ -63,21 +63,6 @@ atanTerm-mono q q' 0≤q q≤q' k =
   *-mono-≤-nonNeg (qpow-nonNeg q 0≤q (idx k))
     (qpow-mono q q' 0≤q q≤q' (idx k))
     (atanInv-nonNeg k) (≤-refl {atanInv k})
-
-------------------------------------------------------------------------
--- Partial sums respect pointwise equality
---
--- 部分和尊重逐点相等
-
--- The recursion only reads the sequence at the current index, so the
--- proof is the induction that the definition suggests.
---
--- 递推只在当前下标读取序列，故证明就是定义所提示的归纳。
-altSum-cong : (p q : ℕ → ℚ) (eq : ∀ k → p k ≡ q k) (d : ℕ)
-            → altSum p d ≡ altSum q d
-altSum-cong p q eq zero    = refl
-altSum-cong p q eq (suc d) =
-  cong₂ _+_ (altSum-cong p q eq d) (cong (sign d *_) (eq d))
 
 ------------------------------------------------------------------------
 -- Partial sums are additive in the sequence

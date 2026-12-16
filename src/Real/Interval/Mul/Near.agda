@@ -8,17 +8,18 @@
 
 module Real.Interval.Mul.Near where
 
-open import Data.Rational using (ℚ; 0ℚ; _+_; _-_; _*_; _≤_; ∣_∣; nonNegative)
-  renaming (-_ to neg)
+open import Data.Rational using
+  (ℚ; 0ℚ; 1ℚ; _+_; _-_; _*_; _≤_; ∣_∣; nonNegative) renaming (-_ to neg)
 open import Data.Rational.Properties using
   (≤-refl; ≤-reflexive; ≤-trans; +-mono-≤; +-comm; +-assoc; +-identityˡ
   ; +-identityʳ; +-inverseˡ; +-inverseʳ; *-comm; *-distribʳ-+; *-distribˡ-+
   ; *-monoˡ-≤-nonNeg; *-monoʳ-≤-nonNeg; ∣p+q∣≤∣p∣+∣q∣; ∣p*q∣≡∣p∣*∣q∣
-  ; ∣p∣≡p∨∣p∣≡-p; 0≤∣p∣; neg-distribˡ-*; neg-distribʳ-*; neg-antimono-≤)
+  ; ∣p∣≡p∨∣p∣≡-p; 0≤∣p∣; neg-distribˡ-*; neg-distribʳ-*; neg-antimono-≤
+  ; *-identityˡ; *-identityʳ)
 open import Data.Sum using (inj₁; inj₂)
 open import Function.Base using (case_of_)
 open import Relation.Binary.PropositionalEquality using
-  (_≡_; refl; sym; trans; cong; module ≡-Reasoning)
+  (_≡_; refl; sym; trans; cong; cong₂; module ≡-Reasoning)
 open ≡-Reasoning
 
 open import Base.RationalRing using (neg-involutive; telescope)
@@ -228,4 +229,37 @@ near-mul p q c d A B 0≤A 0≤B cA≤p p≤c dB≤q q≤d =
     A * (∣ d ∣ + B) + ∣ c ∣ * B
       ≤⟨ +-mono-≤ (≤-refl {A * (∣ d ∣ + B)}) (≤-reflexive (*-comm ∣ c ∣ B)) ⟩
     A * (∣ d ∣ + B) + B * ∣ c ∣
+  ≤∎
+
+-- A product difference is bounded by the sum of the two factor gaps, provided
+-- the remaining two factors stay inside the unit band.
+--
+-- 其余两个因子落在单位带内时，乘积之差被两个因子间隙之和界住。
+prod-diff-two : (p q c d A B : ℚ) → 0ℚ ≤ A → 0ℚ ≤ B
+              → ∣ p - c ∣ ≤ A → ∣ q - d ∣ ≤ B
+              → ∣ q ∣ ≤ 1ℚ → ∣ c ∣ ≤ 1ℚ
+              → ∣ p * q - c * d ∣ ≤ A + B
+prod-diff-two p q c d A B 0≤A 0≤B gapP gapQ q≤1 c≤1 =
+  begin≤
+    ∣ p * q - c * d ∣
+      ≤⟨ ≤-reflexive (sym (cong ∣_∣ (diff-split p c q d))) ⟩
+    ∣ (p * q - c * q) + (c * q - c * d) ∣
+      ≤⟨ ∣p+q∣≤∣p∣+∣q∣ (p * q - c * q) (c * q - c * d) ⟩
+    ∣ p * q - c * q ∣ + ∣ c * q - c * d ∣
+      ≤⟨ +-mono-≤
+           (≤-reflexive (trans (cong ∣_∣ (mul-sub-left p c q))
+                               (∣p*q∣≡∣p∣*∣q∣ (p - c) q)))
+           (≤-reflexive (trans (cong ∣_∣ (mul-sub-right c q d))
+                               (∣p*q∣≡∣p∣*∣q∣ c (q - d)))) ⟩
+    ∣ p - c ∣ * ∣ q ∣ + ∣ c ∣ * ∣ q - d ∣
+      ≤⟨ +-mono-≤
+           (*-monoʳ-≤-nonNeg ∣ q ∣ {{nonNegative (0≤∣p∣ q)}} gapP)
+           (*-monoˡ-≤-nonNeg ∣ c ∣ {{nonNegative (0≤∣p∣ c)}} gapQ) ⟩
+    A * ∣ q ∣ + ∣ c ∣ * B
+      ≤⟨ +-mono-≤
+           (*-monoˡ-≤-nonNeg A {{nonNegative 0≤A}} q≤1)
+           (*-monoʳ-≤-nonNeg B {{nonNegative 0≤B}} c≤1) ⟩
+    A * 1ℚ + 1ℚ * B
+      ≤⟨ ≤-reflexive (cong₂ _+_ (*-identityʳ A) (*-identityˡ B)) ⟩
+    A + B
   ≤∎

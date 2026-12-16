@@ -38,6 +38,8 @@ open import Base.RationalRing using (telescope)
 ------------------------------------------------------------------------
 -- Precision level
 --
+-- 精度层
+
 -- ε k = 1 / (k + 1). The k-th Cauchy level demands approximation
 -- within 1/(k+1).
 --
@@ -45,13 +47,10 @@ open import Base.RationalRing using (telescope)
 -- with the raw constructor so the reciprocal 1/(suc n) reduces
 -- definitionally (no gcd decision term).
 --
--- 精度层
---
 -- 第 k 层柯西条件要求逼近到 1/(k+1) 以内。
 --
 -- 将 ℕ 嵌入 ℚ 为规范化分数 n/1，直接用底层构造器构造，
 -- 使倒数 1/(suc n) 可定义性归约（无 gcd 判定项）。
-
 embed : ℕ → ℚ
 embed n = mkℚ (+ n) 0 (coprime-sym (1-coprimeTo n))
 
@@ -116,20 +115,22 @@ den-2 k = sym (*-suc 2 k)
 embed2-nonZero : NonZero (embed 2)
 embed2-nonZero = embed-suc-nonZero {1}
 
+-- One half, the reciprocal of two.
+--
+-- 二分之一，即二的倒数。
 half : ℚ
 half = 1/_ (embed 2) {{embed2-nonZero}}
 
 ------------------------------------------------------------------------
 -- Cauchy sequence record
 --
+-- 柯西序列记录
+
 -- A Cauchy sequence carries its own convergence modulus μ: for every
 -- precision k, all terms from position μ k onward agree within ε k.
 --
--- 柯西序列记录
---
 -- 柯西序列携带自己的收敛模数 μ：对每个精度 k，从位置 μ k 起的所有项
 -- 在 ε k 以内一致。
-
 record CauchySeq : Set₁ where
   field
     f : ℕ → ℚ
@@ -141,28 +142,26 @@ open CauchySeq
 ------------------------------------------------------------------------
 -- Symmetric close relation
 --
+-- 对称接近关系
+
 -- q1 ≈[k] q2 iff both directions are within ε k:
 --   (q1 - q2) < ε k  AND  (q2 - q1) < ε k
 -- This is symmetric by construction — no absolute value, no subst.
 --
--- 对称接近关系
---
 -- 当且仅当两个方向都在 ε k 以内时，称两点在第 k 层对称接近。
 -- 这按构造就是对称的——无绝对值、无 subst。
-
 _s≈_ : ℚ → ℚ → ℕ → Set
 _s≈_ q1 q2 k = (q1 + (- q2)) < ε k × (q2 + (- q1)) < ε k
 
 ------------------------------------------------------------------------
 -- Setoid equivalence
 --
+-- setoid 等价
+
 -- x ≈ y iff for every k, eventually x n and y n are symmetrically
 -- close within ε k.
 --
--- setoid 等价
---
 -- x 与 y 等价当且仅当对每个 k，最终 x n 与 y n 在 ε k 内对称接近。
-
 _≈_ : Rel CauchySeq lzero
 _≈_ x y = ∀ k → Σ ℕ (λ N → ∀ n → n ≥ N → _s≈_ (f x n) (f y n) k)
 
@@ -179,13 +178,12 @@ _≈_ x y = ∀ k → Σ ℕ (λ N → ∀ n → n ≥ N → _s≈_ (f x n) (f y
 ------------------------------------------------------------------------
 -- Halving lemma
 --
+-- 折半引理
+
 -- Two copies of the half-denominator reciprocal add to the
 -- full-denominator reciprocal. Pure field algebra over ℚ.
 --
--- 折半引理
---
 -- 两份半精度容差相加即全精度容差；纯 ℚ 域代数。
-
 halve : ∀ m {{_ : NonZero m}} {{_ : NonZero (2ℚ * m)}} →
        (1/ (2ℚ * m)) + (1/ (2ℚ * m)) ≡ 1/ m
 halve m =
@@ -247,13 +245,12 @@ reciprocal-cong a .a refl = refl
 ------------------------------------------------------------------------
 -- ε halving
 --
+-- ε 折半
+
 -- Two successor-level precisions at the halved index add to the
 -- current level's precision.
 --
--- ε 折半
---
 -- 在半索引处的两份后继精度相加，回到当前精度。
-
 ε-half : ∀ k → ε (suc (2 ℕ* k)) + ε (suc (2 ℕ* k)) ≡ ε k
 ε-half k =
   let m = embed (suc k)
@@ -287,13 +284,12 @@ reciprocal-cong a .a refl = refl
 ------------------------------------------------------------------------
 -- Reflexivity
 --
+-- 自反性
+
 -- Take N = μ x k. For n ≥ μ x k, the Cauchy condition implies both
 -- directions of the symmetric close relation.
 --
--- 自反性
---
 -- 取 N = μ x k。n ≥ μ x k 时，由柯西条件即得对称接近的两个方向。
-
 ≈-refl : ∀ {x} → x ≈ x
 ≈-refl {x} k = μ x k , λ n n≥N →
   let eq : f x n + (- f x n) ≡ 0ℚ
@@ -305,13 +301,12 @@ reciprocal-cong a .a refl = refl
 ------------------------------------------------------------------------
 -- Symmetry
 --
+-- 对称性
+
 -- Swap the two components of the symmetric close relation.
 -- No subst, no absolute-value lemma.
 --
--- 对称性
---
 -- 交换对称接近关系的两个分量。无 subst、无绝对值引理。
-
 ≈-sym : ∀ {x y} → x ≈ y → y ≈ x
 ≈-sym {x} {y} x≈y k =
   let N , witness = x≈y k
@@ -375,13 +370,12 @@ trans-one-dir a b c {k} d1 d2 =
 ------------------------------------------------------------------------
 -- ℚ embedding
 --
+-- ℚ 嵌入
+
 -- Embed a rational as the constant Cauchy sequence, with modulus
 -- everywhere zero (all terms are identical).
 --
--- ℚ 嵌入
---
 -- 将有理数嵌入为常柯西序列，模数处处为零（所有项相同）。
-
 const : ℚ → CauchySeq
 const q = record
   { f      = λ n → q
@@ -416,6 +410,12 @@ num-add m n = begin
   + (m +ℕ n)
   ∎
 
+-- The embedding of one is the rational one, by definition.
+--
+-- 一的嵌入按定义即为有理数一。
+embed1≡1 : embed 1 ≡ 1ℚ
+embed1≡1 = refl
+
 -- The embedding preserves addition.
 --
 -- 嵌入保持加法。
@@ -444,6 +444,9 @@ embed-*-hom m n = begin
   embed m * embed n
   ∎
 
+-- The embedding preserves multiplication.
+--
+-- 嵌入保持乘法。
 embed-* : ∀ m n → embed m * embed n ≡ embed (m ℕ* n)
 embed-* m n = sym (embed-*-hom m n)
 
@@ -466,9 +469,11 @@ embed-pos→≥1 : ∀ m → 0ℚ < embed m → m ≥ 1
 embed-pos→≥1 zero    pr = ⊥-elim (<-irrefl refl pr)
 embed-pos→≥1 (suc m) _  = s≤s z≤n
 
+------------------------------------------------------------------------
 -- Monotonicity of the embedding for strict and non-strict order.
 --
 -- 嵌入对严格序与非严格序单调。
+
 -- The numerators are compared before normalisation; splitting this step
 -- off keeps every transposition below two steps long.
 --
@@ -477,15 +482,24 @@ embed-num-< : ∀ {m n} → m <ℕ n → (+ m ℤ* + 1) ℤ< (+ n)
 embed-num-< {m} h =
   ℤ≤-<-trans (ℤ≤-reflexive (ℤ*-identityʳ (+ m))) (+<+ h)
 
+-- The embedding is strictly monotone.
+--
+-- 嵌入严格单调。
 embed-mono-< : ∀ {m n} → m <ℕ n → embed m < embed n
 embed-mono-< {m} {n} h =
   *<* (ℤ<-≤-trans (embed-num-< h)
        (ℤ≤-reflexive (sym (ℤ*-identityʳ (+ n)))))
 
+-- The embedded numerators preserve the order.
+--
+-- 嵌入后的分子保持序关系。
 embed-num-≤ : ∀ {m n} → m ≤ℕ n → (+ m ℤ* + 1) ℤ≤ (+ n)
 embed-num-≤ {m} h =
   ℤ≤-trans (ℤ≤-reflexive (ℤ*-identityʳ (+ m))) (+≤+ h)
 
+-- The embedding is monotone for the non-strict order.
+--
+-- 嵌入对非严格序单调。
 embed-mono-≤ : ∀ {m n} → m ≤ℕ n → embed m ≤ embed n
 embed-mono-≤ {m} {n} h =
   *≤* (ℤ≤-trans (embed-num-≤ h)

@@ -8,9 +8,9 @@
 
 module Real.Interval.Trig.TanMono where
 
-open import Data.Sum using (inj₁)
 open import Data.Rational using (ℚ; 0ℚ; 1ℚ; _≤_; _<_; _-_; _+_)
 open import Data.Rational.Properties using (≤-trans; <-≤-trans; <⇒≤)
+open import Data.Sum using (inj₁)
 
 open import Real.Interval using (RealI)
 open import Real.Interval.Arith using (0ℝ; 1ℝ)
@@ -46,13 +46,6 @@ y-recip : (y : RealI) (0<y : 0ℝ <ℝ y) → y *ℝ recipℝ y 0<y ≈ℝ 1ℝ
 y-recip y 0<y =
   ≈ℝ-trans (*ℝ-comm y (recipℝ y 0<y)) (inv-right y 0<y)
 
--- A base times its reciprocal is one, read from the other side.
---
--- 底数乘其倒数为一，从另一侧读出。
-x-recip : (x : RealI) (0<x : 0ℝ <ℝ x) → x *ℝ recipℝ x 0<x ≈ℝ 1ℝ
-x-recip x 0<x =
-  ≈ℝ-trans (*ℝ-comm x (recipℝ x 0<x)) (inv-right x 0<x)
-
 -- A rational product clears the two reciprocals: the smaller base times
 -- both reciprocals equals the reciprocal of the larger base.
 --
@@ -84,7 +77,7 @@ recip-clear' x y 0<x 0<y =
     x *ℝ (recipℝ x 0<x *ℝ recipℝ y 0<y)
   ≈ℝ⟨ ≈ℝ-sym (*ℝ-assoc x (recipℝ x 0<x) (recipℝ y 0<y)) ⟩
     (x *ℝ recipℝ x 0<x) *ℝ recipℝ y 0<y
-  ≈ℝ⟨ *ℝ-cong (x-recip x 0<x) ≈ℝ-refl ⟩
+  ≈ℝ⟨ *ℝ-cong (y-recip x 0<x) ≈ℝ-refl ⟩
     1ℝ *ℝ recipℝ y 0<y
   ≈ℝ⟨ *ℝ-identityˡ (recipℝ y 0<y) ⟩
     recipℝ y 0<y ∎ℝ

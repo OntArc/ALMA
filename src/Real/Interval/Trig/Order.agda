@@ -46,7 +46,7 @@ open import Real.Interval.Equiv using (_≈ℝ_)
 open import Real.Interval.Exp.Core using (term; term-suc; term-nonNeg; sucNonZero)
 open import Real.Interval.Exp.UpperBound using (term-two-eq)
 open import Real.Interval.Kit using
-  (0<half; two-half; pos-lt-double; *-mono-≤-nonNeg; add-self; recipPow2-bound
+  (half<1; 0<half; two-half; *-mono-≤-nonNeg; add-self; recipPow2-bound
   ; recipPow2-mono; abs-swap)
 open import Real.Interval.Mul.Order using (≈-<-respʳ; pos*pos)
 open import Real.Interval.Node using (u-dyadic; u-zero)
@@ -149,16 +149,6 @@ series-lower a dec 0≤a (suc m) _ =
 -- The first coefficients against the halved precision
 --
 -- 首项系数与半精度
-
--- One half is below one, since doubling the half yields one.
---
--- 二分之一小于一：取半值之双倍得到一。
-half<1 : half < 1ℚ
-half<1 =
-  subst (λ z → half < z)
-    (trans (cong₂ _+_ (sym (*-identityˡ half)) (sym (*-identityˡ half)))
-           (two-half 1ℚ))
-    (pos-lt-double half 0<half)
 
 -- The halved product of a non-negative rational is non-negative.
 --
