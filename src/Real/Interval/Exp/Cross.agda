@@ -25,7 +25,7 @@ open import Relation.Binary.PropositionalEquality using
 open ≡-Reasoning
 open import Relation.Binary.Definitions using (Tri; tri<; tri≈; tri>)
 
-open import Base.RationalRing using (0<1; 0≤1; neg-0)
+open import Base.RationalRing using (0<1; 0≤1; sub-zero)
 open import Real using (half)
 open import Real.IntervalEquiv using (recipPow2)
 open import Real.Interval using (embedℚ)
@@ -54,12 +54,6 @@ open import Real.Interval.Series.Bounds using (le-self-add)
 -- Small rational and arithmetic facts
 --
 -- 有理数与算术的小事实
-
--- Subtracting zero changes nothing.
---
--- 减去零不改变被减数。
-p-0 : (p : ℚ) → p - 0ℚ ≡ p
-p-0 p = trans (cong (p +_) neg-0) (+-identityʳ p)
 
 -- Adding a positive strictly grows.
 --
@@ -97,6 +91,9 @@ tri-split t N (tri≈ _ t≡N _) =
   inj₁ (λ N<t → <-irrefl refl (subst (λ z → z < t) (sym t≡N) N<t))
 tri-split t N (tri> _ _ N<t) = inj₂ (λ f → f N<t)
 
+-- Excluding the greater case yields the less-or-equal order.
+--
+-- 排除大于情形即得小于等于序。
 not-gt-le : (t N : ℚ) → Tri (t < N) (t ≡ N) (N < t) → ((N < t) → ⊥) → t ≤ N
 not-gt-le t N (tri< t<N _ _) _ = <⇒≤ t<N
 not-gt-le t N (tri≈ _ t≡N _) _ = subst (λ z → t ≤ z) t≡N (≤-refl {t})
@@ -121,6 +118,9 @@ notnot-lt a b (tri> _ _ b<a) nn = ⊥-elim (nn (<-asym b<a))
 --
 -- 给定窗口余量的跨越
 
+-- A positive gap between two rationals is crossed by some exponential value.
+--
+-- 两个有理数之间的正间隙被某个指数值穿过。
 expq-cross-of-d : (r₁ r₂ d : ℚ) (1≤r₁ : 1ℚ ≤ r₁) (r₁<r₂ : r₁ < r₂)
                   (0<d : 0ℚ < d) (gap-eq : d + d ≡ r₂ - r₁)
                 → Σ ℚ (λ q → (embedℚ r₁ <ℝ expq-total q)
@@ -220,7 +220,7 @@ expq-cross-of-d r₁ r₂ d 1≤r₁ r₁<r₂ 0<d gap-eq =
     --
     -- 折半后的宽度就是 `r₁ * recipPow2 n`。
     heq' : h ≡ r₁ * recipPow2 n
-    heq' = trans heq (cong (_* recipPow2 n) (p-0 r₁))
+    heq' = trans heq (cong (_* recipPow2 n) (sub-zero r₁))
 
     hL-eq : h * L ≡ C * recipPow2 n
     hL-eq =
@@ -317,6 +317,9 @@ expq-cross-of-d r₁ r₂ d 1≤r₁ r₁<r₂ 0<d gap-eq =
 --
 -- 一以上窗口的跨越
 
+-- Some exponential value lies strictly between two ordered rationals above one.
+--
+-- 某个指数值严格落在两个大于一的有理数之间。
 expq-cross-above : (r₁ r₂ : ℚ) (1≤r₁ : 1ℚ ≤ r₁) (r₁<r₂ : r₁ < r₂)
                  → Σ ℚ (λ q → (embedℚ r₁ <ℝ expq-total q)
                             × (expq-total q <ℝ embedℚ r₂))

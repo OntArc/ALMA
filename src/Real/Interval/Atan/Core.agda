@@ -345,6 +345,9 @@ sign-eq (suc n) with sign-eq n
 --
 -- 交错级数的部分和
 
+-- The alternating sum accumulates signed terms up to the given depth.
+--
+-- 交错和按符号累加各项至给定深度。
 altSum : (ℕ → ℚ) → ℕ → ℚ
 altSum a zero    = 0ℚ
 altSum a (suc d) = altSum a d + sign d * a d
@@ -355,6 +358,16 @@ altSum a (suc d) = altSum a d + sign d * a d
 altSum-suc : (a : ℕ → ℚ) (d : ℕ)
            → altSum a (suc d) ≡ altSum a d + sign d * a d
 altSum-suc a d = refl
+
+-- The first partial sum of an alternating series is its leading term.
+--
+-- 交错级数的第一个部分和就是它的首项。
+altSum-one : (a : ℕ → ℚ) → altSum a 1 ≡ a 0
+altSum-one a = begin
+  altSum a 1            ≡⟨ altSum-suc a 0 ⟩
+  altSum a 0 + 1ℚ * a 0 ≡⟨ +-identityˡ (1ℚ * a 0) ⟩
+  1ℚ * a 0              ≡⟨ *-identityˡ (a 0) ⟩
+  a 0                   ∎
 
 -- Partial sums respect pointwise equality of the terms.
 --
@@ -482,6 +495,9 @@ altSum-bounds a dec 0≤a d =
 --
 -- 符号可乘，部分和可平移
 
+-- The sign of a sum is the product of the signs.
+--
+-- 和的符号等于符号之积。
 sign-add : (m n : ℕ) → sign (m +ℕ n) ≡ sign m * sign n
 sign-add zero n = sym (*-identityˡ (sign n))
 sign-add (suc m) n =
@@ -534,6 +550,9 @@ shift a n (suc d) = begin
 --
 -- 交错和尾段由其首项界定
 
+-- The absolute value of one is one.
+--
+-- 一的绝对值等于一。
 one-abs : ∣ 1ℚ ∣ ≡ 1ℚ
 one-abs = 0≤p⇒∣p∣≡p {1ℚ} 0≤1
 

@@ -18,10 +18,11 @@ open import Real.Archimedean using (rat-shrink)
 open import Real.Interval using (RealI; embedℚ)
 open import Real.Interval.Arith using (0ℝ; _+ℝ_; _-ℝ_; negℝ)
 open import Real.Interval.ArithLaws using
-  (+ℝ-assoc; +ℝ-comm; +ℝ-identityˡ; sub-add-cancelℝ; x-ℝx; negℝ-negℝ; negℝ-0ℝ)
+  (+ℝ-assoc; +ℝ-comm; -ℝ-zeroˡ; +ℝ-identityˡ; sub-add-cancelℝ; x-ℝx
+  ; negℝ-negℝ; negℝ-0ℝ)
 open import Real.Interval.Continuity using (0<embedℚ; embedℚ-mono)
 open import Real.Interval.Derivative.Band using
-  (InBand; zero-sub; band-mul; band-weaken; band-pre; band-neg)
+  (InBand; band-mul; band-weaken; band-pre; band-neg)
 open import Real.Interval.Derivative.Bounds using
   (rat-above; rat-min; scale-cap; cap-mul; ≈⇒≤-l)
 open import Real.Interval.Derivative.Chain using
@@ -89,7 +90,7 @@ kk-sizeˡ l L h kk eεB 0≤u l≤L 0≤eεB bin =
     lh≈ = ≈ℝ-trans (*ℝ-cong ≈ℝ-refl h≈) (*ℝ-neg l u)
 
     e0≈ : (0ℝ -ℝ (eεB *ℝ u)) ≈ℝ negℝ (eεB *ℝ u)
-    e0≈ = zero-sub (eεB *ℝ u)
+    e0≈ = -ℝ-zeroˡ (eεB *ℝ u)
 
     sum≈ : negℝ (eεB *ℝ u) +ℝ negℝ (l *ℝ u)
              ≈ℝ negℝ (eεB *ℝ u +ℝ l *ℝ u)
@@ -190,11 +191,11 @@ fr-hitop-lowerˡ f X gh gx kk m h u e1 eεA Lh pgH pAdd 0≤eεA 0≤Lh 0≤u
 
     shift-lo : (0ℝ -ℝ (e1 *ℝ u)) ≤ℝ (0ℝ -ℝ (eεA *ℝ (negℝ kk)))
     shift-lo = beginℝ≤ (0ℝ -ℝ (e1 *ℝ u))
-      ≈ℝ⟨ zero-sub (e1 *ℝ u) ⟩≤
+      ≈ℝ⟨ -ℝ-zeroˡ (e1 *ℝ u) ⟩≤
         negℝ (e1 *ℝ u)
       ≤ℝ⟨ ≤ℝ-neg cap-up ⟩
         negℝ (eεA *ℝ (negℝ kk))
-      ≈ℝ⟨ ≈ℝ-sym (zero-sub (eεA *ℝ (negℝ kk))) ⟩≤
+      ≈ℝ⟨ ≈ℝ-sym (-ℝ-zeroˡ (eεA *ℝ (negℝ kk))) ⟩≤
         (0ℝ -ℝ (eεA *ℝ (negℝ kk)))
       ≤ℝ∎
   in
@@ -246,6 +247,9 @@ gr-bandˡ m M kk l h u ck jB bm 0≤M 0≤u capB bin =
 --
 -- 复合残差的两条界
 
+-- The single step of the chain rule on the left domain.
+--
+-- 链式法则在左定义域上的单步陈述。
 chain-bodyˡ : (f g : (y : RealI) → 0ℝ ≤ℝ y → RealI)
   (0≤g : ∀ (y : RealI) (p : 0ℝ ≤ℝ y) → 0ℝ ≤ℝ g y p) (x : RealI)
   (0≤x : 0ℝ ≤ℝ x) (l m : RealI) (k : ℕ) (d : ℚ) → Set
@@ -535,6 +539,9 @@ deriv-chain-monoˡ f g x 0≤x l L m M bl bm 0≤L 0≤M f-ext 0≤g rise dg df 
 --
 -- 链式律的两种读法
 
+-- The chain rule composes two differentiable maps on the left domain.
+--
+-- 链式法则在左定义域上复合两个可微映射。
 deriv-chain-two :
   (f g : (y : RealI) → 0ℝ ≤ℝ y → RealI)
   (x : RealI) (0≤x : 0ℝ ≤ℝ x)

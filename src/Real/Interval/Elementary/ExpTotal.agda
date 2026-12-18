@@ -161,6 +161,9 @@ expT x = shift-real x (arch-shift-nonNeg x)
 expT-eq : (x : RealI) (s : (0ℝ ≤ℝ x) ⊎ (x <ℝ 0ℝ)) → expT x ≈ℝ expℝ' x s
 expT-eq x s = shift-agree x (arch-shift-nonNeg x) s
 
+-- The total exponential is positive everywhere.
+--
+-- 全域指数处处为正。
 expT-pos : (x : RealI) → 0ℝ <ℝ expT x
 expT-pos x = shift-pos x (arch-shift-nonNeg x)
 
@@ -169,6 +172,9 @@ expT-pos x = shift-pos x (arch-shift-nonNeg x)
 --
 -- 零处的值
 
+-- The total exponential at zero equals one.
+--
+-- 全域指数在零点等于一。
 expT-zero : expT 0ℝ ≈ℝ 1ℝ
 expT-zero =
   ≈ℝ-trans (expT-eq 0ℝ (inj₁ (≤ℝ-refl {0ℝ})))

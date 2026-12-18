@@ -35,7 +35,7 @@ open import Real.Interval.Exp.Core using
 open import Real.Interval.Exp.Order using (term-one)
 open import Real.Interval.Kit using (*-mono-≤-nonNeg; 2ℚ*half≡1)
 open import Real.Interval.LimitLaws using (add-right-<)
-open import Real.Interval.Node using (u-dyadic)
+open import Real.Interval.Node using (u-dyadic; mul-nonNeg)
 open import Real.Interval.OrderComplete.Base using (_≤ℝ_)
 open import Real.Interval.Reasoning using (begin≤_; _≈⟨_⟩_; _≤⟨_⟩_; _≤∎)
 open import Real.Interval.Series.Bounds using (0≤2ℚ; le-self-add)
@@ -100,17 +100,8 @@ expPartial-split-two h (suc m) =
 --
 -- 非负的积
 
--- A product of non-negative rationals is non-negative.
---
--- 非负有理数之积非负。
-0≤mul : (a b : ℚ) → 0ℚ ≤ a → 0ℚ ≤ b → 0ℚ ≤ a * b
-0≤mul a b 0≤a 0≤b =
-  subst (λ z → z ≤ a * b) (*-zeroʳ 0ℚ)
-    (*-mono-≤-nonNeg {a = 0ℚ} {a' = a} {b = 0ℚ} {b' = b}
-      (≤-refl {0ℚ}) 0≤a (≤-refl {0ℚ}) 0≤b)
-
 0≤square : (h : ℚ) → 0ℚ ≤ h → 0ℚ ≤ h * h
-0≤square h 0≤h = 0≤mul h h 0≤h 0≤h
+0≤square h 0≤h = mul-nonNeg 0≤h 0≤h
 
 ------------------------------------------------------------------------
 -- The second term against the square
@@ -178,6 +169,9 @@ tail-two-geo h 0≤h h≤1 m =
 --
 -- 从部分和到 expq 的搬运
 
+-- A uniform bound on the partial sums bounds the exponential.
+--
+-- 部分和的统一界界住指数。
 expq-le-of-partials : (q : ℚ) (0≤q : 0ℚ ≤ q) (C : ℚ)
                     → ((n : ℕ) → expPartial q n ≤ C)
                     → expq q 0≤q ≤ℝ embedℚ C

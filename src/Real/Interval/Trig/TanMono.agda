@@ -13,104 +13,21 @@ open import Data.Rational.Properties using (≤-trans; <-≤-trans; <⇒≤)
 open import Data.Sum using (inj₁)
 
 open import Real.Interval using (RealI)
-open import Real.Interval.Arith using (0ℝ; 1ℝ)
+open import Real.Interval.Arith using (0ℝ)
 open import Real.Interval.Division using (_/ℝ_)
-open import Real.Interval.Equiv using (_≈ℝ_; ≈ℝ-refl; ≈ℝ-sym; ≈ℝ-trans)
-open import Real.Interval.Mul using (_*ℝ_)
-open import Real.Interval.Mul.Cong using (*ℝ-cong)
-open import Real.Interval.Mul.Order using
-  (*ℝ-≤-mono; pos*pos; ≤-resp-≈ˡ; ≤-resp-≈ʳ)
-open import Real.Interval.Mul.Laws using
-  (*ℝ-comm; *ℝ-assoc; *ℝ-identityˡ; *ℝ-identityʳ)
+open import Real.Interval.Equiv using (≈ℝ-sym; ≈ℝ-trans)
+open import Real.Interval.Mul.Order using (*ℝ-≤-mono; ≤-resp-≈ˡ; ≤-resp-≈ʳ)
+open import Real.Interval.Mul.Laws using (*ℝ-comm)
 open import Real.Interval.Order using (_<ℝ_)
 open import Real.Interval.OrderComplete.Base using (_≤ℝ_; ≤ℝ-trans)
 open import Real.Interval.OrderLe using (<⇒≤ℝ)
 open import Real.Interval.Recip using (recipℝ)
 open import Real.Interval.RecipLaws using (recipℝ-pos)
-open import Real.Interval.RecipOrder using (inv-right)
-open import Real.Interval.Reasoning.Equiv
+open import Real.Interval.RecipOrder using (recipℝ-antitone-of)
 open import Real.Interval.Trig.Order using
   (sinq; cosq; tanq; sinq-pos; cosq-pos)
 open import Real.Interval.Trig.SinMonoReal using (sinq-mono)
 open import Real.Interval.Trig.MonoReal using (cosq-antitone)
-
-------------------------------------------------------------------------
--- The reciprocal reverses the order
---
--- 倒数反向单调
-
--- A base times its reciprocal is one.
---
--- 底数乘其倒数为一。
-y-recip : (y : RealI) (0<y : 0ℝ <ℝ y) → y *ℝ recipℝ y 0<y ≈ℝ 1ℝ
-y-recip y 0<y =
-  ≈ℝ-trans (*ℝ-comm y (recipℝ y 0<y)) (inv-right y 0<y)
-
--- A rational product clears the two reciprocals: the smaller base times
--- both reciprocals equals the reciprocal of the larger base.
---
--- 两个倒数由乘积消去：较小底数乘两个倒数等于较大底数的倒数。
-recip-clear : (x y : RealI) (0<x : 0ℝ <ℝ x) (0<y : 0ℝ <ℝ y)
-            → y *ℝ (recipℝ x 0<x *ℝ recipℝ y 0<y) ≈ℝ recipℝ x 0<x
-recip-clear x y 0<x 0<y =
-  beginℝ
-    y *ℝ (recipℝ x 0<x *ℝ recipℝ y 0<y)
-  ≈ℝ⟨ ≈ℝ-sym (*ℝ-assoc y (recipℝ x 0<x) (recipℝ y 0<y)) ⟩
-    (y *ℝ recipℝ x 0<x) *ℝ recipℝ y 0<y
-  ≈ℝ⟨ *ℝ-cong (*ℝ-comm y (recipℝ x 0<x)) ≈ℝ-refl ⟩
-    (recipℝ x 0<x *ℝ y) *ℝ recipℝ y 0<y
-  ≈ℝ⟨ *ℝ-assoc (recipℝ x 0<x) y (recipℝ y 0<y) ⟩
-    recipℝ x 0<x *ℝ (y *ℝ recipℝ y 0<y)
-  ≈ℝ⟨ *ℝ-cong ≈ℝ-refl (y-recip y 0<y) ⟩
-    recipℝ x 0<x *ℝ 1ℝ
-  ≈ℝ⟨ *ℝ-identityʳ (recipℝ x 0<x) ⟩
-    recipℝ x 0<x ∎ℝ
-
--- The larger base times both reciprocals equals the reciprocal of the
--- smaller base.
---
--- 较大底数乘两个倒数等于较小底数的倒数。
-recip-clear' : (x y : RealI) (0<x : 0ℝ <ℝ x) (0<y : 0ℝ <ℝ y)
-             → x *ℝ (recipℝ x 0<x *ℝ recipℝ y 0<y) ≈ℝ recipℝ y 0<y
-recip-clear' x y 0<x 0<y =
-  beginℝ
-    x *ℝ (recipℝ x 0<x *ℝ recipℝ y 0<y)
-  ≈ℝ⟨ ≈ℝ-sym (*ℝ-assoc x (recipℝ x 0<x) (recipℝ y 0<y)) ⟩
-    (x *ℝ recipℝ x 0<x) *ℝ recipℝ y 0<y
-  ≈ℝ⟨ *ℝ-cong (y-recip x 0<x) ≈ℝ-refl ⟩
-    1ℝ *ℝ recipℝ y 0<y
-  ≈ℝ⟨ *ℝ-identityˡ (recipℝ y 0<y) ⟩
-    recipℝ y 0<y ∎ℝ
-
--- The product of the two reciprocals is non-negative.
---
--- 两个倒数之积非负。
-recip-prod-nonNeg : (x y : RealI) (0<x : 0ℝ <ℝ x) (0<y : 0ℝ <ℝ y)
-                  → 0ℝ ≤ℝ recipℝ x 0<x *ℝ recipℝ y 0<y
-recip-prod-nonNeg x y 0<x 0<y =
-  <⇒≤ℝ (pos*pos (recipℝ x 0<x) (recipℝ y 0<y)
-    (recipℝ-pos x 0<x) (recipℝ-pos y 0<y))
-
--- Multiplying the order by the product of the two reciprocals.
---
--- 用两个倒数之积乘该序。
-recip-step : (x y : RealI) (0<x : 0ℝ <ℝ x) (0<y : 0ℝ <ℝ y) (y≤x : y ≤ℝ x)
-           → y *ℝ (recipℝ x 0<x *ℝ recipℝ y 0<y)
-             ≤ℝ x *ℝ (recipℝ x 0<x *ℝ recipℝ y 0<y)
-recip-step x y 0<x 0<y y≤x =
-  *ℝ-≤-mono y x (recipℝ x 0<x *ℝ recipℝ y 0<y) y≤x
-    (recip-prod-nonNeg x y 0<x 0<y)
-
--- The reciprocal is antitone on positive reals.
---
--- 倒数在正实数上反向单调。
-recipℝ-antitone : (x y : RealI) (0<x : 0ℝ <ℝ x) (0<y : 0ℝ <ℝ y) (y≤x : y ≤ℝ x)
-                → recipℝ x 0<x ≤ℝ recipℝ y 0<y
-recipℝ-antitone x y 0<x 0<y y≤x =
-  ≤-resp-≈ʳ
-    (≤-resp-≈ˡ (recip-clear x y 0<x 0<y)
-      (recip-step x y 0<x 0<y y≤x))
-    (recip-clear' x y 0<x 0<y)
 
 ------------------------------------------------------------------------
 -- Division is monotone in both arguments
@@ -137,7 +54,7 @@ div-den-mono a b c 0≤a 0<b 0<c c≤b =
   ≤-resp-≈ʳ
     (≤-resp-≈ˡ (≈ℝ-sym (*ℝ-comm a (recipℝ b 0<b)))
       (*ℝ-≤-mono (recipℝ b 0<b) (recipℝ c 0<c) a
-        (recipℝ-antitone b c 0<b 0<c c≤b) 0≤a))
+        (recipℝ-antitone-of c b 0<c 0<b c≤b) 0≤a))
     (≈ℝ-sym (*ℝ-comm a (recipℝ c 0<c)))
 
 ------------------------------------------------------------------------

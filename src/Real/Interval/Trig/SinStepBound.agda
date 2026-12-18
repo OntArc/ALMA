@@ -23,12 +23,13 @@ open import Relation.Binary.PropositionalEquality using
   (_≡_; refl; sym; trans; cong; cong₂; module ≡-Reasoning)
 open ≡-Reasoning
 
+open import Base.RationalRing using (sub-shift-cancel)
 open import Real.Interval.Atan.Core using
   (altSum-cong; idx; altSum; altSum-suc; altSum-bounds; altSum-diff; shift; sign; sign-add)
 open import Real.Interval.Exp.Factorial using
   (invProd; prod; invProd-mul-embed; term-factorial)
 open import Real.Interval.Kit using (*-mono-≤-nonNeg)
-open import Real.Interval.Rational using (powQ; powQ-suc)
+open import Real.Interval.Rational using (powQ; powQ-suc; add-then-drop)
 open import Real.Interval.Trig.ParitySum using (bc; dbl)
 open import Real.Interval.Trig.Term using
   (cosAbs; sinAbs; cosIdx; cosAbs-dec; cosAbs-nonNeg; sinAbs-nonNeg)
@@ -149,22 +150,12 @@ sub-add-cancelˡ x y = begin
   ℚR._+_ x 0ℚ          ≡⟨ +-identityʳ x ⟩
   x                        ∎
 
--- Subtracting a term then re-adding it returns the minuend.
---
--- 先减后加回同一项得回被减数。
-sub-add-cancelʳ : (x y : ℚ) → (x - y) + y ≡ x
-sub-add-cancelʳ x y = begin
-  (x - y) + y           ≡⟨ +-assoc x (- y) y ⟩
-  x + ((- y) + y)       ≡⟨ cong (x +_) (+-inverseˡ y) ⟩
-  x + 0ℚ               ≡⟨ +-identityʳ x ⟩
-  x                     ∎
-
 -- Subtracting a nonnegative term does not increase the minuend.
 --
 -- 减去的项非负时被减数不增。
 sub-le : (x y : ℚ) → 0ℚ ≤ℚ y → x - y ≤ℚ x
 sub-le x y 0≤y =
-  ≤-trans (le-add-nonNeg (x - y) y 0≤y) (≤-reflexive (sub-add-cancelʳ x y))
+  ≤-trans (le-add-nonNeg (x - y) y 0≤y) (≤-reflexive (sub-shift-cancel x y))
 
 -- The sine part of the cosine split.
 --
@@ -266,25 +257,13 @@ cosProd-diag q r n =
   trans (altSum-mul-diag (cosAbs q) (cosAbs r) n)
         (cong (λ z → z + up-term (cosAbs q) (cosAbs r) n) (convSum-eq q r n))
 
--- Adding a term on the left and subtracting it again leaves the term.
---
--- 左边加一项再减回去，只剩这一项。
-add-cancel-left : (a c : ℚ) → (a + c) - a ≡ c
-add-cancel-left a c = begin
-  (a + c) - a        ≡⟨ +-assoc a c (- a) ⟩
-  a + (c + (- a))    ≡⟨ cong (a +_) (+-comm c (- a)) ⟩
-  a + ((- a) + c)    ≡⟨ sym (+-assoc a (- a) c) ⟩
-  (a + (- a)) + c    ≡⟨ cong (_+ c) (+-inverseʳ a) ⟩
-  0ℚ + c            ≡⟨ +-identityˡ c ⟩
-  c                  ∎
-
 -- Subtracting and adding back the outer term shuffles the two inner ones.
 --
 -- 减回外层项后，两个内层项互换位置。
 sub-shuffle : (a b c : ℚ) → ((a - b) + c) - a ≡ c - b
 sub-shuffle a b c = begin
   ((a - b) + c) - a       ≡⟨ cong (λ z → z - a) (+-assoc a (- b) c) ⟩
-  (a + ((- b) + c)) - a   ≡⟨ add-cancel-left a ((- b) + c) ⟩
+  (a + ((- b) + c)) - a   ≡⟨ add-then-drop a ((- b) + c) ⟩
   (- b) + c               ≡⟨ +-comm (- b) c ⟩
   c - b                   ∎
 

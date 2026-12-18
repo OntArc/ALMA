@@ -10,8 +10,8 @@ module Real.Sequence where
 
 open import Data.Nat using (ℕ; suc; zero; _≥_; _+_)
 open import Data.Nat.Properties using (+-identityʳ; +-suc)
-open import Data.Rational using (ℚ; ∣_∣; _-_; _<_)
 open import Data.Product using (Σ; _,_)
+open import Data.Rational using (ℚ; ∣_∣; _-_; _<_)
 open import Relation.Binary.PropositionalEquality using
   (_≡_; refl; trans; sym; cong; cong₂; subst)
 
@@ -32,9 +32,9 @@ open CauchySeq renaming (f to seq-f; μ to seq-μ; cauchy to seq-cauchy)
 -- 取确定性后继边族：A 为常数 ℚ，E 表示后继关系。原生 E-M 互模拟
 -- 逐点比较树，即序列的命题相等；柯西度量等价则严格更粗。
 
--- Deterministic successor edge family
+-- Deterministic successor edge family.
 --
--- 确定性后继边族
+-- 确定性后继边族。
 A : ℕ → Set
 A _ = ℚ
 
@@ -52,6 +52,9 @@ SeqTree = M A E
 --
 -- 由函数构造序列树
 
+-- Build the tree whose here value and branch are read off the sequence.
+--
+-- 构造 here 值与分支都由序列读出的树。
 mkTree : (i : ℕ) (f : ℕ → ℚ) → SeqTree i
 mkTree i f .here      = f i
 mkTree i f .below y _ = mkTree y f
@@ -61,6 +64,9 @@ mkTree i f .below y _ = mkTree y f
 --
 -- 从根为 r 的树抽取第 i 项
 
+-- Read the i-th level value of a tree at depth r.
+--
+-- 读出深度 r 的树在第 i 层的值。
 extract : (i : ℕ) {r : ℕ} (t : SeqTree r) → ℚ
 extract zero    t = here t
 extract (suc i) {r} t = extract i (below t (suc r) refl)
@@ -85,6 +91,9 @@ extract∘mkTree (suc i) r f =
 --
 -- 序列树携带模数，连同其项上的度量柯西条件。
 
+-- A tree converges when its nodes satisfy the Cauchy condition at every tolerance.
+--
+-- 树的节点在每个容差下满足柯西条件即收敛。
 HasConvergence : SeqTree 0 → Set
 HasConvergence t =
   Σ (ℕ → ℕ) λ μ' →

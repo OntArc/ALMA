@@ -25,22 +25,20 @@ open import Relation.Binary.PropositionalEquality using
   (_≡_; refl; cong; cong₂; trans; sym; subst; module ≡-Reasoning)
 open ≡-Reasoning
 
-open import Base.RationalRing using (neg-involutive; telescope)
+open import Base.RationalRing using
+  (*ʳ-sub; +interchange; neg-involutive; telescope)
 open import Real using (embed; half; 2ℚ)
-open import Real.Interval using (RealI)
-open import Real.Interval.Mul using
-  (_*ℝ_; cancelʳ; sub-monoˡ)
-import Real.Interval.Mul as MUL
-open import Real.Interval.Bounded using (bounded)
 open import Real.IntervalEquiv using
   (node; centre; width; centre-l; centre-u; recipPow2)
-open import Real.Interval.Rational using
-  (sub-add; negsub)
+open import Real.Interval using (RealI)
+open import Real.Interval.Bounded using (bounded)
 open import Real.Interval.Kit using
-  (*-mono-≤-nonNeg; add-self; 2ℚ*half≡1; 0≤half; recipPow2-n≤1; half≤1; 0≤diff; 0≤recipPow2)
+  (*-mono-≤-nonNeg; add-self; 2ℚ*half≡1; 0≤half; recipPow2-n≤1; half≤1; 0≤diff
+  ; 0≤recipPow2)
+open import Real.Interval.Mul as MUL using (_*ℝ_; cancelʳ; sub-monoˡ)
 open import Real.Interval.Node using
   (node-*ℝ; width-rec; mul-pair; mul-nonNeg; 0≤width-n; rr≤r)
-open import Base.RationalRing using (*ʳ-sub; +interchange)
+open import Real.Interval.Rational using (sub-add; negsub; plus-diff)
 open import Real.Interval.Reasoning
 
 ------------------------------------------------------------------------
@@ -74,15 +72,9 @@ abs-≤ {t} {C} h1 h2 with ∣p∣≡p∨∣p∣≡-p t
 --
 -- 加法重排
 
-add-diff : ∀ a b → a + (b - a) ≡ b
-add-diff a b = begin
-  a + (b - a)
-    ≡⟨ +-comm a (b - a) ⟩
-  (b - a) + a
-    ≡⟨ cancelʳ b a ⟩
-  b
-  ∎
-
+-- A non negative difference yields the order between the ends.
+--
+-- 非负差给出两端之间的序。
 le-of-diff : ∀ {a b : ℚ} → 0ℚ ≤ b - a → a ≤ b
 le-of-diff {a} {b} 0≤ = begin≤
       a
@@ -90,7 +82,7 @@ le-of-diff {a} {b} 0≤ = begin≤
       a + 0ℚ
         ≤⟨ +-mono-≤ (≤-refl {a}) 0≤ ⟩
       a + (b - a)
-        ≈⟨ add-diff a b ⟩
+        ≈⟨ plus-diff a b ⟩
       b
       ≤∎
 
@@ -108,6 +100,9 @@ half*half≤half = begin≤
       half
       ≤∎
 
+-- Cancelling a shared summand leaves the difference of the remainders.
+--
+-- 消去共同加项，留下余项之差。
 double-sub : ∀ a c → (a + a) - (a + c) ≡ a - c
 double-sub a c = begin
   (a + a) - (a + c)
@@ -119,6 +114,9 @@ double-sub a c = begin
   a - c
   ∎
 
+-- Scaling by a half equals doubling and scaling by a quarter.
+--
+-- 以二分之一缩放等于加倍再以四分之一缩放。
 half-scale : ∀ a → a * half ≡ (a + a) * (half * half)
 half-scale a = sym (begin
   (a + a) * (half * half)
@@ -138,6 +136,9 @@ half-scale a = sym (begin
   a * half
   ∎)
 
+-- The final algebraic regrouping of the width term.
+--
+-- 宽度项的最终代数重排。
 final-alg : ∀ S D E → S * half - (D + E) * (half * half)
                       ≡ ((S + S) - (D + E)) * (half * half)
 final-alg S D E = begin
@@ -497,12 +498,18 @@ centre-*ℝ≤ x y n = CentreCore.proof x y n
 --
 -- 通用收敛辅助引理
 
+-- Every interval has a rational magnitude bound on its centre.
+--
+-- 每个区间的中心都有有理量级界。
 centre-mag : (x : RealI) →
   Σ ℚ (λ M → 0ℚ ≤ M × (∀ n → ∣ centre x n ∣ ≤ M))
 centre-mag x =
   let M , 0≤M , inside = bounded x
   in M , 0≤M , λ n → inside n (centre x n) (centre-l x n) (centre-u x n)
 
+-- The triangle inequality for the sum of two centres.
+--
+-- 两个中心之和的三角不等式。
 tri-add : ∀ p q P Q → ∣ (p + q) - (P + Q) ∣ ≤ ∣ p - P ∣ + ∣ q - Q ∣
 tri-add p q P Q = begin≤
       ∣ (p + q) - (P + Q) ∣
@@ -512,6 +519,9 @@ tri-add p q P Q = begin≤
       ∣ p - P ∣ + ∣ q - Q ∣
       ≤∎
 
+-- Three scaled summands combine into one scaled sum.
+--
+-- 三个同尺度加项合并为一个缩放和。
 add3-eq : ∀ A B C r → A * r + (B * r + C * r) ≡ (A + (B + C)) * r
 add3-eq A B C r = begin
   A * r + (B * r + C * r)
@@ -521,9 +531,15 @@ add3-eq A B C r = begin
   (A + (B + C)) * r
   ∎
 
+-- A non negative factor preserves the order under multiplication.
+--
+-- 非负因子在乘法下保持序。
 mul-shift : ∀ {a b M : ℚ} → 0ℚ ≤ M → a ≤ b → M * a ≤ M * b
 mul-shift {a} {b} {M} 0≤M = *-monoˡ-≤-nonNeg M {{nonNegative 0≤M}}
 
+-- Multiplication distributes over a difference on the left.
+--
+-- 乘法在左侧对差分配。
 sub-distribˡ : ∀ a b c → a * (b - c) ≡ a * b - a * c
 sub-distribˡ a b c = begin
   a * (b - c)
@@ -533,6 +549,9 @@ sub-distribˡ a b c = begin
   a * b + neg (a * c)
   ∎
 
+-- The difference of two products telescopes into two corrected terms.
+--
+-- 两个乘积之差望远镜式分解为两个修正项。
 telesc2 : ∀ p p' q q' → p * q - p' * q' ≡ q * (p - p') + p' * (q - q')
 telesc2 p p' q q' = sym (begin
   q * (p - p') + p' * (q - q')
@@ -550,6 +569,9 @@ telesc2 p p' q q' = sym (begin
 --
 -- 乘法中心误差的闭式界
 
+-- The raw product of the two scaled widths regroups around the common square.
+--
+-- 两个缩放宽度之原始积围绕共同平方重排。
 term1-raw-eq : (w0 wR0 r : ℚ) →
   (w0 * r) * (wR0 * r) ≡ w0 * wR0 * (r * r)
 term1-raw-eq w0 wR0 r = begin
@@ -566,6 +588,9 @@ term1-raw-eq w0 wR0 r = begin
   (w0 * wR0) * (r * r)
   ∎
 
+-- The product of the widths at twice the depth is bounded by the initial product.
+--
+-- 二倍深度处的宽度之积由初始积界住。
 term1-prod : (x R : RealI) (n : ℕ) →
   width x (2 ℕ* n) * width R (2 ℕ* n)
     ≤ width x 0 * width R 0 * recipPow2 n
@@ -584,6 +609,9 @@ term1-prod x R n = begin≤
       width x 0 * width R 0 * recipPow2 n
       ≤∎
 
+-- The final product reorders the half factor past the inverse power.
+--
+-- 最终乘积把二分之一因子移过逆幂。
 term1-final-eq : (w0 wR0 : ℚ) (n : ℕ) →
   (w0 * wR0 * recipPow2 n) * half ≡ (w0 * wR0 * half) * recipPow2 n
 term1-final-eq w0 wR0 n = begin
@@ -596,6 +624,9 @@ term1-final-eq w0 wR0 n = begin
   (w0 * wR0 * half) * recipPow2 n
   ∎
 
+-- The halved product at twice the depth is bounded by the initial halved product.
+--
+-- 二倍深度处的半积由初始半积界住。
 term1-step : (x R : RealI) (n : ℕ) →
   (width x (2 ℕ* n) * width R (2 ℕ* n)) * half
     ≤ (width x 0 * width R 0 * half) * recipPow2 n
@@ -607,6 +638,9 @@ term1-step x R n = begin≤
       (width x 0 * width R 0 * half) * recipPow2 n
       ≤∎
 
+-- The centre of the product differs from the product of the centres by the width budget.
+--
+-- 乘积的中心与中心之积相差不超过宽度预算。
 term1 :
     (x R : RealI) (n : ℕ) →
     ∣ centre (x *ℝ R) n - centre x (2 ℕ* n) * centre R (2 ℕ* n) ∣

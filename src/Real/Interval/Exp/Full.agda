@@ -82,6 +82,9 @@ expq-neg q q≤0 =
   recipℝ (expq (- q) (neg-of-nonpos {x = q} q≤0))
          (expq-pos (- q) (neg-of-nonpos {x = q} q≤0))
 
+-- The exponential on the negative branch is positive.
+--
+-- 负分支上的指数为正。
 expq-neg-pos : (q : ℚ) (q≤0 : q ≤ 0ℚ) → 0ℝ <ℝ expq-neg q q≤0
 expq-neg-pos q q≤0 =
   recipℝ-pos (expq (- q) (neg-of-nonpos {x = q} q≤0))
@@ -102,6 +105,9 @@ expq-branch q (tri< lt _ _) = expq q (<⇒≤ lt)
 expq-branch q (tri≈ _ eq _) = expq q (≤-reflexive eq)
 expq-branch q (tri> _ _ gt) = expq-neg q (<⇒≤ gt)
 
+-- The total exponential is defined by the trichotomy on the argument.
+--
+-- 全域指数按自变量的三分法定义。
 expq-total : (q : ℚ) → RealI
 expq-total q = expq-branch q (<-cmp 0ℚ q)
 
@@ -116,6 +122,9 @@ expq-total-nonNeg-branch q 0≤q (tri≈ _ eq _) = expq-irr q (≤-reflexive eq)
 expq-total-nonNeg-branch q 0≤q (tri> _ _ gt) =
   ⊥-elim (<-irrefl refl (≤-<-trans 0≤q gt))
 
+-- On the non negative side the total exponential agrees with the rational exponential.
+--
+-- 在非负一侧，全域指数与有理指数一致。
 expq-total-nonNeg : (q : ℚ) (0≤q : 0ℚ ≤ q) → expq-total q ≈ℝ expq q 0≤q
 expq-total-nonNeg q 0≤q = expq-total-nonNeg-branch q 0≤q (<-cmp 0ℚ q)
 
@@ -128,6 +137,9 @@ expq-total-pos-branch q (tri< lt _ _) = expq-pos q (<⇒≤ lt)
 expq-total-pos-branch q (tri≈ _ eq _) = expq-pos q (≤-reflexive eq)
 expq-total-pos-branch q (tri> _ _ gt) = expq-neg-pos q (<⇒≤ gt)
 
+-- The total exponential is positive everywhere.
+--
+-- 全域指数处处为正。
 expq-total-pos : (q : ℚ) → 0ℝ <ℝ expq-total q
 expq-total-pos q = expq-total-pos-branch q (<-cmp 0ℚ q)
 
@@ -226,6 +238,9 @@ expq-ge-one q 0≤q =
       (expq-mono 0ℚ q (≤-refl {0ℚ}) 0≤q))
     (expq-irr q (≤-trans (≤-refl {0ℚ}) 0≤q) 0≤q)
 
+-- The total exponential is at least one on non negative arguments.
+--
+-- 全域指数在非负自变量上至少为一。
 expq-total-ge-one : (q : ℚ) (0≤q : 0ℚ ≤ q) → 1ℝ ≤ℝ expq-total q
 expq-total-ge-one q 0≤q =
   ≤-resp-≈ʳ {x = 1ℝ} {y = expq q 0≤q} {z = expq-total q}
@@ -240,6 +255,9 @@ expq-inv-le-one : (q : ℚ) (P : 0ℚ ≤ - q)
 expq-inv-le-one q P =
   recipℝ-≤-1-of (expq (- q) P) (expq-pos (- q) P) (expq-ge-one (- q) P)
 
+-- The negative branch of the total exponential is below one.
+--
+-- 全域指数的负分支不超过一。
 expq-neg-le-one : (q : ℚ) (q≤0 : q ≤ 0ℚ) → expq-neg q q≤0 ≤ℝ 1ℝ
 expq-neg-le-one q q≤0 =
   ≤-resp-≈ˡ {x = recipℝ (expq (- q) (neg-of-nonpos {x = q} q≤0))
@@ -256,17 +274,26 @@ expq-total-le-one-strict q q<0 =
   ≤-resp-≈ˡ {x = expq-neg q (<⇒≤ q<0)} {y = expq-total q} {z = 1ℝ}
     (≈ℝ-sym (expq-total-neg q q<0)) (expq-neg-le-one q (<⇒≤ q<0))
 
+-- The total exponential at zero is below one.
+--
+-- 全域指数在零点不超过一。
 expq-total-zero-le-one : expq-total 0ℚ ≤ℝ 1ℝ
 expq-total-zero-le-one =
   ≤-resp-≈ˡ {x = 1ℝ} {y = expq-total 0ℚ} {z = 1ℝ}
     (≈ℝ-sym expq-total-zero) (≤ℝ-refl {x = 1ℝ})
 
+-- The total exponential is below one at any point equal to zero.
+--
+-- 全域指数在任一等同于零的点不超过一。
 expq-total-le-one-zero : (q : ℚ) (0≡q : 0ℚ ≡ q) → expq-total q ≤ℝ 1ℝ
 expq-total-le-one-zero q 0≡q =
   ≤-resp-≈ˡ {x = expq-total 0ℚ} {y = expq-total q} {z = 1ℝ}
     (≈ℝ-sym (subst (λ z → expq-total z ≈ℝ expq-total 0ℚ) 0≡q ≈ℝ-refl))
     expq-total-zero-le-one
 
+-- The trichotomy branch keeps the total exponential below one on the non positive side.
+--
+-- 三分分支在非正一侧使全域指数不超过一。
 expq-total-le-one-branch : (q : ℚ) (q≤0 : q ≤ 0ℚ)
                            (t : Tri (0ℚ < q) (0ℚ ≡ q) (q < 0ℚ))
                          → expq-total q ≤ℝ 1ℝ
@@ -322,6 +349,9 @@ expq-total-as-inv q q<0 =
 expPartial-cong : (p q : ℚ) → p ≡ q → (n : ℕ) → expPartial p n ≡ expPartial q n
 expPartial-cong p q p≡q n = cong (λ z → expPartial z n) p≡q
 
+-- Equal rationals give equivalent exponential sequences.
+--
+-- 相等有理数给出等价的指数序列。
 expSeq-cong : (p q : ℚ) (p≡q : p ≡ q) (P : 0ℚ ≤ p) (Q : 0ℚ ≤ q)
             → expSeq p P ≈ expSeq q Q
 expSeq-cong p q p≡q P Q k =
@@ -341,6 +371,9 @@ expSeq-cong p q p≡q P Q k =
     in
       lower , upper
 
+-- Equal rationals give equivalent rational exponentials.
+--
+-- 相等有理数给出等价的有理指数。
 expq-cong : (p q : ℚ) (p≡q : p ≡ q) (P : 0ℚ ≤ p) (Q : 0ℚ ≤ q)
           → expq p P ≈ℝ expq q Q
 expq-cong p q p≡q P Q = cauchy→realI-cong (expSeq-cong p q p≡q P Q)
@@ -357,6 +390,9 @@ expq-cong p q p≡q P Q = cauchy→realI-cong (expSeq-cong p q p≡q P Q)
 neg-of-pos : (q : ℚ) → 0ℚ < q → - q < 0ℚ
 neg-of-pos q 0<q = subst (λ z → - q < z) neg-0 (neg-antimono-< 0<q)
 
+-- The total exponential at a negative point is the reciprocal of the positive one.
+--
+-- 全域指数在负点等于正分支的倒数。
 expq-total-neg-pos : (q : ℚ) (0<q : 0ℚ < q)
                    → expq-total (- q)
                      ≈ℝ recipℝ (expq q (<⇒≤ 0<q)) (expq-pos q (<⇒≤ 0<q))
@@ -398,6 +434,9 @@ expq-inv-antitone p q Pp Qq m =
     (recipℝ-pos-irr (expq (- p) Pp) (<-≤ℝ-trans (expq-pos (- q) Qq) m) (expq-pos (- p) Pp))
     (recipℝ-antitone (expq (- q) Qq) (expq (- p) Pp) (expq-pos (- q) Qq) m)
 
+-- Monotonicity on the non positive side reduces to the reciprocal form.
+--
+-- 非正一侧的单调性化归为倒数形式。
 expq-total-nonPos-mono-core : (p q : ℚ)
     (Pp : 0ℚ ≤ - p) (Qq : 0ℚ ≤ - q)
     (ep : expq-total p ≈ℝ recipℝ (expq (- p) Pp) (expq-pos (- p) Pp))
@@ -622,6 +661,9 @@ expq-total-strict-mono-neg-branch p q p<0 (tri≈ _ eq _) p<q =
 expq-total-strict-mono-neg-branch p q p<0 (tri> _ _ q<0) p<q =
   expq-total-strict-mono-nonPos p q p<0 q<0 p<q
 
+-- The trichotomy branch preserves strict monotonicity of the total exponential.
+--
+-- 三分分支保持全域指数的严格单调性。
 expq-total-strict-mono-branch : (p q : ℚ)
     (t : Tri (0ℚ < p) (0ℚ ≡ p) (p < 0ℚ))
   → p < q → expq-total p <ℝ expq-total q
@@ -632,6 +674,9 @@ expq-total-strict-mono-branch p q (tri≈ _ eq _) p<q =
 expq-total-strict-mono-branch p q (tri> _ _ p<0) p<q =
   expq-total-strict-mono-neg-branch p q p<0 (<-cmp 0ℚ q) p<q
 
+-- The total exponential is strictly monotone on the rationals.
+--
+-- 全域指数在有理数上严格单调。
 expq-total-strict-mono : (p q : ℚ) → p < q → expq-total p <ℝ expq-total q
 expq-total-strict-mono p q p<q =
   expq-total-strict-mono-branch p q (<-cmp 0ℚ p) p<q

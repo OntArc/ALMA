@@ -9,20 +9,19 @@
 module Real.Interval.Exp.Width where
 
 open import Data.Nat using (ℕ)
-open import Data.Product using (_,_)
 open import Data.Rational using (ℚ; 0ℚ; 1ℚ; _+_; _*_; _≤_; _<_)
   renaming (-_ to neg)
 open import Data.Rational.Properties using
   (≤-reflexive; ≤-refl; ≤-trans; <⇒≤; +-mono-≤; +-identityˡ; +-identityʳ
   ; +-inverseˡ; <-irrefl; <-≤-trans; ≤-<-trans)
-open import Relation.Binary.PropositionalEquality using (refl; sym; subst; subst₂)
+open import Relation.Binary.PropositionalEquality using (refl; sym; subst)
 
-open import Real.Interval using (RealI; embedℚ; δ; δ-pos)
-open import Real.Archimedean using (le-add-right)
+open import Real.Interval using (RealI; embedℚ)
 open import Real.IntervalEquiv using (l; u; width)
 open import Real.Interval.Arith using (0ℝ; 1ℝ; _+ℝ_)
 open import Real.Interval.Equiv using (_≈ℝ_; ≈ℝ-refl; ≈ℝ-sym; ≈ℝ-trans)
 open import Real.Interval.Embed using (embedℚ-*)
+open import Real.Interval.Elementary.ExpRat using (embed-nonNeg)
 open import Real.Interval.Exp.Core using (expPartial)
 open import Real.Interval.Exp.Full using
   (expq-total; expq-total-mono; expq-total-zero; expq-total-pos)
@@ -31,8 +30,7 @@ open import Real.Interval.Exp.MulTotal using (expq-mul-total)
 open import Real.Interval.Mul using (_*ℝ_)
 open import Real.Interval.Mul.Laws using (*ℝ-comm; *ℝ-distribˡ-+; *ℝ-identityʳ)
 open import Real.Interval.Mul.Order using (+ℝ-cong; *ℝ-≤-mono)
-open import Real.Interval.Node using (l-dyadic; u-dyadic)
-open import Real.Interval.OrderLe using (≤ℝ-resp-≈; ≤ℝ-refl; ≤ℝ-+-monoˡ; <⇒≤ℝ)
+open import Real.Interval.OrderLe using (≤ℝ-resp-≈; ≤ℝ-+-monoˡ; <⇒≤ℝ)
 open import Real.Interval.OrderComplete.Base using (_≤ℝ_; ≤ℝ-trans)
 open import Real.Interval.Rational using (plus-diff)
 
@@ -71,36 +69,6 @@ expq-total-drop-base p h p≤0 =
     (≤-trans (+-mono-≤ p≤0 (≤-reflexive refl)) (≤-reflexive (+-identityˡ h)))
 
 ------------------------------------------------------------------------
--- Rational embedding is non-negative
---
--- 有理嵌入非负
-
--- The embedding of a non-negative rational is a non-negative real. A
--- witness of the contrary would force the level radius below its own
--- negation.
---
--- 非负有理数的嵌入是非负实数。若相反的见证存在，则层半径会小于其
--- 自身的相反数。
-embedℚ-nonneg : (q : ℚ) → 0ℚ ≤ q → 0ℝ ≤ℝ embedℚ q
-embedℚ-nonneg q 0≤q (n , h) = <-irrefl refl (<-≤-trans h₄ h₃)
-  where
-  h' : δ n + q < neg (δ n) + 0ℚ
-  h' = subst₂ _<_ (u-dyadic q n) (l-dyadic 0ℚ n) h
-
-  h₁ : δ n + 0ℚ < neg (δ n) + 0ℚ
-  h₁ = ≤-<-trans (+-mono-≤ (≤-refl {δ n}) 0≤q) h'
-
-  h₂ : δ n < neg (δ n)
-  h₂ = subst₂ _<_ (+-identityʳ (δ n)) (+-identityʳ (neg (δ n))) h₁
-
-  h₃ : δ n + δ n ≤ 0ℚ
-  h₃ = subst (λ z → δ n + δ n ≤ z) (+-inverseˡ (δ n))
-         (+-mono-≤ (<⇒≤ h₂) (≤-refl {δ n}))
-
-  h₄ : 0ℚ < δ n + δ n
-  h₄ = <-≤-trans (δ-pos n) (le-add-right (δ n) (δ n) (<⇒≤ (δ-pos n)))
-
-------------------------------------------------------------------------
 -- Multiplicative width estimate
 --
 -- 乘性宽度估计
@@ -122,7 +90,7 @@ expq-total-add-lip p h y E 0≤y hlip ceil =
   0≤P = <⇒≤ℝ (expq-total-pos p)
 
   0≤E : 0ℝ ≤ℝ embedℚ y
-  0≤E = embedℚ-nonneg y 0≤y
+  0≤E = embed-nonNeg y 0≤y
 
   prod-le : expq-total p *ℝ expq-total h ≤ℝ expq-total p *ℝ (1ℝ +ℝ embedℚ y)
   prod-le =

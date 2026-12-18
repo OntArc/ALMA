@@ -147,6 +147,7 @@ cosDiffTerm-tail-le : (x : RealI) (x2 : bound x ≤ 2ℚ)
                 → proj₁ Mk ≤ℕ m → (j : ℕ)
                 → ∣ altSum (cosDiffTerm x y) (m +ℕ j)
                     - altSum (cosDiffTerm x y) m ∣ < ε k
+
 -- The width budget for a tail of the difference coefficients.
 --
 -- 差系数尾段的宽度预算。
@@ -456,6 +457,7 @@ spikeAlt-not-zeroAlt h =
     (≤-<-trans
       (≤-reflexive (sym (spikeAlt-diff (proj₁ (h 0)))))
       (proj₁ (proj₂ (h 0) (suc (proj₁ (h 0))) (NP.m≤n⇒m≤1+n (NP.≤-refl {proj₁ (h 0)})))))
+
 -- Term-level equality therefore does not lift to theta-limiting windows.
 --
 -- 通项层相等因此不会提升为交错和极限的相等。

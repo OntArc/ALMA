@@ -61,6 +61,9 @@ open import Real.Interval.OrderComplete.Base using (_≤ℝ_)
 --
 -- 主界
 
+-- Every partial sum of the exponential lies below the exponential.
+--
+-- 指数的每个部分和都不超过该指数。
 expPartial-le-expq : (q : ℚ) (0≤q : 0ℚ ≤ q) (n : ℕ)
                    → embedℚ (expPartial q n) ≤ℝ expq q 0≤q
 expPartial-le-expq q 0≤q n (j , gap) =

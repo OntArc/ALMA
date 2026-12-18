@@ -44,13 +44,22 @@ prod : ℕ → ℚ
 prod zero    = 1ℚ
 prod (suc k) = prod k * embed (suc k)
 
+-- The factorial of a successor is the factorial times the successor.
+--
+-- 后继的阶乘等于前一阶乘乘后继。
 prod-suc : (k : ℕ) → prod (suc k) ≡ prod k * embed (suc k)
 prod-suc k = refl
 
+-- The factorial is positive at every depth.
+--
+-- 阶乘在每一层为正。
 prod-pos : (k : ℕ) → Positive (prod k)
 prod-pos zero    = positive 0<1
 prod-pos (suc k) = pos*pos⇒pos (prod k) {{prod-pos k}} (embed (suc k)) {{embed-suc-pos}}
 
+-- The factorial is non zero at every depth.
+--
+-- 阶乘在每一层非零。
 prod-nonZero : (k : ℕ) → NonZero (prod k)
 prod-nonZero k = pos⇒nonZero (prod k) {{prod-pos k}}
 
@@ -59,6 +68,9 @@ prod-nonZero k = pos⇒nonZero (prod k) {{prod-pos k}}
 --
 -- 阶乘的倒数
 
+-- The reciprocal factorial at the given depth.
+--
+-- 给定深度上的倒数阶乘。
 invProd : (k : ℕ) → ℚ
 invProd k = (1/ prod k) ⦃ prod-nonZero k ⦄
 
@@ -129,6 +141,9 @@ prod-invProd (suc k) = begin
 --
 -- 通项的闭式
 
+-- The closed term is the power over the factorial.
+--
+-- 闭式项为幂除以阶乘。
 termClosed : (q : ℚ) (k : ℕ) → ℚ
 termClosed q k = powQ q k * invProd k
 

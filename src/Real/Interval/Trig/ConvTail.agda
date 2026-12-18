@@ -8,6 +8,7 @@
 
 module Real.Interval.Trig.ConvTail where
 
+open import Base.RationalRing using (sub-shift-cancel)
 open import Data.Empty using (⊥)
 open import Data.Nat using (ℕ; zero; suc; _∸_)
   renaming (_+_ to _+ℕ_; _≤_ to _≤ℕ_; _*_ to _ℕ*_)
@@ -32,6 +33,7 @@ open import Real.Interval.Kit using (recipPow2-bound; recipPow2-mono)
 open import Real.Interval.Mul.Limit using (eps-add-below; eps-chunk<; sum3-below)
 open import Real.Interval.Node using (mul-nonNeg; u-dyadic)
 open import Real.Interval.OrderComplete.Base using (_≤ℝ_)
+open import Real.Interval.Rational using (0≤sum)
 open import Real.Interval.Reasoning.Nat using (beginℕ≤_; _≤ℕ⟨_⟩_; _≤ℕ∎)
 open import Real.Interval.Reasoning using
   (begin≤_; begin<_; _≤⟨_⟩_; _≤⟨_⟩≤⟨_⟩<[_]; _≤∎)
@@ -44,8 +46,7 @@ open import Real.Interval.Trig.Term using
 open import Real.Interval.Trig.SumShift using (nsumQ-cong; nsumQ-head)
 open import Real.Interval.Trig.SumSquare using
   (up-term; convRow; cosRowB; nsumQ-nonNeg; altSum-nsumQ; altSum-mul-diag)
-open import Real.Interval.Trig.SinStepBound
-  using (convS; cosProd-sub; up-bound; le-add-nonNeg; sub-add-cancelʳ)
+open import Real.Interval.Trig.SinStepBound using (convS; cosProd-sub; up-bound)
 open import Real.Interval.Trig.Limit using (centre-altLimit)
 open import Real.Interval.Trig.SinHalfSplit using (convS-zero; convS-suc)
 open import Real.Interval.Trig.Series using (altLimit; altSeq; cosPair; sinPair)
@@ -103,12 +104,6 @@ sub-diff-shift x y z = begin
   x + (- y + - (- z))  ≡⟨ cong (λ w → x + (- y + w)) (neg-neg z) ⟩
   x + (- y + z)        ≡⟨ sym (+-assoc x (- y) z) ⟩
   (x + (- y)) + z      ∎
-
--- A sum of two non-negative rationals is non-negative.
---
--- 两个非负有理数之和非负。
-add-nonNeg : (q r : ℚ) → 0ℚ ≤ q → 0ℚ ≤ r → 0ℚ ≤ q + r
-add-nonNeg q r 0≤q 0≤r = ≤-trans 0≤q (le-add-nonNeg q r 0≤r)
 
 -- A sum of two rationals at most one is at most two.
 --
@@ -270,7 +265,7 @@ cos-gap-eq q r n = begin
       ≡⟨ cong (_+ altSum (convS q r) (suc n)) (cosProd-sub q r n) ⟩
   (up-term (cosAbs q) (cosAbs r) n - altSum (convS q r) (suc n))
     + altSum (convS q r) (suc n)
-      ≡⟨ sub-add-cancelʳ (up-term (cosAbs q) (cosAbs r) n)
+      ≡⟨ sub-shift-cancel (up-term (cosAbs q) (cosAbs r) n)
                          (altSum (convS q r) (suc n)) ⟩
   up-term (cosAbs q) (cosAbs r) n ∎
 
@@ -294,7 +289,7 @@ cos-prod-step q r 0≤q q≤1 0≤r r≤1 k n N≤n =
             - (altSum (cosAbs (q + r)) (suc n) - altSum (convS q r) (suc n)) ∣)
     ≤⟨ ≤-reflexive (cong ∣_∣ (cos-gap-eq q r n)) ⟩≤⟨
       up-bound q r 0≤q 0≤r r≤1 n ⟩<[
-    cosAbs-lt-ε (q + r) (add-nonNeg q r 0≤q 0≤r)
+    cosAbs-lt-ε (q + r) (0≤sum q r 0≤q 0≤r)
                 (add-le-two q r q≤1 r≤1) k n N≤n ]
 
 -- The cosine product gap vanishes at every precision.

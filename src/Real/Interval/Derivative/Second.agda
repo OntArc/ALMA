@@ -35,6 +35,9 @@ open import Real.Interval.Pow using (_^ℝ_; ^ℝ-one)
 --
 -- 斜率函数
 
+-- A function on the non negative domain, the shape of every differentiated object.
+--
+-- 非负定义域上的函数，即每个求导对象的形状。
 DerivFun : Set
 DerivFun = (y : RealI) → 0ℝ ≤ℝ y → RealI
 

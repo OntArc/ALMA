@@ -8,7 +8,7 @@
 
 module Real.Interval.RegTendstoRecip where
 
-open import Data.Nat using (ℕ; zero; suc; s≤s; _∸_; _^_; _⊔_)
+open import Data.Nat using (ℕ; zero; suc; s≤s; _^_; _⊔_)
   renaming (_≤_ to _≤ℕ_; _+_ to _+ℕ_)
 import Data.Nat.Properties as ℕP
 open import Data.Product using (Σ; _×_; _,_; proj₁; proj₂)
@@ -34,6 +34,8 @@ open import Real.Interval.Continuity using (Close)
 open import Real.Interval.ContinuityRecipAt using (recip-close-at)
 open import Real.Interval.Kit using
   (abs-swap; halveQ; two-half; 0<half; strict-recip)
+open import Real.Interval.LimitLaws using (ε-mono)
+open import Real.Interval.Mul.Order using (sucn≤2^n)
 open import Real.Interval.Order using (_<ℝ_)
 open import Real.Interval.OrderComplete.Base using (δ-dec)
 open import Real.Interval.Recip using (recipℝ)
@@ -49,44 +51,13 @@ open import Real.Interval.Reasoning using
 --
 -- 容差与层级
 
--- The tolerance decreases with the level.
---
--- 容差关于层号单调下降。
-ε-shift : ∀ i k → ε (k +ℕ i) ≤ ε i
-ε-shift i zero = ≤-refl
-ε-shift i (suc k) = ≤-trans (ε-suc≤ (k +ℕ i)) (ε-shift i k)
-
-ε-mono : ∀ {i j : ℕ} → i ≤ℕ j → ε j ≤ ε i
-ε-mono {i} {j} i≤j =
-  subst (λ z → ε z ≤ ε i)
-        (trans (ℕP.+-comm (j ∸ i) i) (ℕP.m+[n∸m]≡n i≤j))
-        (ε-shift i (j ∸ i))
-
--- Powers of two outgrow their exponents.
---
--- 二的幂超过其指数。
-pow-step : ∀ k → 2 ^ suc k ≡ 2 ^ k +ℕ 2 ^ k
-pow-step k = cong (2 ^ k +ℕ_) (ℕP.+-identityʳ (2 ^ k))
-
-1≤pow : ∀ k → 1 ≤ℕ 2 ^ k
-1≤pow zero = ℕP.≤-refl
-1≤pow (suc k) =
-  ℕP.≤-trans (1≤pow k) (ℕP.m≤m+n (2 ^ k) (2 ^ k +ℕ 0))
-
-pow-≤ : ∀ n → suc n ≤ℕ 2 ^ n
-pow-≤ zero = ℕP.≤-refl
-pow-≤ (suc k) =
-  subst (λ z → suc (suc k) ≤ℕ z) (sym (pow-step k))
-        (ℕP.≤-trans (s≤s (pow-≤ k))
-                    (ℕP.+-mono-≤ (1≤pow k) ℕP.≤-refl))
-
 -- The dyadic step at the next level lies below the harmonic step.
 --
 -- 下一层的二进步长低于调和步长。
 δ[suc]<ε : ∀ j → δ (suc j) < ε j
 δ[suc]<ε j =
   strict-recip (embed (suc j)) (embed (2 ^ suc (suc j))) (0<embed j)
-    (embed-mono-< (ℕP.≤-trans (pow-≤ (suc j))
+    (embed-mono-< (ℕP.≤-trans (sucn≤2^n (suc j))
                                (ℕP.m≤m+n (2 ^ suc j) (2 ^ suc j +ℕ 0))))
 
 ------------------------------------------------------------------------
@@ -125,10 +96,16 @@ mul-eight x =
 --
 -- 加法保序并保持非负
 
+-- The sum of two non negative rationals is non negative.
+--
+-- 两个非负有理数之和非负。
 nonNeg-add : {a b : ℚ} → 0ℚ ≤ a → 0ℚ ≤ b → 0ℚ ≤ a + b
 nonNeg-add {a} {b} 0≤a 0≤b =
   subst (λ z → z ≤ a + b) (sym (+-identityˡ 0ℚ)) (+-mono-≤ 0≤a 0≤b)
 
+-- The sum of two positive rationals is positive.
+--
+-- 两个正有理数之和为正。
 pos-add : {a b : ℚ} → 0ℚ < a → 0ℚ < b → 0ℚ < a + b
 pos-add {a} {b} 0<a 0<b =
   subst (λ z → z < a + b) (sym (+-identityˡ 0ℚ)) (+-mono-< 0<a 0<b)
@@ -138,15 +115,27 @@ pos-add {a} {b} 0<a 0<b =
 --
 -- 加倍的保序与非负性
 
+-- Doubling is monotone.
+--
+-- 二倍单调。
 double-mono : {a b : ℚ} → a ≤ b → double a ≤ double b
 double-mono p = +-mono-≤ p p
 
+-- Eightfold is monotone.
+--
+-- 八倍单调。
 eight-mono : {a b : ℚ} → a ≤ b → eight a ≤ eight b
 eight-mono p = double-mono (double-mono (double-mono p))
 
+-- Doubling preserves non negativity.
+--
+-- 二倍保持非负。
 double-nonNeg : {x : ℚ} → 0ℚ ≤ x → 0ℚ ≤ double x
 double-nonNeg p = nonNeg-add p p
 
+-- Eightfold preserves non negativity.
+--
+-- 八倍保持非负。
 eight-nonNeg : {x : ℚ} → 0ℚ ≤ x → 0ℚ ≤ eight x
 eight-nonNeg p = double-nonNeg (double-nonNeg (double-nonNeg p))
 

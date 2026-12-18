@@ -222,6 +222,9 @@ expq-le-expℝ-at-rat q 0≤q lt =
 --
 -- 有理点处的同一性
 
+-- At a rational point the interval exponential agrees with the rational exponential.
+--
+-- 在有理点，区间指数与有理指数一致。
 expℝ-at-rat : (q : ℚ) (0≤q : 0ℚ ≤ q)
             → expℝ (embedℚ q) (embed-nonNeg q 0≤q) ≈ℝ expq q 0≤q
 expℝ-at-rat q 0≤q =

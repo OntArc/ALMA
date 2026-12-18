@@ -8,21 +8,21 @@
 
 module Real.Interval.Order where
 
+open import Data.Empty using (⊥; ⊥-elim)
 open import Data.Nat using (ℕ; zero; suc; _∸_; _^_)
   renaming (_≤_ to _≤ℕ_; _<_ to _<ℕ_; _+_ to _+ℕ_)
 open import Data.Nat.Properties using (m∸n+n≡m; +-suc; m≤m+n)
   renaming (+-comm to +-commℕ; +-identityʳ to +-identityʳℕ)
+open import Data.Product using (Σ; _,_; proj₁; proj₂)
 open import Data.Rational using
   (ℚ; 0ℚ; 1ℚ; _-_; _*_; _<_; _≤_; NonZero; Positive; NonNegative)
 open import Data.Rational.Base using (1/_; positive)
-open import Data.Product using (Σ; _,_; proj₁; proj₂)
-open import Data.Sum using (_⊎_; inj₁; inj₂)
-open import Data.Empty using (⊥; ⊥-elim)
 open import Data.Rational.Properties using
   (+-mono-≤; neg-antimono-≤; *-assoc; *-comm; *-inverseʳ; *-inverseˡ; *-identityˡ
   ; *-identityʳ; *-zeroˡ; *-monoʳ-≤-nonNeg; *-monoˡ-<-pos; ≤-reflexive; ≤-trans
   ; <⇒≤; ≤-<-trans; pos⇒nonZero; pos⇒nonNeg; 1/pos⇒pos; <-cmp; ≮⇒≥)
   renaming (<-irrefl to <-irreflℚ)
+open import Data.Sum using (_⊎_; inj₁; inj₂)
 open import Relation.Binary.PropositionalEquality using
   (_≡_; refl; cong; sym; subst; module ≡-Reasoning)
 open ≡-Reasoning
@@ -63,12 +63,21 @@ x <ℝ y = Σ ℕ (λ n → u x n < l y n)
 -- 沿节点方向，下界不减、上界不增。由此得 l-mono' 与 u-mono'，用于
 -- 把两个见证移到同一层级。
 
+-- The lower end increases stepwise.
+--
+-- 下端逐步递增。
 l-step : (r : RealI) (n : ℕ) → l r n ≤ l r (suc n)
 l-step r n = l-nest (node r n)
 
+-- The upper end decreases stepwise.
+--
+-- 上端逐步递减。
 u-step : (r : RealI) (n : ℕ) → u r (suc n) ≤ u r n
 u-step r n = u-nest (node r n)
 
+-- The lower end increases over a longer prefix.
+--
+-- 下端在更长前缀上递增。
 l-up : (r : RealI) (n d : ℕ) → l r n ≤ l r (n +ℕ d)
 l-up r n zero    = ≤-reflexive (cong (l r) (sym (+-identityʳℕ n)))
 l-up r n (suc d) =
@@ -82,6 +91,9 @@ l-up r n (suc d) =
     l r (n +ℕ suc d)
   ≤∎
 
+-- The upper end decreases over a longer prefix.
+--
+-- 上端在更长前缀上递减。
 u-down : (r : RealI) (n d : ℕ) → u r (n +ℕ d) ≤ u r n
 u-down r n zero    = ≤-reflexive (cong (u r) (+-identityʳℕ n))
 u-down r n (suc d) =
@@ -95,6 +107,9 @@ u-down r n (suc d) =
     u r n
       ≤∎
 
+-- The lower end is monotone in the level.
+--
+-- 下端关于层单调。
 l-mono' : (r : RealI) {n m : ℕ} → n ≤ℕ m → l r n ≤ l r m
 l-mono' r {n} {m} n≤m =
   subst (λ k → l r n ≤ l r k)
@@ -107,6 +122,9 @@ l-mono' r {n} {m} n≤m =
              ∎)
         (l-up r n (m ∸ n))
 
+-- The upper end is antitone in the level.
+--
+-- 上端关于层反单调。
 u-mono' : (r : RealI) {n m : ℕ} → n ≤ℕ m → u r m ≤ u r n
 u-mono' r {n} {m} n≤m =
   subst (λ k → u r k ≤ u r n)

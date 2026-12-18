@@ -41,8 +41,9 @@ open import Real.Interval.Exp.Lipschitz using
   (expPartial-bound; expPartial-param-bnd)
 open import Real.Interval.Kit using (half+half≡1; 0<half)
 open import Real.Interval.LimitLaws using (ε-mono; abs<⇒upper)
-open import Real.Interval.Node using (l-dyadic; add2-nonNeg)
+open import Real.Interval.Node using (l-dyadic)
 open import Real.Interval.OrderComplete.Base using (_≤ℝ_)
+open import Real.Interval.Rational using (0≤sum)
 open import Real.Interval.Reasoning using (begin≤_; _≤⟨_⟩_; _≤∎)
 
 ------------------------------------------------------------------------
@@ -50,6 +51,9 @@ open import Real.Interval.Reasoning using (begin≤_; _≤⟨_⟩_; _≤∎)
 --
 -- L9：参数步进引理 expq-step-up
 
+-- The upper end of the exponential interval is the partial sum at the modulus plus the precision.
+--
+-- 指数区间的上端是模数处的部分和加精度。
 expq-u : (q : ℚ) (0≤q : 0ℚ ≤ q) (k : ℕ)
        → u (expq q 0≤q) k ≡ expPartial q (M (expSeq q 0≤q) k) + δ k
 expq-u q 0≤q k = u-cauchy→realI (expSeq q 0≤q) k
@@ -59,6 +63,9 @@ expq-u q 0≤q k = u-cauchy→realI (expSeq q 0≤q) k
 --
 -- expq p 在第 k 层的模数锚点
 
+-- The anchor of the partial sums at precision k.
+--
+-- 精度 k 处部分和的锚点。
 expPartial-anchor : (p : ℚ) (0≤p : 0ℚ ≤ p) (k : ℕ) → ℕ
 expPartial-anchor p 0≤p k = proj₁ (expPartial-cauchy p 0≤p (K k))
 
@@ -67,6 +74,9 @@ expPartial-anchor p 0≤p k = proj₁ (expPartial-cauchy p 0≤p (K k))
 --
 -- 超过 K k 层模数的任何下标都落在采样值的一个 ε (K k) 之内
 
+-- Beyond the anchor the partial sums stay within the modulus value plus the precision.
+--
+-- 锚点之后的部分和不超过模数值加精度。
 expPartial-cauchy-upper : (p : ℚ) (0≤p : 0ℚ ≤ p) (k : ℕ) (n : ℕ)
                         → expPartial-anchor p 0≤p k ≤ℕ n
                         → expPartial p n ≤ expPartial p (M (expSeq p 0≤p) k) + ε (K k)
@@ -82,6 +92,9 @@ expPartial-cauchy-upper p 0≤p k n N≤n =
 --
 -- 用另一参数的采样下标给锚点补位，模数假设就无条件成立
 
+-- The anchor is below the join of the two moduli.
+--
+-- 锚点不超过两个模数之并。
 anchor-ge : (r p : ℚ) (0≤r : 0ℚ ≤ r) (0≤p : 0ℚ ≤ p) (k : ℕ)
           → expPartial-anchor p 0≤p k
             ≤ℕ (M (expSeq p 0≤p) k ⊔ M (expSeq r 0≤r) k)
@@ -94,6 +107,9 @@ anchor-ge r p 0≤r 0≤p k =
 --
 -- expq p 上端点之上剩下的间隙为正
 
+-- A positive gap between the two interval ends is positive as a difference.
+--
+-- 两端之间的正间隙作为差为正。
 gap-pos : (p : ℚ) (0≤p : 0ℚ ≤ p) (y : RealI) (k : ℕ)
         → u (expq p 0≤p) k < l y k
         → 0ℚ < l y k + neg (u (expq p 0≤p) k)
@@ -107,6 +123,9 @@ gap-pos p 0≤p y k gap =
 --
 -- 层数增大时该间隙不变小
 
+-- The gap between the ends grows with the depth.
+--
+-- 两端之间的间隙随深度增长。
 gap-mono : (p : ℚ) (0≤p : 0ℚ ≤ p) (y : RealI) {k₀ k₂ : ℕ}
          → k₀ ≤ℕ k₂
          → l y k₀ + neg (u (expq p 0≤p) k₀) ≤ l y k₂ + neg (u (expq p 0≤p) k₂)
@@ -119,13 +138,16 @@ gap-mono p 0≤p y {k₀} {k₂} k₀≤k₂ =
 --
 -- 步进后的参数仍落在为 p + 1 取的上界之内
 
+-- A bound at one plus carries over to any increment at most one.
+--
+-- 在一处的界可传到不超过一的任一增量。
 expPartial-of-step : (p : ℚ) (0≤p : 0ℚ ≤ p) (h : ℚ) (0≤h : 0ℚ ≤ h)
                      (h≤1 : h ≤ 1ℚ) (C : ℚ)
                    → (∀ n → expPartial (p + 1ℚ) n ≤ C)
                    → ∀ n → expPartial (p + h) n ≤ C
 expPartial-of-step p 0≤p h 0≤h h≤1 C Cb n =
   let 0≤ph : 0ℚ ≤ p + h
-      0≤ph = add2-nonNeg 0≤p 0≤h
+      0≤ph = 0≤sum p h 0≤p 0≤h
       ph≤p1 : p + h ≤ p + 1ℚ
       ph≤p1 = +-mono-≤ (≤-refl {p}) h≤1
   in ≤-trans (sumQ-mono (λ i → term (p + h) i) (λ i → term (p + 1ℚ) i)
@@ -137,6 +159,9 @@ expPartial-of-step p 0≤p h 0≤h h≤1 C Cb n =
 --
 -- 两块各不足间隙的一半，相加仍不足整个间隙
 
+-- Two halves below half of a gap sum to less than the gap.
+--
+-- 两个低于间隙一半的量之和小于该间隙。
 slack-lt : (a b g : ℚ) → a < g * half → b < g * half → a + b < g
 slack-lt a b g a< b< =
   let s : a + b < g * half + g * half
@@ -154,6 +179,9 @@ slack-lt a b g a< b< =
 --
 -- 把除法目标乘回同一个正因子，就得到间隙的一半
 
+-- A quotient bound transfers to the corresponding product bound.
+--
+-- 商的界转写为相应的乘积界。
 h-mul-lt : (h C g : ℚ) (0<1C : 0ℚ < 1ℚ + C) {{nz : NonZero (1ℚ + C)}}
          → h < (g * half) ÷ (1ℚ + C) → h * (1ℚ + C) < g * half
 h-mul-lt h C g 0<1C h<t =
@@ -174,6 +202,9 @@ h-mul-lt h C g 0<1C h<t =
 --
 -- 重排结合方式，把间隙项提到前面
 
+-- Adding a value and then subtracting it recovers the value.
+--
+-- 加上再减去同一量还原该量。
 cancel-gap : (v w : ℚ) → v + (w + neg v) ≡ w
 cancel-gap v w = begin
   v + (w + neg v)  ≡⟨ sym (+-assoc v w (neg v)) ⟩
@@ -330,7 +361,7 @@ expq-step-up p 0≤p y k₀ gap =
       0<g₀ = gap-pos p 0≤p y k₀ gap
       p1 = p + 1ℚ
       0≤p1 : 0ℚ ≤ p1
-      0≤p1 = add2-nonNeg 0≤p 0≤1
+      0≤p1 = 0≤sum p 1ℚ 0≤p 0≤1
       w = expPartial-bound p1 0≤p1 (ε zero) (0<ε zero)
       C = proj₁ w
       Cb = proj₂ w
@@ -372,7 +403,7 @@ expq-step-up p 0≤p y k₀ gap =
       slack : ε (K k₂) + h * (1ℚ + C) < g₀
       slack = slack-lt (ε (K k₂)) (h * (1ℚ + C)) g₀ εK<t₁ hC<t₁
       0≤ph : 0ℚ ≤ p + h
-      0≤ph = add2-nonNeg 0≤p 0≤h
+      0≤ph = 0≤sum p h 0≤p 0≤h
       Mpr = M (expSeq p 0≤p) k₂
       Mr = M (expSeq (p + h) 0≤ph) k₂
       A = Mpr ⊔ Mr
@@ -390,6 +421,9 @@ expq-step-up p 0≤p y k₀ gap =
 --
 -- 两个绝对值公式
 
+-- The absolute value of the negated successor is the successor.
+--
+-- 取负后继的绝对值等于该后继。
 abs-zero : (q : ℚ) (0≤q : 0ℚ ≤ q) → ∣ 0ℚ - (1ℚ + q) ∣ ≡ 1ℚ + q
 abs-zero q 0≤q = begin
   ∣ 0ℚ - (1ℚ + q) ∣  ≡⟨ cong ∣_∣ (+-identityˡ (neg (1ℚ + q))) ⟩
@@ -400,6 +434,9 @@ abs-zero q 0≤q = begin
   0≤1q : 0ℚ ≤ 1ℚ + q
   0≤1q = ≤-trans 0≤1 (le-add-right 1ℚ q 0≤q)
 
+-- The absolute value of one minus the successor is the argument.
+--
+-- 一减后继的绝对值等于自变量。
 abs-one : (q : ℚ) (0≤q : 0ℚ ≤ q) → ∣ 1ℚ - (1ℚ + q) ∣ ≡ q
 abs-one q 0≤q = begin
   ∣ 1ℚ - (1ℚ + q) ∣  ≡⟨ cong ∣_∣ e ⟩
@@ -420,6 +457,9 @@ abs-one q 0≤q = begin
 --
 -- M k ≥ 2 时的下界
 
+-- From depth two on the partial exponential dominates one plus the argument.
+--
+-- 从第二层起，部分指数支配一加自变量。
 partial-ge-two : (q : ℚ) (0≤q : 0ℚ ≤ q) (m : ℕ) → 2 ≤ℕ m
                → 1ℚ + q ≤ expPartial q m
 partial-ge-two q 0≤q m 2≤m =
@@ -431,6 +471,9 @@ partial-ge-two q 0≤q m 2≤m =
 --
 -- 加法重排：neg x + (y + x) ≡ y
 
+-- Adding a value to its negation and a remainder recovers the remainder.
+--
+-- 加其相反数再加余项，还原该余项。
 neg-cancel : (x y : ℚ) → neg x + (y + x) ≡ y
 neg-cancel x y = begin
   neg x + (y + x)  ≡⟨ sym (+-assoc (neg x) y x) ⟩
@@ -463,6 +506,9 @@ neg-cancel x y = begin
 --
 -- M 的取值与其界分离
 
+-- The first partial exponential equals one.
+--
+-- 第一个部分指数等于一。
 expPartial-suc-zero : (q : ℚ) → expPartial q (suc zero) ≡ 1ℚ
 expPartial-suc-zero q = begin
   expPartial q (suc zero)          ≡⟨ expPartial-suc q zero ⟩
@@ -470,6 +516,9 @@ expPartial-suc-zero q = begin
   0ℚ + term q zero                 ≡⟨ +-identityˡ (term q zero) ⟩
   term q zero                      ∎
 
+-- Beyond the anchor the partial sums dominate one plus the argument up to two precisions.
+--
+-- 锚点之后，部分和在一加自变量之上、误差不超过两个精度。
 partial-lower : (q : ℚ) (0≤q : 0ℚ ≤ q) (k N : ℕ) (m : ℕ)
               → N ≡ proj₁ (expPartial-cauchy q 0≤q (K k))
               → N ≤ℕ m
@@ -523,6 +572,9 @@ partial-lower q 0≤q k N (suc (suc n)) refl N≤m =
               (+-mono-≤ (≤-refl {expPartial q (suc (suc n))}) (0≤δ+δ k))
   in ≤-trans le-ge le'
 
+-- At the modulus depth the partial sum dominates one plus the argument up to two precisions.
+--
+-- 在模数深度处，部分和在一加自变量之上、误差不超过两个精度。
 M-lower : (q : ℚ) (0≤q : 0ℚ ≤ q) (k : ℕ)
         → 1ℚ + q ≤ expPartial q (M (expSeq q 0≤q) k) + (δ k + δ k)
 M-lower q 0≤q k =
@@ -534,6 +586,9 @@ M-lower q 0≤q k =
 --
 -- 线性下界：dyadic (1 + q) 0 ≤ℝ expq q
 
+-- The exponential dominates the dyadic linear lower bound.
+--
+-- 指数支配二进线性下界。
 expq-ge-linear : (q : ℚ) (0≤q : 0ℚ ≤ q) → dyadic (1ℚ + q) 0 ≤ℝ expq q 0≤q
 expq-ge-linear q 0≤q (k , hlt) =
   let Mq = M (expSeq q 0≤q) k

@@ -24,7 +24,8 @@ open import Relation.Binary.PropositionalEquality using
   (_≡_; refl; sym; subst; cong; trans; module ≡-Reasoning)
 open ≡-Reasoning
 
-open import Base.RationalRing using (neg-involutive; neg-0; lt-add; lt-shift)
+open import Base.RationalRing
+  using (neg-involutive; neg-0; lt-add; lt-shift; sub-shift-cancel)
 open import Real using (CauchySeq; ε; half; embed)
 open import Real.CauchyToInterval using
   (M; K; K≥k; μ≤M; centre-cauchy→realI; node-go)
@@ -32,7 +33,7 @@ open import Real.IntervalEquiv using
   (centre; u; l; node; width; centre-l; centre-u; realI→cauchy; μx-dom; l≤u)
 open import Real.Interval using (RealI; δ; δ-pos)
 open import Real.Interval.Arith using (0ℝ)
-open import Real.Interval.Continuity using (Close; sub-add-cancel)
+open import Real.Interval.Continuity using (Close)
 open import Real.Interval.ContinuityMul using
   (u-sub-emb; l-add-emb; close-levels; sub-left-<; sub-left-≤)
 open import Real.Interval.ContinuityClose using (close-endpoint-bounds)
@@ -111,6 +112,9 @@ close-of-shifted e A B m h₁ h₂ =
 --
 -- 右加非负数不减小原值
 
+-- A non negative increment does not decrease the left operand.
+--
+-- 非负增量使左操作数不减。
 le-plus : (a c : ℚ) → 0ℚ ≤ c → a ≤ a + c
 le-plus a c 0≤c =
   let h : 0ℚ + a ≤ c + a
@@ -124,6 +128,9 @@ le-plus a c 0≤c =
 --
 -- 邻域给出上端点的一次迁移
 
+-- Close intervals have their upper ends within d after some level.
+--
+-- 接近区间的上端在某一层之后相差不超过 d。
 u-move-of-close :
   (d : ℚ) (x x' : RealI) → Close d x x' →
   Σ ℕ (λ m → u x m ≤ u x' m + d)
@@ -143,6 +150,9 @@ u-move-of-close d x x' h =
 --
 -- 非负有理数的相反数非正
 
+-- The negation of a non negative rational is non positive.
+--
+-- 非负有理数的取负非正。
 neg-nonneg : (q : ℚ) → 0ℚ ≤ q → - q ≤ 0ℚ
 neg-nonneg q 0≤q = subst (λ z → - q ≤ z) (sym neg-0) (neg-antimono-≤ 0≤q)
 
@@ -188,6 +198,9 @@ u-move-of-close' d x x' h =
 --
 -- 越过见证层之后，每一层上上端点都相差不超过 d
 
+-- The two upper ends stay within d of each other at every deeper level.
+--
+-- 两个上端在更深各层互相相差不超过 d。
 u-gap-deep :
   (d : ℚ) (x x' : RealI) → Close d x x' →
   Σ ℕ (λ m → ∀ k → m ≤ℕ k →
@@ -206,7 +219,7 @@ u-gap-deep d x x' h =
             dn₁ : (u x' k - d) + d ≤ u x k + d
             dn₁ = +-mono-≤ {x = u x' k - d} {y = u x k} {u = d} {v = d} dn₀ ≤-refl
             dn : u x' k ≤ u x k + d
-            dn = subst (λ z → z ≤ u x k + d) (sub-add-cancel (u x' k) d) dn₁
+            dn = subst (λ z → z ≤ u x k + d) (sub-shift-cancel (u x' k) d) dn₁
         in up , dn
   in m , b
 
@@ -215,6 +228,9 @@ u-gap-deep d x x' h =
 --
 -- 相邻两实数的中心相距不超过 W + d
 
+-- Close intervals with bounded widths have their centres within W plus d.
+--
+-- 宽度有界的接近区间，其中心相差不超过 W 加 d。
 centre-gap-of-close :
   (d W : ℚ) (x x' : RealI) → Close d x x' →
   Σ ℕ (λ m → ∀ n → m ≤ℕ n → width x n ≤ W → width x' n ≤ W →
@@ -385,6 +401,9 @@ l-recip x 0<x n =
 --
 -- 倒数的采样层已越过 x 自身的模数
 
+-- The reciprocal modulus sample passes the sample level.
+--
+-- 倒数模数采样超过采样层。
 sample-past :
   (x : RealI) (0<x : 0ℝ <ℝ x) (n : ℕ) →
   CauchySeq.μ (realI→cauchy x)
@@ -416,6 +435,9 @@ sample-past x 0<x n =
 --
 -- 采样值落在它被采样时的精度之内
 
+-- The sample level stays within the reciprocal modulus window.
+--
+-- 采样层落在倒数模数窗口内。
 sample-near :
   (x : RealI) (0<x : 0ℝ <ℝ x) (n k : ℕ) →
   CauchySeq.μ (realI→cauchy x)
@@ -566,6 +588,9 @@ gap-sum-right a b s e E le gap =
 --
 -- 预算余量：在间隙与 ε k 之间取 e
 
+-- Choose a rational strictly between two ordered rationals.
+--
+-- 在两个有序有理数之间选一个有理数。
 e-sel : (lo hi : ℚ) → lo < hi → Σ ℚ (λ e → lo < e × e < hi)
 e-sel lo hi = <-dense {lo} {hi}
 
@@ -574,6 +599,9 @@ e-sel lo hi = <-dense {lo} {hi}
 --
 -- 倒数采样所在的层
 
+-- The sample level is the positive offset plus the reciprocal sample modulus.
+--
+-- 采样层是正偏移加倒数采样模数。
 sample-level : (x : RealI) (0<x : 0ℝ <ℝ x) (n : ℕ) → ℕ
 sample-level x 0<x n =
   proj₁ 0<x +ℕ M (recipCauchy (realI→posCauchy x 0<x)) n
@@ -591,6 +619,9 @@ sample-deep-centre x 0<x n = refl
 --
 -- 采样层不低于 x 的初始正层
 
+-- The sample level dominates the positive offset.
+--
+-- 采样层支配正偏移。
 sample-level-low :
   (x : RealI) (0<x : 0ℝ <ℝ x) (n : ℕ) →
   proj₁ 0<x ≤ℕ sample-level x 0<x n
@@ -725,6 +756,9 @@ sample-sides d W x 0<x x' 0<x' m n hm hwj hwj' hwq 0≤W 0≤d mn =
 --
 -- 减法恒等式与采样中心的有界位移
 
+-- Negating a difference swaps the two operands.
+--
+-- 对差取负交换两个操作数。
 neg-sub-eq : (a b : ℚ) → - (a - b) ≡ b - a
 neg-sub-eq a b = begin
   - (a - b)          ≡⟨ neg-distrib-+ a (- b) ⟩

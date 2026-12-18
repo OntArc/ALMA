@@ -26,6 +26,7 @@ open import Real.CauchyToInterval using (cauchy→realI; node-go; a; go; M)
 open import Real.IntervalEquiv using (node; l; u; width)
 open import Real.Interval using (RealI; δ; δ-pos; embedℚ)
 open import Real.Interval.Arith using (0ℝ)
+open import Real.Interval.ContinuityMul using (weaken)
 open import Real.Interval.Equiv using (_≈ℝ_; ≈ℝ-refl; ≈ℝ-sym)
 open import Real.Interval.Exp.Core using (expq; expSeq; expPartial; sub-le-shift)
 open import Real.Interval.Exp.Approx using (expq-pos)
@@ -39,6 +40,7 @@ open import Real.Interval.Order using (_<ℝ_)
 open import Real.Interval.OrderComplete.Base using (_≤ℝ_)
 open import Real.Interval.Recip using (recipℝ; recipCauchy; realI→posCauchy)
 open import Real.Interval.Reasoning using (begin<_; _≤⟨_⟩≤⟨_⟩<[_])
+open import Real.Interval.Sqrt.Bounds using (δ-add-≤)
 
 ------------------------------------------------------------------------
 -- Layer endpoints of the completion bridge
@@ -126,6 +128,9 @@ width-expq-branch q (tri< lt _ _) n = width-cauchy (expSeq q (<⇒≤ lt)) n
 width-expq-branch q (tri≈ _ eq _) n = width-cauchy (expSeq q (≤-reflexive eq)) n
 width-expq-branch q (tri> _ _ gt) n = width-expq-neg q (<⇒≤ gt) n
 
+-- The width of the total exponential is twice the precision at every depth.
+--
+-- 全域指数的宽度在每一层都是精度的两倍。
 width-expq-total : (q : ℚ) (n : ℕ) → width (expq-total q) n ≡ δ n + δ n
 width-expq-total q n = width-expq-branch q (<-cmp 0ℚ q) n
 
@@ -134,25 +139,11 @@ width-expq-total q n = width-expq-branch q (<-cmp 0ℚ q) n
 --
 -- 有理数与差的比较
 
--- The dyadic radius can be added to a bound without shrinking it.
---
--- 二进半径可以加到界上而不缩小它。
-le-self-add : (B : ℚ) (n : ℕ) → B ≤ δ n + B
-le-self-add B n =
-  subst (λ z → B ≤ z) (sym (+-comm (δ n) B))
-    (le-add-right B (δ n) (<⇒≤ (δ-pos n)))
-
--- Subtracting a non-negative rational does not increase a number.
---
--- 减去非负有理数不会增大原数。
-sub-self : (p d : ℚ) → 0ℚ ≤ d → p - d ≤ p
-sub-self p d 0≤d = sub-le-shift p d p (le-add-right p d 0≤d)
-
 -- Subtracting a non-negative radius keeps a bound.
 --
 -- 减去非负半径后界仍然成立。
 sub-le : (p d B : ℚ) → 0ℚ ≤ d → p ≤ B → p - d ≤ B
-sub-le p d B 0≤d h = ≤-trans (sub-self p d 0≤d) h
+sub-le p d B 0≤d h = ≤-trans (weaken p d 0≤d) h
 
 -- A rational sitting between the two endpoints violates the assumed
 -- bound.
@@ -164,7 +155,7 @@ bridge-contra :
 bridge-contra x B n bndn lt =
   <-irrefl refl
     (begin< (a x n - δ n)
-      ≤⟨ sub-le (a x n) (δ n) B (<⇒≤ (δ-pos n)) bndn ⟩≤⟨ le-self-add B n ⟩<[ lt ])
+      ≤⟨ sub-le (a x n) (δ n) B (<⇒≤ (δ-pos n)) bndn ⟩≤⟨ δ-add-≤ B n ⟩<[ lt ])
 
 ------------------------------------------------------------------------
 -- Ceiling for the exponential series

@@ -37,13 +37,12 @@ open import Real.Interval.ContinuityRecipBasic using
   (l-cauchy→realI; u-cauchy→realI)
 open import Real.Interval.Equiv using (_≈ℝ_)
 open import Real.Interval.Exp.Core as ExpCore using
-  (term; term-zero-suc; term-nonNeg; expPartial; expSeq; expq; expPartial-zero; expPartial-suc
-  ; sumQ-mono; div-suc-nonNeg; sucNonZero; sub-nonNeg; _≤ℕ_)
+  (term; term-zero-suc; term-nonNeg; expPartial; expSeq; expq; expPartial-zero
+  ; expPartial-suc; sumQ-mono; div-suc-nonNeg; sucNonZero; sub-nonNeg; _≤ℕ_)
 open import Real.Interval.Exp.Approx using (expq-approx-reg; reg-point)
 open import Real.Interval.Embed using (centre-embedℚ)
 open import Real.Interval.Kit using (abs-swap; *-mono-≤-nonNeg; recip-antitone)
-open import Real.Interval.LimitLaws using
-  (abs<⇒lower; abs<⇒upper; add-right-<)
+open import Real.Interval.LimitLaws using (abs<⇒lower; abs<⇒upper; add-right-<)
 open import Real.Interval.Mul.Order using (δ-below)
 open import Real.Interval.Order using (_<ℝ_)
 open import Real.Interval.OrderComplete.Base using (_≤ℝ_)
@@ -332,6 +331,9 @@ expq-zero = RegTendsto-unique (expq-approx-reg 0ℚ (≤-refl {0ℚ})) expq-zero
 --
 -- L6：expq 的严格单调性
 
+-- The first term of the exponential series is the argument itself.
+--
+-- 指数级数的首项即自变量本身。
 term-one : (q : ℚ) → term q (suc zero) ≡ q
 term-one q =
   begin

@@ -188,6 +188,9 @@ invertible⇒#-stdlib : ∀ {x y : RealI} →
 invertible⇒#-stdlib {x} {y} (z , zd , dz) =
   invertible⇒# x y (z , dz , zd)
 
+-- The tight apartness order is full: tightness plus irreflexivity.
+--
+-- 紧致偏离序是满的：紧致性加非自反。
 tight-full : Tight _≈ℝ_ _#ℝ_
 tight-full x y = tight {x} {y} , #ℝ-irrefl {x} {y}
 

@@ -25,11 +25,11 @@ open ≡-Reasoning
 
 open import Base.RationalRing using
   (neg-involutive; neg-0; lt-shift; sub-sum-swap; sub-add-split; cancel-common
-  ; fold-pair; lt-add; lt-sub)
+  ; fold-pair; lt-add; lt-sub; sub-shift-cancel)
 open import Real.IntervalEquiv using (l; u; width; l-mono; u-mono)
 open import Real.Interval using (RealI; embedℚ; δ; δ-pos)
 open import Real.Interval.Arith using (_+ℝ_; _-ℝ_; negℝ)
-open import Real.Interval.Continuity using (Close; sub-add-cancel)
+open import Real.Interval.Continuity using (Close)
 open import Real.Interval.Mul using (split-prod)
 open import Real.Interval.Mul.Core using (abs-≤)
 open import Real.Interval.Node using (u-hom; u-neg; u-dyadic; l-hom; l-dyadic)
@@ -61,7 +61,7 @@ shift-inside b d e = begin
 -- 由右侧已减去 c 的严格界，得到左侧加上 c 的严格界。
 addle-cancel-< : (a b c : ℚ) → a < b - c → a + c < b
 addle-cancel-< a b c h =
-  subst (λ z → a + c < z) (sub-add-cancel b c) (+-monoˡ-< c h)
+  subst (λ z → a + c < z) (sub-shift-cancel b c) (+-monoˡ-< c h)
 
 -- Moving a subtraction across a strict bound.
 --
@@ -153,6 +153,9 @@ u-add-emb x d n =
 --
 -- 平移区间的宽度
 
+-- A common shift cancels from the difference of the two shifted ends.
+--
+-- 共同平移从两个平移端之差中消去。
 shift-cancel : (u l e d : ℚ) → ((u + e) + d) - ((l + neg e) + d) ≡ (u - l) + (e + e)
 shift-cancel u l e d =
   trans (cancel-common (u + e) (l + neg e) d) (fold-pair u l e)
@@ -288,23 +291,27 @@ close-levels d x x' ((m₁ , w₁) , (m₂ , w₂)) =
 --
 -- 小的重排
 
+-- Moving a trailing addition to the other side.
+--
+-- 把右侧的加项 e 移到左侧变成减项。
+le-shift-sub : (a b e : ℚ) → a ≤ b + e → a - b ≤ e
+le-shift-sub a b e h =
+  subst (λ z → a - b ≤ z) (sub-sum-swap b e)
+    (sub-mono {a = a} {a' = b + e} {b = b} {b' = b} h (≤-refl {b}))
+
 -- Moving a leading addition to the other side (≤ form).
 --
 -- 把左侧的加项 e 移到右侧变成减项。
 minus-shift : (a b e : ℚ) → a ≤ b + e → a - e ≤ b
 minus-shift a b e h =
-  let step : (b + e) + neg e ≤ b
-      step = subst (λ z → z ≤ b)
-               (sym (trans (cong (_+ neg e) (+-comm b e)) (sub-sum-swap e b)))
-               (≤-refl {b})
-  in ≤-trans (+-mono-≤ h (≤-refl {neg e})) step
+  le-shift-sub a e b (subst (λ z → a ≤ z) (+-comm b e) h)
 
 -- Moving a leading subtraction to the other side (≤ form).
 --
 -- 把左侧的减项 b 移到右侧变成加项。
 sub-right-≤ : (a b e : ℚ) → a - b ≤ e → a ≤ e + b
 sub-right-≤ a b e h =
-  subst (λ z → z ≤ e + b) (sub-add-cancel a b)
+  subst (λ z → z ≤ e + b) (sub-shift-cancel a b)
     (+-mono-≤ h (≤-refl {b}))
 
 -- Moving a leading subtraction to the other side, with addends ordered.
@@ -318,14 +325,6 @@ sub-left-≤ a b e h = subst (λ z → a ≤ z) (+-comm e b) (sub-right-≤ a b 
 -- 把左侧的减项 b 与右侧的项 e 互换位置。
 shift-bound : (a b e : ℚ) → a - b ≤ e → a - e ≤ b
 shift-bound a b e h = minus-shift a b e (sub-left-≤ a b e h)
-
--- Moving a trailing addition to the other side.
---
--- 把右侧的加项 e 移到左侧变成减项。
-le-shift-sub : (a b e : ℚ) → a ≤ b + e → a - b ≤ e
-le-shift-sub a b e h =
-  subst (λ z → a - b ≤ z) (sub-sum-swap b e)
-    (sub-mono {a = a} {a' = b + e} {b = b} {b' = b} h (≤-refl {b}))
 
 ------------------------------------------------------------------------
 -- One-sided product difference

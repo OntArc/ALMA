@@ -25,12 +25,13 @@ open import Real using
 open import Real.Interval.Atan.Core using (idx; idx-suc)
 open import Real.Interval.Exp.Core using (term; term-suc; sub-nonNeg)
 open import Real.Interval.Kit using (*-mono-≤-nonNeg; powQ-nonNeg; powQ-mono)
+open import Real.Interval.Node using (mul-nonNeg)
 open import Real.Interval.Reasoning using (begin≤_; _≈⟨_⟩_; _≤⟨_⟩_; _≤∎)
 open import Real.Interval.Rational using (powQ; powQ-suc)
 open import Real.Interval.Trig.Term using (sinAbs)
 open import Real.Interval.Trig.Step using
   (cosStepDiv; div-cancel-step; four≤; cosFact; cosFact-pos; mul-subʳ; mul-subˡ
-  ; mul-nonNeg; sub4; le-of-nonNeg-diff; le-cancel-pos; stepA-diff; term-pow-fact
+  ; sub4; le-of-nonNeg-diff; le-cancel-pos; stepA-diff; term-pow-fact
   ; triple-assoc; mul-rotate)
 
 ------------------------------------------------------------------------
@@ -300,7 +301,7 @@ pow-diff-term1 r q 0≤q q≤r r≤1 k = begin≤ powQ r (suc k) * (r - q)
   r * (powQ r k * (r - q))
   ≤⟨ *-mono-≤-nonNeg {a = r} {a' = 1ℚ} {b = powQ r k * (r - q)}
        {b' = powQ r k * (r - q)} (≤-trans 0≤q q≤r) r≤1
-       (mul-nonNeg (powQ r k) (r - q)
+       (mul-nonNeg
          (powQ-nonNeg r (≤-trans 0≤q q≤r) k) (sub-nonNeg q r q≤r))
        (≤-refl {powQ r k * (r - q)}) ⟩
   1ℚ * (powQ r k * (r - q))
@@ -310,7 +311,7 @@ pow-diff-term1 r q 0≤q q≤r r≤1 k = begin≤ powQ r (suc k) * (r - q)
                     + q * (powQ r k - powQ q k))
        (+-identityʳ (powQ r k * (r - q)))
        (+-mono-≤ (≤-refl {powQ r k * (r - q)})
-         (mul-nonNeg q (powQ r k - powQ q k) 0≤q
+         (mul-nonNeg 0≤q
            (sub-nonNeg (powQ q k) (powQ r k) (powQ-mono q r 0≤q q≤r k)))) ⟩
   powQ r k * (r - q) + q * (powQ r k - powQ q k)
   ≤⟨ ≤-reflexive (pow-diff-split r q k) ⟩

@@ -27,7 +27,7 @@ open import Relation.Binary.PropositionalEquality using
   (_≡_; refl; sym; trans; cong; cong₂; subst; subst₂; module ≡-Reasoning)
 open ≡-Reasoning
 
-open import Base.RationalRing using (neg-involutive; 0<1)
+open import Base.RationalRing using (neg-involutive; 0<1; lt-shift)
 open import Real using
   (embed; ε; 0<embed; half; CauchySeq; reciprocal-cong; 2ℚ; 2ℚ≡1+1
   ; embed-suc-pos)
@@ -39,7 +39,7 @@ open import Real.IntervalEquiv using
 open import Real.Interval using (RealI; δ; δ-pos; pos-pow)
 open import Real.Interval.Arith using (0ℝ)
 open import Real.Interval.Atan.Core using
-  (altSum; altSum-suc; altSum-bounds; altSum-tail; shift)
+  (altSum; altSum-suc; altSum-one; altSum-bounds; altSum-tail; shift)
 open import Real.Interval.Division using (_/ℝ_)
 open import Real.Interval.Embed using (δ0≡half)
 open import Real.Interval.Equiv using (_≈ℝ_)
@@ -60,6 +60,7 @@ open import Real.Interval.Rational using
   (cancel-plus; pos-diff; neg-sub-neg; suc∸1)
 open import Real.Interval.Reasoning using
   (begin≤_; begin<_; _≤⟨_⟩_; _≤∎; _<⟨_⟩<[_]; _≤⟨_⟩<[_])
+open import Real.Interval.Series.Bounds using (0≤2ℚ)
 open import Real.Interval.Trig.Term using
   (sinAbs; cosAbs; sinAbs-dec; cosAbs-dec; sinAbs-nonNeg; cosAbs-nonNeg
   ; cosAbs-tail-dec; cosAbs-lt-ε; term-one≡q)
@@ -93,17 +94,6 @@ cosq q 0≤q q≤1 =
 -- Lower bounds for the partial sums
 --
 -- 部分和的下界
-
--- The first partial sum of an alternating series is its leading
--- coefficient.
---
--- 交错级数的第一个部分和就是它的首项系数。
-altSum-one : (a : ℕ → ℚ) → altSum a 1 ≡ a 0
-altSum-one a = begin
-  altSum a 1            ≡⟨ altSum-suc a 0 ⟩
-  altSum a 0 + 1ℚ * a 0 ≡⟨ +-identityˡ (1ℚ * a 0) ⟩
-  1ℚ * a 0              ≡⟨ *-identityˡ (a 0) ⟩
-  a 0                   ∎
 
 -- Multiplying by minus one negates.
 --
@@ -443,13 +433,6 @@ suc-pred m 1≤m = begin
   recipPow2 (suc n) ≤⟨ recipPow2-mono {n} {suc n} (NP.n≤1+n n) ⟩
   recipPow2 n       ≤∎
 
--- Two is non-negative.
---
--- 二非负。
-0≤2ℚ : 0ℚ ≤ 2ℚ
-0≤2ℚ = subst₂ _≤_ (sym (+-identityˡ 0ℚ)) (sym 2ℚ≡1+1)
-        (+-mono-≤ (<⇒≤ 0<1) (<⇒≤ 0<1))
-
 -- The radius plus the width at a level is at most twice the dyadic
 -- reciprocal, which is where the smallness estimate enters.
 --
@@ -458,24 +441,6 @@ sum-bound : (x : CauchySeq) (n : ℕ) → δ n + width (cauchy→realI x) n ≤ 
 sum-bound x n =
   subst (λ z → δ n + width (cauchy→realI x) n ≤ z) (add-self (recipPow2 n))
     (+-mono-≤ (δ≤recipPow2 n) (width-lim-n x n))
-
--- Adding a term and then subtracting it cancels.
---
--- 先加后减同一项即消去。
-add-neg-cancel : (p q : ℚ) → (p + q) + neg q ≡ p
-add-neg-cancel p q = begin
-  (p + q) + neg q ≡⟨ +-assoc p q (neg q) ⟩
-  p + (q + neg q) ≡⟨ cong (λ z → p + z) (+-inverseʳ q) ⟩
-  p + 0ℚ          ≡⟨ +-identityʳ p ⟩
-  p ∎
-
--- A strict bound on a sum carries over to its first summand once the
--- second summand is moved across.
---
--- 和的严格上界可以搬移到第一个加项上，第二个加项移过去。
-shift-strict : (p q C : ℚ) → p + q < C → p < C - q
-shift-strict p q C h =
-  subst₂ _<_ (add-neg-cancel p q) refl (+-mono-<-≤ h (≤-refl {neg q}))
 
 -- The doubled dyadic radius is positive.
 --
@@ -528,7 +493,7 @@ value-lower-pos a μ pair μ≥1 c 0<c lower = proj₁ pw , main
   main : u 0ℝ N < l (altLimit a μ pair) N
   main = subst (λ z → z < l (altLimit a μ pair) N) (sym (u-zero N))
            (<-≤-trans
-             (shift-strict (δ N) (width (cauchy→realI x) N) (centre (cauchy→realI x) N)
+             (lt-shift (δ N) (centre (cauchy→realI x) N) (width (cauchy→realI x) N)
                (<-≤-trans sum< c≤centre))
              (centre-width≤l (cauchy→realI x) N))
 

@@ -39,7 +39,7 @@ open import Real.Interval.OrderLaws using (<-neg; ≈-<-resp)
 -- subtraction: a defined residual is closed under `RealI`, so Agda has to
 -- unfold it to expose the two endpoints of the comparison, and that
 -- unfolding would drag the cut itself into every comparison
--- The membership proof stays a variable for the same reason
+-- The membership proof stays a variable for the same reason.
 --
 -- 偏函数在每一处被求值的点上都需要成员证明，故被移动的那个点把它的证明作为
 -- 参数携带。
@@ -101,7 +101,7 @@ incr-size h (inj₂ _) = h
 -- of the reals is not decidable
 -- The moved point is excluded, since a derivative only constrains the
 -- increments around it, and a sign-split domain supplies no value at the
--- point itself
+-- point itself.
 --
 -- 两侧一并处理：一个半径固定住一个穿孔邻域，两种符号的增量各自与自己大小比较。
 -- 符号与全直线上的其它定义一样作为数据传入，因为实数序不可判定。
@@ -129,7 +129,7 @@ DerivAt-dom f c l =
 -- tolerance is measured against the size of the increment. The two signs
 -- carry their own radius, so that their estimates can come from separate
 -- theorems. The sign stays data, and the zero increment is absent, as in
--- the version at the origin
+-- the version at the origin.
 --
 -- 在不必为原点的点处同时处理两种符号的增量：点与其平移各自携带成员证明，
 -- 因为定义域只在增量小时才含平移点；容差按增量的大小计。两种符号各带自己
@@ -148,7 +148,7 @@ DerivAt-dom-at f x 0≤x l =
           ≤ℝ ((f (x +ℝ h) 0≤x+h -ℝ f x 0≤x) -ℝ (l *ℝ h)) ) ) )
 
 -- The left-hand derivative at a point inside a domain: the increments are
--- negative, so the tolerance is proportional to their negation
+-- negative, so the tolerance is proportional to their negation.
 --
 -- 定义域内一点处的左导数：增量为负，故容差与其取负成正比。
 DerivAtˡ-dom-at : (f : (y : RealI) → 0ℝ ≤ℝ y → RealI)
@@ -188,7 +188,7 @@ deriv-left-at-origin-vacuous f l k =
 -- 双侧读法蕴含两种单侧读法
 
 -- The negation of a positive increment is negative, which is what puts a
--- right increment inside the negative radius as well
+-- right increment inside the negative radius as well.
 --
 -- 正增量的取负为负，右增量因此也落在负侧半径之内。
 neg-of-pos : (h : RealI) → 0ℝ <ℝ h → negℝ h <ℝ 0ℝ
@@ -232,7 +232,7 @@ DerivAt-dom-at⇒ˡ f x 0≤x l df k =
 
 -- The estimate at a given sign, the size of the increment already reduced
 -- to that sign: the negative summand gives the left-hand estimate, the
--- positive one the right-hand estimate
+-- positive one the right-hand estimate.
 --
 -- 给定符号处的估计，增量的大小已按该符号归约：第一支给左导数估计，
 -- 第二支给右导数估计。
@@ -264,7 +264,7 @@ two-sided-at-goal f x 0≤x l k d⁺ d⁻ w₁ w₂ h h<d h>negd (inj₂ 0<h) 0�
   w₁ h 0<h h<d 0≤x+h
 
 -- A right-hand reading at a point and a left-hand reading at the same
--- point give the two-sided reading, each side keeping its own radius
+-- point give the two-sided reading, each side keeping its own radius.
 --
 -- 同一点的右导数读法与左导数读法给出双侧读法，两侧各保留自己的半径。
 deriv-two-sided :

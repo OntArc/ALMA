@@ -40,9 +40,9 @@ open import Real.Interval.Reasoning.Equiv using (beginℝ_; _≈ℝ⟨_⟩_; _�
 --
 -- 差分两端同时平移
 
--- Adding the same addend to both ends leaves the difference unchanged
+-- Adding the same addend to both ends leaves the difference unchanged.
 --
--- 差分两端加上同一加项，差值不变
+-- 差分两端加上同一加项，差值不变。
 shift-cancel : (a b c : RealI) → (a +ℝ c) -ℝ (b +ℝ c) ≈ℝ (a -ℝ b)
 shift-cancel a b c =
   let
@@ -85,9 +85,9 @@ shift-cancel a b c =
 --
 -- 函数加上常数
 
--- A constant addend changes neither the derivative nor the modulus
+-- A constant addend changes neither the derivative nor the modulus.
 --
--- 常数加项不改导数，也不改模数
+-- 常数加项不改导数，也不改模数。
 deriv-add-const :
   (f : (y : RealI) → 0ℝ ≤ℝ y → RealI) (x : RealI) (0≤x : 0ℝ ≤ℝ x)
   (l c : RealI) → DerivAtʳ-dom f x 0≤x l →
@@ -124,9 +124,9 @@ deriv-add-const f x 0≤x l c df k =
 --
 -- 线性项
 
--- The residual of a linear term vanishes
+-- The residual of a linear term vanishes.
 --
--- 线性项的残差恒为零
+-- 线性项的残差恒为零。
 lin-res : (c x h : RealI) →
   ((c *ℝ (x +ℝ h) -ℝ c *ℝ x) -ℝ (c *ℝ h)) ≈ℝ 0ℝ
 lin-res c x h =
@@ -151,9 +151,9 @@ lin-res c x h =
     ≈ℝ-trans (+ℝ-cong (≈ℝ-trans (+ℝ-cong a ≈ℝ-refl) b) ≈ℝ-refl)
       (x-ℝx (c *ℝ h))
 
--- A linear term has its slope as derivative at every point of the domain
+-- A linear term has its slope as derivative at every point of the domain.
 --
--- 线性项在定义域每点的导数都是其斜率
+-- 线性项在定义域每点的导数都是其斜率。
 lin-bounds : (c x : RealI) (0≤x : 0ℝ ≤ℝ x) (n : ℕ) (r : ℚ) →
   BoundsAt (λ y p → c *ℝ y) x 0≤x c n r
 lin-bounds c x 0≤x n r h 0<h h<r 0≤x+h =
@@ -191,9 +191,9 @@ lin-bounds c x 0≤x n r h 0<h h<r 0≤x+h =
       in
         ( up , dn )
 
--- A linear term has its slope as derivative at every point of the domain
+-- A linear term has its slope as derivative at every point of the domain.
 --
--- 线性项在定义域每点的导数都是其斜率
+-- 线性项在定义域每点的导数都是其斜率。
 deriv-linear : (c x : RealI) (0≤x : 0ℝ ≤ℝ x) →
   DerivAtʳ-dom (λ y p → c *ℝ y) x 0≤x c
 deriv-linear c x 0≤x k =
@@ -208,10 +208,10 @@ deriv-linear c x 0≤x k =
 
 -- A linear term plus a differentiable function is differentiable
 -- The linear part has no radius of its own, so the sum inherits the
--- radius of the other summand at each level
+-- radius of the other summand at each level.
 --
 -- 线性项加可微函数仍可微
--- 线性项自身没有半径，故和在每层沿用另一加项的半径
+-- 线性项自身没有半径，故和在每层沿用另一加项的半径。
 deriv-affine : (f : (y : RealI) → 0ℝ ≤ℝ y → RealI) (x : RealI)
   (0≤x : 0ℝ ≤ℝ x) (lf c : RealI) →
   DerivAtʳ-dom f x 0≤x lf →
@@ -231,11 +231,11 @@ deriv-affine f x 0≤x lf c df =
 -- The identity map is differentiable on the domain, with slope one
 -- The residual of the two-argument form unfolds to the one of the
 -- identity on the whole line, so the membership proof of the shifted
--- point is simply dropped
+-- point is simply dropped.
 --
 -- 恒等映射在定义域上可微，斜率为一
 -- 二参数写法的残差展开后就是全直线上恒等映射的残差，故移动点的成员证明
--- 直接丢弃
+-- 直接丢弃。
 deriv-id-dom : (x : RealI) (0≤x : 0ℝ ≤ℝ x) →
   DerivAtʳ-dom (λ y p → y) x 0≤x 1ℝ
 deriv-id-dom x 0≤x k =

@@ -522,7 +522,6 @@ expℝ-add-shift-tail x 0≤x q 0≤q e 0<e hh 0<hh 0≤hh hh≤1 p 0≤p p≤x 
   in
     le-part , ge-part
 
-
 ------------------------------------------------------------------------
 -- The lower half at one window endpoint
 --
@@ -1281,6 +1280,9 @@ expℝ-add-shift-le x 0≤x q 0≤q =
     expℝ-add-shift-tail-le x 0≤x q 0≤q e 0<e hh 0<hh 0≤hh hh≤1
       p 0≤p p≤x x≤ph U₀ B 0≤B bndU Nq 0≤Nq Q≤Nq p1<U₀ bud')
 
+-- The shifted exponential bounds the product of the two exponentials from below.
+--
+-- 移位后的指数从下界住两个指数之积。
 expℝ-add-shift-ge :
     (x : RealI) (0≤x : 0ℝ ≤ℝ x) (q : ℚ) (0≤q : 0ℚ ≤ q)
   → expℝ x 0≤x *ℝ expℝ (embedℚ q) (embed-nonNeg q 0≤q)

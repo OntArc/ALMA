@@ -85,7 +85,7 @@ sq-mono a b 0≤a a≤b = beginℝ≤
     b *ℝ b  ≤ℝ∎
 
 -- One square of the increment is charged to the primary level, once the
--- increment stays below the squared level's tolerance
+-- increment stays below the squared level's tolerance.
 --
 -- 增量低于平方档容差时，增量的一个平方即记入主档精度。
 sq-charge :
@@ -102,7 +102,7 @@ sq-charge k h u 0<h h<d uu≤ = beginℝ≤
       ≤ℝ∎
 
 -- One square of the increment is charged to the primary level, once the
--- increment stays below the squared level's tolerance at the right factor
+-- increment stays below the squared level's tolerance at the right factor.
 --
 -- 增量按右因子低于平方档容差时，增量的一个平方即记入主档精度。
 sq-charge-E1 :
@@ -306,7 +306,7 @@ squeeze-upper :
 squeeze-upper u 0≤u u≤1 = proj₁ (log-one-plus-squeeze-one u 0≤u u≤1)
 
 -- The lower side of the squeeze with the sharp coefficient: one square, not
--- two, bounds the shortfall of the logarithm from below
+-- two, bounds the shortfall of the logarithm from below.
 --
 -- 系数锐利的挤压下侧：一个平方而不是两个，从下方界住对数与增量之差。
 squeeze-lower-one :
@@ -464,6 +464,7 @@ log-shift-deriv x 0<x k =
         (one-plus-lt x 0<x) 0<h h<d
         (shift-point-pos x h (one-plus-real-pos x (<⇒≤ℝ 0<x)) 0<h)
         (one-plus-real-pos (x +ℝ h) 0≤x+h))
+
 ------------------------------------------------------------------------
 -- The certificate at the vanishing argument
 --

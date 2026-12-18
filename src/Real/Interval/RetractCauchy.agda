@@ -46,9 +46,7 @@ open import Real.Interval.Reasoning using
 -- Generic reassociation: a + b + c ≡ b + (a + c), with abstract
 -- operands so no rational normal form is forced.
 --
--- 泛型重排
---
--- 操作数抽象，不强制有理数归约。
+-- 泛型重排：a + b + c ≡ b + (a + c)，操作数抽象，不强制有理数归约。
 reassoc3 : ∀ (a b c : ℚ) → (a + b) + c ≡ b + (a + c)
 reassoc3 a b c = begin
   (a + b) + c
@@ -126,6 +124,9 @@ realI→cauchy-cong {x} {y} p k =
 -- 对正规化序列，模数单调且支配恒等。当 n 越过 μ z k 时，n 与
 -- M z n 也都越过该阈值，故柯西条件界采样中心与当前项之差。
 
+-- The retraction composed with the embedding returns the regular sequence up to equivalence.
+--
+-- 收缩与嵌入复合，在等价意义下还原正则序列。
 regular-retract : (x : CauchySeq)
   → realI→cauchy (cauchy→realI (regularize x)) ≈ regularize x
 regular-retract x k = μr x k , body

@@ -54,13 +54,13 @@ deriv-error f x l h = (f (x +ℝ h) -ℝ f x) -ℝ (l *ℝ h)
 -- The tolerance is proportional to the increment, so the bound carries
 -- the rate rather than an absolute error, which is what pins `l` down
 -- Only right-hand increments occur, because the exponential of this
--- library lives on the non-negative half-line
+-- library lives on the non-negative half-line.
 --
 -- 斜率 `l` 是 `f` 在 `x` 处的右导数，指：对每个层级 `k`，存在正半径 `d`，
 -- 使得所有小于 `d` 的正增量都把残差 `deriv-error f x l h` 的绝对值压在
 -- 容差 `ε k * h` 之内
 -- 容差与增量成正比，故这个界携带的是速率而不是绝对误差，正是它把 `l`
--- 唯一确定。这里只取右增量，因为本库的指数定义在非负半轴上
+-- 唯一确定。这里只取右增量，因为本库的指数定义在非负半轴上。
 DerivAtʳ : (f : RealI → RealI) (x l : RealI) → Set
 DerivAtʳ f x l =
   ∀ k → Σ ℚ (λ d → (0ℚ < d) ×
@@ -75,10 +75,10 @@ DerivAtʳ f x l =
 
 -- The residual of a constant map with zero slope is zero
 -- The two subtractions collapse to `0ℝ +ℝ 0ℝ` once each factor is
--- replaced by its value
+-- replaced by its value.
 --
 -- 常值映射在零斜率下的残差为零
--- 两个因子各自换成其值后，两次减法收缩为 `0ℝ +ℝ 0ℝ`
+-- 两个因子各自换成其值后，两次减法收缩为 `0ℝ +ℝ 0ℝ`。
 deriv-const-err : (c h : RealI) →
   ((c -ℝ c) -ℝ (0ℝ *ℝ h)) ≈ℝ 0ℝ
 deriv-const-err c h =
@@ -94,10 +94,10 @@ deriv-const-err c h =
 
 -- The upper side of the error bound
 -- The error is zero and the tolerance is non-negative, so the comparison
--- holds once the error is replaced by zero
+-- holds once the error is replaced by zero.
 --
 -- 误差界的上侧
--- 误差为零、容差非负，故把误差换成零后比较即成立
+-- 误差为零、容差非负，故把误差换成零后比较即成立。
 deriv-const-upper : (c h E : RealI) → 0ℝ <ℝ (E *ℝ h) →
   ((c -ℝ c) -ℝ (0ℝ *ℝ h)) ≤ℝ (E *ℝ h)
 deriv-const-upper c h E 0<E*h =
@@ -110,10 +110,10 @@ deriv-const-upper c h E 0<E*h =
 
 -- The lower side of the error bound
 -- The negative tolerance lies strictly below `0ℝ`, and the error is
--- `0ℝ`, so the comparison survives the replacement of the right end
+-- `0ℝ`, so the comparison survives the replacement of the right end.
 --
 -- 误差界的下侧
--- 负容差严格低于 `0ℝ`，而误差就是 `0ℝ`，故把右端换成误差后比较仍成立
+-- 负容差严格低于 `0ℝ`，而误差就是 `0ℝ`，故把右端换成误差后比较仍成立。
 deriv-const-lower : (c h E : RealI) → 0ℝ <ℝ (E *ℝ h) →
   (0ℝ -ℝ (E *ℝ h)) ≤ℝ ((c -ℝ c) -ℝ (0ℝ *ℝ h))
 deriv-const-lower c h E 0<E*h =
@@ -132,11 +132,11 @@ deriv-const-lower c h E 0<E*h =
 -- Every constant map has right derivative `0ℝ` at every point, at every
 -- level
 -- The radius is the level's own `ε k`, the product `0ℝ *ℝ h` is zero,
--- and `E *ℝ h` is the tolerance of that level scaled by the increment
+-- and `E *ℝ h` is the tolerance of that level scaled by the increment.
 --
 -- 任何常值映射在任何点、任何层级都以 `0ℝ` 为右导数
 -- 半径取该层级自身的 `ε k`，积 `0ℝ *ℝ h` 为零，`E *ℝ h` 则是该层级容差
--- 按增量缩放的结果
+-- 按增量缩放的结果。
 deriv-const : (c x : RealI) → DerivAtʳ (λ _ → c) x 0ℝ
 deriv-const c x k =
   let
@@ -159,9 +159,9 @@ deriv-const c x k =
 -- 恒等映射的右导数为壹
 
 -- The increment added to the base point cancels against it, so the
--- increment of the identity map is the increment itself
+-- increment of the identity map is the increment itself.
 --
--- 加在基点上的增量会与之相消，故恒等映射的增量就是增量本身
+-- 加在基点上的增量会与之相消，故恒等映射的增量就是增量本身。
 add-sub-self : (x h : RealI) → (x +ℝ h) -ℝ x ≈ℝ h
 add-sub-self x h =
   beginℝ
@@ -177,9 +177,9 @@ add-sub-self x h =
   ∎ℝ
 
 -- The slope term of the identity map is also the increment, so the
--- residual is `h - h`
+-- residual is `h - h`.
 --
--- 恒等映射的斜率项同样是增量，故残差为 `h - h`
+-- 恒等映射的斜率项同样是增量，故残差为 `h - h`。
 deriv-id-err : (x h : RealI) → deriv-error (λ y → y) x 1ℝ h ≈ℝ 0ℝ
 deriv-id-err x h =
   beginℝ
@@ -191,9 +191,9 @@ deriv-id-err x h =
   ∎ℝ
 
 -- Hence the identity map has right derivative `1ℝ` at every point, with
--- the same level-wise radius as a constant map
+-- the same level-wise radius as a constant map.
 --
--- 于是恒等映射在每点都以 `1ℝ` 为右导数，半径与常值映射逐层级相同
+-- 于是恒等映射在每点都以 `1ℝ` 为右导数，半径与常值映射逐层级相同。
 deriv-id : (x : RealI) → DerivAtʳ (λ y → y) x 1ℝ
 deriv-id x k =
   let

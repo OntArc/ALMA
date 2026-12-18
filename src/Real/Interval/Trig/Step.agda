@@ -34,6 +34,7 @@ open import Real.Interval.Exp.Core using
   (term; term-suc; div-suc-nonNeg; sucNonZero; sub-nonNeg)
 open import Real.Interval.Exp.Order using (div-mono; term-mono)
 open import Real.Interval.Kit using (*-mono-≤-nonNeg; powQ-nonNeg; powQ-mono)
+open import Real.Interval.Node using (mul-nonNeg)
 open import Real.Interval.OrderLe using (sub-mono)
 open import Real.Interval.Reasoning using (begin≤_; _≈⟨_⟩_; _≤⟨_⟩_; _≤∎)
 open import Real.Interval.Rational using
@@ -233,15 +234,6 @@ gap-nonNeg x 0≤x x≤2 j =
 --
 -- 幂交叉单调性
 
--- A product of two non-negative rationals is non-negative.
---
--- 两个非负有理数之积非负。
-mul-nonNeg : (a b : ℚ) → 0ℚ ≤ a → 0ℚ ≤ b → 0ℚ ≤ a * b
-mul-nonNeg a b 0≤a 0≤b =
-  ≤-trans (≤-reflexive (sym (*-zeroˡ b)))
-    (*-mono-≤-nonNeg {a = 0ℚ} {a' = a} {b = b} {b' = b}
-      (≤-refl {0ℚ}) 0≤a 0≤b (≤-refl {b}))
-
 -- A difference multiplied on the right distributes over its subtrahend.
 --
 -- 差式右乘把减项分配进各乘积。
@@ -286,7 +278,7 @@ pow-cross-le R Q (suc m) 0≤Q Q≤R Q≤4 =
     ≈⟨ *-assoc Q (powQ Q (suc m)) (R - Q) ⟩
   Q * (powQ Q (suc m) * (R - Q))
     ≤⟨ *-mono-≤-nonNeg 0≤Q Q≤R
-         (mul-nonNeg (powQ Q (suc m)) (R - Q)
+         (mul-nonNeg
            (powQ-nonNeg Q 0≤Q (suc m)) (sub-nonNeg Q R Q≤R))
          (pow-cross-le R Q m 0≤Q Q≤R Q≤4) ⟩
   R * (embed 4 * (powQ R (suc m) - powQ Q (suc m)))
@@ -410,6 +402,7 @@ term-pow-fact q (suc k) = begin
   q * powQ q k
     ≡⟨⟩
   powQ q (suc k) ∎
+
 ------------------------------------------------------------------------
 -- Cancelling a positive factor on the right
 --
@@ -478,6 +471,7 @@ one-sub-stepA x j = begin
   1ℚ * cosStepK j - cosStepA x j * cosStepK j
     ≡⟨ cong₂ (λ u v → u - v) (*-identityˡ (cosStepK j)) (cosStepA-den x j) ⟩
   cosStepK j - x * x ∎
+
 ------------------------------------------------------------------------
 -- Recovering order from a nonnegative difference
 --
@@ -819,7 +813,7 @@ cosDiff-gap q r 0≤q q≤r r≤2 j =
     (cosFact-stepK-pos j)
     (subst₂ _≤_ (sym (stepA-cleared q j)) (sym (stepA-cleared r j))
       (pow-step-le (r * r) (q * q) j
-        (mul-nonNeg q q 0≤q 0≤q)
+        (mul-nonNeg 0≤q 0≤q)
         (*-mono-≤-nonNeg 0≤q q≤r 0≤q q≤r)
         (sq-le-four q 0≤q (≤-trans q≤r r≤2))
         (sq-le-four r (≤-trans 0≤q q≤r) r≤2)

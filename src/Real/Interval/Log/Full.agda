@@ -56,6 +56,9 @@ open import Real.Interval.Sqrt.Bounds using (embedℚ-reflect)
 --
 -- 由弱序不成立得严格序
 
+-- Excluding the less-or-equal order yields the strict order.
+--
+-- 排除小于等于序即得严格序。
 not-le-strict : (a b : ℚ) → Tri (a < b) (a ≡ b) (b < a) → ¬ (b ≤ a) → a < b
 not-le-strict a b (tri< a<b _ _) nle = a<b
 not-le-strict a b (tri≈ _ eq _) nle =

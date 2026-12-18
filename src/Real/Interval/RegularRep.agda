@@ -46,6 +46,9 @@ i : RealI → ℕ → ℕ
 i r zero    = μ (realI→cauchy r) (suc zero)
 i r (suc t) = i r t ⊔ μ (realI→cauchy r) (suc (suc t))
 
+-- The regular sample index is monotone.
+--
+-- 正则采样指标单调。
 i-mono : ∀ r k → i r k ≤N i r (suc k)
 i-mono r k = m≤m⊔n (i r k) (μ (realI→cauchy r) (suc (suc k)))
 
@@ -53,6 +56,9 @@ i≥μ : ∀ r k → μ (realI→cauchy r) (suc k) ≤N i r k
 i≥μ r zero    = ≤N-refl
 i≥μ r (suc k) = m≤n⊔m (i r k) (μ (realI→cauchy r) (suc (suc k)))
 
+-- The regular sample index is monotone in the offset.
+--
+-- 正则采样指标关于偏移单调。
 i-step : ∀ r k d → i r k ≤N i r (d +ℕ k)
 i-step r k zero    = ≤N-refl
 i-step r k (suc d) = ≤N-trans (i-step r k d) (i-mono r (d +ℕ k))
@@ -84,12 +90,21 @@ reg r t = centre r (i r t)
 --
 -- 正则下标处的宽度
 
+-- The level at which the initial width is dominated.
+--
+-- 初始宽度被支配的层。
 width-i-M : (r : RealI) → ℕ
 width-i-M r = proj₁ (bound-w (width r 0) (<⇒≤ (0<width r)))
 
+-- The initial width is bounded by the embedding of the level.
+--
+-- 初始宽度由该层的嵌入界住。
 width-i-M-bound : (r : RealI) → width r 0 ≤ embed (width-i-M r)
 width-i-M-bound r = proj₂ (bound-w (width r 0) (<⇒≤ (0<width r)))
 
+-- The interval width is bounded by the modulus of the representative.
+--
+-- 区间宽度由代表序列的模数所界。
 width-i-B : (r : RealI) (k : ℕ) →
   width-i-M r *ℕ suc (suc k) <N 2 ^ i r k
 width-i-B r k =
@@ -135,6 +150,9 @@ width-i r k =
 -- `bound-w` 返回规范形的分子，而分子对有理序不单调：`2 ÷ 101 ≤ 1 ÷ 50`
 -- 而分子为 `2` 与 `1`。`width-i-M` 的单调性因此不能由宽度的单调性推出。
 
+-- The bound of `bound-w` is not monotone in its parameter; monotonicity would be contradictory.
+--
+-- `bound-w` 的界对参数不单调；若单调则矛盾。
 bound-w-not-mono :
   ((w v : ℚ) (0<w : 0ℚ < w) (0<v : 0ℚ < v) → w ≤ v →
      proj₁ (bound-w w (<⇒≤ 0<w)) ≤N proj₁ (bound-w v (<⇒≤ 0<v))) → ⊥
@@ -150,12 +168,21 @@ bound-w-not-mono h =
 --
 -- 同一实数的正则值在足够深处一致
 
+-- Both register ends at or beyond k lie within the same precision neighbourhood, left end.
+--
+-- 两端在 k 之后的寄存器值落在同一精度邻域，左端。
 reg-reg-ia : ∀ r k a → a ≥N k → i r a ≥N μ (realI→cauchy r) (suc k)
 reg-reg-ia r k a a≥k = ≤N-trans (i≥μ r k) (i≤ r k a a≥k)
 
+-- Both register ends at or beyond k lie within the same precision neighbourhood, right end.
+--
+-- 两端在 k 之后的寄存器值落在同一精度邻域，右端。
 reg-reg-ib : ∀ r k b → b ≥N k → i r b ≥N μ (realI→cauchy r) (suc k)
 reg-reg-ib r k b b≥k = ≤N-trans (i≥μ r k) (i≤ r k b b≥k)
 
+-- The two register bounds together give the Cauchy property of `reg`.
+--
+-- 两条寄存器界合起来给出 `reg` 的 Cauchy 性。
 reg-reg : ∀ r k a b → a ≥N k → b ≥N k →
   ∣ reg r a - reg r b ∣ < ε (suc k)
 reg-reg r k a b a≥k b≥k =

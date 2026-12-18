@@ -14,8 +14,8 @@ open import Real.Interval.ArithLaws using
   (sub-add-cancelℝ; +ℝ-identityˡ; +ℝ-identityʳ; +ℝ-comm; negℝ-negℝ; +ℝ-assoc
   ; x-ℝx; negℝ-0ℝ; -ℝ-zeroˡ)
 open import Real.Interval.Equiv using (_≈ℝ_; ≈ℝ-refl; ≈ℝ-sym; ≈ℝ-trans)
-open import Real.Interval.Mul.Order using (+ℝ-cong)
-open import Real.Interval.NegLaws using (negℝ-cong; negℝ-+-distrib)
+open import Real.Interval.Mul.Order using (+ℝ-cong; ≈-neg)
+open import Real.Interval.NegLaws using (negℝ-+-distrib)
 open import Real.Interval.OrderLe using (+-cancelʳ)
 open import Real.Interval.Reasoning.Equiv using (beginℝ_; _≈ℝ⟨_⟩_; _∎ℝ)
 
@@ -76,7 +76,7 @@ neg-inj x y h =
     x
   ≈ℝ⟨ ≈ℝ-sym (negℝ-negℝ x) ⟩
     negℝ (negℝ x)
-  ≈ℝ⟨ negℝ-cong h ⟩
+  ≈ℝ⟨ ≈-neg h ⟩
     negℝ (negℝ y)
   ≈ℝ⟨ negℝ-negℝ y ⟩
     y

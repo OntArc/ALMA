@@ -36,6 +36,9 @@ open import Real.Interval.OrderLaws using (halved-tolerance-below)
 --
 -- 用层精度缩放闭合常数，仍得该精度
 
+-- The reciprocal budget scales to the tolerance at every level.
+--
+-- 倒数预算在每一层都缩放到该层容差。
 budget-scale :
   (k : ℕ) →
   (embed 8 * ε 9 + (ε 9 + ε 9)) * ε k ≡ ε k
@@ -52,6 +55,9 @@ budget-scale k = begin
 --
 -- 把层精度分配到常数和式的各项
 
+-- The scaled budget expands into the eightfold and double terms.
+--
+-- 缩放后的预算展开成八倍项与二倍项。
 e-scale :
   (k : ℕ) →
   (embed 8 * ε 9 + (ε 9 + ε 9)) * ε k
@@ -78,6 +84,9 @@ e-scale k = let q = ε k in begin
 --
 -- 八份加两份余量恰为层精度
 
+-- The scaled budget equals the level tolerance.
+--
+-- 缩放后的预算等于该层容差。
 quota-eq :
   (k : ℕ) →
   embed 8 * (ε k * ε 9) + (ε k * ε 9 + ε k * ε 9) ≡ ε k
@@ -88,6 +97,9 @@ quota-eq k = trans (sym (e-scale k)) (budget-scale k)
 --
 -- 由两个严格额度界闭合总额度
 
+-- Two pieces below the scaled tolerance sum below it.
+--
+-- 两块低于缩放容差，其和仍低于该容差。
 budget-core :
   (k : ℕ) (A B : ℚ) →
   A < ε k * ε 9 →
@@ -106,6 +118,9 @@ budget-core k A B A< B< =
 --
 -- 把记账总量拆成宽度部分与八倍部分
 
+-- The mid budget cancels the squared factor and leaves the eightfold term.
+--
+-- 中间预算消去平方因子，留下八倍项。
 budget-mid :
   (c W e : ℚ) {{nz : NonZero (c * c)}} →
   (embed 6 * W + embed 8 * ((c * c) * e)) * (1/_ (c * c))
@@ -120,6 +135,9 @@ budget-mid c W e =
 --
 -- 重排总量，使八倍常数排在前面
 
+-- The total budget collects the eightfold term and the sixfold width term.
+--
+-- 总预算汇集八倍项与六倍宽度项。
 budget-total :
   (k : ℕ) (c W : ℚ) {{nz : NonZero (c * c)}} →
   (embed 6 * W + embed 8 * ((c * c) * (ε k * ε 9))) * (1/_ (c * c))
@@ -186,11 +204,9 @@ budget k c W n A< B< =
       hℓ = subst (λ z → embed 8 * u + (A + B) < z) (quota-eq k) h'
   in subst (λ z → z < ε k) (sym hE) hℓ
 
-------------------------------------------------------------------------
--- The first block merges into two widths plus two gaps
+-- The first block collects two widths and two increments.
 --
--- 第一块合并成两个宽度加两个间隙
-
+-- 第一块汇集两个宽度与两个增量。
 block1 : (W d : ℚ) → (W + (d + d)) + W ≡ embed 2 * W + embed 2 * d
 block1 W d = begin
     (W + (d + d)) + W
@@ -206,11 +222,9 @@ block1 W d = begin
     embed 2 * W + embed 2 * d
   ∎
 
-------------------------------------------------------------------------
--- The second block merges into two widths plus four gaps
+-- The second block collects two widths and four increments.
 --
--- 第二块合并成两个宽度加四个间隙
-
+-- 第二块汇集两个宽度与四个增量。
 block2 :
   (W d : ℚ) →
   (((W + (d + d)) + d) + (W + d)) ≡ embed 2 * W + embed 4 * d
@@ -226,11 +240,9 @@ block2 W d = begin
     embed 2 * W + embed 4 * d
   ∎
 
-------------------------------------------------------------------------
--- The third block merges into two widths plus two gaps
+-- The third block collects two widths and two increments.
 --
--- 第三块合并成两个宽度加两个间隙
-
+-- 第三块汇集两个宽度与两个增量。
 block3 : (W d : ℚ) → W + (W + (d + d)) ≡ embed 2 * W + embed 2 * d
 block3 W d = begin
     W + (W + (d + d))
@@ -242,11 +254,9 @@ block3 W d = begin
     embed 2 * W + embed 2 * d
   ∎
 
-------------------------------------------------------------------------
--- Three copies of a doubled coefficient collapse to six
+-- Three double terms merge into the sixfold term.
 --
--- 三份二倍系数并成六倍
-
+-- 三个二倍项合并成六倍项。
 mergeA : (q : ℚ) → (embed 2 * q + embed 2 * q) + embed 2 * q ≡ embed 6 * q
 mergeA q = begin
     (embed 2 * q + embed 2 * q) + embed 2 * q
@@ -260,11 +270,9 @@ mergeA q = begin
     embed 6 * q
   ∎
 
-------------------------------------------------------------------------
--- Two, four and two copies of a coefficient collapse to eight
+-- The twofold, fourfold and twofold terms merge into the eightfold term.
 --
--- 二、四、二份系数并成八倍
-
+-- 二倍、四倍、二倍项合并成八倍项。
 mergeB : (q : ℚ) → embed 2 * q + (embed 4 * q + embed 2 * q) ≡ embed 8 * q
 mergeB q = begin
     embed 2 * q + (embed 4 * q + embed 2 * q)
@@ -278,11 +286,9 @@ mergeB q = begin
     embed 8 * q
   ∎
 
-------------------------------------------------------------------------
--- The three blocks merge into six widths plus eight gaps
+-- The three collected blocks merge into the sixfold width and eightfold increment terms.
 --
--- 三块并成六个宽度加八个间隙
-
+-- 三个汇集块合并成六倍宽度项与八倍增量项。
 merge3 :
   (W d : ℚ) →
   (embed 2 * W + embed 2 * d) + ((embed 2 * W + embed 4 * d) + (embed 2 * W + embed 2 * d))
@@ -310,6 +316,9 @@ merge3 W d = let
 --
 -- 倒数预算的记账恒等式
 
+-- The accounting identity collecting six widths and eight increments.
+--
+-- 汇集六个宽度与八个增量的记账恒等式。
 acct :
   (W d : ℚ) →
   ((W + (d + d)) + (((W + (d + d)) + d) + W)) + (W + ((W + d) + (W + (d + d))))
@@ -335,11 +344,9 @@ acct W d = let
     embed 6 * W + embed 8 * d
   ∎
 
-------------------------------------------------------------------------
--- Subtracting half gives back half
+-- Subtracting half leaves the other half.
 --
--- 减去一半还回一半
-
+-- 减去一半留下另一半。
 half-sub : (p : ℚ) → p - p * half ≡ p * half
 half-sub p =
   trans (cong (λ z → z - p * half) (sym (two-half p)))
@@ -350,6 +357,9 @@ half-sub p =
 --
 -- 两个额度的 meet
 
+-- A positive increment below both the squared half and the half exists.
+--
+-- 存在低于平方半与半的正增量。
 d-min :
   (c u : ℚ) → 0ℚ < c → 0ℚ < u →
   Σ ℚ (λ d → (0ℚ < d) ×
@@ -371,6 +381,9 @@ d-min c u 0c 0u =
 --
 -- 二次额度至多记 8u
 
+-- The eightfold increment stays below the target once d is small.
+--
+-- d 足够小时，八倍增量落在目标之下。
 d-eight-le :
   (d c u : ℚ) (0c : 0ℚ < c) (0u : 0ℚ < u) →
   d ≤ (c * half) * (c * half) * u →

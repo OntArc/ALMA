@@ -17,8 +17,8 @@ open import Real.Interval.Arith using (0ℝ; 1ℝ; _+ℝ_; _-ℝ_; negℝ)
 open import Real.Interval.ArithLaws using (negℝ-negℝ; +ℝ-identityˡ)
 open import Real.Interval.Derivative.Domain using (DerivAtˡ-dom)
 open import Real.Interval.Derivative.ExpLeftBudget using
-  (E3≤E0; exp-left-res-upper; exp-left-res-lower; residual-at-upper;
-   residual-at-lower)
+  (E3≤E0; exp-left-res-upper; exp-left-res-lower; residual-at-upper
+  ; residual-at-lower)
 open import Real.Interval.Derivative.Mul using (sub-cong)
 open import Real.Interval.Derivative.Precision using (k3)
 open import Real.Interval.Elementary.ExpNeg using (expInv; nonNeg-neg)
@@ -116,6 +116,9 @@ exp-left-upper k h h<0 h>negd =
   ≤ℝ-resp-≈ (≈ℝ-sym (residual-shift-at k h h<0 h>negd)) ≈ℝ-refl
     (residual-upper-at k h h<0 h>negd)
 
+-- The lower bound of the exponential quotient on the negative side.
+--
+-- 负侧指数商的下界。
 exp-left-lower : (k : ℕ) (h : RealI) (h<0 : h <ℝ 0ℝ)
   (h>negd : negℝ h <ℝ embedℚ (ε (k3 (k3 k)))) →
   ( 0ℝ -ℝ (embedℚ (ε k) *ℝ negℝ h) )

@@ -53,10 +53,10 @@ open import Real.Interval.Sqrt.Bounds using (embedℚ-reflect)
 -- The residual of one slope minus the residual of the other is the
 -- difference of the two predictions, because the increments of `f`
 -- cancel; transposing the two negated products then turns that
--- difference into `(l₂ - l₁) * h`
+-- difference into `(l₂ - l₁) * h`.
 --
 -- 一个斜率的残差减去另一个斜率的残差，等于两个预测之差：`f` 的增量相消；
--- 再把两个被取负的乘积转置，该差即为 `(l₂ - l₁) * h`
+-- 再把两个被取负的乘积转置，该差即为 `(l₂ - l₁) * h`。
 err-diff : (f : RealI → RealI) (x l₁ l₂ h : RealI) →
   deriv-error f x l₁ h -ℝ deriv-error f x l₂ h
   ≈ℝ (l₂ -ℝ l₁) *ℝ h
@@ -95,10 +95,10 @@ err-diff f x l₁ l₂ h =
 -- the difference below twice the tolerance
 -- The two copies of the tolerance are folded into the level's own
 -- tolerance, so the difference is bounded by `ε k * h` at the shallow
--- level `k`
+-- level `k`.
 --
 -- 一个残差的上界与另一个残差的下界把二者之差压在两份容差之下
--- 两份容差折成该层级自身的容差，故差在较浅的层级 `k` 上被 `ε k * h` 界定
+-- 两份容差折成该层级自身的容差，故差在较浅的层级 `k` 上被 `ε k * h` 界定。
 pair-bound : (k : ℕ) (h fr gr : RealI) →
   fr ≤ℝ embedℚ (ε (k1 k)) *ℝ h →
   (0ℝ -ℝ (embedℚ (ε (k1 k)) *ℝ h)) ≤ℝ gr →
@@ -160,10 +160,10 @@ cancel-≤ a b h 0<h le b<a = le (<-*mono b a h b<a 0<h)
 -- At level `k` both derivatives are consulted one level deeper, and the
 -- increment is the half of the smaller of their two radii
 -- The residual difference is then bounded by `ε k * h`, and the common
--- increment cancels to leave `l₂ - l₁ ≤ ε k`
+-- increment cancels to leave `l₂ - l₁ ≤ ε k`.
 --
 -- 在第 `k` 层，两个导数都在深一层的层级上取值，增量取二者半径中较小者的一半
--- 残差之差随即被 `ε k * h` 界定，公共增量消去后剩下 `l₂ - l₁ ≤ ε k`
+-- 残差之差随即被 `ε k * h` 界定，公共增量消去后剩下 `l₂ - l₁ ≤ ε k`。
 slope-gap-upper : (f : RealI → RealI) (x l₁ l₂ : RealI) →
   DerivAtʳ f x l₁ → DerivAtʳ f x l₂ → (k : ℕ) → l₂ -ℝ l₁ ≤ℝ embedℚ (ε k)
 slope-gap-upper f x l₁ l₂ D₁ D₂ k =
@@ -206,10 +206,10 @@ slope-gap-upper f x l₁ l₂ D₁ D₂ k =
 
 -- A point that lies below the tolerance of every level cannot be
 -- positive: density would put a positive rational between zero and it,
--- and a sufficiently deep tolerance would then fall below that rational
+-- and a sufficiently deep tolerance would then fall below that rational.
 --
 -- 在每个层级的容差之下的点不可能为正：稠密性会在零与该点之间放一个正有理数，
--- 足够深的一层容差随即落于该有理数之下
+-- 足够深的一层容差随即落于该有理数之下。
 diff-nonpos : (d : RealI) → ((k : ℕ) → d ≤ℝ embedℚ (ε k)) → d ≤ℝ 0ℝ
 diff-nonpos d bound 0<d =
   let
@@ -236,10 +236,10 @@ diff-nonpos d bound 0<d =
 -- A strictly larger second slope would make the difference `l₂ - l₁`
 -- positive, which the level-wise bound forbids
 -- The strict positivity of that difference is the difference of the
--- comparison `l₁ < l₂` against `l₁ - l₁`
+-- comparison `l₁ < l₂` against `l₁ - l₁`.
 --
 -- 第二个斜率严格更大时差不大于零的结论会给出正的 `l₂ - l₁`，与逐层界冲突
--- 该差的正性来自把比较 `l₁ < l₂` 与 `l₁ - l₁` 相减
+-- 该差的正性来自把比较 `l₁ < l₂` 与 `l₁ - l₁` 相减。
 slope-gap-nonpos : (f : RealI → RealI) (x l₁ l₂ : RealI) →
   DerivAtʳ f x l₁ → DerivAtʳ f x l₂ → l₂ ≤ℝ l₁
 slope-gap-nonpos f x l₁ l₂ D₁ D₂ l₁<l₂ =
@@ -256,10 +256,10 @@ slope-gap-nonpos f x l₁ l₂ D₁ D₂ l₁<l₂ =
 
 -- Two right derivatives of the same map at the same point are equal
 -- Each slope is below the other by the previous lemma, and antisymmetry
--- of the non-strict order turns the two comparisons into equality
+-- of the non-strict order turns the two comparisons into equality.
 --
 -- 同一个映射在同一点的两个右导数相等
--- 由前一条引理，两个斜率互不超出对方，非严格序的反对称性把两个比较收成相等
+-- 由前一条引理，两个斜率互不超出对方，非严格序的反对称性把两个比较收成相等。
 deriv-uniq : (f : RealI → RealI) (x l₁ l₂ : RealI) →
   DerivAtʳ f x l₁ → DerivAtʳ f x l₂ → l₁ ≈ℝ l₂
 deriv-uniq f x l₁ l₂ D₁ D₂ =

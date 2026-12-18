@@ -78,6 +78,9 @@ deriv-recip-shift c 0<c x 0≤x =
 shift-nonNeg : (y c : RealI) (0≤y : 0ℝ ≤ℝ y) (0≤c : 0ℝ ≤ℝ c) → 0ℝ ≤ℝ (y +ℝ c)
 shift-nonNeg y c 0≤y 0≤c = ≤ℝ-trans 0≤y (≤ℝ-self-add y c 0≤c)
 
+-- A non negative point shifted by a positive constant stays positive.
+--
+-- 非负点经正常数平移后仍为正。
 shift-pos : (y c : RealI) (0≤y : 0ℝ ≤ℝ y) (0<c : 0ℝ <ℝ c) → 0ℝ <ℝ (y +ℝ c)
 shift-pos y c 0≤y 0<c = ≈-<-respʳ (+ℝ-comm c y) (pos-add c y 0<c 0≤y)
 
@@ -131,6 +134,9 @@ slope-pos x c 0≤x 0<c n =
   pos*pos (nℝ (suc n)) ((x +ℝ c) ^ℝ n) (nℝ-pos n)
     (^ℝ-pos (x +ℝ c) (shift-pos x c 0≤x 0<c) n)
 
+-- The power slope at a shifted positive point is non negative.
+--
+-- 正点平移处的幂斜率非负。
 slope-nonNeg : (x c : RealI) (0≤x : 0ℝ ≤ℝ x) (0<c : 0ℝ <ℝ c) (n : ℕ) →
   0ℝ ≤ℝ pslope (x +ℝ c) n
 slope-nonNeg x c 0≤x 0<c n = <⇒≤ℝ (slope-pos x c 0≤x 0<c n)

@@ -27,8 +27,8 @@ open import Real using
 open import Real.CauchyToInterval using (M)
 open import Real.IntervalEquiv using (centre)
 open import Real.Interval.Atan.Core using
-  (altSum-cong; idx; altSum; altSum-suc; altSum-bounds; altSum-diff; shift; sign; sign-add
-  ; sign-abs)
+  (altSum-cong; idx; altSum; altSum-suc; altSum-bounds; altSum-diff; shift; sign
+  ; sign-add; sign-abs)
 open import Real.Interval.Equiv using (_≈ℝ_)
 open import Real.Interval.Exp.Factorial using
   (invProd; prod; prod-invProd; invProd-mul-embed; term-factorial)
@@ -487,13 +487,16 @@ convPair q r 0≤qr qr≤1 k n m n≥ m≥ =
              (altSum-cong (convT q r) (cosAbs (q + r)) (λ j → sym (convId q r j)) m)))
     (cosPair (q + r) 0≤qr qr≤1 k n m n≥ m≥)
 
--- The cosine of a sum is the limit of its convolution sequence.
+-- The cosine of a sum reads as the limit of the convolution sequence,
+-- the term-level split of `cosAbs-add` carried to `altLimit`; this is
+-- not the addition formula, whose statement is `CosAddGap.cos-add`.
 --
--- 和的余弦是其卷积序列的极限。
-cosAdd : (q r : ℚ) (0≤qr : 0ℚ ≤ℚ q + r) (qr≤1 : q + r ≤ℚ 1ℚ)
+-- 和的余弦读作卷积序列的极限，即 `cosAbs-add` 的项层劈分搬到
+-- `altLimit`；这不是加法公式，加法公式的陈述在 `CosAddGap.cos-add`。
+cosq-conv-limit : (q r : ℚ) (0≤qr : 0ℚ ≤ℚ q + r) (qr≤1 : q + r ≤ℚ 1ℚ)
        → cosq (q + r) 0≤qr qr≤1
          ≈ℝ altLimit (convT q r) (λ k → suc (suc k)) (convPair q r 0≤qr qr≤1)
-cosAdd q r 0≤qr qr≤1 =
+cosq-conv-limit q r 0≤qr qr≤1 =
   altLimit-cong-eq (cosAbs (q + r)) (convT q r)
     (λ k → suc (suc k)) (λ k → suc (suc k))
     (cosPair (q + r) 0≤qr qr≤1) (convPair q r 0≤qr qr≤1)
@@ -519,14 +522,14 @@ convPairW q r 0≤qr qr≤2 k n m n≥ m≥ =
              (altSum-cong (convT q r) (cosAbs (q + r)) (λ j → sym (convId q r j)) m)))
     (cosPairW (q + r) 0≤qr qr≤2 k n m n≥ m≥)
 
--- The cosine of a sum up to two is the limit of its convolution
--- sequence.
+-- Up to two, the cosine of a sum reads as the limit of the convolution
+-- sequence; the same term-level split, only with the wide modulus.
 --
--- 和不超过二时，其余弦是卷积序列的极限。
-cosAddW : (q r : ℚ) (0≤qr : 0ℚ ≤ℚ q + r) (qr≤2 : q + r ≤ℚ 2ℚ)
+-- 和不超过二时，余弦读作卷积序列的极限；同一项层劈分，只换成宽域模数。
+cosqW-conv-limit : (q r : ℚ) (0≤qr : 0ℚ ≤ℚ q + r) (qr≤2 : q + r ≤ℚ 2ℚ)
         → cosqW (q + r) 0≤qr qr≤2
           ≈ℝ altLimit (convT q r) (λ k → suc (cosW-mod k)) (convPairW q r 0≤qr qr≤2)
-cosAddW q r 0≤qr qr≤2 =
+cosqW-conv-limit q r 0≤qr qr≤2 =
   altLimit-cong-eq (cosAbs (q + r)) (convT q r)
     (λ k → suc (cosW-mod k)) (λ k → suc (cosW-mod k))
     (cosPairW (q + r) 0≤qr qr≤2) (convPairW q r 0≤qr qr≤2)

@@ -35,8 +35,9 @@ open import Real.Interval.Mul.Core using
   (centre-*ℝ≤; centre-mag; tri-add; add3-eq; mul-shift; sub-distribˡ; telesc2)
 open import Real.Interval.Node using
   (centre-add; centre-0ℝ; centre-1ℝ; width-rec; width-rec4; width-prod
-  ; width-sum-rec; width-x-sum; prod-rec; mul-nonNeg; add2-nonNeg
+  ; width-sum-rec; width-x-sum; prod-rec; mul-nonNeg
   ; 0≤width-n)
+open import Real.Interval.Rational using (0≤sum)
 open import Real.Interval.Reasoning using (begin≤_; _≈⟨_⟩_; _≤⟨_⟩_; _≤∎)
 
 ------------------------------------------------------------------------
@@ -44,6 +45,9 @@ open import Real.Interval.Reasoning using (begin≤_; _≈⟨_⟩_; _≤⟨_⟩_
 --
 -- 交换律：辅助引理
 
+-- The commuted difference is rewritten to expose its absolute value.
+--
+-- 交换后的差被重写以露出其绝对值。
 comm-swap-rewrite : (x y : RealI) (n : ℕ) →
   ∣ centre x (2 ℕ* n) * centre y (2 ℕ* n) - centre (y *ℝ x) n ∣
   ≡ ∣ centre (y *ℝ x) n - centre y (2 ℕ* n) * centre x (2 ℕ* n) ∣
@@ -57,6 +61,9 @@ comm-swap-rewrite x y n = begin
   ∣ centre (y *ℝ x) n - centre y (2 ℕ* n) * centre x (2 ℕ* n) ∣
   ∎
 
+-- Two half widths sum to the full width.
+--
+-- 两个半宽之和等于全宽。
 comm-sum-eq : (x y : RealI) (n : ℕ) →
   (width x (2 ℕ* n) * width y (2 ℕ* n)) * half
   + (width y (2 ℕ* n) * width x (2 ℕ* n)) * half
@@ -105,6 +112,9 @@ comm-sum-eq x y n = begin
 --
 -- 零元律：辅助引理
 
+-- Multiplying by zero contributes no error at all.
+--
+-- 乘以零不产生任何误差。
 zero-term : (x : RealI) (n : ℕ) →
   ∣ centre 0ℝ (2 ℕ* n) * centre x (2 ℕ* n) - 0ℚ ∣ ≤ 0ℚ
 zero-term x n =
@@ -160,6 +170,9 @@ zero-term x n =
 --
 -- 单位元律：辅助引理
 
+-- Multiplying by one stays within the width of the argument.
+--
+-- 乘以一的误差不超过自变量的宽度。
 one-term : (x : RealI) (n : ℕ) →
   ∣ centre 1ℝ (2 ℕ* n) * centre x (2 ℕ* n) - centre x n ∣ ≤ width x n
 one-term x n =
@@ -216,6 +229,9 @@ one-term x n =
 --
 -- 左分配律：辅助引理
 
+-- The paired centre difference is bounded by the halved width product.
+--
+-- 成对的中心差由一半的宽度积界住。
 distribˡ-pair-xy : (x y : RealI) (n : ℕ) →
   ∣ centre x (2 ℕ* n) * centre y (2 ℕ* n) - centre (x *ℝ y) n ∣
     ≤ (width x (2 ℕ* n) * width y (2 ℕ* n)) * half
@@ -225,6 +241,9 @@ distribˡ-pair-xy x y n =
                       (centre (x *ℝ y) n)))
           (centre-*ℝ≤ x y n)
 
+-- The left distributive case rewrites the compound centre difference.
+--
+-- 左分配情形重写复合的中心差。
 distribˡ-mid-rewrite : (x y z : RealI) (n : ℕ) →
   ∣ centre x (2 ℕ* n) * centre (y +ℝ z) (2 ℕ* n)
     - centre ((x *ℝ y) +ℝ (x *ℝ z)) n ∣
@@ -239,6 +258,9 @@ distribˡ-mid-rewrite x y z n =
                             (centre y (2 ℕ* n)) (centre z (2 ℕ* n))))
       (centre-add (x *ℝ y) (x *ℝ z) n))
 
+-- The left distributive case splits into the two paired differences.
+--
+-- 左分配情形拆为两个成对差。
 distribˡ-mid-split : (x y z : RealI) (n : ℕ) →
   ∣ (centre x (2 ℕ* n) * centre y (2 ℕ* n)
       + centre x (2 ℕ* n) * centre z (2 ℕ* n))
@@ -260,6 +282,9 @@ distribˡ-mid-split x y z n =
       + (width x (2 ℕ* n) * width z (2 ℕ* n)) * half
   ≤∎
 
+-- The first recursive bound of the left distributive case.
+--
+-- 左分配情形的第一条递推界。
 distribˡ-rec1 : (x y z : RealI) (n : ℕ) →
   (width x (2 ℕ* n) * width (y +ℝ z) (2 ℕ* n)) * half
     ≤ (width x 0 * (width y 0 + width z 0)) * recipPow2 n
@@ -268,6 +293,9 @@ distribˡ-rec1 x y z n =
                         (0≤width-n (y +ℝ z) (2 ℕ* n)))
             (width-x-sum x y z n)
 
+-- The second recursive bound of the left distributive case.
+--
+-- 左分配情形的第二条递推界。
 distribˡ-rec2 : (x y z : RealI) (n : ℕ) →
   (width x (2 ℕ* n) * width y (2 ℕ* n)) * half
     ≤ (width x 0 * width y 0) * recipPow2 n
@@ -275,6 +303,9 @@ distribˡ-rec2 x y z n =
   half-drop (mul-nonNeg (0≤width-n x (2 ℕ* n)) (0≤width-n y (2 ℕ* n)))
             (width-prod x y n)
 
+-- The third recursive bound of the left distributive case.
+--
+-- 左分配情形的第三条递推界。
 distribˡ-rec3 : (x y z : RealI) (n : ℕ) →
   (width x (2 ℕ* n) * width z (2 ℕ* n)) * half
     ≤ (width x 0 * width z 0) * recipPow2 n
@@ -295,10 +326,11 @@ distribˡ-rec3 x y z n =
       + (width x 0 * width y 0 + width x 0 * width z 0))
     (le-addˡ {x = 0ℚ} {y = width x 0 * (width y 0 + width z 0)}
              {z = width x 0 * width y 0 + width x 0 * width z 0}
-             (add2-nonNeg (mul-nonNeg (0≤width-n x 0) (0≤width-n y 0))
+             (0≤sum (width x 0 * width y 0) (width x 0 * width z 0)
+                          (mul-nonNeg (0≤width-n x 0) (0≤width-n y 0))
                           (mul-nonNeg (0≤width-n x 0) (0≤width-n z 0)))
              (mul-nonNeg (0≤width-n x 0)
-                         (add2-nonNeg (0≤width-n y 0) (0≤width-n z 0))))
+                         (0≤sum (width y 0) (width z 0) (0≤width-n y 0) (0≤width-n z 0))))
     (λ n →
       begin≤
         ∣ centre (x *ℝ (y +ℝ z)) n
@@ -336,6 +368,9 @@ distribˡ-rec3 x y z n =
 --
 -- 右分配律：辅助引理
 
+-- The right distributive case rewrites the compound centre difference.
+--
+-- 右分配情形重写复合的中心差。
 distribʳ-mid-rewrite : (x y z : RealI) (n : ℕ) →
   ∣ centre (x +ℝ y) (2 ℕ* n) * centre z (2 ℕ* n)
     - centre ((x *ℝ z) +ℝ (y *ℝ z)) n ∣
@@ -350,6 +385,9 @@ distribʳ-mid-rewrite x y z n =
                             (centre x (2 ℕ* n)) (centre y (2 ℕ* n))))
       (centre-add (x *ℝ z) (y *ℝ z) n))
 
+-- The right distributive case splits into the two paired differences.
+--
+-- 右分配情形拆为两个成对差。
 distribʳ-mid-split : (x y z : RealI) (n : ℕ) →
   ∣ (centre x (2 ℕ* n) * centre z (2 ℕ* n)
       + centre y (2 ℕ* n) * centre z (2 ℕ* n))
@@ -371,6 +409,9 @@ distribʳ-mid-split x y z n =
       + (width y (2 ℕ* n) * width z (2 ℕ* n)) * half
   ≤∎
 
+-- The auxiliary bound for the right distributive recursion.
+--
+-- 右分配递推的辅助界。
 distribʳ-rec1-aux : (x y z : RealI) (n : ℕ) →
   width (x +ℝ y) (2 ℕ* n) * width z (2 ℕ* n)
     ≤ (width z 0 * (width x 0 + width y 0)) * recipPow2 n
@@ -384,11 +425,14 @@ distribʳ-rec1-aux x y z n =
               (0≤recipPow2 n) (recipPow2-n≤1 n)
               (width-sum-rec x y n) (width-rec z n)
               (0≤width-n (x +ℝ y) (2 ℕ* n)) (0≤width-n z (2 ℕ* n))
-              (add2-nonNeg (0≤width-n x 0) (0≤width-n y 0))
+              (0≤sum (width x 0) (width y 0) (0≤width-n x 0) (0≤width-n y 0))
               (0≤width-n z 0))
     (≤-reflexive (cong (_* recipPow2 n)
                       (*-comm (width x 0 + width y 0) (width z 0))))
 
+-- The first recursive bound of the right distributive case.
+--
+-- 右分配情形的第一条递推界。
 distribʳ-rec1 : (x y z : RealI) (n : ℕ) →
   (width (x +ℝ y) (2 ℕ* n) * width z (2 ℕ* n)) * half
     ≤ (width z 0 * (width x 0 + width y 0)) * recipPow2 n
@@ -399,6 +443,9 @@ distribʳ-rec1 x y z n =
                         (0≤width-n z (2 ℕ* n)))
             (distribʳ-rec1-aux x y z n)
 
+-- The second recursive bound of the right distributive case.
+--
+-- 右分配情形的第二条递推界。
 distribʳ-rec2 : (x y z : RealI) (n : ℕ) →
   (width x (2 ℕ* n) * width z (2 ℕ* n)) * half
     ≤ (width z 0 * width x 0) * recipPow2 n
@@ -408,6 +455,9 @@ distribʳ-rec2 x y z n =
               (≤-reflexive (cong (_* recipPow2 n)
                                 (*-comm (width x 0) (width z 0)))))
 
+-- The third recursive bound of the right distributive case.
+--
+-- 右分配情形的第三条递推界。
 distribʳ-rec3 : (x y z : RealI) (n : ℕ) →
   (width y (2 ℕ* n) * width z (2 ℕ* n)) * half
     ≤ (width z 0 * width y 0) * recipPow2 n
@@ -430,10 +480,11 @@ distribʳ-rec3 x y z n =
       + (width x 0 * width y 0 + width x 0 * width z 0))
     (le-addˡ {x = 0ℚ} {y = width x 0 * (width y 0 + width z 0)}
              {z = width x 0 * width y 0 + width x 0 * width z 0}
-             (add2-nonNeg (mul-nonNeg (0≤width-n x 0) (0≤width-n y 0))
+             (0≤sum (width x 0 * width y 0) (width x 0 * width z 0)
+                          (mul-nonNeg (0≤width-n x 0) (0≤width-n y 0))
                           (mul-nonNeg (0≤width-n x 0) (0≤width-n z 0)))
              (mul-nonNeg (0≤width-n x 0)
-                         (add2-nonNeg (0≤width-n y 0) (0≤width-n z 0))))
+                         (0≤sum (width y 0) (width z 0) (0≤width-n y 0) (0≤width-n z 0))))
     (λ n →
       begin≤
         ∣ centre ((y +ℝ z) *ℝ x) n
@@ -505,7 +556,8 @@ module AssocCore (x y z : RealI) where
   P2≥0 = mul-nonNeg 0≤Mz (mul-nonNeg (0≤width-n x 0) (0≤width-n y 0))
   P3≥0 : 0ℚ ≤ P3
   P3≥0 = mul-nonNeg 0≤My
-            (add2-nonNeg (mul-nonNeg 0≤Mz (0≤width-n x 0))
+            (0≤sum (Mz * width x 0) (Mx * width z 0)
+                        (mul-nonNeg 0≤Mz (0≤width-n x 0))
                         (mul-nonNeg 0≤Mx (0≤width-n z 0)))
   P4≥0 : 0ℚ ≤ P4
   P4≥0 = mul-nonNeg 0≤Mx (mul-nonNeg (0≤width-n y 0) (0≤width-n z 0))
@@ -513,11 +565,11 @@ module AssocCore (x y z : RealI) where
   P5≥0 = mul-nonNeg (0≤width-n x 0) (0≤width-n (y *ℝ z) 0)
   P234≥0 : 0ℚ ≤ P2 + (P3 + P4)
   P234≥0 = le-addˡ {x = 0ℚ} {y = P2} {z = P3 + P4}
-              (add2-nonNeg P3≥0 P4≥0) P2≥0
+              (0≤sum P3 P4 P3≥0 P4≥0) P2≥0
 
   K≥0 : 0ℚ ≤ K
   K≥0 = le-addˡ {x = 0ℚ} {y = P1} {z = (P2 + (P3 + P4)) + P5}
-          (add2-nonNeg P234≥0 P5≥0) P1≥0
+          (0≤sum (P2 + (P3 + P4)) P5 P234≥0 P5≥0) P1≥0
 
   cx2 cx4 cy4 cz2 cz4 cyz2 cxy2 : ℕ → ℚ
   cx2 n = centre x (2 ℕ* n)

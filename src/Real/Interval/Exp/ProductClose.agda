@@ -23,8 +23,8 @@ open import Base.RationalRing using (0<1)
 open import Real using (ε; 0<ε)
 open import Real.Archimedean using (rat-shrink)
 open import Real.Interval.Exp.Core using
-  (term; sumQ; sumQ-split; sumQ-nonNeg; term-nonNeg; expPartial
-  ; expPartial-mono; exp-bracket)
+  (term; sumQ; sumQ-split; sumQ-nonNeg; term-nonNeg; expPartial; expPartial-mono
+  ; exp-bracket; expPartial-nonNeg)
 open import Real.Interval.Exp.ProductBound using (partial-mul-≤)
 open import Real.Interval.Exp.ProductTail using (tail; partial-mul-upper)
 open import Real.Interval.Kit using (*-mono-≤-nonNeg)
@@ -130,17 +130,18 @@ tail-of-bracket q 0≤q d 0<d N br n N≤n =
 --
 -- 各成分的非负性
 
-partial-nonNeg : (q : ℚ) (0≤q : 0ℚ ≤ q) (n : ℕ)
-                → 0ℚ ≤ expPartial q n
-partial-nonNeg q 0≤q n =
-  sumQ-nonNeg (term q) (λ i → term-nonNeg q 0≤q i) n
-
+-- The tail of the exponential series is non negative.
+--
+-- 指数级数的尾部非负。
 tail-nonNeg : (q : ℚ) (0≤q : 0ℚ ≤ q) (n : ℕ)
             → 0ℚ ≤ tail q n
 tail-nonNeg q 0≤q n =
   sumQ-nonNeg (λ i → term q (n +ℕ i))
               (λ i → term-nonNeg q 0≤q (n +ℕ i)) n
 
+-- Adding one preserves non negativity.
+--
+-- 加一保持非负。
 plus1-nonNeg : (x : ℚ) → 0ℚ ≤ x → 0ℚ ≤ x + 1ℚ
 plus1-nonNeg x 0≤x = ≤-trans 0≤x (le-self-add {p = x} (<⇒≤ 0<1))
 
@@ -174,9 +175,9 @@ corr-≤′ p q 0≤p 0≤q d Np₀ Nq₀ Np Nq j
     tailp≤ : tail p n ≤ (ε j)
     tailp≤ = tail-of-bracket p 0≤p (ε j) (0<ε j) Np brp n Np≤n
     0≤Pp : 0ℚ ≤ expPartial p n
-    0≤Pp = partial-nonNeg p 0≤p n
+    0≤Pp = expPartial-nonNeg p 0≤p n
     0≤Pq : 0ℚ ≤ expPartial q n
-    0≤Pq = partial-nonNeg q 0≤q n
+    0≤Pq = expPartial-nonNeg q 0≤q n
     0≤tp : 0ℚ ≤ tail p n
     0≤tp = tail-nonNeg p 0≤p n
     0≤tq : 0ℚ ≤ tail q n
@@ -293,9 +294,9 @@ expPartial-add-close p q 0≤p 0≤q d 0<d =
     G : ℚ
     G = Gp + Gq
     0≤Gp : 0ℚ ≤ Gp
-    0≤Gp = plus1-nonNeg (expPartial p Np₀) (partial-nonNeg p 0≤p Np₀)
+    0≤Gp = plus1-nonNeg (expPartial p Np₀) (expPartial-nonNeg p 0≤p Np₀)
     0≤Gq : 0ℚ ≤ Gq
-    0≤Gq = plus1-nonNeg (expPartial q Nq₀) (partial-nonNeg q 0≤q Nq₀)
+    0≤Gq = plus1-nonNeg (expPartial q Nq₀) (expPartial-nonNeg q 0≤q Nq₀)
     0≤G : 0ℚ ≤ G
     0≤G = 0≤sum Gp Gq 0≤Gp 0≤Gq
     j , shrink = rat-shrink G 0≤G d 0<d

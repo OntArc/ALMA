@@ -136,6 +136,9 @@ embed-suc-eq k = begin
 --
 -- 若 0 < a ≤ b，则 1/b ≤ 1/a。
 
+-- Reciprocal is antitone on positive rationals.
+--
+-- 倒数在正有理数上反单调。
 recip-antitone : ∀ {a b : ℚ} (0<a : 0ℚ < a) (a≤b : a ≤ b) →
    1/_ (b) {{pos⇒nonZero b {{positive (<-≤-trans 0<a a≤b)}}}}
    ≤ 1/_ (a) {{pos⇒nonZero a {{positive 0<a}}}}
@@ -268,6 +271,9 @@ recipPow2-bound C 0≤C k =
 --
 -- 绝对值与三角不等式工具
 
+-- The absolute difference is symmetric.
+--
+-- 绝对差对称。
 abs-swap : ∀ a b → ∣ a - b ∣ ≡ ∣ b - a ∣
 abs-swap a b = begin
   ∣ a - b ∣
@@ -302,6 +308,9 @@ pos-lt-double a 0<a =
 --
 -- 二分之一尺度工具
 
+-- Doubling is multiplication by two.
+--
+-- 自加即乘二。
 add-self : ∀ W → W + W ≡ 2ℚ * W
 add-self W =
   begin
@@ -443,6 +452,9 @@ inv-distrib p q {{pp}} {{qq}} =
 --
 -- 倒数严格反单调
 
+-- Reciprocal strictly reverses the order on positive rationals.
+--
+-- 倒数在正有理数上严格反转序。
 strict-recip : (a b : ℚ) → (0<a : 0ℚ < a) → (a<b : a < b) →
   1/_ b {{pos⇒nonZero b {{positive (<-≤-trans 0<a (<⇒≤ a<b))}}}}
   < 1/_ a {{pos⇒nonZero a {{positive 0<a}}}}
@@ -488,6 +500,9 @@ strict-recip a b 0<a a<b =
 --
 -- ε 尾部选取
 
+-- Choose a level whose scaled tolerance is below the sixth of the target.
+--
+-- 选一层，其缩放容差低于目标的六分之一。
 pick : (B : ℚ) → 0ℚ ≤ B → (k : ℕ) →
   Σ ℕ (λ m → ε m * (B + 1ℚ) ≤ (ε k) ÷ embed 6)
 pick B 0≤B k = m , bound
@@ -623,6 +638,9 @@ npos⇒∣p∣≡neg {x} x≤0 =
 --
 -- halveQ 的代数
 
+-- Halving is multiplication by one half.
+--
+-- 折半即乘二分之一。
 halveQ : ℚ → ℚ
 halveQ x = x * half
 
@@ -722,6 +740,9 @@ move-≤-back {a} {b} {w} h =
 --
 -- recipPow2 工具
 
+-- Every embedded power of two is non vanishing.
+--
+-- 每个嵌入的二幂非零。
 nz2n : (n : ℕ) → NonZero (embed (2 ^ n))
 nz2n n = pos⇒nonZero (embed (2 ^ n)) {{pos-2^t n}}
 

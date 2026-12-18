@@ -149,6 +149,9 @@ open import Real.Interval.Node using (centre-add; centre-neg; centre-sub; centre
 --
 -- 取负对合
 
+-- Negation is an involution at the approximate level.
+--
+-- 取负在近似层是对合。
 negℝ-negℝ : (x : RealI) → negℝ (negℝ x) ≈ℝ x
 negℝ-negℝ x = ≈ℝ-of-eq _ _ λ n →
   begin
@@ -181,6 +184,9 @@ negℝ-0ℝ = ≈ℝ-of-eq _ _ λ n →
 --
 -- 导出律
 
+-- Subtracting an interval from itself gives zero.
+--
+-- 区间减去自身得零。
 x-ℝx : (x : RealI) → x -ℝ x ≈ℝ 0ℝ
 x-ℝx x = +ℝ-inverseʳ x
 

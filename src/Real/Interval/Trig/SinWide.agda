@@ -202,6 +202,9 @@ sinOdd-lt-ε q 0≤q q≤2 k n N≤n =
 --
 -- 平移后的宽域正弦系数
 
+-- The tail of the sine series starts at the first odd term.
+--
+-- 正弦级数的尾部从首个奇次项开始。
 sinTail : ℚ → ℕ → ℚ
 sinTail q j = sinOdd q (suc j)
 

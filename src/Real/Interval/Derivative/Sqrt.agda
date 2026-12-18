@@ -179,6 +179,9 @@ mul-monoˡ-≤ x y z x≤y 0≤z =
 --
 -- 三个有理数之积的嵌入
 
+-- The embedding of a triple product is the product of the embeddings.
+--
+-- 三重积的嵌入等于三个嵌入之积。
 embedℚ-mul3 : (p q r : ℚ)
             → embedℚ (p * (q * r)) ≈ℝ embedℚ p *ℝ (embedℚ q *ℝ embedℚ r)
 embedℚ-mul3 p q r =
@@ -195,6 +198,9 @@ embedℚ-mul3 p q r =
 --
 -- 乘积之差
 
+-- Multiplication distributes over a difference.
+--
+-- 乘法对差分配。
 mul-diff : (z x w : RealI) → z *ℝ (x -ℝ w) ≈ℝ z *ℝ x -ℝ z *ℝ w
 mul-diff z x w =
   beginℝ
@@ -210,6 +216,9 @@ mul-diff z x w =
 --
 -- 三元乘积中间因子的轮换
 
+-- Three factors may be reordered inside the product.
+--
+-- 三个因子可在积内换序。
 mul-three-comm : (a b c : RealI) → (a *ℝ b) *ℝ c ≈ℝ a *ℝ (c *ℝ b)
 mul-three-comm a b c =
   beginℝ
@@ -807,6 +816,9 @@ module SqrtDeriv (y : RealI) (0<y : 0ℝ <ℝ y) where
 --
 -- 平方根在其平移零点处的导数
 
+-- The derivative of the square root at a positive point is the reciprocal of twice the root.
+--
+-- 平方根在正点的导数为两倍根值的倒数。
 deriv-sqrt :
   (y : RealI) (0<y : 0ℝ <ℝ y) →
   DerivAtʳ-dom (λ t p → sqrtℝ (y +ℝ t) (pos-add y t 0<y p)) 0ℝ ≤ℝ-refl

@@ -71,6 +71,9 @@ e+e≡2e = begin
 --
 -- 八份加两份共十份，故为一
 
+-- The reciprocal continuity budget closes exactly to one.
+--
+-- 倒数连续预算恰好闭合到一。
 budget-eq : embed 8 * ε 9 + (ε 9 + ε 9) ≡ 1ℚ
 budget-eq = begin
     embed 8 * ε 9 + (ε 9 + ε 9)
@@ -97,6 +100,9 @@ suc≡+1 n = sym (trans (+-suc n 0) (cong suc (+-identityʳ n)))
 --
 -- 后继系数拆出一份
 
+-- Multiplication by the successor embedding is multiplication by the embedding plus one copy.
+--
+-- 后继嵌入的乘法等于嵌入乘法再加一份。
 embed-suc-mul : (n : ℕ) (q : ℚ) → embed (suc n) * q ≡ embed n * q + q
 embed-suc-mul n q = begin
     embed (suc n) * q
@@ -117,6 +123,9 @@ embed-suc-mul n q = begin
 --
 -- 系数展开
 
+-- Multiplication by two is doubling.
+--
+-- 乘二即二倍。
 coef2 : (q : ℚ) → embed 2 * q ≡ q + q
 coef2 q = begin
     embed 2 * q
@@ -247,6 +256,9 @@ coef8 q = begin
 --
 -- 平方因子与其倒数相消
 
+-- Cancelling the squared factor against its reciprocal.
+--
+-- 平方因子与其倒数相消。
 d-cancel :
   (c e : ℚ) {{nz : NonZero (c * c)}} →
   ((c * c) * e) * (1/_ (c * c)) ≡ e
@@ -269,6 +281,9 @@ d-cancel c e = begin
 --
 -- 八倍间隙项只留下系数
 
+-- The eightfold budget cancels against the squared factor.
+--
+-- 八倍预算与平方因子相消。
 d-eight :
   (c e : ℚ) {{nz : NonZero (c * c)}} →
   (embed 8 * ((c * c) * e)) * (1/_ (c * c)) ≡ embed 8 * e
@@ -285,6 +300,9 @@ d-eight c e = begin
 --
 -- 预算在乘法上拆开
 
+-- The budget splits over the two summands.
+--
+-- 预算对两个加项分配。
 budget-split :
   (A B q : ℚ) → (A + B) * q ≡ A * q + B * q
 budget-split A B q = *-distribʳ-+ q A B
@@ -294,6 +312,9 @@ budget-split A B q = *-distribʳ-+ q A B
 --
 -- 宽度被缩放的二进因子控制
 
+-- A quantified width estimate: the width falls below q once the level exceeds N.
+--
+-- 量化宽度估计：层超过 N 后宽度低于 q。
 width-small-quant :
   (r : RealI) (N n : ℕ) (q : ℚ) →
   width r 0 ≤ embed N →

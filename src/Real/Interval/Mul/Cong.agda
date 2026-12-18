@@ -30,7 +30,8 @@ open ≡-Reasoning
 
 open import Base.RationalRing using (0<1; 0≤1; telescope)
 open import Real using
-  (ε; 0<ε; half; embed; embed-mono-≤; embed-suc-nonZero; 0<embed; embed-*; embed-mono-<)
+  (ε; 0<ε; half; embed; embed-mono-≤; embed-suc-nonZero; 0<embed; embed-*
+  ; embed-mono-<)
 open import Real.IntervalEquiv using
   (2m; centre; width; centre-l; centre-u; recipPow2)
 open import Real.Interval using (RealI)
@@ -64,12 +65,10 @@ private
     x * y - z * y
     ∎
 
--- Cross-product difference bound
---
+-- Cross-product difference bound.
 -- |a*b - a'*b'| ≤ |a|*|b-b'| + |b'|*|a-a'|.
 --
--- 叉积差界
---
+-- 叉积差界。
 -- 两乘积之差的绝对值被两段交叉误差之和界住。
 cross-lemma : (a b a' b' : ℚ) →
   ∣ a * b + neg (a' * b') ∣ ≤
@@ -103,6 +102,9 @@ cross-lemma a b a' b' = outer
     where P : ℚ → Set _
           P z = ∣ z ∣ ≤ goal
 
+-- The three-point triangle inequality bounds one difference by three.
+--
+-- 三点三角不等式用一个差界住三个差。
 tri3-lemma : (p1 Q Q' p2 : ℚ) →
   (∣ (p1 - p2) ∣) ≤
     ((∣ (p1 - Q) ∣) + (∣ (Q - Q') ∣)) + (∣ (p2 - Q') ∣)
@@ -126,6 +128,9 @@ tri3-lemma p1 Q Q' p2 =
   assoc = ≤-reflexive
     (sym (+-assoc (∣ (p1 - Q) ∣) (∣ (Q - Q') ∣) (∣ (p2 - Q') ∣)))
 
+-- Three bounds below a quarter of the precision sum to less than the precision.
+--
+-- 三个低于精度四分之一的界之和小于精度。
 mul-cong-final : (k : ℕ) (p1 p2 Q Q' εL : ℚ) →
   εL < (ε k) ÷ embed 4 →
   (∣ (p1 - p2) ∣) ≤ εL + εL + εL →
@@ -220,12 +225,10 @@ mul-cong-final k p1 p2 Q Q' εL εL<4 bound-total =
   step2 : q + q + q < ε k
   step2 = subst (λ z → q + q + q < z) 4q≡ 3q<4q
 
--- The ε modulus shrinks by a factor of four
---
+-- The ε modulus shrinks by a factor of four.
 -- ε (4 * (k+1)) < ε k / 4.
 --
--- ε 模数缩小
---
+-- ε 模数缩小。
 -- 将索引放大到四倍后，ε 模数严格小于原来的四分之一。
 mul-cong-ε : (k : ℕ) → ε (4 ℕ* suc k) < (ε k) ÷ embed 4
 mul-cong-ε k = subst (λ z → ε (4 ℕ* suc k) < z) (sym εk4≡) raw

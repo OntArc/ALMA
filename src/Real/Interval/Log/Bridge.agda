@@ -33,6 +33,9 @@ open import Real.Interval.OrderLaws using (≈-<-resp)
 --
 -- 一为正，故一低于 y 时 y 为正
 
+-- A point above one is positive.
+--
+-- 大于一的点为正。
 unit-positive : (y : RealI) → 1ℝ <ℝ y → 0ℝ <ℝ y
 unit-positive y 1<y =
   <-≤ℝ-trans (0<embedℚ 1ℚ 0<1) (<⇒≤ℝ 1<y)
@@ -77,6 +80,9 @@ core-upper y 1<y x (q , 0≤q , x≈q , eq<y) =
 --
 -- 非负点的全割成员落在核心对数之下
 
+-- A point equivalent to a positive exponent below the argument lies below the logarithm.
+--
+-- 等价于低于自变量的正指数的点，不超过该点的对数。
 total-upper-pos :
   (y : RealI) (1<y : 1ℝ <ℝ y) (q : ℚ) (0≤q : 0ℚ ≤ q) (x : RealI) →
   x ≈ℝ embedℚ q → expq-total q <ℝ y
@@ -111,6 +117,9 @@ total-upper-neg y 1<y q q<0 x x≈q _ =
 --
 -- 全割成员的符号分案
 
+-- The upper bound holds in each trichotomy case on the exponent.
+--
+-- 上界在指数的每种三分情形下都成立。
 total-upper-case :
   (y : RealI) (1<y : 1ℝ <ℝ y) (x : RealI) (q : ℚ) →
   x ≈ℝ embedℚ q → expq-total q <ℝ y →
@@ -127,6 +136,9 @@ total-upper-case y 1<y x q x≈q eq<y (tri> _ _ q<0) =
 --
 -- 全割的每个成员落在核心对数之下
 
+-- Every point of the predicate lies below the logarithm.
+--
+-- 谓词中的每一点都不超过该对数。
 total-upper :
   (y : RealI) (1<y : 1ℝ <ℝ y) (x : RealI) →
   LogFull.P y (unit-positive y 1<y) x → x ≤ℝ LogCore.logℝ y 1<y

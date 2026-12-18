@@ -76,6 +76,9 @@ expq-mono-any p q 0≤p 0≤q p≤q =
   expq-≤-respʳ p q 0≤p (≤-trans 0≤p p≤q) 0≤q
     (expq-mono p q 0≤p p≤q)
 
+-- The rational exponential is strictly monotone on non negative arguments.
+--
+-- 有理指数在非负自变量上严格单调。
 expq-strict-any : (p q : ℚ) (0≤p : 0ℚ ≤ p) (0≤q : 0ℚ ≤ q)
                 → p < q → expq p 0≤p <ℝ expq q 0≤q
 expq-strict-any p q 0≤p 0≤q p<q =

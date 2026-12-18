@@ -41,10 +41,10 @@ open import Real.Interval.Sqrt.Bounds using (embedℚ-≤)
 
 -- A two-sided bound for the increment on a right neighbourhood
 -- The bound is one increment-side at a time, so no absolute value is
--- needed
+-- needed.
 --
 -- 右邻域内增量的双侧界
--- 两侧分别陈述，故不需要绝对值
+-- 两侧分别陈述，故不需要绝对值。
 LipAt : (f : (y : RealI) → 0ℝ ≤ℝ y → RealI) (x : RealI) (0≤x : 0ℝ ≤ℝ x)
         (M : RealI) (r : ℚ) → Set
 LipAt f x 0≤x M r =
@@ -59,9 +59,9 @@ LipAt f x 0≤x M r =
 -- 缩放后残差的两侧
 
 -- A residual bounded above by one epsilon times the increment is bounded
--- above by one plus the rational ceiling times the increment
+-- above by one plus the rational ceiling times the increment.
 --
--- 残差若被一层容差乘以增量压住，则被「一加上有理上界」乘以增量压住
+-- 残差若被一层容差乘以增量压住，则被「一加上有理上界」乘以增量压住。
 upper-chain : (res l : RealI) (C : ℚ) (h : RealI) (0≤h : 0ℝ ≤ℝ h)
   (l≤C : l ≤ℝ embedℚ C) (ε0≤1 : embedℚ (ε 0) ≤ℝ 1ℝ)
   (upr : res ≤ℝ embedℚ (ε 0) *ℝ h) →
@@ -100,9 +100,9 @@ upper-chain res l C h 0≤h l≤C ε0≤1 upr =
 
 -- A residual bounded below by minus one epsilon times the increment
 -- bounds the increment from below by minus one plus the ceiling times the
--- increment
+-- increment.
 --
--- 残差若被「负的一层容差乘以增量」压住，则增量被「负的‘一加有理上界’乘以增量」压住
+-- 残差若被「负的一层容差乘以增量」压住，则增量被「负的‘一加有理上界’乘以增量」压住。
 lower-chain : (Δ res l : RealI) (C : ℚ) (h : RealI) (0≤h : 0ℝ ≤ℝ h)
   (Δ≈ : Δ ≈ℝ res +ℝ (l *ℝ h))
   (nC≤l : negℝ (embedℚ C) ≤ℝ l)
@@ -219,10 +219,10 @@ lower-chain Δ res l C h 0≤h Δ≈ nC≤l ε0≤1 dnr =
 
 -- A derivative yields a two-sided increment bound on a right neighbourhood
 -- The constant is one plus a rational ceiling of both the slope and its
--- negation; the radius is the modulus at level zero
+-- negation; the radius is the modulus at level zero.
 --
 -- 导数给出右邻域上的增量双侧界
--- 常数取「一加斜率与其相反数的共同有理上界」，半径取第零层的模数
+-- 常数取「一加斜率与其相反数的共同有理上界」，半径取第零层的模数。
 deriv-lip : (f : (y : RealI) → 0ℝ ≤ℝ y → RealI) (x : RealI) (0≤x : 0ℝ ≤ℝ x)
             (l : RealI) → DerivAtʳ-dom f x 0≤x l →
   Σ RealI (λ M → Σ ℚ (λ r → (0ℚ < r) × LipAt f x 0≤x M r

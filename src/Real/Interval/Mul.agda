@@ -141,6 +141,9 @@ sign-split x nonneg nonpos with ≤-total x 0ℚ
 --
 -- 乘积拆分与乘积之差的界
 
+-- The difference of products splits into two corrected products.
+--
+-- 乘积之差拆成两个修正乘积。
 split-prod : ∀ a a' b b' → a * b - a' * b' ≡ a * (b - b') + (a - a') * b'
 split-prod a a' b b' =
   sym
@@ -241,7 +244,7 @@ prod-diff≤ {l} {u} {l'} {u'} {a} {a'} {b} {b'}
 
 -- Bound on the difference of two products, two-directional.
 --
--- 两个乘积之差的界（双向）
+-- 两个乘积之差的界（双向）。
 prod-diff : ∀ {l u l' u' a a' b b' : ℚ} →
   l ≤ a → a ≤ u → l ≤ a' → a' ≤ u →
   l' ≤ b → b ≤ u' → l' ≤ b' → b' ≤ u' →

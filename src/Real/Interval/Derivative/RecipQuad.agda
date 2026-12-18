@@ -9,6 +9,7 @@
 module Real.Interval.Derivative.RecipQuad where
 
 open import Data.Nat using (ℕ; zero; suc)
+
 open import Real.Interval using (RealI)
 open import Real.Interval.Arith using (0ℝ; 1ℝ; _+ℝ_; negℝ)
 open import Real.Interval.ArithLaws using (+ℝ-identityʳ; negℝ-0ℝ)
@@ -112,6 +113,9 @@ quad-inv-nonNeg :
 quad-inv-nonNeg c 0<c x 0≤x =
   <⇒≤ℝ (recipℝ-pos (x ^ℝ 2 +ℝ c) (quad-g-pos c x 0<c 0≤x))
 
+-- The quadratic inverse lies in its own band.
+--
+-- 二次倒数落在自身构成的带内。
 quad-inv-band :
   (c : RealI) (0<c : 0ℝ <ℝ c) (x : RealI) (0≤x : 0ℝ ≤ℝ x) →
   InBand (quad-inv c 0<c x 0≤x) (quad-inv c 0<c x 0≤x)
@@ -174,6 +178,9 @@ quad-recip-body-nonNeg c 0<c x 0≤x =
     (*ℝ-nonNeg (quad-inv c 0<c x 0≤x) (quad-inv c 0<c x 0≤x)
       (quad-inv-nonNeg c 0<c x 0≤x) (quad-inv-nonNeg c 0<c x 0≤x))
 
+-- The negated quadratic reciprocal body and the body form a band.
+--
+-- 二次倒数体的取负与体本身构成带。
 quad-recip-body-band :
   (c : RealI) (0<c : 0ℝ <ℝ c) (x : RealI) (0≤x : 0ℝ ≤ℝ x) →
   InBand (negℝ (quad-recip-body c 0<c x 0≤x)) (quad-recip-body c 0<c x 0≤x)
@@ -266,6 +273,9 @@ quad-inv-sq-band c 0<c x 0≤x =
     (quad-inv-sq-band-item c 0<c x 0≤x)
     (quad-inv-sq-band-item c 0<c x 0≤x)
 
+-- The product of the quadratic inverse with its body is non negative.
+--
+-- 二次倒数与其体之积非负。
 quad-inv-sq-band-nonNeg :
   (c : RealI) (0<c : 0ℝ <ℝ c) (x : RealI) (0≤x : 0ℝ ≤ℝ x) →
   0ℝ ≤ℝ

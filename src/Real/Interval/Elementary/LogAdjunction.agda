@@ -9,16 +9,16 @@
 module Real.Interval.Elementary.LogAdjunction where
 
 open import Data.Empty using (⊥-elim)
+open import Data.Product using (Σ; _×_; _,_; proj₁; proj₂)
 open import Data.Rational using (ℚ; 0ℚ; _≤_; _<_)
 open import Data.Rational.Properties using (<⇒≤; <-cmp)
 open import Data.Sum.Base using (_⊎_; [_,_]′)
-open import Data.Product using (Σ; _×_; _,_; proj₁; proj₂)
 
 open import Real.Interval using (RealI; embedℚ)
 open import Real.Interval.Arith using (0ℝ)
-open import Real.Interval.Equiv using (_≈ℝ_)
 open import Real.Interval.Continuity using (embedℚ-mono)
 open import Real.Interval.DensityArch using (dense)
+open import Real.Interval.Equiv using (_≈ℝ_)
 open import Real.Interval.Exp.Dense using (expq-dense; lt-split)
 open import Real.Interval.Exp.Full using
   (expq-total; expq-total-mono; expq-total-strict-mono; expq-total-pos)
@@ -58,6 +58,9 @@ expq-total-reflect r q h =
 --
 -- 指数的上界是对数的上界
 
+-- A point below the rational exponential has its logarithm below the exponent.
+--
+-- 低于有理指数的点，其对数不超过该指数。
 log-total-le-expq : (y : RealI) (0<y : 0ℝ <ℝ y) (q : ℚ)
                   → y ≤ℝ expq-total q
                   → logℝ-total y 0<y ≤ℝ embedℚ q
@@ -102,6 +105,9 @@ log-total-lt-expq : (y : RealI) (0<y : 0ℝ <ℝ y) (q : ℚ)
 log-total-lt-expq y 0<y q log<q = λ q<y →
   (log-total-member y 0<y q q<y) log<q
 
+-- A rational below the logarithm has its exponential below the point.
+--
+-- 低于对数的有理数，其指数不超过该点。
 expq-le-of-lt-log : (y : RealI) (0<y : 0ℝ <ℝ y) (q : ℚ)
                   → embedℚ q <ℝ logℝ-total y 0<y
                   → expq-total q ≤ℝ y
@@ -153,6 +159,9 @@ log-le-rat-of-lt-expq : (y : RealI) (0<y : 0ℝ <ℝ y) (q : ℚ)
 log-le-rat-of-lt-expq y 0<y q y<eq = λ q<log →
   (expq-le-of-lt-log y 0<y q q<log) y<eq
 
+-- A rational exponential below a point keeps its exponent below the logarithm.
+--
+-- 有理指数低于某点时，其指数不超过该点的对数。
 rat-le-log-of-expq-lt : (y : RealI) (0<y : 0ℝ <ℝ y) (q : ℚ)
                       → expq-total q <ℝ y
                       → embedℚ q ≤ℝ logℝ-total y 0<y

@@ -35,6 +35,9 @@ open import Real.Interval.Series.Bounds using
 --
 -- 常结果类型的和消去
 
+-- A decidable branch on a proposition yields a value in either case.
+--
+-- 命题的可判分支在两种情形下都给出值。
 sum-branch : {A P : Set} → P ⊎ (P → ⊥) → (P → A) → ((P → ⊥) → A) → A
 sum-branch (inj₁ p) f g = f p
 sum-branch (inj₂ np) f g = g np
@@ -44,6 +47,9 @@ sum-branch (inj₂ np) f g = g np
 --
 -- 括号状态
 
+-- A bracket records a point where the predicate holds and its right neighbour where it fails.
+--
+-- 括号记录谓词成立的一点及其右侧不成立的邻点。
 Bracket : (P : ℚ → Set) (a b : ℚ) (k : ℕ) → Set
 Bracket P a b k =
   Σ ℚ (λ x → Σ ℚ (λ h →
@@ -55,6 +61,9 @@ Bracket P a b k =
 --
 -- 括号内的左端在右端之下
 
+-- A bracket yields a point inside the original bounds where the predicate holds.
+--
+-- 括号给出原界内谓词成立的一点。
 left-below-right : (P : ℚ → Set) (a b : ℚ) (k : ℕ)
                  → Bracket P a b k → Σ ℚ (λ x → Σ ℚ (λ h →
                      P x × ((P (x + h)) → ⊥) × (0ℚ ≤ h) × (a ≤ x) × (x ≤ b)))
@@ -118,6 +127,9 @@ hh-le h 0≤h =
 --
 -- 二分
 
+-- Bisection refines a bracket to the requested depth.
+--
+-- 二分把括号细化到所需深度。
 bisect : (P : ℚ → Set) (split : (x : ℚ) → P x ⊎ ((P x) → ⊥))
          (a b : ℚ) (a<b : a < b) (Pa : P a) (nb : P b → ⊥)
        → (k : ℕ) → Bracket P a b k

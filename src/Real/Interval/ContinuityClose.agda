@@ -20,11 +20,11 @@ open import Data.Sum using (inj₁; inj₂)
 open import Relation.Binary.PropositionalEquality using
   (_≡_; cong; sym; trans; subst; subst₂)
 
-open import Base.RationalRing using (neg-involutive; lt-add)
+open import Base.RationalRing using (neg-involutive; lt-add; sub-shift-cancel)
 open import Real.IntervalEquiv using (node; l; u; l-mono; u-mono)
 open import Real.Interval using (δ; RealI; embedℚ)
 open import Real.Interval.Arith using (_-ℝ_; negℝ)
-open import Real.Interval.Continuity using (Close; sub-add-cancel)
+open import Real.Interval.Continuity using (Close)
 open import Real.Interval.ContinuityMul using
   (u-sub-emb; l-add-emb; budget-<; shift-inside; shift-bound; sub-left-≤
   ; node-diff-up; node-diff-down)
@@ -141,7 +141,7 @@ close-right d x x' h =
 
       shift : ((l x n + neg (δ n)) + d) + δ n ≡ l x n + d
       shift = trans (cong (_+ δ n) (shift-inside (l x n) d (δ n)))
-                    (sub-add-cancel (l x n + d) (δ n))
+                    (sub-shift-cancel (l x n + d) (δ n))
 
       h₃ : u x' n + δ n < l x n + d
       h₃ = subst (λ z → u x' n + δ n < z) shift

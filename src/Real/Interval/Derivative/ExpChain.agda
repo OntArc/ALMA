@@ -16,12 +16,11 @@ open import Real.Interval.Derivative.Chain using (deriv-chain-pos)
 open import Real.Interval.Derivative.ExpGeneral using (exp-deriv-any)
 open import Real.Interval.Elementary.Exp using (expℝ)
 open import Real.Interval.Elementary.ExpLaws using
-  (expℝ-cong; expℝ-pos; expℝ-strict-mono)
+  (expℝ-cong; expℝ-pos; expℝ-strict-mono; expℝ-nonNeg)
 open import Real.Interval.Elementary.ExpContinuous using (sub-pos-of-lt)
 open import Real.Interval.Mul using (_*ℝ_)
 open import Real.Interval.Order using (_<ℝ_)
 open import Real.Interval.OrderComplete.Base using (_≤ℝ_)
-open import Real.Interval.OrderLe using (<⇒≤ℝ)
 
 ------------------------------------------------------------------------
 -- Exponential of a strictly rising inner function
@@ -54,13 +53,6 @@ deriv-exp-comp g x 0≤x l 0<l 0≤g rise dg =
 -- The exponential as a nonnegative inner function
 --
 -- 以指数作为非负内层
-
--- Positivity reads off as nonnegativity, which is what an inner function
--- feeding the exponential has to supply.
---
--- 正性读作非负性，这正是喂给指数的内层所须提供的东西。
-expℝ-nonNeg : (y : RealI) (p : 0ℝ ≤ℝ y) → 0ℝ ≤ℝ expℝ y p
-expℝ-nonNeg y p = <⇒≤ℝ (expℝ-pos y p)
 
 -- The exponential rises strictly, so its increment is a legitimate right
 -- increment for the outer derivative.

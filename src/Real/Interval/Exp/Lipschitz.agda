@@ -42,12 +42,13 @@ open import Real.Interval.Exp.Bracket using (expq-bracket)
 open import Real.Interval.Exp.PartialLe using (expPartial-le-expq)
 open import Real.Interval.Kit using (embed-suc-eq)
 open import Real.Interval.Mul.Order using (≈-<-respʳ)
-open import Real.Interval.Node using (mul-nonNeg; add2-nonNeg)
+open import Real.Interval.Node using (mul-nonNeg)
 open import Real.Interval.Order using (_<ℝ_)
 open import Real.Interval.OrderLaws using (≈-<-resp; <-+mono)
 open import Real.Interval.OrderComplete.Base using (_≤ℝ_; ≤ℝ-trans; x<x+)
 open import Real.Interval.OrderLe using
   (≈⇒≤ℝ; ≤ℝ-+-mono; ≤ℝ-<trans; <-+mono-reflect)
+open import Real.Interval.Rational using (0≤sum)
 open import Real.Interval.Reasoning.Order using (beginℝ≤_; _≤ℝ⟨_⟩_; _≤ℝ∎)
 open import Real.Interval.Sqrt.Bounds using (embedℚ-≤)
 
@@ -56,6 +57,9 @@ open import Real.Interval.Sqrt.Bounds using (embedℚ-≤)
 --
 -- L7：ℚ 层 Lipschitz 与 expPartial 的整体界
 
+-- The product of two non negative rationals is non negative.
+--
+-- 两个非负有理数之积非负。
 prod-nonNeg : (a b : ℚ) (0≤a : 0ℚ ≤ a) (0≤b : 0ℚ ≤ b) → 0ℚ ≤ a * b
 prod-nonNeg a b 0≤a 0≤b = mul-nonNeg {a} {b} 0≤a 0≤b
 
@@ -71,6 +75,9 @@ inv-nonNeg z P =
 --
 -- （x * E）/ E = x（乘逆元相消）
 
+-- Multiplying by a successor and dividing by it cancels.
+--
+-- 乘以后继再除以后继相互抵消。
 div-cancel : (x : ℚ) (k : ℕ)
            → (x * embed (suc k)) * (1/_ (embed (suc k)) {{sucNonZero k}}) ≡ x
 div-cancel x k =
@@ -93,6 +100,9 @@ div-cancel x k =
 --
 -- 分母回退：term q (k+1) * (k+1) = term q k * q
 
+-- The recurrence relates consecutive terms through the argument.
+--
+-- 递推式经自变量联系相邻两项。
 term-mul : (q : ℚ) (k : ℕ) → term q (suc k) * embed (suc k) ≡ term q k * q
 term-mul q k =
   let E = embed (suc k)
@@ -143,7 +153,7 @@ term-lip-suc q h 0≤q 0≤h zero =
 term-lip-suc q h 0≤q 0≤h (suc k) =
   let r = q + h
       0≤r : 0ℚ ≤ r
-      0≤r = add2-nonNeg 0≤q 0≤h
+      0≤r = 0≤sum q h 0≤q 0≤h
       E : ℚ
       E = embed (suc (suc k))
       E₁ : ℚ
@@ -270,6 +280,9 @@ term-lip-suc q h 0≤q 0≤h (suc k) =
 --
 -- 对每个下标一致的单项 Lipschitz 界
 
+-- The terms satisfy the Lipschitz recurrence.
+--
+-- 各项满足 Lipschitz 递推。
 term-lip : (q h : ℚ) (0≤q : 0ℚ ≤ q) (0≤h : 0ℚ ≤ h) (n : ℕ)
          → term (q + h) n ≤ term q n + h * term (q + h) (n ∸ 1)
 term-lip q h 0≤q 0≤h zero =
@@ -281,6 +294,9 @@ term-lip q h 0≤q 0≤h (suc n) = term-lip-suc q h 0≤q 0≤h n
 --
 -- 部分和序列的整体有理上界
 
+-- The partial exponential admits a rational upper bound.
+--
+-- 部分指数存在有理上界。
 expPartial-bound : (q : ℚ) (0≤q : 0ℚ ≤ q) (d : ℚ) (0<d : 0ℚ < d)
                  → Σ ℚ (λ B → ∀ n → expPartial q n ≤ B)
 expPartial-bound q 0≤q d 0<d =
@@ -301,6 +317,9 @@ expPartial-bound q 0≤q d 0<d =
 --
 -- L8：sumQ 可加性、常数提取与参数方向 Lipschitz
 
+-- Sums of pointwise sums are sums of the sums.
+--
+-- 逐点和的求和等于求和之和。
 sumQ-add : (a b : ℕ → ℚ) (n : ℕ)
          → sumQ (λ i → a i + b i) n ≡ sumQ a n + sumQ b n
 sumQ-add a b zero = sym (+-identityˡ 0ℚ)
@@ -313,6 +332,9 @@ sumQ-add a b (suc n) =
 --
 -- sumQ 提取常数因子
 
+-- A constant factor may be taken outside the sum.
+--
+-- 常数因子可提出求和之外。
 sumQ-scale : (c : ℚ) (a : ℕ → ℚ) (n : ℕ)
            → sumQ (λ i → c * a i) n ≡ c * sumQ a n
 sumQ-scale c a zero = sym (*-zeroʳ c)
@@ -325,6 +347,9 @@ sumQ-scale c a (suc n) =
 --
 -- 平移后的和与部分和一致
 
+-- The shifted sum equals one plus the partial exponential.
+--
+-- 移位和等于一加部分指数。
 shift-sum-eq : (r : ℚ) (m : ℕ)
              → sumQ (λ i → term r (i ∸ 1)) (suc m) ≡ 1ℚ + expPartial r m
 shift-sum-eq r zero = trans (+-identityˡ 1ℚ) (sym (+-identityʳ 1ℚ))
@@ -366,6 +391,9 @@ expPartial-param-lip p h 0≤p 0≤h n C sumB =
 --
 -- 0 ≤ 1，以及由整体界得到移位和的上界
 
+-- The shifted sum is bounded by one plus the partial bound.
+--
+-- 移位和由一加上部分界所界住。
 shift-sum-bnd : (r : ℚ) (C : ℚ) (bnd : ∀ j → expPartial r j ≤ C) (m : ℕ)
               → sumQ (λ i → term r (i ∸ 1)) m ≤ 1ℚ + C
 shift-sum-bnd r C bnd zero = ≤-trans 0≤1 (le-add-right 1ℚ C (bnd zero))

@@ -18,7 +18,8 @@ open import Relation.Binary.PropositionalEquality using
   (_≡_; sym; trans; cong; cong₂; subst; subst₂; module ≡-Reasoning)
 open ≡-Reasoning
 
-open import Base.RationalRing using (neg-involutive; +interchange)
+open import Base.RationalRing
+  using (neg-involutive; +interchange; sub-shift-cancel)
 open import Real using (ε; 0<ε; ε-half)
 open import Real.Archimedean using (ε-archimedean)
 open import Real.IntervalEquiv using (l; u; width; centre)
@@ -30,9 +31,10 @@ open import Real.Interval.DensityArch using (width-0ℝ; dense; ≤ℝ-of-slack)
 open import Real.Interval.Embed using (embedℚ-+; embedℚ-cong; centre-embedℚ)
 open import Real.Interval.Equiv using (_≈ℝ_; ≈ℝ-sym; ≈ℝ-refl; ≈ℝ-trans)
 open import Real.Interval.Kit using (≈ℝ-of-eq)
-open import Real.Interval.Mul.Order using (≈-neg; ≈-<-respʳ; +ℝ-cong; u-dyadic-0)
+open import Real.Interval.Mul.Order using (≈-neg; ≈-<-respʳ; +ℝ-cong)
 open import Real.Interval.NegLaws using (negℝ-+-distrib)
-open import Real.Interval.Node using (l-dyadic; u-dyadic; centre-add; centre-sub)
+open import Real.Interval.Node using
+  (l-dyadic; u-dyadic; centre-add; centre-sub; u-zero)
 open import Real.Interval.Order using (_<ℝ_; <-trans)
 open import Real.Interval.OrderLaws using (<-+mono; <-neg; ≈-<-resp; width-below)
 
@@ -267,7 +269,7 @@ width-0ℝ' m = width-0ℝ m
 
       goal : u 0ℝ n < l (embedℚ q) n
       goal = subst₂ (λ a b → a < b)
-               (sym (u-dyadic-0 n)) (sym (l-dyadic q n)) h₂
+               (sym (u-zero n)) (sym (l-dyadic q n)) h₂
   in n , goal
 
 -- Negating a positive embedding gives a negative real.
@@ -463,20 +465,6 @@ continuous-+ = continuous-+-at
 --
 -- 有理数记账
 
--- Rearrangement of an additive inverse.
---
--- 加法逆元的重排。
-sub-add-cancel : (a b : ℚ) → (a + neg b) + b ≡ a
-sub-add-cancel a b = begin
-  (a + neg b) + b
-    ≡⟨ +-assoc a (neg b) b ⟩
-  a + (neg b + b)
-    ≡⟨ cong (a +_) (+-inverseˡ b) ⟩
-  a + 0ℚ
-    ≡⟨ +-identityʳ a ⟩
-  a
-    ∎
-
 -- Cancellation of the double leading term.
 --
 -- 消去双重首项。
@@ -544,7 +532,7 @@ embedℚ-mono p q p<q =
       addp = +-monoˡ-< p w'
 
       h₀ : (δ n + δ n) + p < q
-      h₀ = subst (λ z → (δ n + δ n) + p < z) (sub-add-cancel q p) addp
+      h₀ = subst (λ z → (δ n + δ n) + p < z) (sub-shift-cancel q p) addp
 
       h₁ : ((δ n + δ n) + p) + neg (δ n) < q + neg (δ n)
       h₁ = +-monoˡ-< (neg (δ n)) h₀

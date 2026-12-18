@@ -81,9 +81,7 @@ that all equivalence relations share this single skeleton.
 **Real/** — Constructive Cauchy reals and interval arithmetic supplying a
 rational continuum. It originated from the needs of the physical instances in `Physics/`.
 
-**SecondPass/** — The second structural reorganisation. It introduced the MorphismObject / Unfolding framework, built the cross-universe cumulative hierarchy and the FinCatN tower, and concentrated the project's subst debt.
-
-**SketchPass/** — Structural reorganisation incorporating community feedback: splitting the monolithic Wellspring into separate modules.
+**SecondPass/** — Structural reorganisation incorporating community feedback: splitting the monolithic Wellspring into separate modules. It introduced the MorphismObject / Unfolding framework, built the cross-universe cumulative hierarchy and the FinCatN tower, and concentrated the project's subst debt.
 
 **Wellspring/** — The initial, fully self-contained and hand-unfolded Wellspring. It traces the trajectory from a one-to-one mapping of philosophical concepts to their convergence into a single coinductive record, where the resulting "subst hell" motivated all subsequent refactoring. It is the first Agda formalisation of the paper's philosophical ideas.
 
@@ -97,9 +95,7 @@ rational continuum. It originated from the needs of the physical instances in `P
 
 **Real/** —— 构造性柯西实数与区间算术，提供有理连续统。它起源于 `Physics/` 中物理实例的需求。
 
-**SecondPass/** —— 第二次结构重组。引入 MorphismObject / Unfolding 框架，构建跨宇宙累积层级与 FinCatN 塔，集中了项目的 subst 债务。
-
-**SketchPass/** —— 吸纳社区反馈后的结构重组：将初始原型拆分为独立模块。
+**SecondPass/** —— 吸纳社区反馈后的结构重组：将初始原型拆分为独立模块。引入 MorphismObject / Unfolding 框架，构建跨宇宙累积层级与 FinCatN 塔，集中了项目的 subst 债务。
 
 **Wellspring/** —— 完全自包含、手工展开的初始原型。它记录了从哲学概念的一对一映射到收敛为单一余归纳记录的演进轨迹；正是由此引发的"subst hell" 问题推动了后续全部重构。它是论文哲学思想在 Agda 中的首次形式化呈现。
 

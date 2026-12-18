@@ -112,6 +112,9 @@ inner-bound-≤ p q 0≤p 0≤q n i i<n =
   sumQ-≤-bound (λ j → term p i * term q j) (prod-nonNeg p q 0≤p 0≤q i)
                n ((n +ℕ n) ∸ i) (cut-bound n i (<⇒≤ i<n))
 
+-- The inner sums grow monotonically with the length bound.
+--
+-- 内层和随长度界单调增长。
 mono-step : (p q : ℚ) (0≤p : 0ℚ ≤ p) (0≤q : 0ℚ ≤ q) (n : ℕ)
           → sumQ (λ i → sumQ (λ j → term p i * term q j) n) n
             ≤ sumQ (λ i → sumQ (λ j → term p i * term q j) ((n +ℕ n) ∸ i)) n
@@ -121,6 +124,9 @@ mono-step p q 0≤p 0≤q n =
                  n
                  (inner-bound-≤ p q 0≤p 0≤q n)
 
+-- Extending the length from n to twice n only enlarges the double sum.
+--
+-- 长度由 n 扩到二倍 n 只使二重和增大。
 len-step : (p q : ℚ) (0≤p : 0ℚ ≤ p) (0≤q : 0ℚ ≤ q) (n : ℕ)
          → sumQ (λ i → sumQ (λ j → term p i * term q j) ((n +ℕ n) ∸ i)) n
            ≤ sumQ (λ i → sumQ (λ j → term p i * term q j) ((n +ℕ n) ∸ i))

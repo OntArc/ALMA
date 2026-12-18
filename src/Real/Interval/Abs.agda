@@ -11,11 +11,11 @@ module Real.Interval.Abs where
 open import Data.Rational using (ℚ; 0ℚ; _⊔_; _+_; _-_; _≤_; _<_; _÷_)
   renaming (-_ to neg)
 open import Data.Product using (_,_; proj₁; proj₂)
-open import Data.Sum using (inj₁; inj₂)
 open import Data.Rational.Properties using
   (neg-antimono-≤; neg-antimono-<; ≤-refl; ≤-trans; <⇒≤; ≤-total; <-cmp
   ; +-mono-≤; +-comm; +-identityʳ; ≤-antisym; ≮⇒≥; p≤p⊔q; p≤q⊔p; p≤q⇒p⊔q≡q
   ; p≥q⇒p⊔q≡p; ⊔-lub; ⊔-mono-≤)
+open import Data.Sum using (inj₁; inj₂)
 open import Relation.Binary.PropositionalEquality using
   (_≡_; cong; cong₂; sym; subst; module ≡-Reasoning)
 open ≡-Reasoning
@@ -39,6 +39,9 @@ open import Real.Interval.Reasoning using
 --
 -- 与定义中出现的表达式定义性相等。
 
+-- The lower bound of the absolute value interval, as the join of the two ends and zero.
+--
+-- 绝对值区间的下端，取两端与零的并。
 absLo : ℚ → ℚ → ℚ
 absLo l u = (l ⊔ neg u) ⊔ 0ℚ
 
@@ -53,6 +56,9 @@ absHi l u = u ⊔ neg l
 --
 -- 按端点符号分情形化简
 
+-- On non negative ends the lower bound of the absolute value is the lower end.
+--
+-- 两端非负时，绝对值的下端即下端。
 lo-pos : ∀ {l u : ℚ} → 0ℚ ≤ l → 0ℚ ≤ u → absLo l u ≡ l
 lo-pos {l} {u} 0≤l 0≤u =
   begin
@@ -166,6 +172,9 @@ lo-mid {l} {u} l≤0 0≤u =
 --
 -- 共享：绝对值宽度之差
 
+-- On non negative ends the width of the absolute value is the original width.
+--
+-- 两端非负时，绝对值的宽度即原宽度。
 abs-width-pos : ∀ {l u : ℚ} → 0ℚ ≤ l → 0ℚ ≤ u →
   absHi l u - absLo l u ≡ u - l
 abs-width-pos {l} {u} 0≤l 0≤u =
@@ -414,6 +423,9 @@ abs-lo< {l} {u} l<u with ≤-total l 0ℚ | ≤-total u 0ℚ
 --
 -- nest 的辅助引理
 
+-- Narrowing the ends narrows the lower bound of the absolute value.
+--
+-- 端点收窄使绝对值的下端不增。
 abs-nest1 : ∀ {l u l₂ u₂ : ℚ} → l ≤ l₂ → u₂ ≤ u →
   (l ⊔ neg u) ⊔ 0ℚ ≤ (l₂ ⊔ neg u₂) ⊔ 0ℚ
 abs-nest1 l≤l₂ u₂≤u =
@@ -490,6 +502,9 @@ abs-nest3 l u l₁ u₁ l₂ u₂ l≤u l₂≤u₂ w₁≤ w₂≤ =
 --
 -- |x| 的 Nest 三字段，从 x 自身两级嵌套中提取。
 
+-- The lower bound of the absolute value is monotone under two nestings.
+--
+-- 绝对值的下端在两次嵌套下单调。
 abs-nest1-of : (x : RealI) →
   (RealI.l x ⊔ neg (RealI.u x)) ⊔ 0ℚ ≤
   (RealI.l (RealI.next (RealI.next x)) ⊔

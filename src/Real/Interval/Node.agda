@@ -30,7 +30,7 @@ open import Real.Interval.Arith using (0ℝ; 1ℝ; _+ℝ_; _-ℝ_; negℝ; div-a
 open import Real.Interval.Kit using
   (recipPow2-mono; n≤2n; n≤4n; *-mono-≤-nonNeg; 0≤recipPow2; recipPow2-n≤1)
 open import Real.Interval.Mul using (_*ℝ_)
-open import Real.Interval.Rational using (sub-add)
+open import Real.Interval.Rational using (sub-add; 0≤sum)
 open import Real.Interval.Reasoning
 
 ------------------------------------------------------------------------
@@ -131,6 +131,9 @@ u-hom x y n = cong RealI.u (node-+ℝ x y n)
 --
 -- + 的中心线性
 
+-- The centre of a sum is the sum of the centres.
+--
+-- 和的中心等于中心之和。
 centre-add : (x y : RealI) (n : ℕ) →
   centre (x +ℝ y) n ≡ centre x n + centre y n
 centre-add x y n =
@@ -154,6 +157,9 @@ centre-add x y n =
 --
 -- node 与 negℝ 交换
 
+-- The node of a negation is the negation of the node.
+--
+-- 取负的节点等于节点的取负。
 node-negℝ : (x : RealI) (n : ℕ) → node (negℝ x) n ≡ negℝ (node x n)
 node-negℝ x zero    = refl
 node-negℝ x (suc n) = cong RealI.next (node-negℝ x n)
@@ -211,6 +217,9 @@ centre-sub x y n = begin
 --
 -- 0ℝ 与 1ℝ 的中心
 
+-- The n-th centre of zero is zero.
+--
+-- 零的第 n 层中心为零。
 centre-0ℝ : (n : ℕ) → centre 0ℝ n ≡ 0ℚ
 centre-0ℝ n =
   let
@@ -294,6 +303,9 @@ node-*ℝ x y (suc n) =
 --
 -- 代数辅助引理
 
+-- Regrouping the product of two scaled factors.
+--
+-- 两个缩放因子之积的重组。
 mul-pair : ∀ a b h → (a * h) * (b * h) ≡ (a * b) * (h * h)
 mul-pair a b h = begin
   (a * h) * (b * h)
@@ -320,13 +332,6 @@ mul-nonNeg : ∀ {p q : ℚ} → 0ℚ ≤ p → 0ℚ ≤ q → 0ℚ ≤ p * q
 mul-nonNeg {p} {q} 0≤p 0≤q =
   subst (λ z → z ≤ p * q) (*-zeroˡ 0ℚ)
         (*-mono-≤-nonNeg (≤-refl {0ℚ}) 0≤p (≤-refl {0ℚ}) 0≤q)
-
--- The sum of two non-negative rationals is non-negative.
---
--- 两个非负有理数之和非负。
-add2-nonNeg : ∀ {p q : ℚ} → 0ℚ ≤ p → 0ℚ ≤ q → 0ℚ ≤ p + q
-add2-nonNeg {p} {q} 0≤p 0≤q =
-  subst (λ z → z ≤ p + q) (+-identityˡ 0ℚ) (+-mono-≤ 0≤p 0≤q)
 
 0≤width-n : (r : RealI) (n : ℕ) → 0ℚ ≤ width r n
 0≤width-n r n = <⇒≤ (0<width (node r n))
@@ -456,6 +461,6 @@ width-x-sum x y z n =
                    (width-rec x n) (width-sum-rec y z n)
                    (0≤width-n x (2 ℕ* n)) (0≤width-n (y +ℝ z) (2 ℕ* n))
                    (0≤width-n x 0)
-                   (add2-nonNeg (0≤width-n y 0) (0≤width-n z 0)) ⟩
+                   (0≤sum (width y 0) (width z 0) (0≤width-n y 0) (0≤width-n z 0)) ⟩
     (width x 0 * (width y 0 + width z 0)) * recipPow2 n
   ≤∎

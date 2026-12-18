@@ -275,6 +275,9 @@ cauchy→realI x = go x 0
 --
 -- 迭代后继 n 次后回到第 n 层。
 
+-- The n-th node of the initial state is the n-th term of the sequence.
+--
+-- 初始状态第 n 层节点即序列第 n 项。
 node-go : (x : CauchySeq) (n : ℕ) → node (go x 0) n ≡ go x n
 node-go x zero    = refl
 node-go x (suc n) = cong RealI.next (node-go x n)

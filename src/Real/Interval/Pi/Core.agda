@@ -40,6 +40,7 @@ open import Real.Interval.Mul using (_*ℝ_)
 open import Real.Interval.Mul.Laws using (*ℝ-comm; *ℝ-assoc; *ℝ-identityˡ)
 open import Real.Interval.Mul.Cong using (*ℝ-cong)
 open import Real.Interval.Mul.Order using (<-*mono; ≈-<-respʳ; pos*pos)
+open import Real.Interval.Kit using (0<embed2)
 open import Real.Interval.Node using (u-dyadic-k)
 open import Real.Interval.Order using (_<ℝ_)
 open import Real.Interval.OrderLaws using (≈-<-resp)
@@ -51,18 +52,33 @@ open import Real.Interval.Series.Bounds using (le-self-add)
 --
 -- 序列与部分和
 
+-- The partial sum of the arctangent series at one.
+--
+-- 反正切级数在一处的部分和。
 atanPartial : ℕ → ℚ
 atanPartial d = altSum (atanTerm 1ℚ) d
 
+-- The arctangent series term at one.
+--
+-- 反正切级数在一处的通项。
 term1 : ℕ → ℚ
 term1 n = atanTerm 1ℚ n
 
+-- One is below one, the truncation witness at one.
+--
+-- 一不超过一，即取一处的截断见证。
 one-le-one : 1ℚ ≤ 1ℚ
 one-le-one = ≤-refl
 
+-- The arctangent of one as an interval, the base of the quarter turn.
+--
+-- 一处反正切的区间表示，四分之一转的基础。
 atan1 : RealI
 atan1 = atanq 1ℚ 0≤1 one-le-one
 
+-- The Cauchy sequence underlying the arctangent of one.
+--
+-- 一处反正切所依据的 Cauchy 序列。
 sample : CauchySeq
 sample = atanSeq 1ℚ 0≤1 one-le-one
 
@@ -80,16 +96,25 @@ sample = atanSeq 1ℚ 0≤1 one-le-one
 sign-8 : sign 8 ≡ 1ℚ
 sign-8 = refl
 
+-- From the eighth term on the series terms decrease.
+--
+-- 从第八项起，级数各项递减。
 tail-dec : (j : ℕ) → term1 (8 +ℕ suc j) ≤ term1 (8 +ℕ j)
 tail-dec j =
   subst (λ z → term1 z ≤ term1 (8 +ℕ j)) (sym (+-suc 8 j))
     (atanTerm-dec 1ℚ 0≤1 one-le-one (8 +ℕ j))
 
+-- The alternating sum of the tail from the eighth term is non negative.
+--
+-- 第八项之后尾部的交错和非负。
 tail-nonNeg : (d : ℕ) → 0ℚ ≤ altSum (λ j → term1 (8 +ℕ j)) d
 tail-nonNeg d =
   proj₁ (altSum-bounds (λ j → term1 (8 +ℕ j)) tail-dec
           (λ j → atanTerm-nonNeg 1ℚ 0≤1 (8 +ℕ j)) d)
 
+-- The partial sum past eight splits into the first eight terms and the tail.
+--
+-- 越过八的部分和拆为前八项与尾部。
 shift-8 : (d : ℕ) →
   atanPartial (8 +ℕ d) ≡ atanPartial 8 + altSum (λ j → term1 (8 +ℕ j)) d
 shift-8 d =
@@ -98,12 +123,18 @@ shift-8 d =
       (trans (cong (_* altSum (λ j → term1 (8 +ℕ j)) d) sign-8)
              (*-identityˡ (altSum (λ j → term1 (8 +ℕ j)) d))))
 
+-- The partial sum at eight is below every later partial sum.
+--
+-- 八处的部分和低于其后每个部分和。
 partial-mono-from-8 : (d : ℕ) → atanPartial 8 ≤ atanPartial (8 +ℕ d)
 partial-mono-from-8 d =
   subst (λ z → atanPartial 8 ≤ z) (sym (shift-8 d))
     (le-self-add {p = atanPartial 8}
                   {q = altSum (λ j → term1 (8 +ℕ j)) d} (tail-nonNeg d))
 
+-- The partial sums are monotone from eight on.
+--
+-- 部分和从八起单调。
 partial-mono : (D' : ℕ) → 8 ≤ℕ D' → atanPartial 8 ≤ atanPartial D'
 partial-mono D' 8≤D' =
   subst (λ z → atanPartial 8 ≤ atanPartial z)
@@ -114,6 +145,9 @@ partial-mono D' 8≤D' =
 --
 -- 闭值界 3/4 + 2 (δ 9) < atanPartial 8
 
+-- The closed lower bound of the partial sum at eight.
+--
+-- 八处部分和的闭式下界。
 closed-bound : ℚ
 closed-bound = (+ 3 / 4) + (δ 9 + δ 9)
 
@@ -140,6 +174,9 @@ K-9 = refl
 --
 -- 有理层面的陈述
 
+-- The closed bound regrouped around a single precision.
+--
+-- 闭界围绕单个精度重结合。
 reassoc : closed-bound ≡ δ 9 + (δ 9 + (+ 3 / 4))
 reassoc =
   trans (+-comm (+ 3 / 4) (δ 9 + δ 9))
@@ -168,6 +205,9 @@ rational-bound =
 --
 -- 两个区间的端点
 
+-- The lower end of the arctangent interval at one is the partial sum at the modulus minus the precision.
+--
+-- 一处反正切区间的下端为模数处部分和减精度。
 l-atan : (n : ℕ) → l atan1 n ≡ atanPartial (M sample n) - δ n
 l-atan n = trans (cong RealI.l (node-go sample n)) refl
 
@@ -216,17 +256,29 @@ three-quarters<atan1 =
 pi : RealI
 pi = embedℚ (+ 4 / 1) *ℝ atan1
 
+-- Four is a positive rational, the scale used to turn the quarter bound into three.
+--
+-- 四为正有理数，用于把四分之一界放大为三。
 four-positive : 0ℝ <ℝ embedℚ (+ 4 / 1)
 four-positive = 0<embedℚ (+ 4 / 1) (<ᵇ⇒< tt)
 
+-- Multiplying the strict bound by a positive constant preserves it.
+--
+-- 严格界乘以正常数后仍成立。
 scaled : embedℚ (+ 3 / 4) *ℝ embedℚ (+ 4 / 1)
        <ℝ atan1 *ℝ embedℚ (+ 4 / 1)
 scaled = <-*mono (embedℚ (+ 3 / 4)) atan1 (embedℚ (+ 4 / 1))
            three-quarters<atan1 four-positive
 
+-- Three quarters times four is three.
+--
+-- 四分之三乘以四等于三。
 three-quarters-times-four : (+ 3 / 4) * (+ 4 / 1) ≡ (+ 3 / 1)
 three-quarters-times-four = refl
 
+-- The embedding of the rational product rewrites the left end of the scaled bound.
+--
+-- 有理乘积的嵌入改写放大后的界的左端。
 left-endpoint : embedℚ ((+ 3 / 4) * (+ 4 / 1)) <ℝ atan1 *ℝ embedℚ (+ 4 / 1)
 left-endpoint =
   ≈-<-resp (≈ℝ-sym (embedℚ-* (+ 3 / 4) (+ 4 / 1))) scaled
@@ -295,12 +347,6 @@ pi≈two-half-pi =
 --
 -- π/2 的正性
 
--- Two is positive as a rational, by cross multiplication.
---
--- 由交叉相乘，有理数二为正。
-zero<two : 0ℚ < embed 2
-zero<two = *<* (+<+ (s≤s z≤n))
-
 -- The product of two positive interval reals is positive, and both
 -- factors of pi/2 are positive: two as an embedding and atan 1.
 --
@@ -308,7 +354,7 @@ zero<two = *<* (+<+ (s≤s z≤n))
 half-pi-pos : 0ℝ <ℝ half-pi
 half-pi-pos =
   pos*pos (embedℚ (+ 2 / 1)) atan1
-    (0<embedℚ (+ 2 / 1) zero<two)
+    (0<embedℚ (+ 2 / 1) 0<embed2)
     (atanq-pos 1ℚ 0<1 one-le-one)
 
 -- One is below two as rationals, by cross multiplication.

@@ -471,6 +471,9 @@ h+1≥2*suc a k a≥k =
 --
 -- 双倒数
 
+-- Two copies of the halved unit are the precision ε k.
+--
+-- 半单位的两份即精度 ε k。
 double-recip : ∀ k →
   (1/ embed (h+1 k)) {{h+1-nonZero {k}}}
     + (1/ embed (h+1 k)) {{h+1-nonZero {k}}} ≡ ε k
@@ -521,6 +524,9 @@ suc-pow-∸1 k = m+[n∸m]≡n (1≤2^n k)
 --
 -- 二分之一乘 recipPow2
 
+-- The halving depth: one less than a power of two.
+--
+-- 折半深度：二的幂减一。
 hr-d : ℕ → ℕ
 hr-d n = 2 ^ n ∸ 1
 
@@ -610,6 +616,9 @@ half*recipPow2 n =
 --
 -- 取负与差辅助引理
 
+-- Negating a difference swaps its ends.
+--
+-- 差取负等于交换两端。
 diff-neg : ∀ x y → - (x - y) ≡ y - x
 diff-neg x y =
   begin
@@ -646,6 +655,9 @@ x<x+1 x =
 --
 -- 任意正有理数 u 的通用界
 
+-- Doubling a positive rational stays bounded below by a positive multiple.
+--
+-- 正有理数加倍后仍由正倍数从下界住。
 u-bound : ∀ u → 0ℚ < u →
   {{_ : NonZero u}} →
   {{_ : NonZero (2ℚ * u)}} →
@@ -842,6 +854,9 @@ embed-prod< a b c ab<c =
 --
 -- CauchyI → WeakCauchy 所需的更多自然数算术
 
+-- Four times a count is twice the double.
+--
+-- 四倍计数是两倍的两倍。
 four-a : ∀ a → 4 *ℕ a ≡ 2 *ℕ (2 *ℕ a)
 four-a a =
   begin
@@ -1032,6 +1047,9 @@ hb-2a≡2ss k =
     2ss k
     ∎
 
+-- Four times the halving numerator is twice the doubled successor.
+--
+-- 四倍折半分子等于双后继的两倍。
 hb-eq4 : ∀ k → 4 *ℕ hb-a k ≡ 2 *ℕ (2ss k)
 hb-eq4 k =
   begin
@@ -1042,6 +1060,9 @@ hb-eq4 k =
     2 *ℕ (2ss k)
     ∎
 
+-- The halving denominator agrees with the halving exponent.
+--
+-- 折半分母与折半指数一致。
 hb-eqp : ∀ k → hb-p k ≡ hb-e k
 hb-eqp k =
   begin
@@ -1056,9 +1077,15 @@ hb-eqp k =
     hb-e k
       ∎
 
+-- The halving denominator is non zero, transported along the agreement.
+--
+-- 折半分母非零，沿一致性搬运。
 hb-e-nz : ∀ k → NonZero (hb-e k)
 hb-e-nz k = subst NonZero (hb-eqp k) (hb-p-nz k)
 
+-- Two reciprocal sums agree after renaming the denominator.
+--
+-- 换名分母后，两份倒数之和相等。
 hb-step1 : ∀ k →
   (1/_ (hb-e k) {{hb-e-nz k}}) + (1/_ (hb-e k) {{hb-e-nz k}})
     ≡ (1/_ (hb-p k) {{hb-p-nz k}}) + (1/_ (hb-p k) {{hb-p-nz k}})

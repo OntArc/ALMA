@@ -39,7 +39,7 @@ open import Real.Interval.Exp.Series using
   (termℝ; termℝ-nonNeg; expPartialℝ; expPartialℝ-nonNeg; expPartialℝ-≤-of-bound
   ; expPartialℝ-≥-of-bound)
 open import Real.Interval.Kit using (*-mono-≤-nonNeg)
-open import Real.Interval.Node using (add2-nonNeg)
+
 open import Real.Interval.Order using (_<ℝ_)
 open import Real.Interval.OrderComplete.Base using
   (Subset; Occupied; Upper; Located; _≤ℝ_; ≤ℝ-trans)
@@ -48,7 +48,7 @@ open import Real.Interval.OrderLe using
 open import Real.Interval.OrderComplete using (sup; sup-upper; sup-least)
 open import Real.Interval.OrderLaws using (≈-<-resp; width-below-strict)
 open import Real.Interval.Rational using
-  (pos-diff; plus-diff; ÷-cancel; ÷-pos; *-<-mono-right; recip-add-lt-one)
+  (0≤sum; pos-diff; plus-diff; ÷-cancel; ÷-pos; *-<-mono-right; recip-add-lt-one)
 open import Real.Interval.Series.Core using (sum-mono-tail)
 open import Real.Interval.Series.Bounds using (le-self-add)
 open import Real.Interval.Reasoning using (begin<_; _≤⟨_⟩<⟨_⟩≤[_])
@@ -153,7 +153,7 @@ module _ (x : RealI) (0≤x : 0ℝ ≤ℝ x) where
   expPartialℝ-window m h B 0≤m 0≤h m≤x x≤mh bnd n =
     let
       0≤mh : 0ℚ ≤ m + h
-      0≤mh = add2-nonNeg 0≤m 0≤h
+      0≤mh = 0≤sum m h 0≤m 0≤h
 
       step : expPartial (m + h) n ≤ expPartial m n + h * (1ℚ + B)
       step = expPartial-param-bnd m h 0≤m 0≤h n B bnd
@@ -379,7 +379,7 @@ module _ (x : RealI) (0≤x : 0ℝ ≤ℝ x) where
       W<d = W<dAt h 0≤h h≤w
 
       0≤mh : 0ℚ ≤ m + h
-      0≤mh = add2-nonNeg 0≤m 0≤h
+      0≤mh = 0≤sum m h 0≤m 0≤h
 
       bnd : (j : ℕ) → expPartial (m + h) j ≤ B₀
       bnd j = ≤-trans (expPartial-le-param (m + h) U₀ 0≤mh mh≤U₀ j) (bnd₀ j)

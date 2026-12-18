@@ -22,7 +22,8 @@ open import Relation.Binary.PropositionalEquality using
   (_≡_; refl; sym; trans; cong; cong₂; module ≡-Reasoning)
 open ≡-Reasoning
 
-open import Base.RationalRing using (neg-neg-mul; neg-involutive; neg-0)
+open import Base.RationalRing
+  using (neg-neg-mul; neg-involutive; neg-0; sub-shift-cancel)
 open import Real using (half; ε; 2ℚ; 2ℚ≡1+1; 0<embed; embed-mono-≤)
 open import Real.IntervalEquiv using (centre; recipPow2)
 open import Real.Interval.Atan.Core using (altSum; altSum-suc; sign)
@@ -43,7 +44,7 @@ open import Real.Interval.Trig.RowConv using (cosAbs-dbl; sinAbs-dbl)
 open import Real.Interval.Trig.Coeff using (nsumQ)
 open import Real.Interval.Trig.SumShift using (nsumQ-cong)
 open import Real.Interval.Trig.SinStepBound using
-  (convS; cosConv-eq; sub-add-cancelʳ; sub-add-cancelˡ; sub-le; cosRowB-step
+  (convS; cosConv-eq; sub-add-cancelˡ; sub-le; cosRowB-step
   ; nonNeg-mul; row-tail-bound; up-bound; cosS-nonNeg; cosProd-sub)
 open import Real.Interval.Trig.ConvTail using
   (nsumQ-neg; sub-diff-shift; sin-prod-diag; a1; a2; a3; cosq-centre-tail
@@ -184,7 +185,7 @@ cosAbs-sub : (q r : ℚ) (n : ℕ)
 cosAbs-sub q r n = begin
   cosAbs (q - r) n
     ≡⟨ sym (trans (cong (_+ convS q (- r) n) (cosConv-eq q (- r) n))
-                  (sub-add-cancelʳ (cosAbs (q - r) n) (convS q (- r) n))) ⟩
+                  (sub-shift-cancel (cosAbs (q - r) n) (convS q (- r) n))) ⟩
   convRow (cosAbs q) (cosAbs (- r)) n + convS q (- r) n
     ≡⟨ cong₂ _+_ (rowFlip q r n) (convS-neg q r n) ⟩
   convRow (cosAbs q) (cosAbs r) n + (- convS q r n)
@@ -281,7 +282,7 @@ cosAdd-row : (q r : ℚ) (n : ℕ)
            → cosAbs (q + r) n ≡ convRow (cosAbs q) (cosAbs r) n + convS q r n
 cosAdd-row q r n =
   sym (trans (cong (_+ convS q r n) (cosConv-eq q r n))
-             (sub-add-cancelʳ (cosAbs (q + r) n) (convS q r n)))
+             (sub-shift-cancel (cosAbs (q + r) n) (convS q r n)))
 
 -- Twice the sine part is the difference of the two cosine rows.
 --

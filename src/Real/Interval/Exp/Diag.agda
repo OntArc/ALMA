@@ -22,17 +22,6 @@ open import Real.Interval.Exp.Factorial using (invProd; term-factorial)
 open import Real.Interval.Rational using (powQ)
 
 ------------------------------------------------------------------------
--- Subtraction of two successors
---
--- 两个后继的减法
-
--- Cancelling one successor on each side of the subtraction.
---
--- 在减法的两侧各消去一个后继。
-∸-suc-suc : (i k : ℕ) → suc k ∸ suc i ≡ k ∸ i
-∸-suc-suc i k = refl
-
-------------------------------------------------------------------------
 -- The diagonal summand at the rational level
 --
 -- 有理层的对角被加项

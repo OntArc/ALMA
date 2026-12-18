@@ -32,10 +32,9 @@ open import Real.Interval.Bounded using (bound)
 open import Real.Interval.Embed using (centre-embedℚ; embedℚ-cong)
 open import Real.Interval.Equiv using (_≈ℝ_; ≈ℝ-refl; ≈ℝ-sym; ≈ℝ-trans)
 open import Real.Interval.Exp.Core using (term)
-open import Real.Interval.Mul.Order using (+ℝ-cong)
+open import Real.Interval.Mul.Order using (+ℝ-cong; ≈-neg)
 open import Real.Interval.Node using
   (centre-add; centre-neg; centre-sub; centre-0ℝ)
-open import Real.Interval.NegLaws using (negℝ-cong)
 open import Real.Interval.Reasoning.Nat using (beginℕ≤_; _≤ℕ⟨_⟩_; _≤ℕ∎)
 open import Real.Interval.Trig.Term using (cosAbs; cosIdx)
 open import Real.Interval.Trig.Series using (altLimit; altSeq)
@@ -306,7 +305,7 @@ cosq-affine r 0≤r r≤1 =
   ≈ℝ-trans (cosq-shifted r 0≤r r≤1)
     (+ℝ-cong {x = embedℚ (altSum (cosAbs ∣ r ∣) 3)}
       {x' = embedℚ (altSum (cosAbs ∣ r ∣) 3)} ≈ℝ-refl
-      (negℝ-cong (≈ℝ-sym (cosLimit-rebase r 0≤r r≤1))))
+      (≈-neg (≈ℝ-sym (cosLimit-rebase r 0≤r r≤1))))
 
 -- The cosine coefficients alternate over a vanishing tail, so every proper
 -- partial sum beyond the head is one.
@@ -502,7 +501,7 @@ cosq-zero-tail-zero : cosq 0ℚ ≤-refl 0≤1 ≈ℝ embedℚ 1ℚ -ℝ 0ℝ
 cosq-zero-tail-zero =
   ≈ℝ-trans cosq-zero-affine
     (+ℝ-cong {x = embedℚ 1ℚ} {x' = embedℚ 1ℚ} ≈ℝ-refl
-      (negℝ-cong (cosLimit-point-zero (bound-point 0ℚ ≤-refl 0≤1))))
+      (≈-neg (cosLimit-point-zero (bound-point 0ℚ ≤-refl 0≤1))))
 
 ------------------------------------------------------------------------
 -- The origin cosine against one

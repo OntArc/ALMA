@@ -58,6 +58,9 @@ log-below-one-neg b 0<b b<1 =
     log-total-one
     (log-total-strict-mono b 1ℝ 0<b 0ℝ<ℝ1ℝ b<1)
 
+-- A point below one cannot have a non negative logarithm.
+--
+-- 低于一的点，其对数不可能非负。
 log-below-one-not-nonNeg :
   (b : RealI) (0<b : 0ℝ <ℝ b) (b<1 : b <ℝ 1ℝ) →
   (0ℝ ≤ℝ logℝ-total b 0<b) → ⊥

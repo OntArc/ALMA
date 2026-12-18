@@ -66,6 +66,9 @@ termℝ-cong x x' x≈ zero = ≈ℝ-refl
 termℝ-cong x x' x≈ (suc k) =
   *ℝ-cong (*ℝ-cong (termℝ-cong x x' x≈ k) x≈) ≈ℝ-refl
 
+-- Partial sums are congruent under interval equivalence.
+--
+-- 部分和在区间等价下相容。
 expPartialℝ-cong : (x x' : RealI) → x ≈ℝ x'
                  → (n : ℕ) → expPartialℝ x n ≈ℝ expPartialℝ x' n
 expPartialℝ-cong x x' x≈ n =
@@ -80,6 +83,9 @@ expPartialℝ-cong x x' x≈ n =
 --
 -- 割在自变量上同余
 
+-- The predicate `Pℝ` transports along interval equivalence.
+--
+-- 谓词 `Pℝ` 沿区间等价搬运。
 Pℝ-cong : (x x' : RealI) (0≤x : 0ℝ ≤ℝ x) (0≤x' : 0ℝ ≤ℝ x')
         → x ≈ℝ x' → (r : RealI)
         → Pℝ x 0≤x r → Pℝ x' 0≤x' r
@@ -88,6 +94,9 @@ Pℝ-cong x x' 0≤x 0≤x' x≈ r (q , (r≈ , n , q≤n)) =
       , n
       , ≤ℝ-trans q≤n (≈⇒≤ℝ (expPartialℝ-cong x x' x≈ n)) )
 
+-- `expℝ` is congruent under interval equivalence.
+--
+-- `expℝ` 在区间等价下相容。
 expℝ-cong : (x x' : RealI) (0≤x : 0ℝ ≤ℝ x) (0≤x' : 0ℝ ≤ℝ x')
           → x ≈ℝ x'
           → expℝ x 0≤x ≈ℝ expℝ x' 0≤x'
@@ -115,6 +124,9 @@ termℝ-zero k =
     (*ℝ-zeroˡ (recipℝ (embedℚ (embed (suc k)))
       (0<embedℚ (embed (suc k)) (0<embed k))))
 
+-- The partial exponential at zero from the first successor equals one.
+--
+-- 零点的部分指数从第一个后继起等于一。
 expPartialℝ-zero-suc : (m : ℕ) → expPartialℝ 0ℝ (suc m) ≈ℝ 1ℝ
 expPartialℝ-zero-suc zero = +ℝ-identityˡ 1ℝ
 expPartialℝ-zero-suc (suc m) =
@@ -122,10 +134,16 @@ expPartialℝ-zero-suc (suc m) =
     (+ℝ-cong (expPartialℝ-zero-suc m) (termℝ-zero m))
     (+ℝ-identityʳ 1ℝ)
 
+-- The partial exponential at zero is below one at every depth.
+--
+-- 零点的部分指数在每一层都不超过一。
 expPartialℝ-zero-le : (n : ℕ) → expPartialℝ 0ℝ n ≤ℝ 1ℝ
 expPartialℝ-zero-le zero = <⇒≤ℝ 0ℝ<ℝ1ℝ
 expPartialℝ-zero-le (suc m) = ≈⇒≤ℝ (expPartialℝ-zero-suc m)
 
+-- The rational partial exponential at zero is below one.
+--
+-- 有理层的部分指数在零点不超过一。
 expPartial-zero-le-one : (n : ℕ) → expPartial 0ℚ n ≤ 1ℚ
 expPartial-zero-le-one zero = ≤-trans (≤-refl {0ℚ}) (<⇒≤ 0<1)
 expPartial-zero-le-one (suc m) = ≤-reflexive (expPartial-one m)
@@ -243,6 +261,9 @@ expℝ-mono x x' 0≤x 0≤x' x≤x' =
 expℝ-nonNeg : (x : RealI) (0≤x : 0ℝ ≤ℝ x) → 0ℝ ≤ℝ expℝ x 0≤x
 expℝ-nonNeg x 0≤x = expPartialℝ-le-expℝ x 0≤x zero
 
+-- The exponential of a non negative interval is at least one.
+--
+-- 非负区间的指数至少为一。
 expℝ-ge-one : (x : RealI) (0≤x : 0ℝ ≤ℝ x) → 1ℝ ≤ℝ expℝ x 0≤x
 expℝ-ge-one x 0≤x =
   expℝ-upper x 0≤x (embedℚ 1ℚ)
@@ -450,6 +471,9 @@ expPartialℝ-bound x 0≤x p 0≤p x≤p d 0<d =
 --
 -- 割本身被同一个有理数界住
 
+-- The exponential of a non negative interval admits a rational upper bound.
+--
+-- 非负区间的指数存在有理上界。
 expℝ-bound : (x : RealI) (0≤x : 0ℝ ≤ℝ x)
              (p : ℚ) (0≤p : 0ℚ ≤ p) (x≤p : x ≤ℝ embedℚ p)
              (d : ℚ) (0<d : 0ℚ < d)
@@ -519,6 +543,9 @@ expPartialℝ-bound-nat x 0≤x p 0≤p x≤p d 0<d =
 --
 -- 割本身被同一个自然数界住
 
+-- The rational upper bound may be taken to be a natural number.
+--
+-- 有理上界可取为自然数。
 expℝ-bound-nat : (x : RealI) (0≤x : 0ℝ ≤ℝ x)
                  (p : ℚ) (0≤p : 0ℚ ≤ p) (x≤p : x ≤ℝ embedℚ p)
                  (d : ℚ) (0<d : 0ℚ < d)

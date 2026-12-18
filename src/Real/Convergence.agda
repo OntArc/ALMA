@@ -43,6 +43,9 @@ open import Real.Interval.Rational using (sub-add)
 -- 与 RealI 上逐层的 _⟶_ 不同，这里对每个正有理容差量化，是标准收敛
 -- 概念，可支撑全部极限运算律。
 
+-- A rational sequence converges to a limit at every positive tolerance.
+--
+-- 有理序列在每个正容差下都落在极限附近。
 Converges : (ℕ → ℚ) → ℚ → Set
 Converges g l =
   ∀ (e : ℚ) → 0ℚ < e →

@@ -15,7 +15,7 @@ open import Data.Rational using (ℚ; 0ℚ; 1ℚ; _≤_; _<_; _-_; _+_)
 open import Data.Rational.Base using () renaming (-_ to neg)
 open import Data.Rational.Properties using
   (≤-refl; ≤-trans; <⇒≤; <-irrefl; <-trans; <-≤-trans; +-assoc; +-comm
-  ; +-identityˡ; +-identityʳ; +-monoˡ-<; +-monoʳ-<; +-mono-<)
+  ; +-identityˡ; +-monoˡ-<; +-mono-<)
 open import Relation.Binary.PropositionalEquality using
   (_≡_; refl; sym; trans; cong; subst; subst₂; module ≡-Reasoning)
 open ≡-Reasoning
@@ -29,6 +29,7 @@ open import Real.Interval.Arith using (1ℝ)
 open import Real.Interval.Atan.Core using (altSum; altSum-bounds)
 open import Real.Interval.Atan.Total using (one<half-pi)
 open import Real.Interval.Exp.Ceil using (cauchy-l; cauchy-u)
+open import Real.Interval.Exp.Cross using (lt-self-add)
 open import Real.Interval.Node using (l-dyadic; u-dyadic)
 open import Real.Interval.Order using (_<ℝ_)
 open import Real.Interval.OrderComplete.Base using (_≤ℝ_; ≤ℝ-trans)
@@ -73,13 +74,6 @@ delta-shift d b a h =
 --
 -- 有界部分和的极限
 
--- A positive increment keeps every rational below its own right shift.
---
--- 正增量把每个有理数压在其自身的右移之下。
-shifted-lt : (b d : ℚ) → 0ℚ < d → b < b + d
-shifted-lt b d 0<d =
-  subst (λ z → z < b + d) (+-identityʳ b) (+-monoʳ-< b 0<d)
-
 -- A separating level would force a sampled partial sum above its own
 -- bound, contradicting the bound at that level.
 --
@@ -90,7 +84,7 @@ level-refute : (x : CauchySeq) (b : ℚ) (hb : (n : ℕ) → a x n ≤ b) (n : �
 level-refute x b hb n h =
   <-irrefl refl
     (_<⟨_⟩≤⟨_⟩≤[_] b
-      (shifted-lt b (δ n + δ n) (δ-double-pos n))
+      (lt-self-add b (δ n + δ n) (δ-double-pos n))
       (<⇒≤ (delta-shift (δ n) b (a x n)
         (subst₂ _<_ (u-dyadic b n) (cauchy-l x n) h)))
       (hb n))
@@ -136,7 +130,7 @@ embedℚ≤one : (q : ℚ) (q≤1 : q ≤ 1ℚ) → embedℚ q ≤ℝ 1ℝ
 embedℚ≤one q q≤1 (n , h) =
   <-irrefl refl
     (_<⟨_⟩≤⟨_⟩≤[_] 1ℚ
-      (shifted-lt 1ℚ (δ n + δ n) (δ-double-pos n))
+      (lt-self-add 1ℚ (δ n + δ n) (δ-double-pos n))
       (<⇒≤ (delta-shift (δ n) 1ℚ q
         (subst₂ _<_ (u-dyadic 1ℚ n)
           (trans (l-dyadic q n) (+-comm (neg (δ n)) q)) h)))

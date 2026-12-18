@@ -1,7 +1,7 @@
 ------------------------------------------------------------------------
--- Convergence does not pin the limit as a real
+-- Uniqueness holds, but convergence is not stable under replacing a representative
 --
--- 收敛不以实数的等同确定极限
+-- 唯一性成立，但收敛在替换代表时不保持
 ------------------------------------------------------------------------
 
 {-# OPTIONS --safe --cubical-compatible --guardedness --exact-split --double-check #-}
@@ -47,17 +47,17 @@ seq-bounded : (L : RealI) → ∀ n → seq L n ≤ℝ seq L 0
 seq-bounded _ _ = ≤ℝ-refl
 
 ------------------------------------------------------------------------
--- Convergence is not stable under equivalent limits
+-- The replacement law fails
 --
--- 收敛在等价极限下并不稳定
+-- 替换律不成立
 
 -- A sequence in that class converges to one representative of a real and
--- fails to converge to the real it represents, so no law replaces the
--- limit by an equivalent real, and the limit is not determined by the
--- sequence alone.
+-- fails to converge to the real it represents; uniqueness survives because
+-- two limits of one sequence are still equivalent (`LimitLaws.⟶-unique`).
 --
 -- 该类中的一个序列收敛到某实数的一个代表，却不收敛到它所代表的那个
--- 实数，故没有定律能把极限换成等价实数，极限不由序列单独确定。
+-- 实数；唯一性不受影响，因为同一序列的两个极限仍彼此等价
+-- （`LimitLaws.⟶-unique`）。
 convergence-not-resp-≈ :
   (L : RealI) →
   ¬ ((f : ℕ → RealI) (x y : RealI) → x ≈ℝ y → f ⟶ x → f ⟶ y)

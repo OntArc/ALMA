@@ -243,7 +243,7 @@ conv-swap-t1 a b i n i≤n =
        (trans (cong (λ m → nsumQ b (suc m)) (NP.∸-suc i≤n)) refl)
 
 -- The split summand distributes over its two parts.
-
+--
 -- 劈开后的被加项对两部分分配。
 conv-swap-dist : (a b : ℕ → ℚ) (k n : ℕ)
                → a k *
@@ -274,7 +274,7 @@ conv-swap-t2 a b n =
           (suc n))
 
 -- The empty tail index collapses to the empty sum.
-
+--
 -- 空的尾部指标退化为空和。
 conv-swap-t3 : (a b : ℕ → ℚ) (n : ℕ)
              → nsumQ b (suc (suc n ∸ suc n)) ≡ nsumQ b (suc 0)
@@ -310,7 +310,7 @@ conv-swap-base-L a b =
         (+-identityˡ (a 0 * b 0))
 
 -- A one-term sum is the term itself.
-
+--
 -- 单项和即该项。
 conv-swap-zero : (a b : ℕ → ℚ) → nsumQ b (suc 0) ≡ b 0
 conv-swap-zero a b = +-identityˡ (b 0)

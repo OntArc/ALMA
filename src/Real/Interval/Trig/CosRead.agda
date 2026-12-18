@@ -459,6 +459,7 @@ cosAbs-tail-lt r 0≤r r≤1 k n d N≤n =
       (cong (λ z → ∣ z - altSum (cosAbs ∣ r ∣) (3 +ℕ n) ∣)
         (cong (altSum (cosAbs ∣ r ∣)) (sym (NP.+-assoc 3 n d)))))
     (cosAbs-partial-lt r 0≤r r≤1 k n d N≤n)
+
 -- The cosine term of a point reads the coefficient three places onward.
 --
 -- 点的余弦项读的是往后三位的系数。

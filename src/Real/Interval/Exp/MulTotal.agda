@@ -49,6 +49,9 @@ open import Real.Interval.RecipLaws using (recipℝ-pos; recipℝ-cong; recipℝ
 --
 -- 非负指数
 
+-- The total exponential turns addition of non negative rationals into multiplication.
+--
+-- 全域指数把非负有理数的加法化为乘法。
 expq-mul-nonNeg :
   (p q : ℚ) (0≤p : 0ℚ ≤ p) (0≤q : 0ℚ ≤ q) →
   expq-total (p + q) ≈ℝ expq-total p *ℝ expq-total q
@@ -116,6 +119,9 @@ recip-of-total-neg m 0<m =
 --
 -- 单负指数
 
+-- Negating a shifted difference and adding back recovers the shift.
+--
+-- 取负平移差再加回，还原该平移量。
 neg-right-gap : (p m : ℚ) → (- (p + (- m))) + p ≡ m
 neg-right-gap p m =
   begin
@@ -289,6 +295,9 @@ expq-mul-neg-right p m 0≤p 0<m =
 --
 -- 双负指数
 
+-- A negative rational has a positive negation.
+--
+-- 负有理数的取负为正。
 zero-lt-neg : (p : ℚ) (p<0 : p < 0ℚ) → 0ℚ < - p
 zero-lt-neg p p<0 = subst (λ z → z < - p) (sym neg-0) (neg-antimono-< p<0)
 
@@ -347,6 +356,9 @@ expq-mul-neg-neg r t 0<r 0<t =
 --
 -- 总装
 
+-- Equal exponents give equivalent total exponentials.
+--
+-- 相等指数给出等价的全域指数。
 expq-total-transport : (s s' : ℚ) (s'≡s : s' ≡ s) →
   expq-total s ≈ℝ expq-total s'
 expq-total-transport s s' s'≡s =

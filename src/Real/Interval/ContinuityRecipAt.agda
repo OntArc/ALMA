@@ -49,7 +49,7 @@ open import Real.Interval.ContinuityRecipMain using
 open import Real.Interval.ContinuityRecipQuota using
   (acct; budget; d-min; half-sub; pick-q)
 open import Real.Interval.Kit using (0<half; half≤1)
-open import Real.Interval.Mul.Order using (u-dyadic-0)
+open import Real.Interval.Node using (u-zero)
 open import Real.Interval.Order using (_<ℝ_)
 open import Real.Interval.OrderLe using (sub-mono)
 open import Real.Interval.OrderLaws using (width-dec)
@@ -196,7 +196,7 @@ recip-close-at x 0<x k =
       --
       -- x 在 n₀ 层已为正，故该层的下界为正
       δ<c : δ n₀ < c
-      δ<c = subst (λ z → z < l x n₀) (u-dyadic-0 n₀) (proj₂ 0<x)
+      δ<c = subst (λ z → z < l x n₀) (u-zero n₀) (proj₂ 0<x)
       0c : 0ℚ < c
       0c = <-trans (δ-pos n₀) δ<c
       0≤c : 0ℚ ≤ c

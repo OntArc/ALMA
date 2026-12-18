@@ -46,7 +46,7 @@ open import Real.Interval.Arith using (0ℝ; negℝ)
 open import Real.Interval.ArithLaws using (negℝ-0ℝ)
 open import Real.Interval.Kit using
   (*-mono-≤-nonNeg; recip-antitone; n≤2n; strict-recip)
-open import Real.Interval.Mul.Order using (u-dyadic-0)
+open import Real.Interval.Node using (u-zero)
 open import Real.Interval.Order using (_<ℝ_)
 open import Real.Interval.OrderLaws using (≈-<-resp; <-neg)
 open import Real.Interval.Rational using (suc∸1)
@@ -199,6 +199,9 @@ module RecipModAux (b : ℚ) (0<b : 0ℚ < b) (k : ℕ) where
   0≤w : 0ℚ ≤ w
   0≤w = <⇒≤ 0<w
 
+-- The modulus of the reciprocal at a positive base.
+--
+-- 正底数处倒数的模数。
 recip-modulus : (b : ℚ) → 0ℚ < b → ℕ → ℕ
 recip-modulus b 0<b k =
   proj₁ (bound-w (RecipModAux.w b 0<b k) (RecipModAux.0≤w b 0<b k))
@@ -281,6 +284,9 @@ module RecipModulusSpecAux (b : ℚ) (0<b : 0ℚ < b) (k : ℕ) where
   goal : ε M < bsq * ε k
   goal = <-≤-trans strict key3
 
+-- The reciprocal modulus meets the squared tolerance.
+--
+-- 倒数模数满足平方容差。
 recip-modulus-spec : (b : ℚ) (0<b : 0ℚ < b) (k : ℕ) →
   ε (recip-modulus b 0<b k) < (b * b) * ε k
 recip-modulus-spec b 0<b k = RecipModulusSpecAux.goal b 0<b k
@@ -460,6 +466,9 @@ module RecipCauchyAux (pc : PosCauchy) where
   cauchy-h : ∀ k n m → n ≥ μ-h k → m ≥ μ-h k → ∣ h n - h m ∣ < ε k
   cauchy-h k n m n≥μ m≥μ = CauchH.goal k n m n≥μ m≥μ
 
+-- The reciprocal of a positive Cauchy sequence as a Cauchy record.
+--
+-- 正柯西序列的倒数作为柯西记录。
 recipCauchy : PosCauchy → CauchySeq
 recipCauchy pc = record
   { f      = RecipCauchyAux.h pc
@@ -478,7 +487,7 @@ module RealIToPosCauchyAux (x : RealI) (0<x : 0ℝ <ℝ x) where
 
   0<lxn : 0ℚ < l x n
   0<lxn = <-trans (δ-pos n)
-            (subst (λ z → z < l x n) (u-dyadic-0 n) δn<lxn)
+            (subst (λ z → z < l x n) (u-zero n) δn<lxn)
 
   bound : ∀ m → m ≥ n → l x n ≤ seq-f (realI→cauchy x) m
   bound m m≥n =
@@ -684,6 +693,9 @@ module RecipModulusLowerAux (b : ℚ) (0<b : 0ℚ < b) (k : ℕ) where
   goal = begin< e-sk
     ≤⟨ key1 ⟩<⟨ key2 ⟩≤[ ≤-reflexive (*-comm (embed (suc Mm)) bsq) ]
 
+-- The reciprocal modulus stays below the squared base tolerance.
+--
+-- 倒数模数落在平方底数容差之下。
 recip-modulus-lower :
     (b : ℚ) (0<b : 0ℚ < b) (k : ℕ) →
     embed (suc k) < b * b * embed (suc (recip-modulus b 0<b k))

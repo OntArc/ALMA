@@ -33,6 +33,9 @@ open import Real.Interval.Recip using (recipCauchy; realI→posCauchy)
 --
 -- 小性在任意更深的层仍成立
 
+-- Some level makes all deeper reciprocal powers fall below q.
+--
+-- 某层之后所有更深的倒数幂都低于 q。
 small-deeper :
   (q : ℚ) → 0ℚ < q →
   Σ ℕ (λ n → (m : ℕ) → n ≤ m → recipPow2 m < q)
@@ -69,6 +72,9 @@ small-deeper q q>0 =
 --
 -- 同一层上同时满足两条
 
+-- One level makes both the width and the reciprocal power small.
+--
+-- 某层同时使宽度与倒数幂变小。
 both-small :
   (qδ qW : ℚ) → 0ℚ < qδ → 0ℚ < qW →
   Σ ℕ (λ n → (δ n < qδ) × (recipPow2 n < qW))
@@ -86,6 +92,9 @@ both-small qδ qW qδ>0 qW>0 =
 --
 -- 前缀最大值随层号增长
 
+-- The sample modulus is monotone in the number of extra steps.
+--
+-- 采样模数关于额外步数单调。
 M-iter : (c : _) (n k : ℕ) → M c n ≤ M c (n + k)
 M-iter c n zero =
   subst (λ z → M c n ≤ M c z) (sym (+-identityʳ n)) ≤-reflℕ
@@ -105,6 +114,9 @@ M-mono-≤ c {n} {m} n≤m =
 --
 -- 采样层随层号增长
 
+-- The sample level is monotone in n.
+--
+-- 采样层关于 n 单调。
 sample-level-mono :
   (x : RealI) (0<x : 0ℝ <ℝ x) {n m : ℕ} → n ≤ m →
   sample-level x 0<x n ≤ sample-level x 0<x m
@@ -138,6 +150,9 @@ sample-level-mono x 0<x {n} {m} n≤m =
 --
 -- 两份额度共用一个阈值
 
+-- Some level makes both the squared reciprocal and the width small at every deeper level.
+--
+-- 某层之后平方倒数与宽度同时变小。
 deep-both :
   (q qδ : ℚ) → 0ℚ < q → 0ℚ < qδ →
   Σ ℕ (λ n → (t : ℕ) → n ≤ t → (recip2^t t < q) × (δ t < qδ))

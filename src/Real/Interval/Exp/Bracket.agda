@@ -16,12 +16,12 @@ open import Data.Rational.Properties using (≤-trans; <⇒≤)
 open import Data.Sum.Base using (_⊎_; inj₁; inj₂)
 
 open import Real.Interval using (embedℚ)
-open import Real.Interval.OrderComplete.Base using (_≤ℝ_)
-open import Real.Interval.Series.Bounds using (le-self-add)
 open import Real.Interval.Exp.Core using
   (expPartial; expq; exp-bracket-le; expPartial-le; _≤ℕ_)
 open import Real.Interval.Exp.PartialLe using (expPartial-le-expq)
 open import Real.Interval.Exp.UpperBound using (expq-le-of-partials)
+open import Real.Interval.OrderComplete.Base using (_≤ℝ_)
+open import Real.Interval.Series.Bounds using (le-self-add)
 
 ------------------------------------------------------------------------
 -- Case elimination at a constant result type
@@ -74,6 +74,9 @@ expq-le-of-tail q 0≤q N d 0<d cert =
 --
 -- 括号
 
+-- The exponential is bracketed by a partial sum and a shifted partial sum.
+--
+-- 指数被部分和与其平移所夹住。
 expq-bracket : (q : ℚ) (0≤q : 0ℚ ≤ q) (d : ℚ) (0<d : 0ℚ < d)
              → Σ ℕ (λ N → (embedℚ (expPartial q N) ≤ℝ expq q 0≤q)
                         × (expq q 0≤q ≤ℝ embedℚ (expPartial q N + d)))

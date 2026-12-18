@@ -33,10 +33,16 @@ open import Real.Interval.Reasoning.Order
 --
 -- 一作为正实数与其倒数之积
 
+-- One is the product of the reciprocal and the interval, left side.
+--
+-- 一是倒数与区间之积，左端。
 inv-left : (x : RealI) (0<x : 0ℝ <ℝ x) → 1ℝ ≈ℝ recipℝ x 0<x *ℝ x
 inv-left x 0<x =
   ≈ℝ-trans (≈ℝ-sym (*ℝ-inverse-pos x 0<x)) (*ℝ-comm x (recipℝ x 0<x))
 
+-- One is the product of the reciprocal and the interval, right side.
+--
+-- 一是倒数与区间之积，右端。
 inv-right : (x : RealI) (0<x : 0ℝ <ℝ x) → recipℝ x 0<x *ℝ x ≈ℝ 1ℝ
 inv-right x 0<x =
   ≈ℝ-trans (*ℝ-comm (recipℝ x 0<x) x) (*ℝ-inverse-pos x 0<x)
@@ -90,6 +96,9 @@ mul-≤-comm a b z a≤b 0<z =
 --
 -- 倒数的取值与正性证据无关
 
+-- Reciprocals at positive witnesses agree.
+--
+-- 不同正性见证下的倒数一致。
 recipℝ-pos-irr : (x : RealI) (p p' : 0ℝ <ℝ x) →
   recipℝ x p ≈ℝ recipℝ x p'
 recipℝ-pos-irr x p p' = recipℝ-cong x x p p' ≈ℝ-refl
@@ -99,6 +108,9 @@ recipℝ-pos-irr x p p' = recipℝ-cong x x p p' ≈ℝ-refl
 --
 -- 倒数的反单调性
 
+-- Reciprocal is antitone on positive intervals with explicit witnesses.
+--
+-- 带显式见证时，倒数在正区间上反单调。
 recipℝ-antitone-of : (x y : RealI) (0<x : 0ℝ <ℝ x) (0<y : 0ℝ <ℝ y)
                      (x≤y : x ≤ℝ y)
                    → recipℝ y 0<y ≤ℝ recipℝ x 0<x
@@ -112,6 +124,9 @@ recipℝ-antitone-of x y 0<x 0<y x≤y Rx<Ry =
            (mul-≤-comm x y (recipℝ y 0<y) x≤y (recipℝ-pos y 0<y))
            (inv-right y 0<y) ])
 
+-- Reciprocal is antitone on positive intervals.
+--
+-- 倒数在正区间上反单调。
 recipℝ-antitone : (x y : RealI) (0<x : 0ℝ <ℝ x) (x≤y : x ≤ℝ y) →
   recipℝ y (<-≤ℝ-trans 0<x x≤y) ≤ℝ recipℝ x 0<x
 recipℝ-antitone x y 0<x x≤y =
@@ -209,6 +224,9 @@ recipℝ-strict-antitone-of x y 0<x 0<y x<y =
 --
 -- 推论：大于一的实数的倒数小于一
 
+-- The reciprocal of an interval above one is below one.
+--
+-- 大于一的区间的倒数小于一。
 recipℝ-lt-one-of : (x : RealI) (0<x : 0ℝ <ℝ x) (1<x : 1ℝ <ℝ x) →
   recipℝ x 0<x <ℝ 1ℝ
 recipℝ-lt-one-of x 0<x 1<x =

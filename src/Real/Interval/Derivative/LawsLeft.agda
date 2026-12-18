@@ -16,9 +16,8 @@ open import Real using (ε; 0<ε)
 open import Real.Interval using (RealI; embedℚ)
 open import Real.Interval.Arith using (0ℝ; 1ℝ; _+ℝ_; _-ℝ_; negℝ)
 open import Real.Interval.ArithLaws using
-  (+ℝ-identityˡ; x-ℝx; negℝ-negℝ; negℝ-0ℝ)
+  (+ℝ-identityˡ; x-ℝx; negℝ-negℝ; negℝ-0ℝ; -ℝ-zeroˡ)
 open import Real.Interval.Continuity using (0<embedℚ)
-open import Real.Interval.Derivative.Band using (zero-sub)
 open import Real.Interval.Derivative.Bounds using
   (rat-above; rat-min; scale-cap; scale-upper; scale-lower)
 open import Real.Interval.Derivative.Domain using
@@ -30,6 +29,7 @@ open import Real.Interval.Derivative.Core using (deriv-id-err)
 open import Real.Interval.Derivative.Mul using (sub-cong)
 open import Real.Interval.Derivative.Precision using (k1)
 open import Real.Interval.Equiv using (_≈ℝ_; ≈ℝ-refl; ≈ℝ-sym; ≈ℝ-trans)
+open import Real.Interval.Elementary.ExpSigned using (0<-negℝ)
 open import Real.Interval.Mul using (_*ℝ_)
 open import Real.Interval.Mul.Cong using (*ℝ-cong)
 open import Real.Interval.Mul.Laws using (*ℝ-zeroˡ)
@@ -52,15 +52,11 @@ open import Real.Interval.Sqrt.Bounds using (embedℚ-reflect; embedℚ-≤)
 --
 -- 增量大小的正性
 
--- The negation of a negative increment is positive, which is what lets a
--- left increment serve as the radius of a band.
+-- A negative increment has a non negative negation.
 --
--- 负增量的取负为正在把它用作带半径时才可用。
-0<neg-incr : (h : RealI) → h <ℝ 0ℝ → 0ℝ <ℝ negℝ h
-0<neg-incr h h<0 = ≈-<-resp negℝ-0ℝ (<-neg h 0ℝ h<0)
-
+-- 负增量的取负非负。
 neg-incr-nonNeg : (h : RealI) → h <ℝ 0ℝ → 0ℝ ≤ℝ negℝ h
-neg-incr-nonNeg h h<0 = <⇒≤ℝ (0<neg-incr h h<0)
+neg-incr-nonNeg h h<0 = <⇒≤ℝ (0<-negℝ h h<0)
 
 ------------------------------------------------------------------------
 -- Left bounds at a level
@@ -292,10 +288,10 @@ deriv-neg-domˡ f x 0≤x l dl =
 
 -- A difference of two left derivatives is the difference of the two
 -- The sum law is applied to the negation of the subtrahend, whose bounds
--- sit one level deeper, exactly where the sum law asks for them
+-- sit one level deeper, exactly where the sum law asks for them.
 --
 -- 两个左导数之差是二者之差
--- 和律作用于减数的取负，其界位于更深一层的层级，正是和律所求的位置
+-- 和律作用于减数的取负，其界位于更深一层的层级，正是和律所求的位置。
 deriv-diffˡ :
   (f g : (y : RealI) → 0ℝ ≤ℝ y → RealI) (x : RealI)
   (0≤x : 0ℝ ≤ℝ x) (lf lg : RealI) (rk : ℕ → ℚ) →
@@ -308,9 +304,9 @@ deriv-diffˡ f g x 0≤x lf lg rk 0<rk bf bg =
     (λ j → neg-boundsˡ g x 0≤x lg (k1 j) (rk j) (bg j))
 
 -- A difference of two left differentiable functions is left
--- differentiable, with the difference of the slopes
+-- differentiable, with the difference of the slopes.
 --
--- 两个左可微函数之差左可微，斜率取二者之差
+-- 两个左可微函数之差左可微，斜率取二者之差。
 deriv-diff-domˡ : (f g : (y : RealI) → 0ℝ ≤ℝ y → RealI) (x : RealI)
   (0≤x : 0ℝ ≤ℝ x) (lf lg : RealI) →
   DerivAtˡ-dom-at f x 0≤x lf → DerivAtˡ-dom-at g x 0≤x lg →
@@ -326,10 +322,10 @@ deriv-diff-domˡ f g x 0≤x lf lg dlf dlg =
 
 -- A nonnegative factor scales the left derivative and its bounds
 -- The level search and the two scaled sides are those of the right
--- reading, with the size of the increment passed as `-h`
+-- reading, with the size of the increment passed as `-h`.
 --
 -- 非负因子缩放左导数及其界
--- 层级搜索与两条缩放的界沿用右读法，增量大小以 `-h` 传入
+-- 层级搜索与两条缩放的界沿用右读法，增量大小以 `-h` 传入。
 deriv-const-mulˡ :
   (f : (y : RealI) → 0ℝ ≤ℝ y → RealI) (x : RealI) (0≤x : 0ℝ ≤ℝ x)
   (l c : RealI) (0≤c : 0ℝ ≤ℝ c) →
@@ -403,9 +399,9 @@ deriv-const-mulˡ f x 0≤x l c 0≤c dl k =
           up , dn)
 
 -- A nonnegative linear combination of two left differentiable functions
--- is left differentiable, with the same combination of the slopes
+-- is left differentiable, with the same combination of the slopes.
 --
--- 两个左可微函数的非负线性组合左可微，斜率作同样的组合
+-- 两个左可微函数的非负线性组合左可微，斜率作同样的组合。
 deriv-lin-combˡ : (f g : (y : RealI) → 0ℝ ≤ℝ y → RealI) (x : RealI)
   (0≤x : 0ℝ ≤ℝ x) (lf lg a b : RealI) (0≤a : 0ℝ ≤ℝ a)
   (0≤b : 0ℝ ≤ℝ b) →
@@ -425,10 +421,10 @@ deriv-lin-combˡ f g x 0≤x lf lg a b 0≤a 0≤b dlf dlg =
 
 -- A right and a left reading at the same point give the two-sided reading,
 -- each side keeping its own radius; the radius on the right is the one
--- produced by the right law, and the one on the left by the left law
+-- produced by the right law, and the one on the left by the left law.
 --
 -- 同一点的右读法与左读法给出双侧读法，两侧各保留自己的半径；正半径由右律
--- 产出，负半径由左律产出
+-- 产出，负半径由左律产出。
 deriv-sum-two :
   (f g : (y : RealI) → 0ℝ ≤ℝ y → RealI) (x : RealI)
   (0≤x : 0ℝ ≤ℝ x) (lf lg : RealI) →
@@ -440,6 +436,9 @@ deriv-sum-two f g x 0≤x lf lg df dl dg dl' =
     (deriv-sum-dom f g x 0≤x lf lg df dg)
     (deriv-sum-domˡ f g x 0≤x lf lg dl dl')
 
+-- Matching one sided derivatives give the derivative of the negation.
+--
+-- 两侧导数一致时给出取负的导数。
 deriv-neg-two :
   (f : (y : RealI) → 0ℝ ≤ℝ y → RealI) (x : RealI) (0≤x : 0ℝ ≤ℝ x)
   (l : RealI) → DerivAtʳ-dom f x 0≤x l → DerivAtˡ-dom-at f x 0≤x l →
@@ -449,6 +448,9 @@ deriv-neg-two f x 0≤x l df dl =
     (deriv-neg-dom f x 0≤x l df)
     (deriv-neg-domˡ f x 0≤x l dl)
 
+-- Matching one sided derivatives give the derivative of the difference.
+--
+-- 两侧导数一致时给出差的导数。
 deriv-diff-two :
   (f g : (y : RealI) → 0ℝ ≤ℝ y → RealI) (x : RealI)
   (0≤x : 0ℝ ≤ℝ x) (lf lg : RealI) →
@@ -460,6 +462,9 @@ deriv-diff-two f g x 0≤x lf lg df dl dg dl' =
     (deriv-diff-dom f g x 0≤x lf lg df dg)
     (deriv-diff-domˡ f g x 0≤x lf lg dl dl')
 
+-- Matching one sided derivatives give the derivative of a constant multiple.
+--
+-- 两侧导数一致时给出常数倍的导数。
 deriv-const-mul-two :
   (f : (y : RealI) → 0ℝ ≤ℝ y → RealI) (x : RealI) (0≤x : 0ℝ ≤ℝ x)
   (l c : RealI) (0≤c : 0ℝ ≤ℝ c) →
@@ -470,6 +475,9 @@ deriv-const-mul-two f x 0≤x l c 0≤c df dl =
     (deriv-const-mul f x 0≤x l c 0≤c df)
     (deriv-const-mulˡ f x 0≤x l c 0≤c dl)
 
+-- Matching one sided derivatives give the derivative of a linear combination.
+--
+-- 两侧导数一致时给出线性组合的导数。
 deriv-lin-comb-two :
   (f g : (y : RealI) → 0ℝ ≤ℝ y → RealI) (x : RealI)
   (0≤x : 0ℝ ≤ℝ x) (lf lg a b : RealI) (0≤a : 0ℝ ≤ℝ a)
@@ -526,7 +534,7 @@ deriv-const-domˡ c x 0≤x k =
 
         nU≤0 : (0ℝ -ℝ U) ≤ℝ 0ℝ
         nU≤0 = ≤ℝ-resp-≈ {x = negℝ U} {x' = 0ℝ -ℝ U}
-                 {y = 0ℝ} {y' = 0ℝ} (≈ℝ-sym (zero-sub U)) ≈ℝ-refl
+                 {y = 0ℝ} {y' = 0ℝ} (≈ℝ-sym (-ℝ-zeroˡ U)) ≈ℝ-refl
                  (≤ℝ-resp-≈ ≈ℝ-refl (negℝ-0ℝ)
                    (≤ℝ-neg {x = 0ℝ} {y = U} 0≤U))
       in
@@ -571,6 +579,9 @@ deriv-id-domˡ x 0≤x k =
 --
 -- 斜率与函数的同余
 
+-- The left derivative is congruent in the value of the slope.
+--
+-- 左导数在斜率值上相容。
 deriv-congˡ : (f : (y : RealI) → 0ℝ ≤ℝ y → RealI) (x : RealI)
   (0≤x : 0ℝ ≤ℝ x) (l l' : RealI) → l ≈ℝ l' →
   DerivAtˡ-dom-at f x 0≤x l → DerivAtˡ-dom-at f x 0≤x l'
@@ -609,6 +620,9 @@ deriv-congˡ f x 0≤x l l' l≈l' df k =
         in
           up , dn)
 
+-- Pointwise equivalent functions share the same left derivative.
+--
+-- 点值等价的函数具有相同的左导数。
 deriv-fun-congˡ :
   (f g : (y : RealI) → 0ℝ ≤ℝ y → RealI) (x : RealI) (0≤x : 0ℝ ≤ℝ x)
   (l : RealI) → (∀ y p → f y p ≈ℝ g y p) →

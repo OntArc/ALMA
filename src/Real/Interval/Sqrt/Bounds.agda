@@ -45,6 +45,9 @@ open import Real.Interval.Reasoning using
 --
 -- 有理端点
 
+-- Subtracting a precision keeps the rational strictly smaller.
+--
+-- 减去一个精度使有理数严格变小。
 negδ-add-lt : (q : ℚ) (n : ℕ) → (- δ n) + q < q
 negδ-add-lt q n =
   subst₂ _<_
@@ -178,7 +181,6 @@ sq-gap-pos u q 0≤u 0<q uu<qq with <-cmp u q
 -- Difference algebra
 --
 -- 差代数
-
 
 -- A bound below a difference transfers to the minuend.
 --

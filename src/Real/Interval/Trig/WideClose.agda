@@ -22,7 +22,7 @@ open ≡-Reasoning
 
 open import Base.RationalRing using (neg-sub; neg-0)
 open import Real using (2ℚ; ε; ε-half; _≈_)
-open import Real.Interval.Atan.Core using (altSum)
+open import Real.Interval.Atan.Core using (altSum; altSum-one)
 open import Real.Interval.Equiv using (_≈ℝ_)
 open import Real.Interval.Exp.Core using (abs-le)
 open import Real.Interval.Kit using (close-increase)
@@ -33,7 +33,7 @@ open import Real.Interval.Trig.Mono using
   (cosDiff; cosDiff-nonNeg; cosAbs-altSum-le-one; cosAbs-altSum-ge-one)
 open import Real.Interval.Trig.GapBound using (cosDiff-one-le)
 open import Real.Interval.Trig.WideMono using (cosSeqW)
-open import Real.Interval.Trig.Order using (cosqW; altSum-one)
+open import Real.Interval.Trig.Order using (cosqW)
 
 ------------------------------------------------------------------------
 -- Two tolerances make one

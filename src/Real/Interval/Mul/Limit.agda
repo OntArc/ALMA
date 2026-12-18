@@ -41,6 +41,7 @@ open import Real.Interval.Node using (0≤width-n)
 open import Real.Interval.OrderLe using (sub-mono)
 open import Real.Interval.OrderLaws using
   (width-below; width-dec; u≤c+w; centre-width≤l)
+open import Real.Interval.Rational using (add-then-drop)
 open import Real.Interval.Reasoning using (begin≤_; _≤⟨_⟩_; _≤∎)
 
 ------------------------------------------------------------------------
@@ -67,27 +68,6 @@ sub-self-neg c w =
     0ℚ + neg w
   ≡⟨ +-identityˡ (neg w) ⟩
     neg w
-  ∎
-
--- A sum minus its first summand recovers the second.
---
--- 和减去其第一加数，复原第二加数。
-add-sub-self : (c w : ℚ) → (c + w) - c ≡ w
-add-sub-self c w =
-  begin
-    (c + w) - c
-  ≡⟨⟩
-    (c + w) + neg c
-  ≡⟨ +-assoc c w (neg c) ⟩
-    c + (w + neg c)
-  ≡⟨ cong (c +_) (+-comm w (neg c)) ⟩
-    c + (neg c + w)
-  ≡⟨ sym (+-assoc c (neg c) w) ⟩
-    (c + neg c) + w
-  ≡⟨ cong (_+ w) (+-inverseʳ c) ⟩
-    0ℚ + w
-  ≡⟨ +-identityˡ w ⟩
-    w
   ∎
 
 ------------------------------------------------------------------------
@@ -138,7 +118,7 @@ centre-diff≤width r n =
       (sub-mono {a = centre r 2n} {a' = centre r n + width r n}
                 {b = centre r n} {b' = centre r n}
                 (≤-trans c2≤un (u≤c+w r n)) (≤-refl {centre r n}))
-      (≤-reflexive (add-sub-self (centre r n) (width r n)))
+      (≤-reflexive (add-then-drop (centre r n) (width r n)))
 
 ------------------------------------------------------------------------
 -- Products of shifted centres
@@ -176,10 +156,7 @@ prod-shift x y n Mx My hx hy =
 --
 -- 三份小量低于同一容差
 
--- Three pieces each below `ε L`, with `L = 4k+3`, sum below `ε k`.
---
--- 三份各低于 ε L（L = 4k+3）的小量，其和低于 ε k。
--- Two pieces each below a double half-level sum below the level.
+-- Two pieces each below the double half-level sum below the level.
 --
 -- 两份各低于双半层容差的小量，其和低于该层容差。
 eps-add-below : (a b : ℚ) (k : ℕ) →

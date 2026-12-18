@@ -28,6 +28,9 @@ open import Real.Interval.Reasoning.Equiv using (beginℝ_; _≈ℝ⟨_⟩_; _�
 --
 -- 一次减去两项时逐项相减
 
+-- The difference of a sum of three against a sum of two splits into the paired differences.
+--
+-- 三项和与两项和之差拆为配对差之和。
 split-sub : (a b c s t : RealI) →
   ((a +ℝ b) +ℝ c) -ℝ (s +ℝ t) ≈ℝ ((a -ℝ s) +ℝ (b -ℝ t)) +ℝ c
 split-sub a b c s t =
@@ -143,10 +146,10 @@ mul4-shuffle l m h =
       (l *ℝ m) *ℝ (h *ℝ h)
       ∎ℝ
 
--- A slope times a spread increment resolves into its two parts, the
--- increment part carrying the slope on the outside.
+-- A factor times the expanded increment resolves into its two parts,
+-- the factor carried on the outside.
 --
--- 斜率乘展开后的增量，化为两部分，增量部分把斜率提到外侧。
+-- 一个因子乘展开后的增量，化为两部分，因子提到外侧。
 v-shuffle : (X m h eg : RealI) →
   X *ℝ (m *ℝ h +ℝ eg) ≈ℝ (X *ℝ m) *ℝ h +ℝ X *ℝ eg
 v-shuffle X m h eg =
@@ -186,9 +189,9 @@ u-shuffle l h ef Y =
     ≈ℝ-trans s1 (+ℝ-cong s2 ≈ℝ-refl)
 
 ------------------------------------------------------------------------
--- The two halves of the product of the increments
+-- The product of the increments, expanded half by half
 --
--- 增量乘积的两半
+-- 增量乘积的分半展开
 
 -- One slope-sided half of the increment product.
 --
@@ -204,21 +207,6 @@ lh-expand l h m eg =
   in
     ≈ℝ-trans s1 (+ℝ-cong (mul4-shuffle l m h) ≈ℝ-refl)
 
--- The half carried by the residual.
---
--- 由残差承担的一半。
-ef-expand : (ef m h eg : RealI) →
-  ef *ℝ (m *ℝ h +ℝ eg) ≈ℝ (ef *ℝ m) *ℝ h +ℝ ef *ℝ eg
-ef-expand ef m h eg =
-  let
-    s1 : ef *ℝ (m *ℝ h +ℝ eg) ≈ℝ ef *ℝ (m *ℝ h) +ℝ ef *ℝ eg
-    s1 = *ℝ-distribˡ-+ ef (m *ℝ h) eg
-
-    s2 : ef *ℝ (m *ℝ h) ≈ℝ (ef *ℝ m) *ℝ h
-    s2 = ≈ℝ-sym (*ℝ-assoc ef m h)
-  in
-    ≈ℝ-trans s1 (+ℝ-cong s2 ≈ℝ-refl)
-
 -- The whole product of the two increments.
 --
 -- 两个增量的整个乘积。
@@ -232,7 +220,7 @@ u-expand l h ef m eg =
        ≈ℝ (l *ℝ h) *ℝ (m *ℝ h +ℝ eg) +ℝ ef *ℝ (m *ℝ h +ℝ eg)
     s1 = *ℝ-distribʳ-+ (m *ℝ h +ℝ eg) (l *ℝ h) ef
   in
-    ≈ℝ-trans s1 (+ℝ-cong (lh-expand l h m eg) (ef-expand ef m h eg))
+    ≈ℝ-trans s1 (+ℝ-cong (lh-expand l h m eg) (v-shuffle ef m h eg))
 
 -- The product of the two slopes splits along the increment.
 --

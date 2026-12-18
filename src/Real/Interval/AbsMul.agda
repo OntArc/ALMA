@@ -8,10 +8,10 @@
 
 module Real.Interval.AbsMul where
 
-open import Data.Product using (_,_; proj₁; proj₂)
 open import Data.Nat using (ℕ) renaming (_+_ to _+N_)
-open import Data.Rational using (ℚ; 0ℚ; 1ℚ; _+_; _-_; _*_; _≤_; ∣_∣; nonNegative)
-  renaming (-_ to neg)
+open import Data.Product using (_,_; proj₁; proj₂)
+open import Data.Rational using
+  (ℚ; 0ℚ; 1ℚ; _+_; _-_; _*_; _≤_; ∣_∣; nonNegative) renaming (-_ to neg)
 open import Data.Rational.Properties using
   (≤-refl; ≤-reflexive; ≤-trans; <⇒≤; +-mono-≤; +-comm; +-assoc; +-identityʳ
   ; +-identityˡ; +-inverseˡ; +-inverseʳ; *-assoc; *-comm; *-identityʳ
@@ -193,6 +193,9 @@ abs-lip a b =
 --
 -- 乘性定律所用的常数
 
+-- The magnitude budget for the product of absolute values.
+--
+-- 绝对值乘积的幅度预算。
 abs-mul-K : (x y : RealI) → ℚ
 abs-mul-K x y =
   let Mx = proj₁ (centre-mag x)
@@ -258,9 +261,9 @@ abs-mul-K≥0 x y =
                 (+-mono-≤ (≤-refl) (+-mono-≤ c4nn tann))
   in +-mono-≤ wnn (+-mono-≤ t1nn inner)
 
--- Helper for e4/e5: |centre |r| n| vs |centre r (n+n)|
+-- Helper for e4/e5: |centre |r| n| vs |centre r (n+n)|.
 --
--- e4/e5 的辅助引理
+-- e4/e5 的辅助引理。
 abs-centre-gap : (r : RealI) (n : ℕ) →
   ∣ centre ∣ r ∣ℝ n - ∣ centre r (n +N n) ∣ ∣ ≤ width r (n +N n)
 abs-centre-gap r n =
@@ -277,9 +280,9 @@ abs-centre-gap r n =
             (<⇒≤ (RealI.lo (node r (n +N n))))
   in subst (λ z → ∣ z - ∣ centre r (n +N n) ∣ ∣ ≤ width r (n +N n)) (sym can) raw
 
--- Helper for bxB: |centre |r| n| ≤ M + width r 0
+-- Helper for bxB: |centre |r| n| ≤ M + width r 0.
 --
--- bxB 的辅助引理
+-- bxB 的辅助引理。
 centre-abs-bound : (r : RealI) (n : ℕ) (M : ℚ) →
   (∀ m → ∣ centre r m ∣ ≤ M) →
   ∣ centre ∣ r ∣ℝ n ∣ ≤ M + width r 0
@@ -350,9 +353,9 @@ centre-abs-bound r n M M-bnd =
     M + width r 0
       ≤∎
 
--- Helper for sumEq: the constant reindexing step
+-- Helper for sumEq: the constant reindexing step.
 --
--- sumEq 的代数重排
+-- sumEq 的代数重排。
 abs-mul-sumEq : (Wxy0 T1 Cross4 T1abs r : ℚ) →
   Wxy0 * r + (T1 * r + (0ℚ + (Cross4 * r + T1abs * r)))
   ≡ (Wxy0 + (T1 + (0ℚ + (Cross4 + T1abs)))) * r
@@ -401,6 +404,9 @@ abs-mul-sumEq Wxy0 T1 Cross4 T1abs r =
 --
 -- 逐点中心差界
 
+-- The n-th centre of the absolute product is within the budget times the dyadic tail.
+--
+-- 绝对乘积的第 n 层中心由预算乘二进尾界住。
 abs-mul-h : (x y : RealI) (n : ℕ) →
   ∣ centre ∣ x *ℝ y ∣ℝ n - centre (∣ x ∣ℝ *ℝ ∣ y ∣ℝ) n ∣
   ≤ abs-mul-K x y * recipPow2 n
@@ -781,6 +787,9 @@ abs-mul-h x y n =
 --
 -- 乘性定律
 
+-- The absolute value of a product is the product of absolute values.
+--
+-- 乘积的绝对值等于绝对值的乘积。
 abs-mul : (x y : RealI) →
   ∣ x *ℝ y ∣ℝ ≈ℝ ∣ x ∣ℝ *ℝ ∣ y ∣ℝ
 abs-mul x y =

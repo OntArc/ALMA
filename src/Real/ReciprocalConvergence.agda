@@ -88,6 +88,9 @@ contradict-nonzero {p} nz p≡0 =
         0 ∎
   in ≢-nonZero⁻¹ n ⦃ nz ⦄ num0
 
+-- Negation preserves non vanishing.
+--
+-- 取负保持非零。
 neg-nonzero : ∀ {y} → NonZero y → NonZero (- y)
 neg-nonzero {y} ny = ≢-nonZero λ eq →
   contradict-nonzero ny (neg-injective {p = y} {q = 0ℚ} (trans eq (sym neg-0)))
@@ -124,6 +127,9 @@ recip-≡ : ∀ {a b} (eq : a ≡ b) →
   1/_ a ⦃ na ⦄ ≡ 1/_ b ⦃ nb ⦄
 recip-≡ refl = refl
 
+-- The reciprocal of an absolute value is the absolute value of the reciprocal.
+--
+-- 绝对值的倒数等于倒数的绝对值。
 abs-recip : ∀ x → {{nx : NonZero x}} →
   ∣ 1/_ x ⦃ nx ⦄ ∣ ≡ 1/_ ∣ x ∣ ⦃ ≢-nonZero λ eq →
     contradict-nonzero nx (∣p∣≡0⇒p≡0 x eq) ⦄
@@ -178,6 +184,9 @@ abs-recip x {{nx}} =
 --
 -- 两个倒数之差
 
+-- A product of non vanishing rationals is non vanishing.
+--
+-- 两个非零有理数之积非零。
 prod-nonzero : ∀ x y → NonZero x → NonZero y → NonZero (x * y)
 prod-nonzero x y nx ny = ≢-nonZero λ eq →
   case p*q≡0⇒p≡0∨q≡0 {p = x} {q = y} eq of λ
@@ -185,6 +194,9 @@ prod-nonzero x y nx ny = ≢-nonZero λ eq →
   ; (inj₂ y≡0) → contradict-nonzero {p = y} ny y≡0
   }
 
+-- The difference of reciprocals factors through the reciprocal of the product.
+--
+-- 倒数之差按乘积的倒数分解。
 recip-diff : ∀ x y → {{nx : NonZero x}} → {{ny : NonZero y}} →
   1/_ x ⦃ nx ⦄ - 1/_ y ⦃ ny ⦄
     ≡ (y - x) * 1/_ (x * y) ⦃ prod-nonzero x y nx ny ⦄
@@ -258,6 +270,9 @@ limit-nonzero {l} 0<∣l∣ = ≢-nonZero λ eq →
       abs0 = trans (cong ∣_∣ eq) (0≤p⇒∣p∣≡p ≤-refl)
   in <-irrefl (sym abs0) 0<∣l∣
 
+-- Away from zero, reciprocals preserve convergence.
+--
+-- 远离零时，倒数保持收敛。
 recip-converges :
   ∀ {g l} (b : ℚ) (0<b : 0ℚ < b) (b≤l : b ≤ ∣ l ∣)
   (nz : ∀ n → NonZero (g n))

@@ -66,6 +66,9 @@ open import Real.Interval.OrderComplete.Base using (_≤ℝ_)
 l-embedℚ : (q : ℚ) (n : ℕ) → l (embedℚ q) n ≡ neg (δ n) + q
 l-embedℚ q n = l-dyadic q n
 
+-- The dyadic upper end of an embedded rational is the precision plus the rational.
+--
+-- 嵌入有理数的二进上端是精度加该有理数。
 u-embedℚ : (q : ℚ) (n : ℕ) → u (embedℚ q) n ≡ δ n + q
 u-embedℚ q n = u-dyadic q n
 
@@ -74,12 +77,18 @@ u-embedℚ q n = u-dyadic q n
 --
 -- 部分和的界
 
+-- The alternating sum of arctangent terms is non negative.
+--
+-- 反正切项的交错和非负。
 altSum-zero : (q : ℚ) (0≤q : 0ℚ ≤ q) (q≤1 : q ≤ 1ℚ) (d : ℕ)
             → 0ℚ ≤ altSum (atanTerm q) d
 altSum-zero q 0≤q q≤1 d =
   proj₁ (altSum-bounds (atanTerm q) (atanTerm-dec q 0≤q q≤1)
            (atanTerm-nonNeg q 0≤q) d)
 
+-- The alternating sum of arctangent terms stays below the argument.
+--
+-- 反正切项的交错和不超过自变量。
 altSum-le-q : (q : ℚ) (0≤q : 0ℚ ≤ q) (q≤1 : q ≤ 1ℚ) (d : ℕ)
             → altSum (atanTerm q) d ≤ q
 altSum-le-q q 0≤q q≤1 d =
@@ -92,6 +101,9 @@ altSum-le-q q 0≤q q≤1 d =
 --
 -- 非负性
 
+-- The arctangent of a unit-interval rational is non negative.
+--
+-- 单位区间上有理数的反正切非负。
 atanq-nonNeg : (q : ℚ) (0≤q : 0ℚ ≤ q) (q≤1 : q ≤ 1ℚ)
              → 0ℝ ≤ℝ atanq q 0≤q q≤1
 atanq-nonNeg q 0≤q q≤1 (n , h) =

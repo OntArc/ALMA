@@ -104,6 +104,9 @@ BoundsAt f x 0≤x l n r =
 --
 -- 收窄半径
 
+-- A narrow rational bound confines the derivative witness.
+--
+-- 窄有理界约束导数见证。
 narrow-bounds : (f : (y : RealI) → 0ℝ ≤ℝ y → RealI) (x : RealI)
   (0≤x : 0ℝ ≤ℝ x) (l : RealI) (n : ℕ) (r : ℚ) →
   (df : DerivAtʳ-dom f x 0≤x l) →

@@ -75,6 +75,9 @@ sum-split f n (suc d) =
 --
 -- 非负项的尾部非负
 
+-- The tail of a non negative series is non negative.
+--
+-- 非负级数的尾部非负。
 tail-nonNeg : (f : ℕ → RealI) (0≤f : ∀ n → 0ℝ ≤ℝ f n) (n d : ℕ)
             → 0ℝ ≤ℝ tail f n d
 tail-nonNeg f 0≤f n zero    = ≤ℝ-refl
@@ -106,9 +109,15 @@ geom (suc n) = geom n + recipPow2 n
 --
 -- 第一次折半就是 half
 
+-- The first inverse power of two is a half.
+--
+-- 二的第一个逆幂为二分之一。
 recipPow2-1 : recipPow2 1 ≡ half
 recipPow2-1 = refl
 
+-- The zeroth inverse power of two is one.
+--
+-- 二的第零个逆幂为一。
 recipPow2-0 : recipPow2 0 ≡ 1ℚ
 recipPow2-0 = refl
 

@@ -28,7 +28,7 @@ open import Relation.Binary.PropositionalEquality using
   (_≡_; refl; sym; trans; cong; subst; module ≡-Reasoning)
 open ≡-Reasoning
 
-open import Base.RationalRing using (0<1)
+open import Base.RationalRing using (0<1; sub-shift-cancel)
 open import Real using
   (ε; 0<ε; CauchySeq; half; embed; 0≤embed; embed-mono-≤; embed-*-hom)
 open CauchySeq renaming (f to seq-f; μ to seq-μ)
@@ -39,14 +39,14 @@ open import Real.IntervalEquiv using
   ; μx-dom)
 open import Real.Interval using (RealI; δ; δ-pos; double-half)
 open import Real.Interval.Arith using (0ℝ)
-open import Real.Interval.Continuity using (Close; sub-add-cancel)
+open import Real.Interval.Continuity using (Close)
 open import Real.Interval.ContinuityClose using (close-endpoint-bounds)
 open import Real.Interval.ContinuityProdGap using (within)
 open import Real.Interval.ContinuityProdBudget using (width-shift)
 open import Real.Interval.ContinuityMul using (shift-bound; sub-left-≤)
 open import Real.Interval.Kit using (recip-antitone; 0<embed2)
 open import Real.Interval.Mul using (sub-monoˡ)
-open import Real.Interval.Mul.Order using (u-dyadic-0)
+open import Real.Interval.Node using (u-zero)
 open import Real.Interval.Order using (_<ℝ_)
 open import Real.Interval.OrderLe using (sub-mono)
 open import Real.Interval.OrderComplete using (half-pos)
@@ -68,7 +68,7 @@ sub-neg-trans a b d h =
   let s1 : - d + b ≤ (a - b) + b
       s1 = +-mono-≤ h ≤-refl
       s2 : - d + b ≤ a
-      s2 = subst (λ z → - d + b ≤ z) (sub-add-cancel a b) s1
+      s2 = subst (λ z → - d + b ≤ z) (sub-shift-cancel a b) s1
   in subst (λ z → z ≤ a) (+-comm (- d) b) s2
 
 ------------------------------------------------------------------------
@@ -117,7 +117,7 @@ u-shift-upper d x x' m hu t mt =
       h1 = sub-neg-trans a b d lo
       h2 : (b - d) + d ≤ a + d
       h2 = +-mono-≤ h1 ≤-refl
-  in subst (λ z → z ≤ a + d) (sub-add-cancel b d) h2
+  in subst (λ z → z ≤ a + d) (sub-shift-cancel b d) h2
 
 ------------------------------------------------------------------------
 -- Width transfer under a close pair
@@ -353,7 +353,6 @@ centre-cross-lower d Wx Wx' x x' nu nu' q nu≤q nu'≤q hxq hx hxu hu =
 -- 嵌入的二为正。
 pos-embed2 : Positive (embed 2)
 pos-embed2 = positive 0<embed2
-
 
 ------------------------------------------------------------------------
 -- The retained lower bound: the smaller of b / 2 and 1
@@ -724,7 +723,7 @@ M-recip-grow x 0<x N =
       b = l x n₀
       0<b : 0ℚ < l x n₀
       0<b = <-trans (δ-pos n₀)
-              (subst (λ z → z < l x n₀) (u-dyadic-0 n₀) (proj₂ 0<x))
+              (subst (λ z → z < l x n₀) (u-zero n₀) (proj₂ 0<x))
       cs = recipCauchy (realI→posCauchy x 0<x)
       n = N *ℕ Bsq-index b 0<b
       Kn≥ : (N *ℕ Bsq-index b 0<b) ≤ℕ K n

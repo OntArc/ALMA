@@ -38,6 +38,7 @@ open import Real.Interval.Node using (0≤width-n; centre-add; centre-neg)
 open import Real.Interval.Order using (_<ℝ_; <-irrefl; <-trans; <-cotrans)
 open import Real.Interval.OrderComplete.Base using (_≤ℝ_)
 open import Real.Interval.OrderLaws using (≈-<-resp; <-sub; <-+mono; <-neg)
+open import Real.Interval.Rational using (diff-chain)
 open import Real.Interval.Reasoning using (begin≤_; _≤⟨_⟩_; _≤∎)
 open import Real.Interval.Sqrt.Bounds using (embedℚ-reflect)
 
@@ -57,23 +58,6 @@ sub-mono {a} {a'} {b} {b'} p q = begin≤
     ≤⟨ +-mono-≤ (≤-refl {a'}) (neg-antimono-≤ q) ⟩
   a' - b'
   ≤∎
-
--- Reassociation of a two-step difference.
---
--- 两步差重新结合。
-reassoc : (a b c : ℚ) → (a - b) + (b - c) ≡ a - c
-reassoc a b c =
-  begin
-    (a - b) + (b - c)
-      ≡⟨ +-assoc a (neg b) (b - c) ⟩
-    a + (neg b + (b - c))
-      ≡⟨ cong (a +_) (sym (+-assoc (neg b) b (neg c))) ⟩
-    a + ((neg b + b) + neg c)
-      ≡⟨ cong (a +_) (cong (_+ neg c) (+-inverseˡ b)) ⟩
-    a + (0ℚ + neg c)
-      ≡⟨ cong (a +_) (+-identityˡ (neg c)) ⟩
-    a - c
-  ∎
 
 -- Negation flips a difference.
 --
@@ -152,7 +136,7 @@ module AntisymAux (x y : RealI)
       centre x n - centre y n
         ≤⟨ sub-mono (centre-u x n) (centre-l y n) ⟩
       u x n - l y n
-        ≤⟨ ≤-reflexive (sym (reassoc (u x n) (l x n) (l y n))) ⟩
+        ≤⟨ ≤-reflexive (sym (diff-chain (u x n) (l x n) (l y n))) ⟩
       (u x n - l x n) + (l x n - l y n)
         ≤⟨ +-mono-≤
               (≤-reflexive (refl {x = u x n - l x n}))
@@ -171,7 +155,7 @@ module AntisymAux (x y : RealI)
       centre y n - centre x n
         ≤⟨ sub-mono (centre-u y n) (centre-l x n) ⟩
       u y n - l x n
-        ≤⟨ ≤-reflexive (sym (reassoc (u y n) (l y n) (l x n))) ⟩
+        ≤⟨ ≤-reflexive (sym (diff-chain (u y n) (l y n) (l x n))) ⟩
       (u y n - l y n) + (l y n - l x n)
         ≤⟨ +-mono-≤
               (≤-reflexive (refl {x = u y n - l y n}))

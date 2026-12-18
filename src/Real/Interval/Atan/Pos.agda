@@ -37,9 +37,9 @@ open import Real.Interval.Arith using (0ℝ)
 open import Real.Interval.Atan.Core using
   (qpow; qpow-nonNeg; qpow-le-one; idx; atanInv; atanInv-nonNeg; atanTerm
   ; atanTerm-zero; atanTerm-nonNeg; atanTerm-dec; sign; altSum; altSum-bounds
-  ; shift; atanSeq; atanq)
+  ; shift; atanSeq; atanq; altSum-one)
 open import Real.Interval.Kit using
-  (*-mono-≤-nonNeg; strict-recip; recip-antitone)
+  (*-mono-≤-nonNeg; strict-recip; recip-antitone; 0<embed2)
 open import Real.Interval.Node using (u-dyadic; width-dyadic; u-zero)
 open import Real.Interval.OrderLaws using (width-below)
 open import Real.Interval.Order using (_<ℝ_)
@@ -50,23 +50,6 @@ open import Real.Interval.Reasoning using (begin≤_; _≈⟨_⟩_; _≤⟨_⟩_
 -- Elementary partial sums
 --
 -- 初等部分和
-
--- altSum a 1 collapses to the first term; altSum a 2 to the first term
--- minus the second. Both are pure unfolding plus unit laws, and every
--- later argument about the atan series reads the two-term value.
---
--- altSum a 1 化为首项，altSum a 2 化为首项减去第二项。两者都是展开加单位律，
--- 后面关于 atan 级数的论证都要读这个二项值。
-altSum-one : (a : ℕ → ℚ) → altSum a 1 ≡ a 0
-altSum-one a = begin
-  altSum a 1
-    ≡⟨⟩
-  0ℚ + 1ℚ * a 0
-    ≡⟨ +-identityˡ (1ℚ * a 0) ⟩
-  1ℚ * a 0
-    ≡⟨ *-identityˡ (a 0) ⟩
-  a 0
-    ∎
 
 -- The second sign is plus one, written out for the rewrite below.
 --
@@ -81,6 +64,9 @@ neg-mul-left : (x : ℚ) → (neg 1ℚ) * x ≡ neg x
 neg-mul-left x =
   trans (sym (neg-distribˡ-* 1ℚ x)) (cong neg (*-identityˡ x))
 
+-- The two-term alternating sum is the first term minus the second.
+--
+-- 两项交错和等于首项减次项。
 altSum-two : (a : ℕ → ℚ) → altSum a 2 ≡ a 0 + neg (a 1)
 altSum-two a = begin
   altSum a 2
@@ -170,10 +156,16 @@ tail-dec q 0≤q q≤1 j =
   subst (λ k → atanTerm q k ≤ atanTerm q (2 +ℕ j))
     (NP.+-suc 2 j) (atanTerm-dec q 0≤q q≤1 (2 +ℕ j))
 
+-- Every tail term of the arctangent series is non negative.
+--
+-- 反正切级数的每个尾部项非负。
 tail-nonNeg : (q : ℚ) (0≤q : 0ℚ ≤ q) (j : ℕ)
             → 0ℚ ≤ atanTerm q (2 +ℕ j)
 tail-nonNeg q 0≤q j = atanTerm-nonNeg q 0≤q (2 +ℕ j)
 
+-- The alternating sum of the tail terms is non negative.
+--
+-- 尾部项的交错和非负。
 tail-zero : (q : ℚ) (0≤q : 0ℚ ≤ q) (q≤1 : q ≤ 1ℚ) (d : ℕ)
           → 0ℚ ≤ altSum (λ j → atanTerm q (2 +ℕ j)) d
 tail-zero q 0≤q q≤1 d =
@@ -227,6 +219,9 @@ M-zero≤ : (x : CauchySeq) (n : ℕ) → M x 0 ≤N M x n
 M-zero≤ x zero = NP.≤-refl
 M-zero≤ x (suc n) = NP.≤-trans (M-zero≤ x n) (M-mono x n)
 
+-- The modulus of the arctangent sequence is at least two.
+--
+-- 反正切序列的模数至少为二。
 M-two : (q : ℚ) (0≤q : 0ℚ ≤ q) (q≤1 : q ≤ 1ℚ) (n : ℕ)
       → 2 ≤N M (atanSeq q 0≤q q≤1) n
 M-two q 0≤q q≤1 n =
@@ -354,15 +349,15 @@ atanq-inv q 1<q =
 qpow-two-three : qpow (embed 2) 3 ≡ embed 8
 qpow-two-three = ≃⇒≡ (*≡* refl)
 
+-- The second arctangent term at two is eight times the inverse.
+--
+-- 取二时反正切的第二项等于八倍倒数。
 atanTerm-two-one : atanTerm (embed 2) 1 ≡ embed 8 * atanInv 1
 atanTerm-two-one = cong (_* atanInv 1) qpow-two-three
 
 two<eight-thirds : embed 2 < embed 8 * atanInv 1
 two<eight-thirds =
   *<* (+<+ (NP.m<n⇒m<1+n (s<s (s<s (s<s (s<s (s<s (s<s z<s))))))))
-
-two-pos : 0ℚ < embed 2
-two-pos = *<* (+<+ (s≤s z≤n))
 
 -- No positive base has decreasing terms everywhere: at q = 2 the second
 -- term already exceeds the first, so the decay hypothesis of the
@@ -377,5 +372,5 @@ atanTerm-not-dec h =
     (≤-<-trans
       (subst (λ z → z ≤ embed 2) (sym atanTerm-two-one)
         (subst (λ z → atanTerm (embed 2) 1 ≤ z)
-          (atanTerm-zero (embed 2)) (h (embed 2) two-pos zero)))
+          (atanTerm-zero (embed 2)) (h (embed 2) 0<embed2 zero)))
     two<eight-thirds)

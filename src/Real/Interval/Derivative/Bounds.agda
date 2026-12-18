@@ -114,6 +114,7 @@ neg-pull c d h =
 scale-cap : (c : RealI) (k : ℕ) (C : ℚ) (0<C : 0ℚ < C)
   (c≤C : c ≤ℝ embedℚ C) →
   Σ ℕ (λ j → c *ℝ embedℚ (ε j) ≤ℝ embedℚ (ε k))
+
 -- Once the shrunken level is fixed, the scaled tolerance sits below the
 -- target tolerance, so the level search and the comparison are checked apart.
 --
@@ -217,6 +218,9 @@ rat-ceil-of c (C1 , c<C1) (C2 , nc<C2) =
       (embedℚ-≤ C2 (C1 ⊔ C2)
         (subst (λ t → C2 ≤ t) (sym (⊔-comm C1 C2)) (p≤p⊔q C2 C1)))
 
+-- Every interval admits a rational bound above it and above its negation.
+--
+-- 每个区间都存在有理界，同时界住其自身与其取负。
 rat-ceil : (c : RealI) → Σ ℚ (λ C → (c <ℝ embedℚ C) × (negℝ c <ℝ embedℚ C))
 rat-ceil c = rat-ceil-of c (rat-above c) (rat-above (negℝ c))
 
@@ -241,6 +245,9 @@ rat-min-of p q 0<p 0<q (tri≈ _ p≡q _) =
 rat-min-of p q 0<p 0<q (tri> _ _ q<p) =
   (q , ((0<q , <⇒≤ q<p) , ≤-refl {q}))
 
+-- Two positive rationals have a common positive lower bound.
+--
+-- 两个正有理数存在共同正下界。
 rat-min : (p q : ℚ) → 0ℚ < p → 0ℚ < q →
   Σ ℚ (λ d → ((0ℚ < d) × (d ≤ p)) × (d ≤ q))
 rat-min p q 0<p 0<q = rat-min-of p q 0<p 0<q (<-cmp p q)

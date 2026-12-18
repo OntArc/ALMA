@@ -17,36 +17,34 @@ open import Data.Rational.Base using (nonNegative)
 open import Data.Rational using (ℚ; 0ℚ; _+_; _-_; _*_; _≤_; _<_; ∣_∣)
   renaming (-_ to neg)
 open import Data.Rational.Properties using
-  (∣p+q∣≤∣p∣+∣q∣; ∣p∣≡p∨∣p∣≡-p; neg-antimono-≤; ≤-trans; ≤-refl
+  (∣p+q∣≤∣p∣+∣q∣; ∣p∣≡p∨∣p∣≡-p; ≤-trans; ≤-refl
   ; ≤-reflexive; ≤-<-trans; <⇒≤; +-mono-≤; +-mono-<; +-assoc; +-comm
   ; +-identityˡ; +-identityʳ; +-inverseˡ; *-distribʳ-+; *-monoˡ-≤-nonNeg)
 open import Relation.Binary.PropositionalEquality using
   (_≡_; refl; cong; cong₂; sym; subst; module ≡-Reasoning)
 open ≡-Reasoning
 
-open import Base.RationalRing using (neg-involutive)
 open import Real using (ε; ε-half)
 open import Real.IntervalEquiv using
   (centre; width; width-n; recipPow2; node; l; u)
 open import Real.Interval using (RealI)
 open import Real.Interval.Abs using (∣_∣ℝ; absLo; absHi)
+open import Real.Interval.AbsMul using (abs-lip)
 open import Real.Interval.AbsTriangle using (abs-centre-≤; centre-abs-node)
-open import Real.Interval.ContinuityMul using (le-shift-sub)
-open import Real.Interval.ContinuityClose using (abs-from)
 open import Real.Interval.Equiv using (_≈ℝ_)
 open import Real.Interval.Kit using
   (halveQ; abs-swap; recipPow2-≤; recipPow2-bound)
 open import Real.Interval.Node using (0≤width-n)
-open import Real.Interval.Rational using (negsub; diff-chain)
+open import Real.Interval.Rational using (diff-chain)
 
 ------------------------------------------------------------------------
 -- Three-term triangle inequality
 --
 -- 三项三角不等式
 
--- The distance of the ends is bounded by the two intermediate distances
+-- The distance of the ends is bounded by the two intermediate distances.
 --
--- 首尾距离被两个中间距离界住
+-- 首尾距离被两个中间距离界住。
 abs-three : (a b c : ℚ) → ∣ a - c ∣ ≤ ∣ a - b ∣ + ∣ b - c ∣
 abs-three a b c =
   subst (λ z → ∣ z ∣ ≤ ∣ a - b ∣ + ∣ b - c ∣)
@@ -54,69 +52,14 @@ abs-three a b c =
         (∣p+q∣≤∣p∣+∣q∣ (a - b) (b - c))
 
 ------------------------------------------------------------------------
--- Reverse triangle inequality for absolute values
---
--- 绝对值的反向三角不等式
-
--- Cancelling a subtracted summand
---
--- 消去被减项
-sub-add-cancel : (p q : ℚ) → (p - q) + q ≡ p
-sub-add-cancel p q =
-  begin
-    (p - q) + q
-  ≡⟨ refl ⟩
-    (p + neg q) + q
-  ≡⟨ +-assoc p (neg q) q ⟩
-    p + (neg q + q)
-  ≡⟨ cong (p +_) (+-inverseˡ q) ⟩
-    p + 0ℚ
-  ≡⟨ +-identityʳ p ⟩
-    p
-  ∎
-
--- The difference of absolute values is bounded by the absolute value of
--- the difference
---
--- 绝对值的差被差的绝对值界住
-abs-abs-diff : (p q : ℚ) → ∣ ∣ p ∣ - ∣ q ∣ ∣ ≤ ∣ p - q ∣
-abs-abs-diff p q =
-  let d = ∣ p - q ∣
-      h1 : ∣ p ∣ ≤ d + ∣ q ∣
-      h1 =
-        subst (λ z → ∣ z ∣ ≤ d + ∣ q ∣)
-              (sub-add-cancel p q)
-              (∣p+q∣≤∣p∣+∣q∣ (p - q) q)
-      h2 : ∣ q ∣ ≤ d + ∣ p ∣
-      h2 =
-        subst (λ z → ∣ q ∣ ≤ z + ∣ p ∣)
-              (abs-swap q p)
-              (subst (λ z → ∣ z ∣ ≤ ∣ q - p ∣ + ∣ p ∣)
-                     (sub-add-cancel q p)
-                     (∣p+q∣≤∣p∣+∣q∣ (q - p) p))
-      h2' : ∣ q ∣ ≤ ∣ p ∣ + d
-      h2' = subst (λ z → ∣ q ∣ ≤ z) (+-comm d ∣ p ∣) h2
-      x : ℚ
-      x = ∣ p ∣ - ∣ q ∣
-      hx1 : x ≤ d
-      hx1 = le-shift-sub ∣ p ∣ ∣ q ∣ d
-              (subst (λ z → ∣ p ∣ ≤ z) (+-comm d ∣ q ∣) h1)
-      hx2 : neg x ≤ d
-      hx2 = subst (λ z → z ≤ d) (sym (negsub ∣ p ∣ ∣ q ∣))
-              (le-shift-sub ∣ q ∣ ∣ p ∣ d h2')
-      hx0 : neg d ≤ x
-      hx0 = subst (λ z → neg d ≤ z) (neg-involutive x) (neg-antimono-≤ hx2)
-  in abs-from x d hx0 hx1
-
-------------------------------------------------------------------------
 -- Lipschitz estimate on centres
 --
 -- 中心层的 Lipschitz 估计
 
 -- The absolute value of a rational interval moves its centre by at most
--- the two widths plus the movement of the underlying centres
+-- the two widths plus the movement of the underlying centres.
 --
--- 有理区间的绝对值对中心的移动，不超过两个宽度与底层中心移动之和
+-- 有理区间的绝对值对中心的移动，不超过两个宽度与底层中心移动之和。
 abs-centre-lip : (p q r s : ℚ) → p ≤ q → r ≤ s →
   ∣ halveQ (absLo p q + absHi p q) - halveQ (absLo r s + absHi r s) ∣ ≤
   (q - p) + (∣ halveQ (p + q) - halveQ (r + s) ∣ + (s - r))
@@ -136,7 +79,7 @@ abs-centre-lip p q r s p≤q r≤s =
       t2 : ∣ ∣ Cp ∣ - B ∣ ≤ ∣ ∣ Cp ∣ - ∣ Cq ∣ ∣ + ∣ ∣ Cq ∣ - B ∣
       t2 = abs-three ∣ Cp ∣ ∣ Cq ∣ B
       t3 : ∣ ∣ Cp ∣ - ∣ Cq ∣ ∣ ≤ ∣ Cp - Cq ∣
-      t3 = abs-abs-diff Cp Cq
+      t3 = abs-lip Cp Cq
       mid : ∣ ∣ Cp ∣ - B ∣ ≤ ∣ Cp - Cq ∣ + (s - r)
       mid = ≤-trans t2 (+-mono-≤ t3 b2')
   in ≤-trans t1 (+-mono-≤ b1 mid)
@@ -147,9 +90,9 @@ abs-centre-lip p q r s p≤q r≤s =
 -- 绝对值的层估计
 
 -- The n-th centre of the absolute value is controlled by the 2n-th layer
--- of the argument
+-- of the argument.
 --
--- 绝对值的第 n 层中心，由自变量的第 2n 层控制
+-- 绝对值的第 n 层中心，由自变量的第 2n 层控制。
 abs-centre-layer : (x y : RealI) (n : ℕ) →
   ∣ halveQ (absLo (l x (n +ℕ n)) (u x (n +ℕ n)) +
             absHi (l x (n +ℕ n)) (u x (n +ℕ n)))
@@ -168,9 +111,9 @@ abs-centre-layer x y n =
 --
 -- 同余
 
--- Equivalent reals have equivalent absolute values
+-- Equivalent reals have equivalent absolute values.
 --
--- 相等的实数其绝对值相等
+-- 相等的实数其绝对值相等。
 abs-cong : (x y : RealI) → x ≈ℝ y → ∣ x ∣ℝ ≈ℝ ∣ y ∣ℝ
 abs-cong x y x≈y k =
   let j = suc (2 *ℕ k)

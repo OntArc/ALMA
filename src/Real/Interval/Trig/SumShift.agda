@@ -19,9 +19,9 @@ open import Data.Rational.Properties using
 open import Relation.Binary.PropositionalEquality using
   (_≡_; refl; sym; trans; cong; cong₂)
 
-open import Base.RationalRing using (rotate-sum)
+open import Base.RationalRing using (rotate-sum; +interchange)
 open import Real using (embed; embed-+-hom; embed1≡1)
-open import Real.Interval.Rational using (powQ; powQ-suc)
+open import Real.Interval.Rational using (powQ; powQ-suc; +rearrange)
 open import Real.Interval.Trig.ParitySum using (bc; bc-zero; bc-succ; dbl)
 open import Real.Interval.Trig.Coeff using (nsumQ)
 
@@ -51,18 +51,6 @@ nsumQ-mul f c (suc n) =
   trans (cong (λ z → z + f n * c) (nsumQ-mul f c n))
         (sym (*-distribʳ-+ c (nsumQ f n) (f n)))
 
--- The middle factor of a triple goes last.
---
--- 三元和式的中项移到最后。
-swap-mid-a : (a b c : ℚ) → (a + b) + c ≡ a + (c + b)
-swap-mid-a a b c = trans (+-assoc a b c) (cong (a +_) (+-comm b c))
-
--- The middle factor of a triple goes last, in the other grouping.
---
--- 三元和式的中项移到最后，另一种分组。
-swap-mid : (a b c : ℚ) → (a + b) + c ≡ (a + c) + b
-swap-mid a b c = trans (swap-mid-a a b c) (sym (+-assoc a c b))
-
 -- A sum without its first summand is the shifted sum.
 --
 -- 去掉首项的和即推移后的和。
@@ -70,7 +58,7 @@ nsumQ-shift : (f : ℕ → ℚ) (n : ℕ)
             → nsumQ (λ k → f (suc k)) n + f 0 ≡ nsumQ f (suc n)
 nsumQ-shift f zero = refl
 nsumQ-shift f (suc n) =
-  trans (swap-mid (nsumQ (λ k → f (suc k)) n) (f (suc n)) (f 0))
+  trans (+rearrange (nsumQ (λ k → f (suc k)) n) (f (suc n)) (f 0))
         (cong (λ z → z + f (suc n)) (nsumQ-shift f n))
 
 ------------------------------------------------------------------------
@@ -168,25 +156,6 @@ row-mul-r q r n = trans (row-mul-c-a q r r n) (row-mul-r-bc q r n)
 --
 -- 和式的算术
 
--- The outer grouping of four addends turns inside.
---
--- 四个加项的外层分组转入内层。
-+-quad-a : (a b c d : ℚ) → (a + b) + (c + d) ≡ ((a + b) + c) + d
-+-quad-a a b c d = sym (+-assoc (a + b) c d)
-
--- The middle addends swap and the inner grouping closes.
---
--- 中间加项互换且内层分组闭合。
-+-quad-bc : (a b c d : ℚ) → ((a + b) + c) + d ≡ (a + c) + (b + d)
-+-quad-bc a b c d = trans (cong (λ z → z + d) (swap-mid a b c))
-                        (+-assoc (a + c) b d)
-
--- Four addends regroup across the middle.
---
--- 四个加项跨中项重排。
-+-quad : (a b c d : ℚ) → (a + b) + (c + d) ≡ (a + c) + (b + d)
-+-quad a b c d = trans (+-quad-a a b c d) (+-quad-bc a b c d)
-
 -- Summation is additive in the summand.
 --
 -- 求和对被加项可加。
@@ -195,7 +164,7 @@ nsumQ-add : (f g : ℕ → ℚ) (n : ℕ)
 nsumQ-add f g zero = refl
 nsumQ-add f g (suc n) =
   trans (cong (λ z → z + (f n + g n)) (nsumQ-add f g n))
-        (+-quad (nsumQ f n) (nsumQ g n) (f n) (g n))
+        (+interchange (nsumQ f n) (nsumQ g n) (f n) (g n))
 
 -- A sum reads from its head.
 --
@@ -518,7 +487,7 @@ row-suc-L q r n =
 --
 -- 中间和式走向何处。
 +-rot-mid : (a h c : ℚ) → a + (h + c) ≡ (a + c) + h
-+-rot-mid a h c = trans (sym (+-assoc a h c)) (swap-mid a h c)
++-rot-mid a h c = trans (sym (+-assoc a h c)) (+rearrange a h c)
 
 -- The moved summand reaches the outside.
 --

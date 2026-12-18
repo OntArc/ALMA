@@ -19,6 +19,7 @@ open import Data.Rational.Properties using
 open import Data.Sum.Base using (_⊎_; [_,_]′)
 open import Relation.Binary.PropositionalEquality using (sym; subst)
 
+open import Base.RationalRing using (sub-shift-cancel)
 open import Real using (ε; 0<ε; half; embed; 0<embed)
 open import Real.Archimedean using (ε-archimedean)
 open import Real.Interval using (RealI; embedℚ)
@@ -27,7 +28,7 @@ open import Real.Interval.ArithLaws using
   (+ℝ-identityʳ; +ℝ-identityˡ; +ℝ-inverseʳ; negℝ-0ℝ; +ℝ-comm; sub-add-cancelℝ)
 open import Real.Interval.Continuity using
   ( Close; close-mono; Close-self; continuous-+-at; 0<embedℚ; embedℚ-mono
-  ; sub-add-cancel)
+  )
 open import Real.Interval.ContinuityProd using (continuous-*-at)
 open import Real.Interval.ContinuityClose using (close-left)
 open import Real.Interval.DensityArch using (dense)
@@ -567,7 +568,7 @@ expPartialℝ-below-rat x 0<x n r r<p =
 
     shift-below : (e : ℚ) → e < b - r → r + e < b
     shift-below e e< =
-      subst (λ w → r + e < w) (sub-add-cancel b r)
+      subst (λ w → r + e < w) (sub-shift-cancel b r)
         (subst (λ w → w < (b - r) + r) (+-comm e r) (+-monoˡ-< r e<))
 
     r+εk<b : r + ε k < b
@@ -708,6 +709,9 @@ rat-above x w 0<w =
   in
     dense {x} {x +ℝ embedℚ w} x<x+w
 
+-- Below every interval and any positive width there is a rational strictly inside.
+--
+-- 任一区间与正宽度之下，存在严格落在其中的有理数。
 rat-below : (x : RealI) (w : ℚ) (0<w : 0ℚ < w)
           → Σ ℚ (λ p → x -ℝ embedℚ w <ℝ embedℚ p × embedℚ p <ℝ x)
 rat-below x w 0<w =

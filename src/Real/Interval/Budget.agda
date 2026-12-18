@@ -26,9 +26,15 @@ open import Real.Interval.Reasoning using (begin<_; _<⟨_⟩≈[_])
 --
 -- 容差的八份
 
+-- Doubling, the basic budget block.
+--
+-- 二倍，基本预算块。
 double : ℚ → ℚ
 double x = x + x
 
+-- Eight is three doublings.
+--
+-- 八是三次二倍。
 eight : ℚ → ℚ
 eight x = double (double (double x))
 
@@ -37,6 +43,9 @@ eight x = double (double (double x))
 --
 -- 重排组装好的预算
 
+-- Eight is the fully associated double sum.
+--
+-- 八是完全结合的二次和。
 eight-form : (e : ℚ) →
   eight e ≡ ((e + e) + (e + e)) + ((e + e) + (e + e))
 eight-form e = refl

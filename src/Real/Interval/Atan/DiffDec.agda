@@ -30,21 +30,8 @@ open import Real.Interval.Atan.Core using
   ; idx·inv≡1)
 open import Real.Interval.Kit using (*-mono-≤-nonNeg; 0≤diff; embed-suc-eq)
 open import Real.Interval.Mul.Near using (mul-sub-left)
+open import Real.Interval.Node using (mul-nonNeg)
 open import Real.Interval.Rational using (0≤sum)
-
-------------------------------------------------------------------------
--- Powers and their differences
---
--- 幂与幂差
-
--- A product of two non-negative rationals is non-negative: the product
--- bound at zero kills the left factor.
---
--- 两个非负有理数之积非负：在零处取乘积界即消去左因子。
-0≤mul : (a b : ℚ) → 0ℚ ≤ a → 0ℚ ≤ b → 0ℚ ≤ a * b
-0≤mul a b 0≤a 0≤b =
-  subst (λ w → w ≤ a * b) (*-zeroˡ b)
-    (*-mono-≤-nonNeg (≤-refl {0ℚ}) 0≤a 0≤b (≤-refl {b}))
 
 ------------------------------------------------------------------------
 -- The geometric sum of the difference
@@ -119,7 +106,7 @@ geomDiff-lower q q' 0≤q q≤q' (suc k) = step
   X = embed (suc k) * qpow q k
 
   0≤X : 0ℚ ≤ X
-  0≤X = 0≤mul (embed (suc k)) (qpow q k) (0≤embed (suc k))
+  0≤X = mul-nonNeg (0≤embed (suc k))
           (qpow-nonNeg q 0≤q k)
 
   e-expand : embed (suc (suc k)) * qpow q (suc k) ≡ X * q + qpow q (suc k)
@@ -205,13 +192,6 @@ sumq≤2 q q' 0≤q 0≤q' q≤1 q'≤1 =
   subst (λ z → (q' + q) * q ≤ z) (sym (*-identityʳ (1ℚ + 1ℚ)))
     (*-mono-≤-nonNeg (0≤sum q' q 0≤q' 0≤q) (+-mono-≤ q'≤1 q≤1) 0≤q q≤1)
 
--- Twice one is non-negative, which the ceiling two needs at its own
--- level.
---
--- 一加一非负，这是上界二在自己的层上所需的。
-0≤two : 0ℚ ≤ 1ℚ + 1ℚ
-0≤two = ≤-trans (≤-reflexive (sym (+-identityˡ 0ℚ))) (+-mono-≤ 0≤1 0≤1)
-
 -- Every geometric sum of non-negative bases is non-negative.
 --
 -- 非负底数的几何和非负。
@@ -219,8 +199,8 @@ geomDiff-nonNeg : (q q' : ℚ) → 0ℚ ≤ q → 0ℚ ≤ q' → (n : ℕ)
                 → 0ℚ ≤ geomDiff q' q n
 geomDiff-nonNeg q q' 0≤q 0≤q' zero = ≤-refl {0ℚ}
 geomDiff-nonNeg q q' 0≤q 0≤q' (suc n) =
-  0≤sum (q' * geomDiff q' q n) (qpow q n)
-    (0≤mul q' (geomDiff q' q n) 0≤q'
+  0≤sum (q' * (geomDiff q' q n)) (qpow q n)
+    (mul-nonNeg 0≤q'
       (geomDiff-nonNeg q q' 0≤q 0≤q' n))
     (qpow-nonNeg q 0≤q n)
 
@@ -272,10 +252,10 @@ geomDiff-crux q q' 0≤q q≤q' q'≤1 k = final
   0≤S = geomDiff-nonNeg q q' 0≤q 0≤q' (suc k)
 
   0≤ES : 0ℚ ≤ E * S
-  0≤ES = 0≤mul E S 0≤E 0≤S
+  0≤ES = mul-nonNeg 0≤E 0≤S
 
   0≤Q : 0ℚ ≤ Q
-  0≤Q = 0≤mul q' q' 0≤q' 0≤q'
+  0≤Q = mul-nonNeg 0≤q' 0≤q'
 
   Q≤1 : Q ≤ 1ℚ
   Q≤1 = q'²≤1 q' 0≤q' q'≤1
@@ -284,20 +264,20 @@ geomDiff-crux q q' 0≤q q≤q' q'≤1 k = final
   0≤Bk = qpow-nonNeg q 0≤q k
 
   0≤EBk : 0ℚ ≤ E * Bk
-  0≤EBk = 0≤mul E Bk 0≤E 0≤Bk
+  0≤EBk = mul-nonNeg 0≤E 0≤Bk
 
   0≤T : 0ℚ ≤ T
   0≤T = subst (λ z → z ≤ T) (sym (+-identityˡ 0ℚ))
           (+-mono-≤ 0≤q' 0≤q)
 
   0≤TQ : 0ℚ ≤ TQ
-  0≤TQ = 0≤mul T q 0≤T 0≤q
+  0≤TQ = mul-nonNeg 0≤T 0≤q
 
   TQ≤2 : TQ ≤ TWO
   TQ≤2 = sumq≤2 q q' 0≤q 0≤q' q≤1 q'≤1
 
   0≤TWO : 0ℚ ≤ TWO
-  0≤TWO = 0≤two
+  0≤TWO = 0≤sum 1ℚ 1ℚ 0≤1 0≤1
 
   eG : geomDiff q' q (suc (suc (suc k))) ≡ Q * S + T * (Bk * q)
   eG = geomDiff-third q' q k
@@ -371,9 +351,9 @@ dec-crux q q' 0≤q q≤q' q'≤1 k =
           (k : ℕ)
         → 0ℚ ≤ (q' - q) * (embed (idx k) * geomDiff q' q (idx (suc k)))
 0≤scale q q' 0≤q q≤q' q'≤1 k =
-  0≤mul (q' - q) (embed (idx k) * geomDiff q' q (idx (suc k)))
+  mul-nonNeg
     (0≤diff q≤q')
-    (0≤mul (embed (idx k)) (geomDiff q' q (idx (suc k)))
+    (mul-nonNeg
       (0≤embed (idx k))
       (geomDiff-nonNeg q q' 0≤q (≤-trans 0≤q q≤q') (idx (suc k))))
 
@@ -392,7 +372,7 @@ step-scale q q' 0≤q q≤q' q'≤1 k =
     {b = embed (idx k) * geomDiff q' q (idx (suc k))}
     {b' = embed (idx (suc k)) * geomDiff q' q (idx k)}
     (0≤diff q≤q') (≤-refl {q' - q})
-    (0≤mul (embed (idx k)) (geomDiff q' q (idx (suc k))) (0≤embed (idx k))
+    (mul-nonNeg (0≤embed (idx k))
       (geomDiff-nonNeg q q' 0≤q (≤-trans 0≤q q≤q') (idx (suc k))))
     (dec-crux q q' 0≤q q≤q' q'≤1 k)
 
@@ -414,7 +394,7 @@ dec-mid q q' 0≤q q≤q' q'≤1 k =
     {b' = atanInv k * atanInv (suc k)}
     (0≤scale q q' 0≤q q≤q' q'≤1 k)
     (step-scale q q' 0≤q q≤q' q'≤1 k)
-    (0≤mul (atanInv k) (atanInv (suc k)) (atanInv-nonNeg k)
+    (mul-nonNeg (atanInv-nonNeg k)
       (atanInv-nonNeg (suc k)))
     (≤-refl {atanInv k * atanInv (suc k)})
 

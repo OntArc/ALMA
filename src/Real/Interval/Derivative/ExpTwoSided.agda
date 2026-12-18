@@ -142,6 +142,9 @@ right-upper k h 0<h h<d =
   ≤ℝ-trans (right-upper-raw k h 0<h h<d)
     (*ℝ-≤-mono (E3 k) (E0 k) h (E3≤E0 k) (<⇒≤ℝ 0<h))
 
+-- The lower bound of the exponential quotient on the positive side.
+--
+-- 正侧指数商的下界。
 right-lower : (k : ℕ) (h : RealI) (0<h : 0ℝ <ℝ h)
   (h<d : h <ℝ E3 (k3 k)) →
   (0ℝ -ℝ (E0 k *ℝ h)) ≤ℝ

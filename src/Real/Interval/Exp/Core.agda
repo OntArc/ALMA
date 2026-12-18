@@ -166,6 +166,9 @@ term-nonNeg q 0≤q (suc k) =
 --
 -- 部分和
 
+-- The sum of the first n terms of a rational sequence.
+--
+-- 有理序列前 n 项之和。
 sumQ : (ℕ → ℚ) → ℕ → ℚ
 sumQ f zero    = 0ℚ
 sumQ f (suc m) = sumQ f m + f m
@@ -194,6 +197,9 @@ expPartial-suc q m = refl
 --
 -- 非负项的部分和非负
 
+-- A sum of non negative terms is non negative.
+--
+-- 非负项之和非负。
 sumQ-nonNeg : (f : ℕ → ℚ) (0≤f : ∀ k → 0ℚ ≤ f k) (m : ℕ) → 0ℚ ≤ sumQ f m
 sumQ-nonNeg f 0≤f zero    = ≤-refl
 sumQ-nonNeg f 0≤f (suc m) =
@@ -220,6 +226,9 @@ sumQ-step-mono f 0≤f m =
 --
 -- 指数部分和非负且递增
 
+-- The partial exponential of a non negative rational is non negative.
+--
+-- 非负有理数的部分指数非负。
 expPartial-nonNeg : (q : ℚ) (0≤q : 0ℚ ≤ q) (m : ℕ)
                   → 0ℚ ≤ expPartial q m
 expPartial-nonNeg q 0≤q = sumQ-nonNeg (term q) (term-nonNeg q 0≤q)
@@ -390,6 +399,7 @@ term-geo q 0≤q n₀ H (suc j) =
                (subst (λ z → term q (n₀ +ℕ j) * half ≤ z) E mono)
   in subst (λ z → term q z ≤ term q n₀ * recipPow2 (suc j))
        (sym (+ℕ-suc n₀ j)) core
+
 ------------------------------------------------------------------------
 -- The tail of the exponential series is arbitrarily narrow
 --

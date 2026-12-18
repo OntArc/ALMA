@@ -40,9 +40,15 @@ open import Real.Interval.Sqrt.Laws using (sqrt-square)
 sqrt0 : RealI
 sqrt0 = 0ℝ
 
+-- The square root of zero squares to zero.
+--
+-- 零的平方根平方为零。
 sqrt0-square : sqrt0 *ℝ sqrt0 ≈ℝ 0ℝ
 sqrt0-square = *ℝ-zeroˡ 0ℝ
 
+-- The square root of zero is non negative.
+--
+-- 零的平方根非负。
 sqrt0-nonNeg : 0ℝ ≤ℝ sqrt0
 sqrt0-nonNeg = ≤ℝ-refl
 

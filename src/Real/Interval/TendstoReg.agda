@@ -40,6 +40,9 @@ open import Real.Interval.Tendsto using (Tendsto)
 depth : (d : ℚ) (0<d : 0ℚ < d) → ℕ
 depth d 0<d = layer (eighth d) (0<eighth d 0<d)
 
+-- The depth chosen for d has precision below the eighth of d.
+--
+-- 为 d 选取的深度，其精度低于 d 的八分之一。
 depth-ε : (d : ℚ) (0<d : 0ℚ < d) → ε (depth d 0<d) < eighth d
 depth-ε d 0<d = layer-bound (eighth d) (0<eighth d 0<d)
 
@@ -48,6 +51,9 @@ depth-ε d 0<d = layer-bound (eighth d) (0<eighth d 0<d)
 --
 -- 逐层界
 
+-- At depth t the width is below an eighth of d whenever the precision is.
+--
+-- 精度足够时，t 层宽度低于 d 的八分之一。
 width-at : (r : RealI) (d : ℚ) (t : ℕ) → ε t < eighth d →
   width r (i r t) < eighth d
 width-at r d t εt = width-i< r t (eighth d) (ε-suc< t (eighth d) εt)
@@ -80,6 +86,9 @@ width-at r d t εt = width-i< r t (eighth d) (ε-suc< t (eighth d) εt)
 --
 -- 低于容差的预算
 
+-- Three widths below an eighth of d, summed with three eighths, stay below d.
+--
+-- 三个低于 d 八分之一的宽度加三个八分之一，仍低于 d。
 budget-step : (d : ℚ) (0<d : 0ℚ < d) (wl wf dd : ℚ) →
   wl < eighth d → wf < eighth d → dd < eighth d →
   budget-of wl wf (eighth d + (eighth d + eighth d)) dd < d
@@ -88,6 +97,9 @@ budget-step d 0<d wl wf dd wl< wf< dd< =
         (eight-eighth d)
         (budget-8 wl wf (eighth d) dd (0<eighth d 0<d) wl< wf< dd<)
 
+-- The pointwise budget stays below d at any index, given the depth bound.
+--
+-- 在深度界之下，逐点预算对任意下标都低于 d。
 budget-at : (f : ℕ → RealI) (L : RealI) (d : ℚ) (0<d : 0ℚ < d) (t : ℕ) →
   ε t < eighth d → (n : ℕ) →
   budget-of (width L (i L t)) (width (f n) (i (f n) t))
@@ -102,6 +114,9 @@ budget-at f L d 0<d t εt n =
 --
 -- 由正则间隙得邻域
 
+-- A difference bound at depth t yields closeness of `L` and `f n` at precision d.
+--
+-- t 层的差值界给出 `L` 与 `f n` 在精度 d 下的接近。
 close-at : (f : ℕ → RealI) (L : RealI) (d : ℚ) (0<d : 0ℚ < d) (t : ℕ) →
   ε t < eighth d → (n : ℕ) →
   ∣ reg (f n) t - reg L t ∣ < eighth d + (eighth d + eighth d) →
@@ -117,6 +132,9 @@ close-at f L d 0<d t εt n gap =
 --
 -- 桥
 
+-- The pointwise difference converges, giving the index beyond which the bound holds.
+--
+-- 逐点差值收敛，给出界成立的起始下标。
 witness : (f : ℕ → RealI) (L : RealI) (d : ℚ) (0<d : 0ℚ < d) (t : ℕ) →
   ε t < eighth d →
   Σ ℕ (λ N → ∀ n → n ≥ N →
@@ -125,6 +143,9 @@ witness : (f : ℕ → RealI) (L : RealI) (d : ℚ) (0<d : 0ℚ < d) (t : ℕ) �
 witness f L d 0<d t εt (N , tail) =
   N , (λ n n≥N → close-at f L d 0<d t εt n (tail n n≥N))
 
+-- Pointwise convergence yields closeness at precision d from some index on.
+--
+-- 逐点收敛给出从某下标起在精度 d 下的接近。
 tendsto-at : (f : ℕ → RealI) (L : RealI) (d : ℚ) (0<d : 0ℚ < d) (t : ℕ) →
   ε t < eighth d → RegTendsto f L →
   Σ ℕ (λ N → ∀ n → n ≥ N → Close d L (f n))

@@ -47,7 +47,7 @@ open import Real.Interval.Sqrt.Bounds using (embedℚ-reflect)
 -- 把点从残差中提出
 
 -- The point is replaced by the point times one, and the product is
--- distributed over the difference
+-- distributed over the difference.
 --
 -- 点先换成点乘壹，再让乘积分配到差上。
 pull-first : (X Y : RealI) → (X *ℝ Y -ℝ X) ≈ℝ X *ℝ (Y -ℝ 1ℝ)
@@ -62,7 +62,7 @@ pull-first X Y =
     X *ℝ (Y -ℝ 1ℝ)
     ∎ℝ
 
--- The same for the subtracted linear term: its factor moves outside
+-- The same for the subtracted linear term: its factor moves outside.
 --
 -- 被减去的线性项同样处理：其因子移到外面。
 pull-second : (X Y h : RealI) →
@@ -78,7 +78,7 @@ pull-second X Y h =
 
 -- The residual at a point to the left of it is the value at the point
 -- times the residual of the negative increment: the addition law for the
--- mixed sign pair splits the value, and the factor is pulled out twice
+-- mixed sign pair splits the value, and the factor is pulled out twice.
 --
 -- 点在左侧的残差是该点之值乘以负增量的残差：混合符号对的加法律把值拆开，
 -- 因子分两次提出。
@@ -125,7 +125,7 @@ left-point-res x h 0≤x h<0 0≤x+h =
 -- The origin estimate at a shrunken level, scaled by the value at the
 -- point: the point is bounded by a rational above it, the shrunken level
 -- absorbs that bound, and the sign of the size is the one of a negative
--- increment
+-- increment.
 --
 -- 缩小层上的原点估计按该点之值缩放：点被其上方的一个有理数界住，缩小层吸收
 -- 该界，而增量大小的符号取自负增量的符号。
@@ -158,7 +158,7 @@ left-at-level x 0≤x k j cap≤ h h<0 h>negd 0≤x+h =
         (exp-left-lower j h h<0 h>negd)) )
 
 -- The exponential has left derivative equal to its value at every point of
--- its domain
+-- its domain.
 --
 -- 指数在定义域每一点的左导数等于该点的函数值。
 exp-deriv-left-any : (x : RealI) (0≤x : 0ℝ ≤ℝ x) →

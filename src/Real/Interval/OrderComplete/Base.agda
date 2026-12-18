@@ -22,8 +22,7 @@ open import Data.Rational.Properties using
   ; +-identityʳ; pos⇒nonNeg; *-monoʳ-≤-nonNeg; *-monoˡ-≤-nonNeg; neg-antimono-≤
   ; +-monoˡ-≤; pos*pos⇒pos; positive⁻¹; module ≤-Reasoning)
   renaming (+-inverseʳ to +-invʳ; +-inverseˡ to +-invˡ)
-open ≤-Reasoning hiding (step-≡-⟩; step-≡-⟨; step-≡-∣)
-  renaming (_∎ to _∎≤; begin_ to begin≤_)
+open ≤-Reasoning hiding (step-≡-⟩) renaming (_∎ to _∎≤; begin_ to begin≤_)
 open import Data.Sum using (_⊎_; inj₁; inj₂)
 open import Relation.Binary.PropositionalEquality using
   (_≡_; refl; cong; cong₂; sym; trans; subst; subst₂; module ≡-Reasoning)
@@ -215,6 +214,9 @@ emb< {p} {q} p<q =
 --
 -- 实数轴上的子集
 
+-- A subset of the interval line, the carrier of the completeness statement.
+--
+-- 区间线上的子集，即完备性陈述的载体。
 Subset : Set₁
 Subset = RealI → Set
 
@@ -260,6 +262,9 @@ record Bracket (P : Subset) : Set where
 --
 -- 二进四分之一代数
 
+-- A quarter is half of a half.
+--
+-- 四分之一是二分之一的一半。
 quarter : ℚ
 quarter = half * half
 

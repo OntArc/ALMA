@@ -201,6 +201,9 @@ deriv-div-monoˡ f g x 0≤x l m 0<l 0<m Xb 0≤Xb bx M c bM 0≤M 0<c c≤g df 
 --
 -- 商律的两种读法
 
+-- Matching one sided derivatives give the derivative of the quotient, given positive slopes.
+--
+-- 斜率正时，两侧导数一致给出商的导数。
 deriv-div-two :
   (f g : (y : RealI) → 0ℝ ≤ℝ y → RealI)
   (x : RealI) (0≤x : 0ℝ ≤ℝ x) (l m : RealI)

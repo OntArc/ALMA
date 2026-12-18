@@ -21,14 +21,14 @@ open import Relation.Binary.PropositionalEquality using
   (_≡_; refl; sym; subst; cong; trans; module ≡-Reasoning)
 open ≡-Reasoning
 
-open import Base.RationalRing using (neg-involutive)
+open import Base.RationalRing using (neg-involutive; sub-shift-cancel; lt-shift)
 open import Real using (ε; half; 0<ε)
 open import Real.Archimedean using (ε-archimedean)
 open import Real.IntervalEquiv using (l; u; centre; width; centre-l; centre-u)
 open import Real.Interval using (RealI; embedℚ; δ; δ-pos)
 open import Real.Interval.Arith using (_+ℝ_; _-ℝ_)
 open import Real.Interval.Budget using (four-halve; 0<halveQ)
-open import Real.Interval.Continuity using (Close; sub-add-cancel)
+open import Real.Interval.Continuity using (Close)
 open import Real.Interval.ContinuityClose using (abs-from)
 open import Real.Interval.ContinuityMul using
   (u-sub-emb; l-add-emb; shift-inside; sub-left-<)
@@ -59,25 +59,7 @@ abs-lt-right a C h = ≤-<-trans (r≤|r| a) h
 -- 把左侧的减项移到严格界的另一侧。
 lt-of-diff : (a b c : ℚ) → a - b < c → a < c + b
 lt-of-diff a b c h =
-  subst (λ z → z < c + b) (sub-add-cancel a b) (+-monoˡ-< b h)
-
--- Moving a trailing addition off a strict bound.
---
--- 把右侧的加项从严格界上移走。
-add-cancel : (a s : ℚ) → (a + s) + - s ≡ a
-add-cancel a s = begin
-    (a + s) + - s
-      ≡⟨ +-assoc a s (- s) ⟩
-    a + (s + - s)
-      ≡⟨ cong (a +_) (+-inverseʳ s) ⟩
-    a + 0ℚ
-      ≡⟨ +-identityʳ a ⟩
-    a
-    ∎
-
-lt-sub-right : (a b s : ℚ) → a + s < b → a < b - s
-lt-sub-right a b s h =
-  subst (λ z → z < b - s) (add-cancel a s) (+-monoˡ-< (- s) h)
+  subst (λ z → z < c + b) (sub-shift-cancel a b) (+-monoˡ-< b h)
 
 -- Adding back a step that a bound already paid for restores the bound.
 --
@@ -91,7 +73,7 @@ add-back b s d = begin
     (b - s) + (s + d)
       ≡⟨ sym (+-assoc (b - s) s d) ⟩
     ((b - s) + s) + d
-      ≡⟨ cong (_+ d) (sub-add-cancel b s) ⟩
+      ≡⟨ cong (_+ d) (sub-shift-cancel b s) ⟩
     b + d
     ∎
 
@@ -107,7 +89,7 @@ gap-shape b e = begin
     (b - e) + (e + (e + (e + e)))
       ≡⟨ sym (+-assoc (b - e) e (e + (e + e))) ⟩
     ((b - e) + e) + (e + (e + e))
-      ≡⟨ cong (_+ (e + (e + e))) (sub-add-cancel b e) ⟩
+      ≡⟨ cong (_+ (e + (e + e))) (sub-shift-cancel b e) ⟩
     b + (e + (e + e))
     ∎
 
@@ -375,4 +357,4 @@ close-of-equiv x y x≈y d 0<d = (n , left) , (n , right)
   right : u y n < l (x +ℝ embedℚ d) n
   right = subst (λ z → u y n < z) (sym (l-add-emb x d n))
             (subst (λ z → u y n < z) (sym (shift-inside (l x n) d (δ n)))
-              (lt-sub-right (u y n) (l x n + d) (δ n) sumy))
+              (lt-shift (u y n) (l x n + d) (δ n) sumy))

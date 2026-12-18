@@ -9,7 +9,8 @@
 module Real.Interval.OrderComplete where
 
 open import Data.Nat using (ℕ; zero; suc; _⊔_) renaming (_≥_ to _≥N_)
-open import Data.Nat.Properties using (m≤m⊔n; m≤n⊔m) renaming (≤-trans to ≤N-trans)
+open import Data.Nat.Properties using (m≤m⊔n; m≤n⊔m)
+  renaming (≤-trans to ≤N-trans)
 open import Data.Product using (Σ; _,_; proj₁; proj₂; _×_)
 open import Data.Rational using
   (ℚ; 0ℚ; 1ℚ; _+_; _-_; _*_; _<_; _≤_; Positive; positive)
@@ -18,33 +19,33 @@ open import Data.Rational.Properties using
   (≤-<-trans; <⇒≤; +-comm; +-assoc; +-monoˡ-<; *-comm; *-identityʳ; *-distribˡ-+
   ; +-identityʳ; *-monoˡ-<-pos; *-monoʳ-<-pos; *-zeroˡ)
   renaming (+-inverseʳ to +-invʳ)
-import Data.Rational.Properties
 open import Relation.Binary.PropositionalEquality using
   (_≡_; refl; cong; cong₂; sym; subst; subst₂; module ≡-Reasoning)
 open ≡-Reasoning
-open Data.Rational.Properties.≤-Reasoning public
-  renaming (_∎ to _∎≤; begin_ to begin≤_) hiding (step-≡-⟩; step-≡-⟨; step-≡-∣)
 
 open import Base.RationalRing using (neg-involutive)
 open import Real using (half)
-open import Real.Interval.Rational using (pos-diff)
-open import Real.Interval.OrderLaws using (width-below-strict; width-dec)
-open import Real.Interval.Node using (node-dyadic; l-dyadic; u-dyadic)
-open import Real.Interval.Kit using (0<half; half+half≡1)
-open import Real.Interval using (RealI; embedℚ; δ; dyadic; sub-cancel)
-import Real.Interval as RealI
+open import Real.Interval as RealI using (RealI; embedℚ; δ; dyadic; sub-cancel)
 open import Real.IntervalEquiv using (l; u; node; width; u-mono; l-mono)
-open import Real.Interval.Order using (_<ℝ_; <-irrefl) renaming (<-trans to <-transR)
+open import Real.Interval.Kit using (0<half; half+half≡1)
+open import Real.Interval.Node using (node-dyadic; l-dyadic; u-dyadic)
+open import Real.Interval.Order using (_<ℝ_; <-irrefl)
+  renaming (<-trans to <-transR)
+open import Real.Interval.OrderLaws using (width-below-strict; width-dec)
 open import Real.Interval.OrderComplete.Base using
   (_≤ℝ_; gapLemma; Subset; Located; Bracket)
 open import Real.Interval.OrderComplete.Bisect using
   (bw; step₃-a≤a; step₃-b≤b; step₃-shrink; cbr-seq; initBracket; widenBracket)
+open import Real.Interval.Rational using (pos-diff)
 
 ------------------------------------------------------------------------
 -- Pure rational lemmas
 --
 -- 纯有理引理
 
+-- One half is positive.
+--
+-- 二分之一为正。
 half-pos : Positive half
 half-pos = positive 0<half
 

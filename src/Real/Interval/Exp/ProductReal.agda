@@ -39,6 +39,9 @@ open import Real.Interval.OrderLaws using
 --
 -- 有理间隙经嵌入仍严格
 
+-- A rational strict bound transfers to the embedded sum.
+--
+-- 有理严格界转写到嵌入后的和。
 embedℚ-add-lt : (a b d : ℚ) → a < b + d → embedℚ a <ℝ embedℚ b +ℝ embedℚ d
 embedℚ-add-lt a b d a<b+d =
   ≈-<-respʳ (embedℚ-+ b d) (embedℚ-mono a (b + d) a<b+d)
@@ -48,6 +51,9 @@ embedℚ-add-lt a b d a<b+d =
 --
 -- 实部分和之积等于有理乘积的嵌入
 
+-- The product of embedded partial exponentials is the embedding of the rational product.
+--
+-- 嵌入部分指数之积等于有理乘积的嵌入。
 expPartialℝ-mul-rat : (p q : ℚ) (0≤p : 0ℚ ≤ p) (0≤q : 0ℚ ≤ q) (n : ℕ)
                     → expPartialℝ (embedℚ p) n *ℝ expPartialℝ (embedℚ q) n
                       ≈ℝ embedℚ (expPartial p n * expPartial q n)
@@ -61,6 +67,9 @@ expPartialℝ-mul-rat p q 0≤p 0≤q n =
 --
 -- 乘积在足够后的指标处贴近倍长和
 
+-- The product of the two partial exponentials approaches the exponential of the sum.
+--
+-- 两个部分指数之积趋近和指数的指数。
 expPartial-add-close-rat :
   (p q : ℚ) (0≤p : 0ℚ ≤ p) (0≤q : 0ℚ ≤ q) (d : ℚ) (0<d : 0ℚ < d)
   → Σ ℕ (λ N → ∀ n → N ≤ℕ n

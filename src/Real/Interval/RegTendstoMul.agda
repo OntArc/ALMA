@@ -26,7 +26,7 @@ open import Relation.Binary.PropositionalEquality using
   (_≡_; refl; cong; cong₂; sym; trans; subst; module ≡-Reasoning)
 open ≡-Reasoning
 
-open import Base.RationalRing using (0<1; 0≤1; neg-0)
+open import Base.RationalRing using (0<1; 0≤1; sub-zero)
 open import Real using (ε; embed; half; 0<embed; embed-mono-<; 0<ε)
 open import Real.Archimedean using
   (ε-archimedean; ε-≤-1; le-add-right; rat-shrink)
@@ -36,20 +36,13 @@ open import Real.Interval.Kit using
   (halveQ; two-half; tri-diff; abs-swap; 0<half; strict-recip)
 open import Real.Interval.Mul using (_*ℝ_)
 open import Real.Interval.Mul.Core using (centre-*ℝ≤; centre-mag; telesc2)
-open import Real.Interval.Node using (0≤width-n)
+open import Real.Interval.Node using (0≤width-n; mul-nonNeg)
 open import Real.Interval.OrderLaws using (width-dec; ÷2≤)
+open import Real.Interval.Rational using (0≤sum)
 open import Real.Interval.RegularRep using (reg; i)
 open import Real.Interval.RegTendsto using
   (RegTendsto; RegTendsto-widen; width-i<; ε-suc<; ε-suc-strict)
 open import Real.Interval.Reasoning
-
--- The product of two nonnegative rationals is nonnegative.
---
--- 两个非负有理数之积非负。
-0≤prod : (p q : ℚ) → 0ℚ ≤ p → 0ℚ ≤ q → 0ℚ ≤ p * q
-0≤prod p q 0≤p 0≤q =
-  ≤-trans (subst (λ z → 0ℚ ≤ z) (sym (*-zeroˡ q)) (≤-refl {0ℚ}))
-          (*-monoʳ-≤-nonNeg q {{nonNegative 0≤q}} 0≤p)
 
 -- Splitting the difference of products.
 --
@@ -105,15 +98,9 @@ prod-sq≤ wf wg e 0≤wg wf≤e wg≤e 0≤e e≤1 =
 wid-prod≤ : (wf wg e : ℚ) → 0ℚ ≤ wf → 0ℚ ≤ wg →
   wf < e → wg < e → e ≤ 1ℚ → (wf * wg) ÷ embed 2 ≤ e
 wid-prod≤ wf wg e 0≤wf 0≤wg wf<e wg<e e≤1 =
-  ≤-trans (÷2≤ (wf * wg) (0≤prod wf wg 0≤wf 0≤wg))
+  ≤-trans (÷2≤ (wf * wg) (mul-nonNeg 0≤wf 0≤wg))
           (prod-sq≤ wf wg e 0≤wg (<⇒≤ wf<e) (<⇒≤ wg<e)
                     (<⇒≤ (≤-<-trans 0≤wf wf<e)) e≤1)
-
--- Subtracting zero keeps a rational unchanged.
---
--- 减去零不改变有理数。
-sub-zero : (p : ℚ) → p - 0ℚ ≡ p
-sub-zero p = trans (cong (p +_) neg-0) (+-identityʳ p)
 
 -- Adding a difference recovers the bound of the larger term.
 --
@@ -141,24 +128,39 @@ prod-mono a b c d 0≤b 0≤c a≤c b≤d =
 --
 -- 把三角不等式串到三至七项
 
+-- The triangle inequality for three intermediate points.
+--
+-- 三个中间点的三角不等式。
 tri3 : ∀ a b c d → ∣ a - d ∣ ≤ (∣ a - b ∣ + (∣ b - c ∣ + ∣ c - d ∣))
 tri3 a b c d =
   ≤-trans (tri-diff a b d) (+-mono-≤ (≤-refl {∣ a - b ∣}) (tri-diff b c d))
 
+-- The triangle inequality for four intermediate points.
+--
+-- 四个中间点的三角不等式。
 tri4 : ∀ a b c d f → ∣ a - f ∣ ≤ (∣ a - b ∣ + (∣ b - c ∣ + (∣ c - d ∣ + ∣ d - f ∣)))
 tri4 a b c d f =
   ≤-trans (tri-diff a b f) (+-mono-≤ (≤-refl {∣ a - b ∣}) (tri3 b c d f))
 
+-- The triangle inequality for five intermediate points.
+--
+-- 五个中间点的三角不等式。
 tri5 : ∀ a b c d f g →
   ∣ a - g ∣ ≤ (∣ a - b ∣ + (∣ b - c ∣ + (∣ c - d ∣ + (∣ d - f ∣ + ∣ f - g ∣))))
 tri5 a b c d f g =
   ≤-trans (tri-diff a b g) (+-mono-≤ (≤-refl {∣ a - b ∣}) (tri4 b c d f g))
 
+-- The triangle inequality for six intermediate points.
+--
+-- 六个中间点的三角不等式。
 tri6 : ∀ a b c d f g h →
   ∣ a - h ∣ ≤ (∣ a - b ∣ + (∣ b - c ∣ + (∣ c - d ∣ + (∣ d - f ∣ + (∣ f - g ∣ + ∣ g - h ∣)))))
 tri6 a b c d f g h =
   ≤-trans (tri-diff a b h) (+-mono-≤ (≤-refl {∣ a - b ∣}) (tri5 b c d f g h))
 
+-- The triangle inequality for seven intermediate points.
+--
+-- 七个中间点的三角不等式。
 tri7 : ∀ a b c d f g h i →
   ∣ a - i ∣ ≤ (∣ a - b ∣ + (∣ b - c ∣ + (∣ c - d ∣ + (∣ d - f ∣ + (∣ f - g ∣ + (∣ g - h ∣ + ∣ h - i ∣))))))
 tri7 a b c d f g h i =
@@ -169,24 +171,42 @@ tri7 a b c d f g h i =
 --
 -- 七项各自低于同一预算，其和低于该预算的重复和
 
+-- Two terms each bounded by X sum to at most X plus X.
+--
+-- 两个各由 X 界住的项之和至多 X 加 X。
 sum2 : (a b X : ℚ) → a ≤ X → b ≤ X → a + b ≤ X + X
 sum2 a b X a≤ b≤ = +-mono-≤ a≤ b≤
 
+-- Three terms each bounded by X sum to at most three copies of X.
+--
+-- 三个各由 X 界住的项之和至多三份 X。
 sum3 : (a b c X : ℚ) → a ≤ X → b ≤ X → c ≤ X → a + (b + c) ≤ X + (X + X)
 sum3 a b c X a≤ b≤ c≤ = +-mono-≤ a≤ (sum2 b c X b≤ c≤)
 
+-- Four terms each bounded by X sum to at most four copies of X.
+--
+-- 四个各由 X 界住的项之和至多四份 X。
 sum4 : (a b c d X : ℚ) → a ≤ X → b ≤ X → c ≤ X → d ≤ X →
   a + (b + (c + d)) ≤ X + (X + (X + X))
 sum4 a b c d X a≤ b≤ c≤ d≤ = +-mono-≤ a≤ (sum3 b c d X b≤ c≤ d≤)
 
+-- Five terms each bounded by X sum to at most five copies of X.
+--
+-- 五个各由 X 界住的项之和至多五份 X。
 sum5 : (a b c d f X : ℚ) → a ≤ X → b ≤ X → c ≤ X → d ≤ X → f ≤ X →
   a + (b + (c + (d + f))) ≤ X + (X + (X + (X + X)))
 sum5 a b c d f X a≤ b≤ c≤ d≤ f≤ = +-mono-≤ a≤ (sum4 b c d f X b≤ c≤ d≤ f≤)
 
+-- Six terms each bounded by X sum to at most six copies of X.
+--
+-- 六个各由 X 界住的项之和至多六份 X。
 sum6 : (a b c d f g X : ℚ) → a ≤ X → b ≤ X → c ≤ X → d ≤ X → f ≤ X → g ≤ X →
   a + (b + (c + (d + (f + g)))) ≤ X + (X + (X + (X + (X + X))))
 sum6 a b c d f g X a≤ b≤ c≤ d≤ f≤ g≤ = +-mono-≤ a≤ (sum5 b c d f g X b≤ c≤ d≤ f≤ g≤)
 
+-- Seven terms each bounded by X sum to at most seven copies of X.
+--
+-- 七个各由 X 界住的项之和至多七份 X。
 sum7 : (a b c d f g h X : ℚ) → a ≤ X → b ≤ X → c ≤ X → d ≤ X → f ≤ X → g ≤ X → h ≤ X →
   a + (b + (c + (d + (f + (g + h))))) ≤ X + (X + (X + (X + (X + (X + X)))))
 sum7 a b c d f g h X a≤ b≤ c≤ d≤ f≤ g≤ h≤ =
@@ -542,17 +562,11 @@ RegTendsto-mul-step f g L M t e bL bM X 0<e e≤1 εt<e 0≤bL 0≤bM X≡ bL-bo
 --
 -- 小常数
 
--- Two is nonnegative.
---
--- 二非负。
-0≤2ℚ : 0ℚ ≤ 1ℚ + 1ℚ
-0≤2ℚ = ≤-trans 0≤1 (le-add-right 1ℚ 1ℚ 0≤1)
-
 -- Three is at least one.
 --
 -- 三至少为一。
 1≤3ℚ : 1ℚ ≤ 1ℚ + (1ℚ + 1ℚ)
-1≤3ℚ = le-add-right 1ℚ (1ℚ + 1ℚ) 0≤2ℚ
+1≤3ℚ = le-add-right 1ℚ (1ℚ + 1ℚ) (0≤sum 1ℚ 1ℚ 0≤1 0≤1)
 
 -- Three is nonnegative.
 --
@@ -646,7 +660,7 @@ Xof bL bM e = (((bM + (e + Eof e)) + (bL + Eof e)) + 1ℚ) * Eof e
 --
 -- 左结合形式的三非负。
 0≤Eof1 : 0ℚ ≤ Eof 1ℚ
-0≤Eof1 = ≤-trans 0≤2ℚ (le-add-right (1ℚ + 1ℚ) 1ℚ 0≤1)
+0≤Eof1 = ≤-trans (0≤sum 1ℚ 1ℚ 0≤1 0≤1) (le-add-right (1ℚ + 1ℚ) 1ℚ 0≤1)
 
 -- A nonnegative rational has a nonnegative double.
 --
@@ -704,7 +718,7 @@ Eof≤ e 0≤e e≤1 = ≤-trans (≤-reflexive (3e-eq e)) (Eof≤-mono e 0≤e 
 -- 单位精度下的预算非负。
 0≤Xof1 : (bL bM : ℚ) → 0ℚ ≤ bL → 0ℚ ≤ bM → 0ℚ ≤ Xof bL bM 1ℚ
 0≤Xof1 bL bM 0≤bL 0≤bM =
-  0≤prod (((bM + (1ℚ + Eof 1ℚ)) + (bL + Eof 1ℚ)) + 1ℚ) (Eof 1ℚ)
+  mul-nonNeg
     (0≤W1 bL bM 0≤bL 0≤bM) 0≤Eof1
 
 -- Addition is monotone in both arguments.
@@ -779,7 +793,7 @@ X-le bL bM e 0≤bL 0≤bM 0≤e e≤1 =
   1ℚ ≤ ones 7 * Xof bL bM 1ℚ + 1ℚ
 1≤sevenK bL bM 0≤bL 0≤bM =
   ≤-trans (le-add-right 1ℚ (ones 7 * Xof bL bM 1ℚ)
-            (0≤prod (ones 7) (Xof bL bM 1ℚ) (0≤ones 7) (0≤Xof1 bL bM 0≤bL 0≤bM)))
+            (mul-nonNeg (0≤ones 7) (0≤Xof1 bL bM 0≤bL 0≤bM)))
           (≤-reflexive (+-comm 1ℚ (ones 7 * Xof bL bM 1ℚ)))
 
 -- For every target distance there is a precision whose sevenfold budget
@@ -789,7 +803,7 @@ X-le bL bM e 0≤bL 0≤bM 0≤e e≤1 =
 K-nonNeg : (bL bM : ℚ) → 0ℚ ≤ bL → 0ℚ ≤ bM →
   0ℚ ≤ ones 7 * Xof bL bM 1ℚ + 1ℚ
 K-nonNeg bL bM 0≤bL 0≤bM =
-  ≤-trans (0≤prod (ones 7) (Xof bL bM 1ℚ) (0≤ones 7) (0≤Xof1 bL bM 0≤bL 0≤bM))
+  ≤-trans (mul-nonNeg (0≤ones 7) (0≤Xof1 bL bM 0≤bL 0≤bM))
           (le-add-right (ones 7 * Xof bL bM 1ℚ) 1ℚ 0≤1)
 
 ε≤εK : (bL bM : ℚ) (j : ℕ) → 0ℚ ≤ bL → 0ℚ ≤ bM →

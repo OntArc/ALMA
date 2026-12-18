@@ -32,6 +32,9 @@ open import Real.Interval.OrderLe using (≤ℝ-neg; ≈⇒≤ℝ; ≤ℝ-resp-�
 --
 -- 反射子集
 
+-- Reflect a subset through negation.
+--
+-- 通过取负反射子集。
 reflect : Subset → Subset
 reflect P y = Σ RealI λ x → P x × (y ≈ℝ negℝ x)
 

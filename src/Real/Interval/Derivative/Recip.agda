@@ -18,13 +18,12 @@ open import Real.Archimedean using (rat-shrink)
 open import Real.Interval using (RealI; embedℚ)
 open import Real.Interval.Arith using (0ℝ; 1ℝ; negℝ; _+ℝ_; _-ℝ_)
 open import Real.Interval.ArithLaws using
-  (+ℝ-assoc; +ℝ-comm; negℝ-negℝ; negℝ-0ℝ; sub-add-cancelℝ)
+  (+ℝ-assoc; +ℝ-comm; -ℝ-zeroˡ; negℝ-negℝ; negℝ-0ℝ; sub-add-cancelℝ)
 open import Real.Interval.Derivative.Precision using (k1; E1; E0; halve-two)
 open import Real.Interval.Derivative.Bounds using (scale-cap; rat-min; ≈⇒≤-l)
 open import Real.Interval.Derivative.ProductBand using (mul-le-l; band-self)
 open import Real.Interval.Derivative.Band using
-  (InBand; zero-sub; nonNeg-add; band-neg; band-add; band-mul; band-weaken;
-   band-pre)
+  (InBand; nonNeg-add; band-neg; band-add; band-mul; band-weaken; band-pre)
 open import Real.Interval.Derivative.Domain using (DerivAtʳ-dom)
 open import Real.Interval.Derivative.Mul using (sub-cong; pos-above)
 open import Real.Interval.Embed using (embedℚ-*)
@@ -191,9 +190,9 @@ recip-diff u v 0<u 0<v =
 
 -- The residual of the reciprocal splits into the negated increment error
 -- and a second-order correction, so that no first-order term in the slope
--- survives
+-- survives.
 --
--- 倒数的残差分为增量误差的相反数与一个二阶修正项，斜率的一阶项不再残留
+-- 倒数的残差分为增量误差的相反数与一个二阶修正项，斜率的一阶项不再残留。
 recip-res-form :
   (G G' m h : RealI) (0<G : 0ℝ <ℝ G) (0<G' : 0ℝ <ℝ G') →
   ((recipℝ G' 0<G' -ℝ recipℝ G 0<G)
@@ -289,9 +288,9 @@ recip-res-form G G' m h 0<G 0<G' =
 
 -- The increment error of the outer function with its sign flipped is the
 -- error of the negated increment, i.e. the error with the two arguments
--- exchanged
+-- exchanged.
 --
--- 外层函数的增量误差取负，等于把两个自变量对调后的增量误差
+-- 外层函数的增量误差取负，等于把两个自变量对调后的增量误差。
 recip-en :
   (G G' mh : RealI) →
   ((G -ℝ G') +ℝ mh) ≈ℝ negℝ (((G' -ℝ G) -ℝ mh))
@@ -325,9 +324,9 @@ recip-en G G' mh =
 --
 -- 倒数的序关系辅助
 
--- The negation of a subtraction is the reversed subtraction
+-- The negation of a subtraction is the reversed subtraction.
 --
--- 减法的取负就是反向的减法
+-- 减法的取负就是反向的减法。
 neg-sub : (x y : RealI) → negℝ (x -ℝ y) ≈ℝ y -ℝ x
 neg-sub x y =
   beginℝ
@@ -340,25 +339,25 @@ neg-sub x y =
     y -ℝ x
     ∎ℝ
 
--- A value above a positive one is positive
+-- A value above a positive one is positive.
 --
--- 高于正数的取值是正的
+-- 高于正数的取值是正的。
 above-pos : (c G : RealI) (0<c : 0ℝ <ℝ c) (c≤G : c ≤ℝ G) → 0ℝ <ℝ G
 above-pos c G 0<c c≤G = <-≤ℝ-trans 0<c c≤G
 
--- A two-sided bound from an upper bound and a bound on the negation
+-- A two-sided bound from an upper bound and a bound on the negation.
 --
--- 由上界与取负后的上界得到的双侧界
+-- 由上界与取负后的上界得到的双侧界。
 band-of-le : (m M : RealI) → m ≤ℝ M → negℝ m ≤ℝ M → InBand m M
 band-of-le m M m≤M negm≤M = m≤M , lower
   where
     lower : 0ℝ -ℝ M ≤ℝ m
-    lower = ≤ℝ-resp-≈ (≈ℝ-sym (zero-sub M)) (negℝ-negℝ m)
+    lower = ≤ℝ-resp-≈ (≈ℝ-sym (-ℝ-zeroˡ M)) (negℝ-negℝ m)
               (≤ℝ-neg {x = negℝ m} {y = M} negm≤M)
 
--- The reciprocal band of a positive value with a positive lower bound
+-- The reciprocal band of a positive value with a positive lower bound.
 --
--- 有正下界的正数的倒数带
+-- 有正下界的正数的倒数带。
 recip-band :
   (G U : RealI) (0<U : 0ℝ <ℝ U) (U≤G : U ≤ℝ G) →
   InBand (recipℝ G (above-pos U G 0<U U≤G)) (recipℝ U 0<U)
@@ -376,7 +375,7 @@ recip-band G U 0<U U≤G = upper , lower
                (<⇒≤ℝ (recipℝ-pos U 0<U)))
 
     lower0 : 0ℝ -ℝ recipℝ U 0<U ≤ℝ 0ℝ
-    lower0 = ≤ℝ-resp-≈ (≈ℝ-sym (zero-sub (recipℝ U 0<U))) ≈ℝ-refl neg0
+    lower0 = ≤ℝ-resp-≈ (≈ℝ-sym (-ℝ-zeroˡ (recipℝ U 0<U))) ≈ℝ-refl neg0
 
     lower1 : 0ℝ ≤ℝ recipℝ G GU
     lower1 = <⇒≤ℝ (recipℝ-pos G GU)
@@ -384,9 +383,9 @@ recip-band G U 0<U U≤G = upper , lower
     lower : 0ℝ -ℝ recipℝ U 0<U ≤ℝ recipℝ G GU
     lower = ≤ℝ-trans lower0 lower1
 
--- The product of two squared lower bounds stays under the product
+-- The product of two squared lower bounds stays under the product.
 --
--- 两个平方下界之积不超过乘积
+-- 两个平方下界之积不超过乘积。
 sq-le :
   (c G G' : RealI) (0<c : 0ℝ <ℝ c) (c≤G : c ≤ℝ G) (c≤G' : c ≤ℝ G') →
   (c *ℝ c) ≤ℝ (G *ℝ G')
@@ -416,9 +415,9 @@ sq-le c G G' 0<c c≤G c≤G' =
     s4 : G' *ℝ G ≤ℝ G *ℝ G'
     s4 = ≈⇒≤-l (G' *ℝ G) (G *ℝ G') (*ℝ-comm G' G)
 
--- The band of the reciprocal of the product of two bounded values
+-- The band of the reciprocal of the product of two bounded values.
 --
--- 两个有界取值之积的倒数的带
+-- 两个有界取值之积的倒数的带。
 recip-pair-band :
   (c G G' : RealI) (0<c : 0ℝ <ℝ c) (c≤G : c ≤ℝ G) (c≤G' : c ≤ℝ G') →
   InBand (recipℝ (G *ℝ G')
@@ -436,9 +435,9 @@ recip-pair-band c G G' 0<c c≤G c≤G' =
 -- 倒数证书的封顶
 
 -- A reciprocal bounded by a rational is closed under multiplication by an
--- embedded level
+-- embedded level.
 --
--- 被有理数封顶的倒数与嵌入层级的乘积仍被目标层级封顶
+-- 被有理数封顶的倒数与嵌入层级的乘积仍被目标层级封顶。
 scale-le :
   (j n : ℕ) (P : ℚ) (0≤P : 0ℚ ≤ P) (p : RealI)
   (p≤P : p ≤ℝ embedℚ P) (εjP : ε j * P ≤ ε n) →
@@ -465,9 +464,9 @@ scale-le j n P 0≤P p p≤P εjP =
       embedℚ (ε n) ≤ℝ∎
 
 -- The level factor of an increment bound moves past the two reciprocal
--- bounds
+-- bounds.
 --
--- 增量界的层级因子移到两个倒数界之后
+-- 增量界的层级因子移到两个倒数界之后。
 star-exchange :
   (A B C D E : RealI) →
   A *ℝ (((B *ℝ E) *ℝ C) *ℝ D)
@@ -531,9 +530,9 @@ star-exchange A B C D E =
       ∎ℝ
 
 -- A level together with a rational bound above the reciprocal of the square
--- of the lower bound
+-- of the lower bound.
 --
--- 一个层级，连同平方下界倒数之上的有理上界
+-- 一个层级，连同平方下界倒数之上的有理上界。
 recip-tight :
   (Qc : RealI) (0≤Qc : 0ℝ ≤ℝ Qc) (k : ℕ) →
   Σ ℕ (λ j → Σ ℚ (λ cq →
@@ -563,9 +562,9 @@ recip-tight Qc 0≤Qc k =
     εjcq≤ = <⇒≤ (proj₂ shr)
   in j , cq , 0<cq , Qc<cq , εjcq≤
 
--- The level that absorbs the increment and the two reciprocal bounds at once
+-- The level that absorbs the increment and the two reciprocal bounds at once.
 --
--- 同时吸收增量与两个倒数界的层级
+-- 同时吸收增量与两个倒数界的层级。
 recip-cap :
   (M Qc Rgc el : RealI) (k : ℕ) →
   (0≤M : 0ℝ ≤ℝ M) (0≤Qc : 0ℝ ≤ℝ Qc) (0≤Rgc : 0ℝ ≤ℝ Rgc)
@@ -617,10 +616,10 @@ recip-cap M Qc Rgc el k 0≤M 0≤Qc 0≤Rgc 0≤el =
 -- The residual of the reciprocal is bounded by the top precision times the
 -- increment, once the increment sits under the chosen level, the reciprocal
 -- of the squared lower bound is capped at that level, and the level absorbs
--- the aggregate of the reciprocal bound and the slope bound
+-- the aggregate of the reciprocal bound and the slope bound.
 --
 -- 只要增量落在所选层级之下、平方下界的倒数被该层级封顶、且该层级吸收倒数界
--- 与斜率界之积，倒数残差就被顶层精度与增量之积封顶
+-- 与斜率界之积，倒数残差就被顶层精度与增量之积封顶。
 recip-step :
   (G G' R Rg Rg' Q Qc Rgc m M : RealI)
   (0<G : 0ℝ <ℝ G) (0<G' : 0ℝ <ℝ G') →
@@ -817,9 +816,9 @@ recip-step G G' R Rg Rg' Q Qc Rgc m M 0<G 0<G'
 
 -- The reciprocal of a differentiable positive function is differentiable
 -- with the slope minus the slope of the argument over its square, provided
--- the argument stays above a fixed positive lower bound
+-- the argument stays above a fixed positive lower bound.
 --
--- 正函数有正下界时其倒数可微，斜率是原斜率的相反数除以原函数的平方
+-- 正函数有正下界时其倒数可微，斜率是原斜率的相反数除以原函数的平方。
 deriv-recip-mono :
   (g : (y : RealI) → 0ℝ ≤ℝ y → RealI)
   (x : RealI) (0≤x : 0ℝ ≤ℝ x) (m M c : RealI)

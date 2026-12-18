@@ -202,6 +202,9 @@ width-below r b 0<b = M , result
 --
 -- 宽度随深度递减
 
+-- The width decreases stepwise.
+--
+-- 宽度逐步递减。
 width-step-dec : (r : RealI) (n : ℕ) → width r (suc n) ≤ width r n
 width-step-dec r n =
   begin≤
@@ -217,6 +220,9 @@ width-step-dec r n =
     width r n
       ≤∎
 
+-- The width is antitone in the level offset.
+--
+-- 宽度关于层偏移反单调。
 width-mono-ge : (r : RealI) (n k : ℕ) → width r (n +ℕ k) ≤ width r n
 width-mono-ge r n zero =
   ≤-reflexive (cong (width r) (+-identityʳℕ n))
@@ -230,6 +236,9 @@ width-mono-ge r n (suc k) =
     width r n
   ≤∎
 
+-- The width decreases with the level.
+--
+-- 宽度随层递减。
 width-dec : (r : RealI) {n m : ℕ} → n ≤ℕ m → width r m ≤ width r n
 width-dec r {n} {m} n≤m =
   subst (λ j → width r j ≤ width r n)
@@ -247,6 +256,9 @@ width-dec r {n} {m} n≤m =
 --
 -- 带下界的 width-below
 
+-- The width eventually falls strictly below any positive rational.
+--
+-- 宽度最终严格低于任意正有理数。
 width-below-strict : (r : RealI) (b : ℚ) (M₀ : ℕ) → 0ℚ < b
   → Σ ℕ (λ m → M₀ ≤ℕ m × width r m < b)
 width-below-strict r b M₀ 0<b =

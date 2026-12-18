@@ -115,6 +115,9 @@ head-part p ρ x h =
     (p *ℝ x) *ℝ h +ℝ ρ *ℝ x
   ∎ℝ
 
+-- The shifted product rearranges into the quadratic part plus the linear remainder.
+--
+-- 平移后的乘积重排为二次部分加线性余项。
 tail-part : (p ρ h : RealI) →
   (p *ℝ h +ℝ ρ) *ℝ h ≈ℝ p *ℝ (h *ℝ h) +ℝ ρ *ℝ h
 tail-part p ρ h =
@@ -221,7 +224,6 @@ pow-step-res A X x p ρ h A≈ =
       ≈ℝ⟨ ≈ℝ-sym (res-regroup ρ p x h) ⟩
     (ρ *ℝ (x +ℝ h) +ℝ (p *ℝ (h *ℝ h)))
   ∎ℝ
-
 
 ------------------------------------------------------------------------
 -- Adding two bounds

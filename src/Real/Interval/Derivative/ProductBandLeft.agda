@@ -12,8 +12,8 @@ open import Data.Product using (_,_; proj₁; proj₂)
 
 open import Real.Interval using (RealI)
 open import Real.Interval.Arith using (0ℝ; _+ℝ_; _-ℝ_; negℝ)
-open import Real.Interval.ArithLaws using (negℝ-negℝ)
-open import Real.Interval.Derivative.Band using (InBand; band-pre; zero-sub)
+open import Real.Interval.ArithLaws using (-ℝ-zeroˡ; negℝ-negℝ)
+open import Real.Interval.Derivative.Band using (InBand; band-pre)
 open import Real.Interval.Derivative.ProductBand using (prod-band)
 open import Real.Interval.Equiv using (_≈ℝ_; ≈ℝ-refl; ≈ℝ-sym; ≈ℝ-trans)
 open import Real.Interval.Mul using (_*ℝ_)
@@ -37,7 +37,7 @@ band-neg : (x r : RealI) → InBand x r → InBand (negℝ x) r
 band-neg x r (x≤r , low) = upper , lower
   where
     low' : negℝ r ≤ℝ x
-    low' = ≤ℝ-resp-≈ (zero-sub r) ≈ℝ-refl low
+    low' = ≤ℝ-resp-≈ (-ℝ-zeroˡ r) ≈ℝ-refl low
 
     upper : negℝ x ≤ℝ r
     upper =
@@ -48,7 +48,7 @@ band-neg x r (x≤r , low) = upper , lower
     upper' = ≤ℝ-neg {x = x} {y = r} x≤r
 
     lower : 0ℝ -ℝ r ≤ℝ negℝ x
-    lower = ≤ℝ-resp-≈ (≈ℝ-sym (zero-sub r)) ≈ℝ-refl upper'
+    lower = ≤ℝ-resp-≈ (≈ℝ-sym (-ℝ-zeroˡ r)) ≈ℝ-refl upper'
 
 ------------------------------------------------------------------------
 -- Sign bookkeeping between the two readings

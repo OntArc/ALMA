@@ -31,7 +31,7 @@ open import Real.Interval.ContinuityRecipBudget using (0<mul)
 open import Real.Interval.ContinuityRecipDeep using (δ-add)
 open import Real.Interval.ContinuityRecipAt using (recip-close-at)
 open import Real.Interval.Kit using (0<half)
-open import Real.Interval.Mul.Order using (u-dyadic-0)
+open import Real.Interval.Node using (u-zero)
 open import Real.Interval.OrderLaws using (halved-tolerance-below)
 open import Real.Interval.OrderLe using (sub-mono)
 open import Real.Interval.Order using (_<ℝ_)
@@ -130,7 +130,7 @@ pos-of-close r x x' 0<x r<m cl =
       δk<lx'k =
         δ k
           <⟨ δk<c-r ⟩≤⟨ c-r≤lxk-r ⟩≤[ lxk-r≤lx'k ]
-  in k , subst (λ z → z < l x' k) (sym (u-dyadic-0 k)) δk<lx'k
+  in k , subst (λ z → z < l x' k) (sym (u-zero k)) δk<lx'k
 
 ------------------------------------------------------------------------
 -- The unconditional landing theorem
@@ -155,7 +155,7 @@ recip-close-at-uncond x 0<x k =
 
       n₀    = proj₁ 0<x
       c     = l x n₀
-      δ<c   = subst (λ z → z < l x n₀) (u-dyadic-0 n₀) (proj₂ 0<x)
+      δ<c   = subst (λ z → z < l x n₀) (u-zero n₀) (proj₂ 0<x)
       margin = c - δ n₀
       0margin = pos-diff (δ n₀) c δ<c
 
@@ -174,6 +174,9 @@ recip-close-at-uncond x 0<x k =
 --
 -- 自洽性检验：邻点可取原点自身
 
+-- Positivity is recovered at every level without a side condition.
+--
+-- 每一层都无条件恢复正性。
 uncond-recover-pos :
   (x : RealI) (0<x : 0ℝ <ℝ x) (k : ℕ) → 0ℝ <ℝ x
 uncond-recover-pos x 0<x k =

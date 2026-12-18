@@ -23,21 +23,21 @@ open import Real.Interval.OrderLaws using (≈-<-resp)
 -- distance, so no absolute value is needed. This is the public notion of
 -- convergence, stated on points; `Real.Interval.Complete._⟶_` stays as the
 -- legacy layer-wise relation behind `LimitLaws` and `Countermodel`, whose
--- conclusions are the representative-free ones. `RegTendsto` implies this
--- notion, proved in `Real.Interval.TendstoReg` by widening tail gaps; that
--- module imports this one, so the dependency runs one way. This notion
--- does not imply `_⟶_`: the widened representative of zero converges here but
--- fails the layer relation at layer zero, a counterexample in
--- `Real.Interval.TendstoGap`. The reverse implication is unproved: `_<ℝ_` is
--- witnessed at a single level while `_⟶_` fixes the level first.
+-- conclusions are the representative-free ones. `RegTendsto` and this
+-- notion are equivalent: `Real.Interval.TendstoReg` carries the regular
+-- form to points, and `Real.Interval.RegTendstoFromTendsto` carries
+-- points back to the regular form. Each keeps its own consumers, so
+-- neither replaces the other. This notion does not imply `_⟶_`: the
+-- widened representative of zero converges here but fails the layer
+-- relation at layer zero, a counterexample in `Real.Interval.TendstoGap`.
 --
 -- 收敛用两条严格邻域界陈述，不使用距离，因而无需绝对值。这是公开的收敛
 -- 概念，陈述在点上；`Real.Interval.Complete._⟶_` 保留为遗留的逐层关系，
 -- 支撑 `LimitLaws` 与 `Countermodel`，其结论都是与代表无关的那些。
--- `RegTendsto` 蕴涵本概念，由 `Real.Interval.TendstoReg` 经放宽尾段间隙
--- 证明；该模块 import 本模块，依赖单向。本概念不蕴涵 `_⟶_`：零的加宽代表
--- 在这里收敛，却在第零层上不满足逐层关系，反例见 `Real.Interval.TendstoGap`。
--- 反方向尚无证明：`_<ℝ_` 只由某一层作见证，而 `_⟶_` 先固定层。
+-- `RegTendsto` 与本概念等价：`Real.Interval.TendstoReg` 把正则形式搬到
+-- 点上，`Real.Interval.RegTendstoFromTendsto` 把点搬回正则形式。两者各有
+-- 自己的消费者，互不替代。本概念不蕴涵 `_⟶_`：零的加宽代表在这里收敛，
+-- 却在第零层上不满足逐层关系，反例见 `Real.Interval.TendstoGap`。
 Tendsto : (ℕ → RealI) → RealI → Set
 Tendsto f L = ∀ (e : ℚ) → 0ℚ < e →
   Σ ℕ (λ N → ∀ n → n ≥ N →

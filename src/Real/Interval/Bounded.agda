@@ -43,6 +43,9 @@ m≤m+nℚ m n 0≤n = begin
 --
 -- 一致界为两个根端点绝对值之和再加一。
 
+-- The magnitude bound of an interval, one more than the sum of the absolute ends.
+--
+-- 区间的幅度界，取两端绝对值之和加一。
 bound : (x : RealI) → ℚ
 bound x = ∣ RealI.l x ∣ + ∣ RealI.u x ∣ + 1ℚ
 
@@ -178,6 +181,9 @@ l0≤a x n a lxn≤a = ≤-trans (l0≤ln x n) lxn≤a
 --
 -- 成员界
 
+-- Every point between the ends of the n-th interval is bounded by the magnitude bound.
+--
+-- 第 n 层两端之间的点由幅度界界住。
 inside : (x : RealI) (n : ℕ) (a : ℚ) →
   l x n ≤ a → a ≤ u x n → ∣ a ∣ ≤ bound x
 inside x n a lxn≤a a≤uxn with ∣p∣≡p∨∣p∣≡-p a
@@ -205,6 +211,9 @@ inside x n a lxn≤a a≤uxn with ∣p∣≡p∨∣p∣≡-p a
 --
 -- 有界性
 
+-- The magnitude bound together with its non negativity and the interior estimate.
+--
+-- 幅度界及其非负性与内部估计一并给出。
 bounded : (x : RealI) → Σ ℚ λ M →
           0ℚ ≤ M ×
           (∀ n a → l x n ≤ a → a ≤ u x n → ∣ a ∣ ≤ M)

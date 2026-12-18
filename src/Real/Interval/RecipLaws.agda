@@ -45,8 +45,8 @@ open import Real.Interval.Mul.Laws using
   (*ℝ-comm; *ℝ-assoc; *ℝ-identityˡ; *ℝ-identityʳ)
 open import Real.Interval.Mul.Cong using (*ℝ-cong)
 open import Real.Interval.Mul.Uniqueness using (inverse-unique)
-open import Real.Interval.Mul.Order using
-  (pos*pos; <-*mono; ≈-<-respʳ; u-dyadic-0)
+open import Real.Interval.Mul.Order using (pos*pos; <-*mono; ≈-<-respʳ)
+open import Real.Interval.Node using (u-zero)
 open import Real.Interval.Order using (_<ℝ_; <-irrefl)
 open import Real.Interval.OrderLaws using (≈-<-resp; <-neg)
 open import Real.Interval.OrderComplete.Base using (_≤ℝ_)
@@ -136,7 +136,7 @@ module RecipPosAux (x : RealI) (0<x : 0ℝ <ℝ x) where
   n₀ = proj₁ 0<x
 
   δn₀<l : δ n₀ < l x n₀
-  δn₀<l = subst (λ z → z < l x n₀) (u-dyadic-0 n₀) (proj₂ 0<x)
+  δn₀<l = subst (λ z → z < l x n₀) (u-zero n₀) (proj₂ 0<x)
 
   l≤U : l x n₀ ≤ u x 0
   l≤U = ≤-trans (<⇒≤ (RealI.lo (node x n₀)))
@@ -252,8 +252,11 @@ module RecipPosAux (x : RealI) (0<x : 0ℝ <ℝ x) where
         ≤⟨ ≤-reflexive (add-self (δ n)) ⟩<⟨ 2δ< ⟩≤[ hn≥ ])
 
   goal : u 0ℝ n < l (cauchy→realI cs) n
-  goal = subst₂ _<_ (sym (u-dyadic-0 n)) (sym lR≡) δn<lR
+  goal = subst₂ _<_ (sym (u-zero n)) (sym lR≡) δn<lR
 
+-- The reciprocal of a positive interval is positive.
+--
+-- 正区间的倒数正。
 recipℝ-pos : (x : RealI) (0<x : 0ℝ <ℝ x) →
   0ℝ <ℝ recipℝ x 0<x
 recipℝ-pos x 0<x =
@@ -265,6 +268,9 @@ recipℝ-pos x 0<x =
 --
 -- 倒数对合
 
+-- Reciprocal is an involution on positive intervals.
+--
+-- 倒数在正区间上是对合。
 recipℝ-invol : (x : RealI) (0<x : 0ℝ <ℝ x) →
   recipℝ (recipℝ x 0<x) (recipℝ-pos x 0<x) ≈ℝ x
 recipℝ-invol x 0<x =
@@ -298,6 +304,9 @@ recipℝ-invol x 0<x =
 --
 -- 倒数的合同性
 
+-- Reciprocal respects approximate equality.
+--
+-- 倒数保持近似相等。
 recipℝ-cong : (x y : RealI) (0<x : 0ℝ <ℝ x) (0<y : 0ℝ <ℝ y) →
   x ≈ℝ y → recipℝ x 0<x ≈ℝ recipℝ y 0<y
 recipℝ-cong x y 0<x 0<y x≈y =
@@ -331,6 +340,9 @@ recipℝ-cong x y 0<x 0<y x≈y =
 --
 -- 倒数的乘性
 
+-- The reciprocal of a product is the product of the reciprocals.
+--
+-- 乘积的倒数是倒数之积。
 recipℝ-mul : (x y : RealI) (0<x : 0ℝ <ℝ x) (0<y : 0ℝ <ℝ y) →
   recipℝ (x *ℝ y) (pos*pos x y 0<x 0<y) ≈ℝ
   recipℝ x 0<x *ℝ recipℝ y 0<y
@@ -388,6 +400,9 @@ recipℝ-mul x y 0<x 0<y =
 --
 -- 一的倒数与非零性
 
+-- The reciprocal of one is one.
+--
+-- 一的倒数是一。
 recipℝ-1 : recipℝ 1ℝ 0ℝ<ℝ1ℝ ≈ℝ 1ℝ
 recipℝ-1 =
   beginℝ
@@ -401,6 +416,9 @@ recipℝ-1 =
   R1 : RealI
   R1 = recipℝ 1ℝ 0ℝ<ℝ1ℝ
 
+-- The reciprocal of a positive interval does not vanish.
+--
+-- 正区间的倒数不为零。
 recipℝ-nonzero : (x : RealI) (0<x : 0ℝ <ℝ x) →
   ¬ (recipℝ x 0<x ≈ℝ 0ℝ)
 recipℝ-nonzero x 0<x R≈0 =
@@ -411,6 +429,9 @@ recipℝ-nonzero x 0<x R≈0 =
 --
 -- 负输入上带符号倒数的符号律
 
+-- The reciprocal on the negative branch is the negation of the positive reciprocal.
+--
+-- 负分支上的倒数是正倒数的取负。
 recipℝ'-neg : (x : RealI) (x<0 : x <ℝ 0ℝ) →
   recipℝ' x (inj₂ x<0) ≈ℝ
   negℝ (recipℝ (negℝ x) (≈-<-resp negℝ-0ℝ (<-neg x 0ℝ x<0)))
@@ -489,6 +510,7 @@ recipℝ'-neg x x<0 = ≈ℝ-refl
 -- 的那一项。下面记录的是层级记账。
 level-at : (x : RealI) (0<x : 0ℝ <ℝ x) → ℕ
 level-at x 0<x = PosCauchy.N₀ (realI→posCauchy x 0<x)
+
 ------------------------------------------------------------------------
 -- Embedding preserves the reciprocal
 --

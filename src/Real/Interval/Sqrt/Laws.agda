@@ -29,9 +29,9 @@ open import Real.Interval.Mul using (_*ℝ_)
 open import Real.Interval.Mul.Laws using (*ℝ-comm; *ℝ-zeroˡ; *ℝ-assoc)
 open import Real.Interval.Mul.Cong using (*ℝ-cong)
 open import Real.Interval.Mul.Order using
-  (<-*mono; ≈-<-respʳ; u-prod-corner; ≤-resp-≈ʳ; l-prod-pos; u-dyadic-0
+  (<-*mono; ≈-<-respʳ; u-prod-corner; ≤-resp-≈ʳ; l-prod-pos
   ; *ℝ-≤-mono; ≤-resp-≈ˡ; *ℝ-nonNeg; pos*pos)
-open import Real.Interval.Node using (node-*ℝ)
+open import Real.Interval.Node using (node-*ℝ; u-zero)
 open import Real.Interval.Order using (_<ℝ_; <-trans; <-irrefl)
 open import Real.Interval.OrderLe using
   (≤ℝ-refl; <⇒≤ℝ; <-≤ℝ-trans; ≤ℝ-<trans; ≤ℝ-antisym)
@@ -74,6 +74,9 @@ sqrt-mono y z 0y 0z y≤z = sqrt-least y 0y (sqrtℝ z 0z) step
 --
 -- 严格正性
 
+-- The square root of a positive point is positive.
+--
+-- 正点的平方根为正。
 sqrt-pos : (y : RealI) (0y : 0ℝ <ℝ y) → 0ℝ <ℝ sqrtℝ y 0y
 sqrt-pos y 0y =
   let
@@ -161,12 +164,18 @@ sq-lt a b 0<a a<b =
   in
     <-trans aa<ab ab<bb
 
+-- A lower point of the predicate squares below the argument.
+--
+-- 谓词的下方点，其平方低于自变量。
 sq-of-member : (y : RealI) (0y : 0ℝ <ℝ y) (l x : RealI)
              → P y 0y x → l <ℝ x → 0ℝ <ℝ l
              → l *ℝ l <ℝ y
 sq-of-member y 0y l x (_ , xx<y) l<x 0<l =
   <-trans (sq-lt l x 0<l l<x) xx<y
 
+-- A bound above all predicate points squares above the argument.
+--
+-- 谓词所有点之上的界，其平方不低于自变量。
 sq-of-upper : (y : RealI) (0y : 0ℝ <ℝ y) (u : RealI)
             → 0ℝ ≤ℝ u → ((x : RealI) → P y 0y x → x <ℝ u)
             → y ≤ℝ u *ℝ u
@@ -313,7 +322,7 @@ sqrt-square-upper y 0y ys<ss =
 
     0<lsk₀ : 0ℚ < l s k₀
     0<lsk₀ = ℚP.<-trans (δ-pos k₀)
-      (subst (λ z → z < l s k₀) (u-dyadic-0 k₀) h₀)
+      (subst (λ z → z < l s k₀) (u-zero k₀) h₀)
 
     K : ℕ
     K = k ⊔ k₀
@@ -391,6 +400,9 @@ sqrt-square-upper y 0y ys<ss =
 --
 -- 平方恒等式
 
+-- The square root squares back to the argument.
+--
+-- 平方根平方还原自变量。
 sqrt-square : (y : RealI) (0y : 0ℝ <ℝ y)
             → sqrtℝ y 0y *ℝ sqrtℝ y 0y ≈ℝ y
 sqrt-square y 0y =

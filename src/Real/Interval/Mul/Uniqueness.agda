@@ -21,6 +21,9 @@ open import Real.Interval.Reasoning.Equiv using (beginℝ_; _≈ℝ⟨_⟩_; _�
 --
 -- 同一元素的左逆与右逆相等
 
+-- A two sided inverse of the same element is unique.
+--
+-- 同一元素的双侧逆唯一。
 inverse-unique : (a b s : RealI) → a *ℝ s ≈ℝ 1ℝ → s *ℝ b ≈ℝ 1ℝ → a ≈ℝ b
 inverse-unique a b s a*s s*b =
   beginℝ

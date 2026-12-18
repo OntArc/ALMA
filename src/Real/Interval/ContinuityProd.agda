@@ -52,24 +52,6 @@ open import Real.Interval.Reasoning using (begin≤_; _≈⟨_⟩_; _≤⟨_⟩_
 -- The absolute difference is symmetric in its two arguments.
 --
 -- 差的绝对值关于两个参数对称。
-abs-diff-sym : (p q : ℚ) → ∣ p - q ∣ ≡ ∣ q - p ∣
-abs-diff-sym p q =
-  let e : q - p ≡ neg (p - q)
-      e = sym (negsub p q)
-      h : ∣ q - p ∣ ≡ ∣ neg (p - q) ∣
-      h = cong ∣_∣ e
-      h2 : ∣ neg (p - q) ∣ ≡ ∣ p - q ∣
-      h2 = ∣-p∣≡∣p∣ (p - q)
-  in sym (trans h h2)
-
-------------------------------------------------------------------------
--- The reversed orientation of the same identity
---
--- 同一恒等式的反向定向
-
--- The reversed orientation of the same identity.
---
--- 同一恒等式的反向定向。
 abs-diff-flip : (p q : ℚ) → ∣ q - p ∣ ≡ ∣ p - q ∣
 abs-diff-flip p q =
   let e1 : q - p ≡ neg (p - q)

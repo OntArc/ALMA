@@ -17,15 +17,15 @@ open import Data.Product using (Σ; _,_; proj₁; proj₂)
 open import Data.Rational using (ℚ; 0ℚ; _<_; _≤_; _+_; _-_; _*_; ∣_∣)
 open import Data.Rational.Properties using
   (≤-refl; ≤-reflexive; ≤-trans; ≤-<-trans; +-mono-<; +-mono-<-≤; +-monoʳ-<
-  ; +-mono-≤; +-assoc; ∣p+q∣≤∣p∣+∣q∣; +-inverseʳ; 0≤p⇒∣p∣≡p)
+  ; +-mono-≤; +-assoc; +-inverseʳ; 0≤p⇒∣p∣≡p)
 open import Relation.Binary.PropositionalEquality using
   (_≡_; refl; sym; trans; cong; cong₂)
 
-open import Base.RationalRing using (telescope)
 open import Real using (ε; 0<ε; ε-half; embed; embed-suc-pos; embed-mono-<)
 open import Real.Archimedean using (lt-add-right)
 open import Real.CauchyToInterval using (K; M; μ≤M; centre-cauchy→realI)
 open import Real.IntervalEquiv using (centre; n<2^n)
+open import Real.Interval.AbsCong using (abs-three)
 open import Real.Interval.Atan.Core using (altSum; altSum-cong; sign)
 open import Real.Interval.Equiv using (_≈ℝ_)
 open import Real.Interval.Kit using (abs-self-diff)
@@ -95,22 +95,14 @@ centre-altLimit a μ p n = centre-cauchy→realI (altSeq a μ p) n
 --
 -- 在中间点处拆分差
 
--- A difference splits at one intermediate point.
---
--- 一个差在一个中间点处一分为二。
-gap-mid : (a b c : ℚ) → ∣ a - b ∣ ≤ ∣ a - c ∣ + ∣ c - b ∣
-gap-mid a b c =
-  ≤-trans (≤-reflexive (sym (cong ∣_∣ (telescope a c b))))
-          (∣p+q∣≤∣p∣+∣q∣ (a - c) (c - b))
-
 -- A difference splits at two intermediate points.
 --
 -- 一个差在两个中间点处一分为三。
 gap-three : (a b c d : ℚ)
           → ∣ a - b ∣ ≤ ∣ a - c ∣ + (∣ c - d ∣ + ∣ d - b ∣)
 gap-three a b c d =
-  ≤-trans (gap-mid a b c)
-          (+-mono-≤ (≤-refl {∣ a - c ∣}) (gap-mid c b d))
+  ≤-trans (abs-three a c b)
+          (+-mono-≤ (≤-refl {∣ a - c ∣}) (abs-three c d b))
 
 -- The split bound turns into a strict bound from three strict bounds.
 --

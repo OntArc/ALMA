@@ -22,7 +22,8 @@ open import Relation.Binary.PropositionalEquality using
   (_≡_; refl; sym; trans; cong; cong₂; module ≡-Reasoning)
 open ≡-Reasoning
 
-open import Base.RationalRing using (neg-involutive; telescope)
+open import Base.RationalRing
+  using (neg-involutive; telescope; sub-shift-cancel)
 open import Real.Interval.Reasoning using (begin≤_; _≤⟨_⟩_; _≤∎)
 
 ------------------------------------------------------------------------
@@ -45,23 +46,6 @@ abs-both t A low high =
 -- Shifts of a difference
 --
 -- 差的移位
-
--- Shifting a difference by the subtrahend recovers the minuend.
---
--- 差值补回减数即得被减数。
-sub-cancel : (q d : ℚ) → (q - d) + d ≡ q
-sub-cancel q d =
-  begin
-    (q - d) + d
-  ≡⟨ refl ⟩
-    (q + neg d) + d
-  ≡⟨ +-assoc q (neg d) d ⟩
-    q + (neg d + d)
-  ≡⟨ cong (q +_) (+-inverseˡ d) ⟩
-    q + 0ℚ
-  ≡⟨ +-identityʳ q ⟩
-    q
-  ∎
 
 -- Shifting `c - A` by `neg c` leaves `neg A`.
 --
@@ -154,7 +138,7 @@ abs-shift : (q d B : ℚ) → ∣ q - d ∣ ≤ B → ∣ q ∣ ≤ ∣ d ∣ + 
 abs-shift q d B leq =
   begin≤
     ∣ q ∣
-      ≤⟨ ≤-reflexive (sym (cong ∣_∣ (sub-cancel q d))) ⟩
+      ≤⟨ ≤-reflexive (sym (cong ∣_∣ (sub-shift-cancel q d))) ⟩
     ∣ (q - d) + d ∣
       ≤⟨ ∣p+q∣≤∣p∣+∣q∣ (q - d) d ⟩
     ∣ q - d ∣ + ∣ d ∣

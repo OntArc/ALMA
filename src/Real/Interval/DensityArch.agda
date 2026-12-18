@@ -58,9 +58,6 @@ open import Real.Interval.Reasoning using
   1ℚ
   ∎
 
-ε0≡1 : ε 0 ≡ 1ℚ
-ε0≡1 = 1/1≡1
-
 -- The successor embedding decreased by a half equals the embedding increased by a half.
 --
 -- 后继嵌入减去半等于嵌入加上半。
@@ -553,7 +550,7 @@ not-CauchyI-zero : CauchyI (λ _ → embedℚ 0ℚ) → ⊥
 not-CauchyI-zero cf =
   <-asym
     (subst (λ z → 1ℚ < z)
-      (trans (cong (λ (z : ℚ) → z * half) ε0≡1) (*-identityˡ half))
+      (*-identityˡ half)
       (subst (λ z → z < ε 0 * half)
         (trans (width-0ℝ 0) half+half≡1)
         (proj₁ (proj₂ (proj₂ (proj₂ cf)) 0) (proj₁ cf 0) ≤ℕ-refl)))

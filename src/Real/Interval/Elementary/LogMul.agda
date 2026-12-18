@@ -42,9 +42,6 @@ open import Real.Interval.OrderLaws using
   (≈-<-resp; <-+mono; halved-tolerance-pos)
 open import Real.Interval.OrderLe using
   (<⇒≤ℝ; ≤ℝ-antisym; ≤ℝ-+-mono; <-≤ℝ-trans; ≤ℝ-<trans)
-open import Real.Interval.Recip using (recipℝ)
-open import Real.Interval.RecipLaws using (recipℝ-1)
-open import Real.Interval.RecipOrder using (recipℝ-strict-antitone-of)
 open import Real.Interval.Reasoning.Equiv using (beginℝ_; _≈ℝ⟨_⟩_; _∎ℝ)
 
 ------------------------------------------------------------------------
@@ -218,6 +215,9 @@ above-ub x m w = proj₂ (proj₂ w)
 --
 -- 初等余量步
 
+-- A difference bound transfers to a shifted sum bound.
+--
+-- 差的界可转写为平移后的和的界。
 sub-lt-add : (x : RealI) (p : ℚ) (e : ℚ)
              (h : x -ℝ embedℚ e <ℝ embedℚ p) →
              x <ℝ embedℚ p +ℝ embedℚ e
@@ -305,6 +305,9 @@ slack-le x y z q r m e lower-q lower-r upper-q upper-r pair m-add =
 --
 -- 无附加条件的定律
 
+-- A point below the logarithm yields an exponential below the argument.
+--
+-- 低于对数的点，其指数低于自变量。
 log-exp-low : (a : RealI) (0<a : 0ℝ <ℝ a) (m : ℚ)
               (wa : BelowPoint (logℝ-total a 0<a) m) →
               expq-total (proj₁ wa) <ℝ a
@@ -475,15 +478,6 @@ log-mul-general a b 0<a 0<b =
 -- Consequences
 --
 -- 推论
-
--- One lies below the reciprocal of a factor that lies below one.
---
--- 小于一的因子的倒数大于一。
-one<recip-of : (a : RealI) (0<a : 0ℝ <ℝ a) (a<1 : a <ℝ 1ℝ) →
-  1ℝ <ℝ recipℝ a 0<a
-one<recip-of a 0<a a<1 =
-  ≈-<-resp recipℝ-1
-    (recipℝ-strict-antitone-of a 1ℝ 0<a 0ℝ<ℝ1ℝ a<1)
 
 -- The restricted forms follow from the general law by dropping the
 -- hypotheses on the size of the factors.

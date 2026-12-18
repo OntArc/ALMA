@@ -8,12 +8,11 @@
 
 module Real.Interval.AbsTriangle where
 
-open import Data.Product using (_,_; proj₁; proj₂)
-open import Data.Sum.Base using (inj₁; inj₂)
 open import Data.Nat using (ℕ; suc)
   renaming (_⊔_ to _⊔N_; _+_ to _+N_; _≤_ to _≤N_)
 open import Data.Nat.Properties using (m≤n⊔m; m≤m⊔n; +-suc)
   renaming (+-identityʳ to +-identityʳℕ)
+open import Data.Product using (_,_; proj₁; proj₂)
 open import Data.Rational using
   (ℚ; 0ℚ; 1ℚ; _⊔_; _+_; _-_; _*_; _≤_; _<_; _≥_; ∣_∣; positive)
   renaming (-_ to neg)
@@ -26,11 +25,11 @@ open import Data.Rational.Properties using
   ; ≤-total; neg-distrib-+; neg-antimono-≤; neg-antimono-<; ∣p*q∣≡∣p∣*∣q∣
   ; p≤q⊔p; ⊔-lub; *-zeroˡ; <-trans; ≤-<-trans; <-irrefl; *-zeroʳ
   ; ∣p∣≡p∨∣p∣≡-p)
+open import Data.Sum.Base using (inj₁; inj₂)
 open import Function.Base using (case_of_)
 open import Relation.Binary.PropositionalEquality using
   (_≡_; refl; cong; cong₂; sym; trans; subst; module ≡-Reasoning)
 open ≡-Reasoning
-open import Real.Interval.Reasoning using (begin<_; _≤⟨_⟩<_; _<⟨_⟩<_; _<⟨_⟩≤[_])
 
 open import Base.RationalRing using (+interchange; neg-involutive; neg-sub)
 open import Real using (embed; half; 2ℚ≡1+1)
@@ -51,7 +50,8 @@ open import Real.Interval.Node using
   (centre-add; 0≤width-n; l-hom; u-hom; l-neg; u-neg; node-dyadic)
 open import Real.Interval.OrderComplete.Base using (_≤ℝ_)
 open import Real.Interval.Rational using (r≤|r|)
-open import Real.Interval.Reasoning using (begin≤_; _≤⟨_⟩_; _≤∎)
+open import Real.Interval.Reasoning using
+  (begin≤_; begin<_; _≤⟨_⟩<_; _<⟨_⟩<_; _<⟨_⟩≤[_]; _≤⟨_⟩_; _≤∎)
 
 ------------------------------------------------------------------------
 -- The absolute value of [l, u] versus the absolute value of its centre
@@ -222,6 +222,9 @@ abs-centre-≤ l u l≤u with ≤-total l 0ℚ | ≤-total u 0ℚ
 --
 -- 和区间绝对值的中心，被各加子绝对值中心之和加上两倍宽度和界住。
 
+-- The centre of the absolute value obeys the triangle inequality at the level of widths.
+--
+-- 绝对值的中心在宽度层满足三角不等式。
 abs-centre-triangle :
   (l1 u1 l2 u2 : ℚ) (l1≤u1 : l1 ≤ u1) (l2≤u2 : l2 ≤ u2) →
   let w1 = u1 - l1
@@ -513,6 +516,9 @@ l0ℝ n =
               neg (δ n) ∎
         in e)
 
+-- The lower end of the absolute value node is non negative.
+--
+-- 绝对值节点的下端非负。
 labs-nonneg : (x : RealI) (n : ℕ) → 0ℚ ≤ RealI.l (node ∣ x ∣ℝ n)
 labs-nonneg x 0 =
   p≤q⊔p (RealI.l x ⊔ neg (RealI.u x)) 0ℚ
@@ -541,6 +547,9 @@ labs-nonneg x (suc n) =
 -- 小于 0ℝ，其上端点会小于 0ℝ 的下端点（为负），与其端点的非负性
 -- 矛盾。
 
+-- The absolute value of an interval is non negative.
+--
+-- 区间的绝对值非负。
 abs-nonneg : (x : RealI) → 0ℝ ≤ℝ ∣ x ∣ℝ
 abs-nonneg x (n , h) =
   let 0≤labs : 0ℚ ≤ l ∣ x ∣ℝ n
@@ -613,6 +622,9 @@ node-abs x (suc n) =
        node x ((suc n) +N (suc n)) ∎) ⟩
   ∣ node x ((suc n) +N (suc n)) ∣ℝ ∎
 
+-- The lower end of the absolute node is the lower bound of the doubled ends.
+--
+-- 绝对值节点的下端是加倍端点的下端。
 l-abs-node : (x : RealI) (n : ℕ) →
   RealI.l (node ∣ x ∣ℝ n) ≡
   absLo (l x (n +N n)) (u x (n +N n))
@@ -621,6 +633,9 @@ l-abs-node x n =
       e = node-abs x n
   in subst (λ z → RealI.l z ≡ absLo (l x (n +N n)) (u x (n +N n))) (sym e) refl
 
+-- The upper end of the absolute node is the upper bound of the doubled ends.
+--
+-- 绝对值节点的上端是加倍端点的上端。
 u-abs-node : (x : RealI) (n : ℕ) →
   RealI.u (node ∣ x ∣ℝ n) ≡
   absHi (l x (n +N n)) (u x (n +N n))
@@ -656,6 +671,9 @@ centre-abs-node x n =
 -- 在第 n 层，中心差被宽度之和的两倍界住，该界几何衰减，交给
 -- ≤ℝ-of-rec。
 
+-- The absolute value obeys the triangle inequality.
+--
+-- 绝对值满足三角不等式。
 abs-triangle : (x y : RealI) →
   ∣ x +ℝ y ∣ℝ ≤ℝ ∣ x ∣ℝ +ℝ ∣ y ∣ℝ
 abs-triangle x y =
@@ -814,6 +832,9 @@ abs-centre-even-helper A B C =
 --
 -- 取负区间绝对值的中心与原区间绝对值的中心之差至多为宽度的两倍。
 
+-- The absolute value centres of a negated interval and of the interval differ by at most two.
+--
+-- 取负区间的绝对值中心与原区间中心相差不超过二。
 abs-centre-even : (l u : ℚ) (l≤u : l ≤ u) →
   let A = halveQ (absLo (neg u) (neg l) + absHi (neg u) (neg l))
       B = halveQ (absLo l u + absHi l u)
@@ -1002,6 +1023,9 @@ abs-centre-even l u l≤u =
 --
 -- 偶性
 
+-- The absolute value is even under negation.
+--
+-- 绝对值在取负下为偶。
 abs-even : (x : RealI) → ∣ negℝ x ∣ℝ ≈ℝ ∣ x ∣ℝ
 abs-even x =
   let C = embed 2 * width x 0

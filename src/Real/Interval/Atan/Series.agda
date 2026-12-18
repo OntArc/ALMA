@@ -17,7 +17,7 @@ open import Data.Rational.Properties using
   (≤-refl; ≤-trans; ≤-reflexive; ≤-antisym; <⇒≤; <-irrefl; +-identityˡ
   ; *-distribˡ-+; *-inverseʳ; *-comm)
 open import Data.Rational.Solver using (module +-*-Solver)
-open +-*-Solver using (solve; _:+_; _:-_; _:=_)
+open +-*-Solver using (solve; _:+_; _:=_)
 open import Relation.Nullary using (¬_)
 open import Relation.Binary.PropositionalEquality using
   (_≡_; refl; sym; trans; cong; cong₂; subst; module ≡-Reasoning)
@@ -30,6 +30,7 @@ open import Real.Interval.Atan.Core using
   ; altSum-bounds; sign; idx·inv≡1)
 open import Real.Interval.Atan.DiffDec using (diff-dec)
 open import Real.Interval.Kit using (*-mono-≤-nonNeg; 0≤diff)
+open import Real.Interval.Rational using (plus-diff)
 open import Real.Interval.Series.Bounds using (le-self-add)
 
 ------------------------------------------------------------------------
@@ -96,14 +97,6 @@ altSum-split p q (suc d) = begin
 --
 -- 部分和单调的判据
 
--- Adding the difference back recovers the larger sequence entry; this is
--- the only rational identity the criterion needs.
---
--- 把差加回去即得较大的序列项；这是判据唯一需要的有理恒等式。
-add-diff : (x y : ℚ) → x + (y - x) ≡ y
-add-diff x y =
-  solve 2 (λ X Y → (X :+ (Y :- X)) := Y) refl x y
-
 -- If the smaller series is dominated pointwise and the difference
 -- sequence decreases, its partial sums never overtake the larger one's.
 -- The difference is non-negative, so Core's two-sided bound puts the
@@ -130,7 +123,7 @@ altSum-mono a b le dec n =
   lower = proj₁ (altSum-bounds dseq dec nonneg n)
 
   pointwise : ∀ k → a k + dseq k ≡ b k
-  pointwise k = add-diff (a k) (b k)
+  pointwise k = plus-diff (a k) (b k)
 
   path : altSum a n + altSum dseq n ≡ altSum b n
   path = trans (sym (altSum-split a dseq n))
@@ -191,19 +184,12 @@ one≤term-two n =
 --
 -- 通项不趋零
 
--- The zero-th tolerance is the rational one, so the lower bound at two
--- contradicts the very first Cauchy tolerance.
---
--- 第零层精度即有理数一，于是二处的通项下界与最初一层柯西容差直接冲突。
-ε0≡1 : ε 0 ≡ 1ℚ
-ε0≡1 = refl
-
 -- Rewriting the tolerance in a strict comparison is the only transport
 -- needed to compare a term with one.
 --
 -- 在严格比较中改写容差，是把通项与一作比较所需的唯一搬移。
 term-at-one : (N : ℕ) → atanTerm (embed 2) N < ε 0 → atanTerm (embed 2) N < 1ℚ
-term-at-one N = subst (λ z → atanTerm (embed 2) N < z) ε0≡1
+term-at-one N = subst (λ z → atanTerm (embed 2) N < z) refl
 
 -- A term that is at or above one and also below one forces the
 -- irreflexive comparison one below one.

@@ -13,8 +13,8 @@ open import Data.Product using (_×_; _,_; proj₁; proj₂)
 open import Real.Interval using (RealI)
 open import Real.Interval.Arith using (0ℝ; _+ℝ_; _-ℝ_; negℝ)
 open import Real.Interval.ArithLaws using
-  (+ℝ-assoc; +ℝ-comm; +ℝ-identityˡ; +ℝ-identityʳ; +ℝ-inverseʳ; negℝ-negℝ
-  ; sub-add-cancelℝ) renaming (-ℝ-zeroˡ to zero-sub) public
+  (+ℝ-assoc; +ℝ-comm; -ℝ-zeroˡ; +ℝ-identityˡ; +ℝ-identityʳ; +ℝ-inverseʳ
+  ; negℝ-negℝ; sub-add-cancelℝ)
 open import Real.Interval.Equiv using (_≈ℝ_; ≈ℝ-refl; ≈ℝ-sym; ≈ℝ-trans)
 open import Real.Interval.Mul using (_*ℝ_)
 open import Real.Interval.Mul.Cong using (*ℝ-cong)
@@ -125,7 +125,7 @@ band-sum-nonNeg u U 0≤U (u≤U , 0-U≤u) =
   ≤ℝ-resp-≈ (+ℝ-inverseʳ U) ≈ℝ-refl step
   where
     lower : negℝ U ≤ℝ u
-    lower = ≤ℝ-resp-≈ (zero-sub U) ≈ℝ-refl 0-U≤u
+    lower = ≤ℝ-resp-≈ (-ℝ-zeroˡ U) ≈ℝ-refl 0-U≤u
 
     step : U +ℝ negℝ U ≤ℝ U +ℝ u
     step = ≤ℝ-+-monoˡ lower
@@ -240,7 +240,7 @@ i-drop-sub C D =
     s5 = ≈ℝ-sym (negℝ-+-distrib D D)
 
     s6 : negℝ (D +ℝ D) ≈ℝ 0ℝ -ℝ (D +ℝ D)
-    s6 = ≈ℝ-sym (zero-sub (D +ℝ D))
+    s6 = ≈ℝ-sym (-ℝ-zeroˡ (D +ℝ D))
   in
     beginℝ
       (C -ℝ D) -ℝ (C +ℝ D)
@@ -273,7 +273,7 @@ i-shape A C B D =
 
     s2 : (A *ℝ C +ℝ A *ℝ C) +ℝ B *ℝ (0ℝ -ℝ (D +ℝ D))
        ≈ℝ (A *ℝ C +ℝ A *ℝ C) +ℝ B *ℝ (negℝ (D +ℝ D))
-    s2 = +ℝ-cong ≈ℝ-refl (*ℝ-cong ≈ℝ-refl (zero-sub (D +ℝ D)))
+    s2 = +ℝ-cong ≈ℝ-refl (*ℝ-cong ≈ℝ-refl (-ℝ-zeroˡ (D +ℝ D)))
 
     s3 : (A *ℝ C +ℝ A *ℝ C) +ℝ B *ℝ (negℝ (D +ℝ D))
        ≈ℝ (A *ℝ C +ℝ A *ℝ C) +ℝ negℝ (B *ℝ (D +ℝ D))
@@ -349,14 +349,14 @@ band-neg : (u U : RealI) → InBand u U → InBand (negℝ u) U
 band-neg u U (u≤U , 0-U≤u) = upper , lower
   where
     lowerU : negℝ U ≤ℝ u
-    lowerU = ≤ℝ-resp-≈ (zero-sub U) ≈ℝ-refl 0-U≤u
+    lowerU = ≤ℝ-resp-≈ (-ℝ-zeroˡ U) ≈ℝ-refl 0-U≤u
 
     upper : negℝ u ≤ℝ U
     upper = ≤ℝ-resp-≈ ≈ℝ-refl (negℝ-negℝ U)
               (≤ℝ-neg {x = negℝ U} {y = u} lowerU)
 
     lower : 0ℝ -ℝ U ≤ℝ negℝ u
-    lower = ≤ℝ-resp-≈ (≈ℝ-sym (zero-sub U)) ≈ℝ-refl
+    lower = ≤ℝ-resp-≈ (≈ℝ-sym (-ℝ-zeroˡ U)) ≈ℝ-refl
               (≤ℝ-neg {x = u} {y = U} u≤U)
 
 ------------------------------------------------------------------------
@@ -380,10 +380,10 @@ band-add u U v V (u≤U , 0-U≤u) (v≤V , 0-V≤v) = upper , lower
               (≤ℝ-+-mono {x = u} {y = U} {z = v} u≤U) upperR
 
     lowerU : negℝ U ≤ℝ u
-    lowerU = ≤ℝ-resp-≈ (zero-sub U) ≈ℝ-refl 0-U≤u
+    lowerU = ≤ℝ-resp-≈ (-ℝ-zeroˡ U) ≈ℝ-refl 0-U≤u
 
     lowerV : negℝ V ≤ℝ v
-    lowerV = ≤ℝ-resp-≈ (zero-sub V) ≈ℝ-refl 0-V≤v
+    lowerV = ≤ℝ-resp-≈ (-ℝ-zeroˡ V) ≈ℝ-refl 0-V≤v
 
     b1 : negℝ U +ℝ negℝ V ≤ℝ u +ℝ negℝ V
     b1 = ≤ℝ-+-mono {x = negℝ U} {y = u} {z = negℝ V} lowerU
@@ -395,7 +395,7 @@ band-add u U v V (u≤U , 0-U≤u) (v≤V , 0-V≤v) = upper , lower
     b3 = ≤ℝ-trans b1 b2
 
     split : 0ℝ -ℝ (U +ℝ V) ≈ℝ negℝ U +ℝ negℝ V
-    split = ≈ℝ-trans (zero-sub (U +ℝ V)) (negℝ-+-distrib U V)
+    split = ≈ℝ-trans (-ℝ-zeroˡ (U +ℝ V)) (negℝ-+-distrib U V)
 
     lower : 0ℝ -ℝ (U +ℝ V) ≤ℝ u +ℝ v
     lower = ≤ℝ-resp-≈ (≈ℝ-sym split) ≈ℝ-refl b3
@@ -415,7 +415,7 @@ band-weaken u U U' U≤U' (u≤U , 0-U≤u) = upper , lower
     upper = ≤ℝ-trans u≤U U≤U'
 
     lower1 : 0ℝ -ℝ U' ≤ℝ 0ℝ -ℝ U
-    lower1 = ≤ℝ-resp-≈ (≈ℝ-sym (zero-sub U')) (≈ℝ-sym (zero-sub U))
+    lower1 = ≤ℝ-resp-≈ (≈ℝ-sym (-ℝ-zeroˡ U')) (≈ℝ-sym (-ℝ-zeroˡ U))
                (≤ℝ-neg {x = U} {y = U'} U≤U')
 
     lower : 0ℝ -ℝ U' ≤ℝ u
@@ -440,13 +440,13 @@ band-scale c u U 0≤c (u≤U , 0-U≤u) = upper , lower
     upper = ≤ℝ-resp-≈ (*ℝ-comm u c) (*ℝ-comm U c) upperR
 
     s1 : c *ℝ (0ℝ -ℝ U) ≈ℝ c *ℝ (negℝ U)
-    s1 = *ℝ-cong ≈ℝ-refl (zero-sub U)
+    s1 = *ℝ-cong ≈ℝ-refl (-ℝ-zeroˡ U)
 
     s2 : c *ℝ (negℝ U) ≈ℝ negℝ (c *ℝ U)
     s2 = *ℝ-neg c U
 
     s3 : negℝ (c *ℝ U) ≈ℝ 0ℝ -ℝ (c *ℝ U)
-    s3 = ≈ℝ-sym (zero-sub (c *ℝ U))
+    s3 = ≈ℝ-sym (-ℝ-zeroˡ (c *ℝ U))
 
     shape : c *ℝ (0ℝ -ℝ U) ≈ℝ 0ℝ -ℝ (c *ℝ U)
     shape =
@@ -474,6 +474,9 @@ band-scale c u U 0≤c (u≤U , 0-U≤u) = upper , lower
 --
 -- 差
 
+-- The difference of two banded values lies in the band of the sum of the bounds.
+--
+-- 两个带内值之差落在界之和的带内。
 band-diff : (u U v V : RealI) → InBand u U → InBand v V →
   InBand (u -ℝ v) (U +ℝ V)
 band-diff u U v V bu bv = band-add u U (negℝ v) V bu (band-neg v V bv)
@@ -561,7 +564,7 @@ band-mul-lower u U v V 0≤U 0≤V bu bv =
     s2 = ≤ℝ-resp-≈ ≈ℝ-refl (negℝ-negℝ (u *ℝ v))
            (≤ℝ-neg {x = negℝ (u *ℝ v)} {y = U *ℝ V} s1)
   in
-    ≤ℝ-resp-≈ (≈ℝ-sym (zero-sub (U *ℝ V))) ≈ℝ-refl s2
+    ≤ℝ-resp-≈ (≈ℝ-sym (-ℝ-zeroˡ (U *ℝ V))) ≈ℝ-refl s2
 
 -- Bands are closed under multiplying the nonnegative side.
 --

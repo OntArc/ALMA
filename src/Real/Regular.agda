@@ -112,6 +112,9 @@ open CauchySeq using (f; μ; cauchy)
 --
 -- 正规化不改变有理序列。
 
+-- Replace the modulus by its running maximum to obtain a monotone Cauchy record.
+--
+-- 用前缀最大值替换模数，得到单调的柯西记录。
 regularize : CauchySeq → CauchySeq
 regularize x = record
   { f = f x

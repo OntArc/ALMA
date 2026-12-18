@@ -20,7 +20,8 @@ open import Real.Interval.Arith using (0ℝ; 1ℝ)
 open import Real.Interval.Continuity using (0<embedℚ)
 open import Real.Interval.Embed using (0ℝ<ℝ1ℝ; embedℚ-*; embedℚ-+)
 open import Real.Interval.Equiv using (_≈ℝ_; ≈ℝ-refl; ≈ℝ-sym; ≈ℝ-trans)
-open import Real.Interval.Exp.Core using (term; term-nonNeg; sucNonZero; sumQ; expPartial)
+open import Real.Interval.Exp.Core using
+  (term; term-nonNeg; sucNonZero; sumQ; expPartial)
 open import Real.Interval.Mul using (_*ℝ_)
 open import Real.Interval.Mul.Cong using (*ℝ-cong)
 open import Real.Interval.Mul.Laws using (*ℝ-comm; *ℝ-assoc)
@@ -33,7 +34,8 @@ open import Real.Interval.Recip using (recipℝ)
 open import Real.Interval.RecipLaws using (recipℝ-pos; embedℚ-recip)
 open import Real.Interval.Reasoning.Equiv using (beginℝ_; _≈ℝ⟨_⟩_; _∎ℝ)
 open import Real.Interval.Series.Alternating using (sum-mono)
-open import Real.Interval.Series.Core using (sum; sum-nonNeg; sum-mono-step; sum-mono-tail)
+open import Real.Interval.Series.Core using
+  (sum; sum-nonNeg; sum-mono-step; sum-mono-tail)
 open import Real.Interval.Sqrt.Bounds using (embedℚ-reflect)
 
 ------------------------------------------------------------------------
@@ -54,6 +56,9 @@ termℝ x zero    = 1ℝ
 termℝ x (suc k) =
   (termℝ x k *ℝ x) *ℝ recipℝ (embedℚ (embed (suc k))) (0<embedℚ (embed (suc k)) (0<embed k))
 
+-- The next series term multiplies the previous one by the argument and divides by the successor.
+--
+-- 下一项由前一项乘自变量、除后继得到。
 termℝ-suc : (x : RealI) (k : ℕ)
           → termℝ x (suc k)
             ≡ (termℝ x k *ℝ x) *ℝ recipℝ (embedℚ (embed (suc k))) (0<embedℚ (embed (suc k)) (0<embed k))
@@ -85,13 +90,22 @@ termℝ-nonNeg x 0≤x (suc k) =
 --
 -- 实数指数级数的部分和
 
+-- The partial exponential is the sum of the first terms of the series.
+--
+-- 部分指数是级数前若干项之和。
 expPartialℝ : RealI → ℕ → RealI
 expPartialℝ x = sum (termℝ x)
 
+-- The partial exponential of a non negative interval is non negative.
+--
+-- 非负区间的部分指数非负。
 expPartialℝ-nonNeg : (x : RealI) (0≤x : 0ℝ ≤ℝ x) (n : ℕ)
                    → 0ℝ ≤ℝ expPartialℝ x n
 expPartialℝ-nonNeg x 0≤x = sum-nonNeg (termℝ x) (termℝ-nonNeg x 0≤x)
 
+-- The partial exponential grows with each added term.
+--
+-- 部分指数随每加一项而增长。
 expPartialℝ-step-mono : (x : RealI) (0≤x : 0ℝ ≤ℝ x) (n : ℕ)
                       → expPartialℝ x n ≤ℝ expPartialℝ x (suc n)
 expPartialℝ-step-mono x 0≤x = sum-mono-step (termℝ x) (termℝ-nonNeg x 0≤x)
@@ -243,6 +257,7 @@ termℝ-≤-of-bound x M 0≤x x≤M 0≤M (suc k) =
     shape = embedℚ-term-suc-shape M k
   in
     ≤-resp-≈ʳ scaled (≈ℝ-sym shape)
+
 ------------------------------------------------------------------------
 -- Embedding preserves finite sums
 --
@@ -280,6 +295,7 @@ expPartialℝ-≤-of-bound x M 0≤x x≤M 0≤M n =
     (sum-mono (termℝ x) (λ k → embedℚ (term M k))
       (λ k → termℝ-≤-of-bound x M 0≤x x≤M 0≤M k) n)
     (≈ℝ-sym (embedℚ-sum (term M) n))
+
 ------------------------------------------------------------------------
 -- A rational minorant bounds the partial sums from below
 --
@@ -359,6 +375,7 @@ expPartialℝ-≥-of-bound x m 0≤m m≤x n =
   ≤-resp-≈ˡ (≈ℝ-sym (embedℚ-sum (term m) n))
     (sum-mono (λ k → embedℚ (term m k)) (termℝ x)
       (λ k → termℝ-≥-of-bound x m 0≤m m≤x k) n)
+
 ------------------------------------------------------------------------
 -- The terms increase with the argument
 --

@@ -42,7 +42,7 @@ open import Real.Interval.Kit using
 open import Real.Interval.Mul using (_*ℝ_)
 open import Real.Interval.Mul.Laws using (*ℝ-distribʳ-+; *ℝ-comm)
 open import Real.Interval.Node using
-  (node-*ℝ; node-negℝ; centre-add; u-dyadic; l-dyadic; centre-neg; l-neg; u-neg)
+  (node-*ℝ; node-negℝ; centre-add; u-dyadic; l-dyadic; centre-neg; l-neg; u-neg; u-zero)
 open import Real.Interval.Order using (_<ℝ_)
 open import Real.Interval.OrderComplete.Base using (_≤ℝ_; ≤ℝ-trans)
 open import Real.Interval.OrderLaws using (<-+mono; <-neg; <-sub; ≈-<-resp)
@@ -181,20 +181,6 @@ l-prod-pos a b 0<la 0<lb =
         ≡⟨ p≤q⇒p⊓q≡p c1≤c3 ⟩
           c1
         ∎
-
--- The upper endpoint of the dyadic interval around zero is the dyadic
--- radius itself.
---
--- 以零为中心的二分区间，其上端点就是二分半径。
-u-dyadic-0 : (K : ℕ) → u 0ℝ K ≡ δ K
-u-dyadic-0 K =
-  begin
-    u 0ℝ K
-  ≡⟨ u-dyadic 0ℚ K ⟩
-    δ K + 0ℚ
-  ≡⟨ +-identityʳ (δ K) ⟩
-    δ K
-  ∎
 
 -- Negating both sides leaves the absolute value of a rational difference
 -- unchanged.
@@ -469,11 +455,11 @@ pos*pos a b (n , δn<lan) (m , δm<lbm) = K , goal
 
     0<L : 0ℚ < L
     0<L = <-≤-trans (δ-pos n)
-                    (<⇒≤ (subst (λ z → z < L) (u-dyadic-0 n) δn<lan))
+                    (<⇒≤ (subst (λ z → z < L) (u-zero n) δn<lan))
 
     0<M : 0ℚ < M
     0<M = <-≤-trans (δ-pos m)
-                    (<⇒≤ (subst (λ z → z < M) (u-dyadic-0 m) δm<lbm))
+                    (<⇒≤ (subst (λ z → z < M) (u-zero m) δm<lbm))
 
     0<LM : 0ℚ < L * M
     0<LM = positive⁻¹ (L * M)
@@ -540,7 +526,7 @@ pos*pos a b (n , δn<lan) (m , δm<lbm) = K , goal
       ∎
 
     goal : u 0ℝ K < l (a *ℝ b) K
-    goal = subst (λ z → z < l (a *ℝ b) K) (sym (u-dyadic-0 K))
+    goal = subst (λ z → z < l (a *ℝ b) K) (sym (u-zero K))
              (subst (λ z → δ K < z) (sym l-prod)
                     (<-≤-trans δK<LM LM≤la'lb'))
 
@@ -549,6 +535,9 @@ pos*pos a b (n , δn<lan) (m , δm<lbm) = K , goal
 --
 -- 减法与乘法分配
 
+-- Multiplication distributes over the order difference on the right.
+--
+-- 乘法在右侧对序差分配。
 mul-sub-distrib : (a b c : RealI) →
   (a -ℝ b) *ℝ c ≈ℝ a *ℝ c -ℝ b *ℝ c
 mul-sub-distrib a b c =

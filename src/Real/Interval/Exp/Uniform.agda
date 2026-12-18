@@ -17,19 +17,22 @@ open import Data.Rational.Properties using
 open import Relation.Binary.PropositionalEquality using
   (_≡_; sym; cong; trans; subst)
 
-open import Real.Interval.Rational using (add-then-drop)
-open import Real.Interval.Series.Bounds using (le-self-add)
 open import Real.Interval.Exp.Core using
   (expPartial; expPartial-le; sumQ; sumQ-split; sumQ-mono; sub-le-shift
   ; term; _≤ℕ_)
 open import Real.Interval.Exp.Order using (term-mono)
 open import Real.Interval.Exp.Bracket using (sum-const)
+open import Real.Interval.Rational using (add-then-drop)
+open import Real.Interval.Series.Bounds using (le-self-add)
 
 ------------------------------------------------------------------------
 -- The tail at a smaller parameter
 --
 -- 较小参数处的尾段
 
+-- A tail bound at the larger argument transfers to the smaller one.
+--
+-- 较大自变量处的尾部界传到较小自变量。
 tail-transfer : (q Q : ℚ) (0≤q : 0ℚ ≤ q) (q≤Q : q ≤ Q)
                 (N : ℕ) (d : ℚ) (0<d : 0ℚ < d)
                 (cert : (m : ℕ) → N ≤ℕ m → expPartial Q m ≤ expPartial Q N + d)
@@ -82,6 +85,9 @@ tail-transfer q Q 0≤q q≤Q N d 0<d cert m N≤m =
 --
 -- 较小参数处的整体界
 
+-- A tail bound yields a uniform bound for all depths.
+--
+-- 尾部界给出对所有深度的统一界。
 expPartial-bound-of-tail : (q Q : ℚ) (0≤q : 0ℚ ≤ q) (q≤Q : q ≤ Q)
                            (N : ℕ) (d : ℚ) (0<d : 0ℚ < d)
                            (cert : (m : ℕ) → N ≤ℕ m → expPartial Q m ≤ expPartial Q N + d)

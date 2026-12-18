@@ -48,6 +48,9 @@ sum f (suc n) = sum f n +ℝ f n
 --
 -- 非负项的部分和非负
 
+-- A sum of non negative intervals is non negative.
+--
+-- 非负区间之和非负。
 sum-nonNeg : (f : ℕ → RealI) (0≤f : ∀ n → 0ℝ ≤ℝ f n) (n : ℕ)
            → 0ℝ ≤ℝ sum f n
 sum-nonNeg f 0≤f zero    = ≤ℝ-refl
@@ -61,6 +64,9 @@ sum-nonNeg f 0≤f (suc n) =
 --
 -- 非负项使部分和递增
 
+-- Adding a non negative term does not decrease the sum.
+--
+-- 加入非负项不使和减小。
 sum-mono-step : (f : ℕ → RealI) (0≤f : ∀ n → 0ℝ ≤ℝ f n) (n : ℕ)
               → sum f n ≤ℝ sum f (suc n)
 sum-mono-step f 0≤f n = ≤ℝ-self-add (sum f n) (f n) (0≤f n)

@@ -521,6 +521,9 @@ close-of-reg-right d e x y t gap H = n , goal
 --
 -- 由正则值间隙得接近关系
 
+-- Register closeness bounds the interval ends through the widths.
+--
+-- 寄存器接近通过宽度界住区间端。
 close-of-reg :
   (d e : ℚ) (x y : RealI) (t : ℕ) →
   ∣ reg x t - reg y t ∣ < e →

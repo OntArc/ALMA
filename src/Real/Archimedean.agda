@@ -226,6 +226,9 @@ le-add-right : (x y : ℚ) → 0ℚ ≤ y → x ≤ x +ℚ y
 le-add-right x y 0≤y =
   ≤-trans (≤-reflexive (sym (+-identityʳ x))) (+-mono-≤ {x} {x} {0ℚ} {y} (≤-reflexive refl) 0≤y)
 
+-- Adding a positive rational strictly increases the left operand.
+--
+-- 加一个正有理数使左操作数严格增大。
 lt-add-right : (x : ℚ) {y : ℚ} → 0ℚ < y → x < x +ℚ y
 lt-add-right x {y} 0<y =
   subst₂ _<_ (+-identityˡ x) (+-comm y x) (+-monoˡ-< x 0<y)
@@ -245,6 +248,9 @@ lt-add-right x {y} 0<y =
 recipℚ : (q : ℚ) ⦃ nz : NonZero q ⦄ → ℚ
 recipℚ q ⦃ nz ⦄ = 1/ q
 
+-- Every non negative rational is dominated by a natural successor.
+--
+-- 每个非负有理数都被某个自然数后继控制。
 rat-under-nat : (B : ℚ) → 0ℚ ≤ B → Σ ℕ (λ N → B ≤ embed (suc N))
 rat-under-nat B 0≤B =
   let

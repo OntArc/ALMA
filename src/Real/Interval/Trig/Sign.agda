@@ -27,8 +27,9 @@ open import Real.Interval.Arith using (0ℝ)
 open import Real.Interval.Exp.Ceil using (cauchy-u)
 open import Real.Interval.Node using (l-dyadic)
 open import Real.Interval.Order using (_<ℝ_)
+open import Real.Interval.Series.Bounds using (0≤2ℚ)
 open import Real.Interval.Trig.Term using (cosAbs)
-open import Real.Interval.Trig.Order using (cosqW; cosW-mod; cosPairW; 0≤2ℚ)
+open import Real.Interval.Trig.Order using (cosqW; cosW-mod; cosPairW)
 open import Real.Interval.Trig.Wide using (unit≤2; cosqW-pos)
 
 ------------------------------------------------------------------------

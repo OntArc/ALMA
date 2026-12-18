@@ -111,6 +111,9 @@ log-total-cong y z 0<y 0<z y≈z =
 --
 -- 取值律
 
+-- The logarithm of one is zero.
+--
+-- 一的对数为零。
 log-total-one : LogF.logℝ-total 1ℝ 0ℝ<ℝ1ℝ ≈ℝ 0ℝ
 log-total-one =
   ≈ℝ-trans
@@ -132,6 +135,9 @@ log-total-nonNeg y 0<y 1≤y =
   ≤ℝ-resp-≈ log-total-one ≈ℝ-refl
     (log-total-mono 1ℝ y 0ℝ<ℝ1ℝ 0<y 1≤y)
 
+-- A point at most one has a non positive logarithm.
+--
+-- 不超过一的点，其对数非正。
 log-total-nonPos : (y : RealI) (0<y : 0ℝ <ℝ y) (y≤1 : y ≤ℝ 1ℝ)
                  → LogF.logℝ-total y 0<y ≤ℝ 0ℝ
 log-total-nonPos y 0<y y≤1 =

@@ -327,6 +327,9 @@ centre-u r n =
 --
 -- 端点的嵌套条件
 
+-- The lower endpoint is monotone along the nesting.
+--
+-- 嵌套下下端单调不减。
 l-nest : (r : RealI) → l r 0 ≤ l (RealI.next r) 0
 l-nest r = proj₁ (RealI.nest r)
 

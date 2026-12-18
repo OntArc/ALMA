@@ -52,6 +52,9 @@ open import Real.Interval.Sqrt.Bounds using (embedℚ-≤)
 --
 -- 加一严格变大
 
+-- Every rational is strictly below its successor.
+--
+-- 每个有理数严格低于其后继。
 succ-gt : (p : ℚ) → p < p + 1ℚ
 succ-gt p = subst (λ z → z < p + 1ℚ) (+-identityʳ p) (+-monoʳ-< p 0<1)
 
@@ -60,6 +63,9 @@ succ-gt p = subst (λ z → z < p + 1ℚ) (+-identityʳ p) (+-monoʳ-< p 0<1)
 --
 -- 每个有有理高度都被达到
 
+-- The rational exponential is unbounded above.
+--
+-- 有理指数在上方无界。
 expq-unbounded : (B : ℚ) → Σ ℚ (λ q → embedℚ B <ℝ expq-total q)
 expq-unbounded B =
   let

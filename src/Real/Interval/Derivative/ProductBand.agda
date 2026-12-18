@@ -12,10 +12,10 @@ open import Data.Product using (_,_; proj₁; proj₂)
 
 open import Real.Interval using (RealI)
 open import Real.Interval.Arith using (0ℝ; 1ℝ; _+ℝ_; _-ℝ_; negℝ)
-open import Real.Interval.ArithLaws using (negℝ-0ℝ)
+open import Real.Interval.ArithLaws using (negℝ-0ℝ; -ℝ-zeroˡ)
 open import Real.Interval.Derivative.Bounds using (≈⇒≤-l)
 open import Real.Interval.Derivative.Band using
-  (InBand; zero-sub; band-add; band-weaken; band-mul)
+  (InBand; band-add; band-weaken; band-mul)
 open import Real.Interval.Derivative.Product using (mul3-shift; mul4-shuffle)
 open import Real.Interval.Equiv using (_≈ℝ_; ≈ℝ-refl; ≈ℝ-sym; ≈ℝ-trans)
 open import Real.Interval.Mul using (_*ℝ_)
@@ -47,7 +47,7 @@ band-self w 0≤w = ≤ℝ-refl , lower
   where
     lower : 0ℝ -ℝ w ≤ℝ w
     lower = beginℝ≤
-              0ℝ -ℝ w ≤ℝ⟨ ≈⇒≤-l (0ℝ -ℝ w) (negℝ w) (zero-sub w) ⟩
+              0ℝ -ℝ w ≤ℝ⟨ ≈⇒≤-l (0ℝ -ℝ w) (negℝ w) (-ℝ-zeroˡ w) ⟩
               negℝ w ≤ℝ⟨ neg-nonPos w 0≤w ⟩
               0ℝ ≤ℝ⟨ 0≤w ⟩
               w ≤ℝ∎
@@ -69,7 +69,7 @@ band-square h 0≤h h≤1 = upper , lower
 
     lower : 0ℝ -ℝ h ≤ℝ h *ℝ h
     lower = beginℝ≤
-              0ℝ -ℝ h ≤ℝ⟨ ≈⇒≤-l (0ℝ -ℝ h) (negℝ h) (zero-sub h) ⟩
+              0ℝ -ℝ h ≤ℝ⟨ ≈⇒≤-l (0ℝ -ℝ h) (negℝ h) (-ℝ-zeroˡ h) ⟩
               negℝ h ≤ℝ⟨ neg-nonPos h 0≤h ⟩
               0ℝ ≤ℝ⟨ *ℝ-nonNeg h h 0≤h 0≤h ⟩
               h *ℝ h ≤ℝ∎

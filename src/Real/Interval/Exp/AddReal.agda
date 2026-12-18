@@ -786,6 +786,9 @@ expℝ-add-real-ge x 0≤x y 0≤y =
 --
 -- 加法律
 
+-- The exponential turns addition into multiplication.
+--
+-- 指数把加法化为乘法。
 expℝ-add-real :
     (x : RealI) (0≤x : 0ℝ ≤ℝ x) (y : RealI) (0≤y : 0ℝ ≤ℝ y)
   → expℝ (x +ℝ y) (0≤add x y 0≤x 0≤y) ≈ℝ expℝ x 0≤x *ℝ expℝ y 0≤y

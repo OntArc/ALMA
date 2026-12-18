@@ -40,20 +40,13 @@ open import Real.Interval.Reasoning using
   (begin<_; _<⟨_⟩<_; _≤⟨_⟩<_; begin≤_; _≈⟨_⟩_; _≤⟨_⟩_; _≤∎)
 
 ------------------------------------------------------------------------
--- NonNegative half instance
---
--- NonNegative half 的实例
-
-private
-  instance
-    half-nn : NonNegative half
-    half-nn = nonNegative 0≤half
-
-------------------------------------------------------------------------
 -- Dyadic half/quarter algebra, independent of a and b
 --
 -- 二进半/四分之一代数，独立于 a、b
 
+-- Two half widths sum to the width.
+--
+-- 两个半宽之和等于该宽度。
 d-half-pair : ∀ (d : ℚ) → d * half + d * half ≡ d
 d-half-pair d =
   begin
@@ -119,6 +112,9 @@ d-quarter-pos d 0<d = *-monoˡ-<-pos quarter {{positive 0<quarter}} 0<d
 --
 -- 括号重排；d = b - a 保持不展开
 
+-- The right end of a bracket splits into the midpoint and two quarters.
+--
+-- 括号的右端拆为中点与两个四分之一。
 bracket-b-eq : ∀ (a b : ℚ) →
   b ≡ ((a + (b - a) * half) + (b - a) * quarter) + (b - a) * quarter
 bracket-b-eq a b =
@@ -197,6 +193,9 @@ bracket-case2 a b a<b =
 --
 -- step₃-shrink 的 d 代数（独立于 br）
 
+-- Three quarter scalings associate.
+--
+-- 三次四分之一缩放可结合。
 d-cube-assoc : ∀ (d : ℚ) →
   (((d * 3/4) * 3/4) * 3/4) ≡ d * ((3/4 * 3/4) * 3/4)
 d-cube-assoc d =
@@ -312,10 +311,6 @@ module _ {P : Subset} (loc : Located P) where
 
   0<3/4 : 0ℚ < 3/4
   0<3/4 = <-trans 0<half (x<x+ half 0<quarter)
-
-  private
-    instance nn3/4 : NonNegative 3/4
-    nn3/4 = pos⇒nonNeg 3/4 {{positive 0<3/4}}
 
   mul3/4 : ∀ {x y} → x ≤ y → x * 3/4 ≤ y * 3/4
   mul3/4 = *-monoʳ-≤-nonNeg 3/4

@@ -32,6 +32,9 @@ open import Real.Interval.Reasoning using (begin≤_; _≈⟨_⟩_; _≤⟨_⟩_
 --
 -- 需要 embed 2 的 NonZero 实例。
 
+-- Halving distributes over addition.
+--
+-- 折半对加法分配。
 div-add : (a b : ℚ) → (a + b) ÷ embed 2 ≡ (a ÷ embed 2) + (b ÷ embed 2)
 div-add a b = begin
     (a + b) ÷ embed 2
@@ -134,6 +137,9 @@ RealI.nest (x +ℝ y) = nest1 , nest2 , nest3
 --
 -- 取负
 
+-- Negation swaps the ends and reverses the strict order.
+--
+-- 取负交换上下端并反转严格序。
 negℝ : RealI → RealI
 RealI.l (negℝ x)    = neg (RealI.u x)
 RealI.u (negℝ x)    = neg (RealI.l x)
@@ -186,5 +192,8 @@ RealI.nest (negℝ x) = nest1 , nest2 , nest3
 
 infixl 6 _-ℝ_
 
+-- Subtraction is addition with the negation.
+--
+-- 减法即加上取负。
 _-ℝ_ : RealI → RealI → RealI
 x -ℝ y = x +ℝ negℝ y

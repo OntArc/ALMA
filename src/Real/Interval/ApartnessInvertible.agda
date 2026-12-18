@@ -51,9 +51,9 @@ open import Real.Interval.Equiv using (_≈ℝ_)
 open import Real.Interval.Kit using
   (0<half; 2ℚ*half≡1; half+half≡1; add-self; strict-recip; recipPow2-mono)
 open import Real.Interval.Mul using (_*ℝ_)
-open import Real.Interval.Mul.Order using (δ-mono; u-dyadic-0)
+open import Real.Interval.Mul.Order using (δ-mono)
 open import Real.Interval.Node using
-  (l-dyadic; u-dyadic; l-hom; u-hom; node-*ℝ; l-neg; u-neg; 0≤width-n)
+  (l-dyadic; u-dyadic; l-hom; u-hom; node-*ℝ; l-neg; u-neg; 0≤width-n; u-zero)
 open import Real.Interval.Order using (_<ℝ_; l-mono'; u-mono')
 open import Real.Interval.OrderLaws using (centre-width≤l)
 open import Real.Interval.Rational using (r≤|r|; pos-diff; negsub; suc∸1)
@@ -69,6 +69,9 @@ open import Real.Interval.Reasoning using (_≈⟨_⟩_; _≤⟨_⟩_; _≤∎; 
 --
 -- 后继在每个因子上走两层，因此节点函子在双倍深度处与乘法交换。
 
+-- Two steps of the tree are the two nestings of the interval.
+--
+-- 树上两步即区间的两次嵌套。
 node-2 : (r : RealI) (n : ℕ) →
   node r (2 ℕ* suc n) ≡ RealI.next (RealI.next (node r (2 ℕ* n)))
 node-2 r n =
@@ -312,6 +315,9 @@ pow2-1≡2ℚ = refl
     δ 0
   ∎
 
+-- Every dyadic power is non vanishing.
+--
+-- 每个二进幂非零。
 pow2-nz : (n : ℕ) → NonZero (pow2 n)
 pow2-nz n = pos⇒nonZero (pow2 n) {{posPow2 n}}
 
@@ -336,6 +342,9 @@ pow2-nz n = pos⇒nonZero (pow2 n) {{posPow2 n}}
 δ-mono-aux n zero    = ≤-refl
 δ-mono-aux n (suc k) = ≤-trans (δs≤δ (k ℕ+ n)) (δ-mono-aux n k)
 
+-- Dyadic powers are monotone in the exponent.
+--
+-- 二进幂关于指数单调。
 pow2-mono : {n m : ℕ} → n ℕ≤ m → pow2 n ≤ pow2 m
 pow2-mono {n} {m} n≤m = embed-mono-≤ (^-monoʳ-≤ 2 n≤m)
 
@@ -475,6 +484,9 @@ recipPow2-small q q>0 =
 -- 宽度由初始宽度乘以二进倒数控制，而二进倒数可以任意小，因此在
 -- 任意深度之后，宽度低于任意给定正数。
 
+-- The width eventually falls below any positive rational.
+--
+-- 宽度最终低于任意正有理数。
 width-small : (r : RealI) (N : ℕ) (q : ℚ) → 0ℚ < q →
   Σ ℕ (λ n → (n ℕ≥ N) × width r n < q)
 width-small r N q q>0 =
@@ -631,7 +643,7 @@ d<0⇒x<y x y (n , wn) =
 0<d⇒y<x : (x y : RealI) → 0ℝ <ℝ (x -ℝ y) → y <ℝ x
 0<d⇒y<x x y (n , wn) =
   let w2 : δ n < l x n - u y n
-      w2 = subst₂ _<_ (u-dyadic-0 n) (l-sub x y n) wn
+      w2 = subst₂ _<_ (u-zero n) (l-sub x y n) wn
       w3 : u y n + δ n < u y n + (l x n - u y n)
       w3 = +-monoʳ-< (u y n) w2
       rhs≡ : u y n + (l x n - u y n) ≡ l x n
@@ -802,7 +814,7 @@ inv⇒d#0 d (z , dz≈1) =
             ldn = l-mono' d {2 ℕ* n₀} {n} n≥2n
             δn<ldn : δ n < l d n
             δn<ldn = <-≤-trans δn<ld ldn
-        in inj₂ (n , subst₂ _<_ (sym (u-dyadic-0 n)) refl δn<ldn)
+        in inj₂ (n , subst₂ _<_ (sym (u-zero n)) refl δn<ldn)
 
       neg-case : u d (2 ℕ* n₀) < 0ℚ → d #ℝ 0ℝ
       neg-case ud<0 =

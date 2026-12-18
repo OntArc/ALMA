@@ -12,9 +12,8 @@ open import Data.Nat using (ℕ; zero; suc)
 open import Data.Product using (Σ; _×_; _,_; proj₁; proj₂)
 open import Data.Rational using (ℚ; 0ℚ; _+_; _-_; _<_; _≤_) renaming (-_ to neg)
 open import Data.Rational.Properties using
-  (≤-refl; ≤-trans; ≤-<-trans; <-trans; +-mono-<; +-mono-≤-<)
-open import Data.Rational.Properties using
-  (+-assoc; +-comm; +-identityʳ; neg-distrib-+)
+  (≤-refl; ≤-trans; ≤-<-trans; <-trans; +-mono-<; +-mono-≤-<; +-assoc; +-comm
+  ; +-identityʳ; neg-distrib-+)
 open import Relation.Binary.PropositionalEquality using
   (_≡_; refl; sym; trans; cong; cong₂; subst; subst₂; module ≡-Reasoning)
 open ≡-Reasoning
@@ -316,6 +315,9 @@ tendsto-wide e 0<e = zero , (λ n _ → close-wide e 0<e)
 -- 邻域收敛不蕴涵逐层关系，且这里只否证这一个方向：宽代表在邻域意义下收敛，
 -- 却不满足逐层关系；反向蕴涵没有证明，因为逐层关系先固定层，然后才谈代表。
 
+-- `Tendsto` does not imply convergence for interval-valued sequences; a wide interval is a counterexample.
+--
+-- `Tendsto` 对区间值序列不蕴含收敛；宽区间即反例。
 tendsto-not-layer : ¬ ((f : ℕ → RealI) (L : RealI) → Tendsto f L → f ⟶ L)
 tendsto-not-layer impl = not-converges 0ℝ (impl (λ _ → wide) 0ℝ tendsto-wide)
 

@@ -368,13 +368,11 @@ module Budget (k : ℕ) (t : RealI) (0≤t : 0ℝ ≤ℝ t) (0<t : 0ℝ <ℝ t)
 -- the negated increment, so the left derivative is read off the right
 -- derivative one halving rung deeper: the radius is the third-level
 -- precision at the third level, so that the tolerance of the reciprocal
--- budget covers the squared increment.
+-- The residual at the deeper rung, bounded from above; the left derivative
+-- is read off the right derivative one level down, and the reciprocal budget
+-- covers the squared increment.
 --
--- 原点以下的指数是取负增量的指数之倒数，故左导数由深一级折半的右导数读出：
--- 半径取第三层精度在第三层上的值，于是倒数预算的容差覆盖增量的平方。
--- The residual at the deeper rung, bounded from above.
---
--- 更深一层折半处残差的上界。
+-- 更深一层折半处残差的上界；左导数由深一级的右导数读出，倒数预算覆盖增量的平方。
 exp-left-res-upper : (k : ℕ) (t : RealI) (0≤t : 0ℝ ≤ℝ t) (0<t : 0ℝ <ℝ t)
   (t<d : t <ℝ embedℚ (ε (k3 (k3 k)))) →
   ((expℝ t 0≤t -ℝ 1ℝ) -ℝ t) ≤ℝ (E3 k *ℝ t)

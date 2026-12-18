@@ -102,6 +102,9 @@ add-then-drop a s =
     0ℚ + s            ≡⟨ +-identityˡ s ⟩
     s                 ∎
 
+-- Subtraction distributes over the sum of the subtrahends.
+--
+-- 减法对减数之和分配。
 sub-add : (a b c d : ℚ) → (a + b) - (c + d) ≡ (a - c) + (b - d)
 sub-add a b c d = sub-add-split a c b d
 
@@ -110,6 +113,9 @@ sub-add a b c d = sub-add-split a c b d
 --
 -- 消去公共加项
 
+-- A common summand cancels from a difference.
+--
+-- 共同加项从差中消去。
 cancel-plus : ∀ x y z → (x + y) - (x + z) ≡ y - z
 cancel-plus x y z = begin
   (x + y) - (x + z)
@@ -133,6 +139,9 @@ cancel-plus x y z = begin
   y - z
   ∎
 
+-- Negating a difference swaps the operands.
+--
+-- 对差取负交换操作数。
 negsub : ∀ x y → neg (x - y) ≡ y - x
 negsub x y = begin
   neg (x - y)
@@ -148,6 +157,9 @@ negsub x y = begin
   y - x
   ∎
 
+-- The difference of negations is the reversed difference.
+--
+-- 两个取负之差是反向的差。
 neg-sub-neg : ∀ a b → neg a - neg b ≡ b - a
 neg-sub-neg a b = begin
   neg a - neg b
@@ -322,6 +334,9 @@ rawComb N d t = mkℚᵘ (+ N) (suc d *ℕ 2 ^ t ∸ 1)
 rawR : (k : ℕ) → ℚᵘ
 rawR k = mkℚᵘ (+ 1) k
 
+-- The rational value of the raw combination.
+--
+-- 原始组合的有理值。
 combFrac : (N d t : ℕ) → ℚ
 combFrac N d t = fromℚᵘ (rawComb N d t)
 
@@ -418,6 +433,9 @@ recip-*-hom a b ⦃ na ⦄ ⦃ nb ⦄ ⦃ nab ⦄ =
 --
 -- 取负下的 min/max
 
+-- The meet of negations is the negation of the join.
+--
+-- 取负之交等于并之取负。
 min-neg : ∀ a b → (neg a) ⊓ (neg b) ≡ neg (a ⊔ b)
 min-neg a b = ≤-antisym upper lower
   where
@@ -440,6 +458,9 @@ min-neg a b = ≤-antisym upper lower
             neg (a ⊔ b)        ≤∎
       in helper (⊔-sel a b)
 
+-- The join of negations is the negation of the meet.
+--
+-- 取负之并等于交之取负。
 max-neg : ∀ a b → (neg a) ⊔ (neg b) ≡ neg (a ⊓ b)
 max-neg a b = ≤-antisym upper lower
   where
@@ -521,6 +542,9 @@ double x =
     1ℚ * x + 1ℚ * x  ≡⟨ cong₂ _+_ (*-identityˡ x) (*-identityˡ x) ⟩
     x + x            ∎
 
+-- When d exceeds two, two reciprocals of d sum below one.
+--
+-- d 大于二时，d 的两个倒数之和低于一。
 recip-add-lt-one : (d : ℚ) → ⦃ pd : Positive d ⦄ → (1ℚ + 1ℚ) < d
                  → (1/_ d {{pos⇒nonZero d}}) + (1/_ d {{pos⇒nonZero d}}) < 1ℚ
 recip-add-lt-one d {{pd}} 2<d =
@@ -601,6 +625,7 @@ recip-lt-of-lt a b a<b =
       r-a              ∎
   in
     subst (λ z → r-b < z) right-eq step2'
+
 ------------------------------------------------------------------------
 -- Multiplication and addition of quotients
 --
@@ -627,6 +652,7 @@ recip-lt-of-lt a b a<b =
 ÷-distribʳ-+ : (a b c : ℚ) ⦃ nc : NonZero c ⦄
              → (a + b) ÷ c ≡ (a ÷ c) + (b ÷ c)
 ÷-distribʳ-+ a b c = *-distribʳ-+ (1/ c) a b
+
 ------------------------------------------------------------------------
 -- Powers in ℚ
 --
@@ -659,9 +685,9 @@ powQ-suc q k = refl
 --
 -- 差的差
 
--- Two successive differences compose to the end difference
+-- Two successive differences compose to the end difference.
 --
--- 两个相邻差之和收成首尾之差
+-- 两个相邻差之和收成首尾之差。
 diff-chain : (a b c : ℚ) → (a - b) + (b - c) ≡ a - c
 diff-chain a b c =
   begin

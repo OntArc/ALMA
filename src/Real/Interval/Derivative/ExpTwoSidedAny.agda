@@ -24,7 +24,7 @@ open import Real.Interval.OrderComplete.Base using (_≤ℝ_)
 
 -- The right-hand reading at a point of the domain and the left-hand
 -- reading at the same point are combined by the framework lemma, each side
--- keeping the radius its own estimate needs
+-- keeping the radius its own estimate needs.
 --
 -- 定义域一点处的右导数读法与同一点的左导数读法由框架引理合成，两侧各保留自己
 -- 的估计所需的半径。

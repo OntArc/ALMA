@@ -30,7 +30,7 @@ open import Real.Interval.Kit using
   ; recipPow2-n≤1; *-mono-≤-nonNeg; tri-diff)
 open import Real.Interval.Mul.Limit using
   (sum3-below; eps-add-below; eps-chunk<; centre-product-gap)
-open import Real.Interval.OrderLe using (reassoc)
+open import Real.Interval.Rational using (diff-chain)
 open import Real.Interval.Reasoning using
   (begin≤_; begin<_; _≈⟨_⟩_; _≤⟨_⟩_; _≤⟨_⟩<[_]; _≤⟨_⟩≤⟨_⟩<[_]; _≤∎)
 open import Real.Interval.Trig.SumSquare using
@@ -39,8 +39,8 @@ open import Real.Interval.Trig.Term using
   (cosAbs; sinAbs; cosAbs≤recipPow2; cosAbs-nonNeg; sinAbs-nonNeg; sinAbs-dec
   ; cosAbs-lt-ε)
 open import Real.Interval.Trig.SinStepBound using
-  (convS; cosConv-eq; sub-add-cancelʳ; sub-add-cancelˡ; sub-le; cosRowB-step
-  ; nonNeg-mul; row-tail-bound; up-bound; cosS-nonNeg; cosProd-sub)
+  (convS; cosConv-eq; sub-add-cancelˡ; sub-le; cosRowB-step; nonNeg-mul
+  ; row-tail-bound; up-bound; cosS-nonNeg; cosProd-sub)
 open import Real.Interval.Trig.ConvTail using
   (nsumQ-neg; sub-diff-shift; sin-prod-diag; a1; a2; a3; cosq-centre-tail
   ; sinq-centre-tail; cosAbs-abs≤one; sinAbs-abs≤one)
@@ -74,7 +74,7 @@ sub-sub-shift a b c e = begin
   ((a - b) - c) + (b - e)
     ≡⟨ cong (_+ (b - e)) (sub-sub-comm a b c) ⟩
   ((a - c) - b) + (b - e)
-    ≡⟨ reassoc (a - c) b e ⟩
+    ≡⟨ diff-chain (a - c) b e ⟩
   (a - c) - e ∎
 
 -- The cosine and sine products differ from the cosine of the sum by the

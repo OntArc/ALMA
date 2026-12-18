@@ -24,11 +24,11 @@ open import Real.Interval.Exp.Core using (term; sub-nonNeg)
 open import Real.Interval.Exp.UpperBound using (term-two-eq)
 open import Real.Interval.Kit using
   (*-mono-≤-nonNeg; 0≤half; 2ℚ*half≡1)
+open import Real.Interval.Node using (mul-nonNeg)
 open import Real.Interval.Rational using (0≤sum)
 open import Real.Interval.Reasoning using (begin≤_; _≤⟨_⟩_; _≤∎)
 open import Real.Interval.Trig.Mono using (cosDiff; cosAbs-altSum-abs-le)
 open import Real.Interval.Trig.Term using (cosAbs)
-open import Real.Interval.Trig.Step using (mul-nonNeg)
 
 ------------------------------------------------------------------------
 -- Four halves make two
@@ -110,7 +110,7 @@ cosDiff-one-le q r 0≤q q≤r r≤2 =
     (r - q) * ((r + q) * half)
       ≤⟨ *-mono-≤-nonNeg
            (sub-nonNeg q r q≤r) (≤-refl {r - q})
-           (mul-nonNeg (r + q) half
+           (mul-nonNeg
              (0≤sum r q (≤-trans 0≤q q≤r) 0≤q) 0≤half)
            (sum-half-le q r 0≤q q≤r r≤2) ⟩
     (r - q) * 2ℚ

@@ -66,6 +66,9 @@ open import Real.Interval.WeakArith using (recip-antitone-≤)
 --
 -- 序列的范围
 
+-- The range of a sequence as a subset of intervals.
+--
+-- 序列的值域作为区间子集。
 range : (ℕ → RealI) → Subset
 range f x = Σ ℕ λ n → x ≈ℝ f n
 
@@ -885,8 +888,7 @@ module Mono {f : ℕ → RealI}
   centre-half : (x : RealI) (m : ℕ) →
     centre x m ≡ l x m + (width x m) * half
   centre-half x m =
-    let open ≡-Reasoning
-        l′ = l x m; u′ = u x m
+    let l′ = l x m; u′ = u x m
         2h : embed 2 * half ≡ 1ℚ
         2h = *-inverseʳ (embed 2) {{embed2-nonZero}}
         l*2≡ : l′ * embed 2 ≡ l′ + l′
@@ -960,8 +962,7 @@ module Mono {f : ℕ → RealI}
   centre-half-lower : (x : RealI) (m : ℕ) →
     centre x m ≡ u x m - (width x m) * half
   centre-half-lower x m =
-    let open ≡-Reasoning
-        l′ = l x m; u′ = u x m
+    let l′ = l x m; u′ = u x m
         w = u′ - l′
         h = w * half
         h+h≡w : h + h ≡ w
@@ -1040,8 +1041,6 @@ module Mono {f : ℕ → RealI}
   -- 上确界第 t 层宽度恰为第 t 层括号宽度。
   width-s≡ : ∀ t → width s t ≡ bw (br-seq t)
   width-s≡ t =
-    let open ≡-Reasoning
-    in
     begin
       width s t
         ≡⟨⟩
@@ -1058,8 +1057,6 @@ module Mono {f : ℕ → RealI}
   -- 上确界第 t 层中心等于下端点加半宽。
   cs≡ : ∀ t → centre s t ≡ a t + bw (br-seq t) * half
   cs≡ t =
-    let open ≡-Reasoning
-    in
     begin
       centre s t
         ≡⟨ centre-half s t ⟩

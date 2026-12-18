@@ -74,6 +74,12 @@ neg-involutive = ⁻¹-involutive +-0-group
 neg-0 : - 0ℚ ≡ 0ℚ
 neg-0 = refl
 
+-- Subtracting zero leaves a rational unchanged.
+--
+-- 减去零不改变有理数。
+sub-zero : (p : ℚ) → p - 0ℚ ≡ p
+sub-zero p = +-identityʳ p
+
 -- The product of two negations is the original product.
 --
 -- 两个取负相乘得到原乘积。

@@ -25,6 +25,7 @@ open import Real.Interval.DensityArch using (dense)
 open import Real.Interval.Embed using (embedℚ-neg; 0ℝ<ℝ1ℝ)
 open import Real.Interval.Equiv using (_≈ℝ_; ≈ℝ-refl; ≈ℝ-sym)
 open import Real.Interval.Elementary.LogAdjunction using (expq-gt-of-log-lt-rat)
+open import Real.Interval.Elementary.LogRecip using (log-recip)
 open import Real.Interval.Exp.Approx using (expq-pos)
 open import Real.Interval.Exp.Core using (expq)
 open import Real.Interval.Exp.Full using
@@ -294,11 +295,6 @@ module Recip (y : RealI) (0<y : 0ℝ <ℝ y) where
 -- The identity at the reciprocal point
 --
 -- 倒数点处的恒等式
-
-log-recip : (y : RealI) (0<y : 0ℝ <ℝ y) →
-  logℝ-total (recipℝ y 0<y) (recipℝ-pos y 0<y) ≈ℝ
-  negℝ (logℝ-total y 0<y)
-log-recip y 0<y = Recip.recip-eq y 0<y
 
 -- The same identity with the negation moved to the other side.
 --

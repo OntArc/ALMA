@@ -46,12 +46,10 @@ open import Real.Interval.Kit using (0<half; ≈ℝ-of-eq; recip-antitone)
 open import Real.Interval.Mul using (_*ℝ_)
 open import Real.Interval.Mul.Cong using (*ℝ-cong)
 open import Real.Interval.Mul.Laws using (*ℝ-comm; *ℝ-identityʳ; *ℝ-distribˡ-+)
-open import Real.Interval.Mul.Order using (<-*mono; ≈-<-respʳ; +ℝ-cong)
-open import Real.Interval.NegLaws using (negℝ-cong)
+open import Real.Interval.Mul.Order using (<-*mono; ≈-<-respʳ; +ℝ-cong; ≈-neg)
 open import Real.Interval.Order using (_<ℝ_; <-trans)
 open import Real.Interval.OrderLe using
-  (≤ℝ-<trans; ≤ℝ-+-mono; ≤ℝ-+-monoˡ; ≤ℝ-resp-≈; ≤ℝ-neg; <⇒≤ℝ; ≈⇒≤ℝ
-  ; ≤ℝ-refl)
+  (≤ℝ-<trans; ≤ℝ-+-mono; ≤ℝ-+-monoˡ; ≤ℝ-resp-≈; ≤ℝ-neg; <⇒≤ℝ; ≈⇒≤ℝ; ≤ℝ-refl)
 open import Real.Interval.OrderComplete.Base using (_≤ℝ_; ≤ℝ-trans)
 open import Real.Interval.OrderLaws using (≈-<-resp)
 open import Real.Interval.Pi.Core using
@@ -519,7 +517,7 @@ atan-all-odd-aux q (tri≈ _ q≡0 _) (tri> _ _ 0<-q) =
   ⊥-elim (<-irrefl refl
     (subst (λ z → 0ℚ < z) (trans (cong -_ q≡0) neg-0) 0<-q))
 atan-all-odd-aux q (tri> _ _ 0<q) (tri< nq<0 _ _) =
-  negℝ-cong (atan-ext-base (- (- q)) q (neg-involutive q)
+  ≈-neg (atan-ext-base (- (- q)) q (neg-involutive q)
     (zero<neg (- q) nq<0) 0<q)
 atan-all-odd-aux q (tri> _ _ 0<q) (tri≈ _ nq≡0 _) =
   ⊥-elim (<-irrefl refl
