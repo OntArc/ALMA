@@ -8,7 +8,7 @@
 
 module Real.Interval.Trig.Fac where
 
-open import Data.Nat using (ℕ; zero; suc; _+_; _*_; _∸_; _≤_; z≤n; s≤s)
+open import Data.Nat using (ℕ; zero; suc; _+_; _*_; _∸_; _≤_)
 open import Data.Nat.Properties using
   (≤-pred; *-identityˡ; *-identityʳ; *-comm; +-identityʳ; +-suc)
 open import Relation.Binary.PropositionalEquality using

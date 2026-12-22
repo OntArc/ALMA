@@ -10,23 +10,22 @@ module Real.Interval.Elementary.ExpContinuous where
 
 open import Data.Nat using (ℕ; zero)
 open import Data.Product using (Σ; _×_; _,_; proj₁; proj₂)
-open import Data.Rational using
-  (ℚ; 0ℚ; 1ℚ; _+_; _*_; _≤_; _<_; _-_; Positive; positive)
+open import Data.Rational using (ℚ; 0ℚ; 1ℚ; _+_; _*_; _≤_; _<_)
 open import Data.Sum.Base using ([_,_]′)
 open import Data.Rational.Properties using
-  (≤-refl; ≤-trans; ≤-<-trans; <⇒≤; +-mono-≤; *-identityʳ; *-distribˡ-+
-  ; +-assoc; +-comm; +-identityˡ; <-trans; ≤-total; +-monoˡ-<; positive⁻¹)
+  (≤-refl; ≤-trans; ≤-<-trans; <⇒≤; +-mono-≤; *-identityʳ; *-distribˡ-+; +-assoc
+  ; +-comm; +-identityˡ; <-trans; ≤-total)
 open import Relation.Binary.PropositionalEquality using
   (_≡_; sym; subst; cong; trans; module ≡-Reasoning)
 open ≡-Reasoning
 
 open import Base.RationalRing using (0≤1; 0<1)
-open import Real using (ε; 0<ε; half)
+open import Real using (ε; 0<ε)
 open import Real.Archimedean using (le-add-right; rat-shrink; ε-≤-1)
 open import Real.Interval using (RealI; embedℚ)
 open import Real.Interval.Arith using (0ℝ; _+ℝ_; _-ℝ_; negℝ)
 open import Real.Interval.ArithLaws using
-  (+ℝ-inverseʳ; +ℝ-identityˡ; +ℝ-identityʳ; +ℝ-comm; sub-add-cancelℝ)
+  (+ℝ-inverseʳ; +ℝ-identityˡ; +ℝ-comm; sub-add-cancelℝ)
 open import Real.Interval.Continuity using
   (Close; close-mono; embedℚ-mono; 0<embedℚ)
 open import Real.Interval.Equiv using (_≈ℝ_; ≈ℝ-refl; ≈ℝ-sym)
@@ -40,7 +39,7 @@ open import Real.Interval.Exp.Lipschitz using (expPartial-bound)
 open import Real.Interval.Exp.Order using (expPartial-le-param)
 open import Real.Interval.Kit using (*-mono-≤-nonNeg)
 open import Real.Interval.Mul.Order using (≈-<-respʳ)
-open import Real.Interval.OrderComplete.Base using (_≤ℝ_; ≤ℝ-trans)
+open import Real.Interval.OrderComplete.Base using (_≤ℝ_)
 open import Real.Interval.OrderLe using
   (<⇒≤ℝ; ≤ℝ-<trans; <-≤ℝ-trans; <-+mono-reflect; ≤ℝ-resp-≈; ≤ℝ-+-monoˡ)
 open import Real.Interval.OrderLaws using (<-+mono; ≈-<-resp)

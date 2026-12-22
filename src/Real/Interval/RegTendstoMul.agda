@@ -8,32 +8,28 @@
 
 module Real.Interval.RegTendstoMul where
 
-open import Data.Nat using (ℕ; zero; suc; _⊔_; _≥_; s≤s; z≤n)
+open import Data.Nat using (ℕ; zero; suc; _⊔_; _≥_)
   renaming (_≤_ to _≤ℕ_; _*_ to _ℕ*_; _+_ to _ℕ+_)
-open import Data.Nat.Properties using (m≤m⊔n; m≤n⊔m; m≤m+n; ≤-total)
+open import Data.Nat.Properties using (m≤m⊔n; m≤n⊔m; m≤m+n)
   renaming (≤-trans to ≤ℕ-trans; ≤-refl to ≤ℕ-refl; +-identityʳ to ℕ+-≡-identityʳ)
 open import Data.Product using (Σ; _×_; _,_; proj₁; proj₂)
-open import Data.Rational using
-  (ℚ; 0ℚ; 1ℚ; _-_; -_; _<_; _≤_; _+_; _*_; _÷_; ∣_∣)
+open import Data.Rational using (ℚ; 0ℚ; 1ℚ; _-_; _<_; _≤_; _+_; _*_; _÷_; ∣_∣)
 open import Data.Rational.Base using (nonNegative)
 open import Data.Rational.Properties using
   (≤-refl; ≤-reflexive; ≤-trans; ≤-<-trans; <-trans; <⇒≤; *-comm; *-identityˡ
   ; *-identityʳ; *-zeroˡ; *-monoˡ-≤-nonNeg; *-monoʳ-≤-nonNeg; ∣p+q∣≤∣p∣+∣q∣
-  ; ∣p*q∣≡∣p∣*∣q∣; +-mono-≤; +-mono-<-≤; 0≤∣p∣; +-comm; +-identityˡ
-  ; +-identityʳ; +-inverseʳ; +-assoc; *-assoc; *-distribʳ-+; ∣-p∣≡∣p∣
-  ; positive⁻¹)
+  ; ∣p*q∣≡∣p∣*∣q∣; +-mono-≤; 0≤∣p∣; +-comm; +-identityʳ; +-assoc; *-assoc
+  ; *-distribʳ-+)
 open import Relation.Binary.PropositionalEquality using
   (_≡_; refl; cong; cong₂; sym; trans; subst; module ≡-Reasoning)
 open ≡-Reasoning
 
-open import Base.RationalRing using (0<1; 0≤1; sub-zero)
-open import Real using (ε; embed; half; 0<embed; embed-mono-<; 0<ε)
-open import Real.Archimedean using
-  (ε-archimedean; ε-≤-1; le-add-right; rat-shrink)
+open import Base.RationalRing using (0≤1; sub-zero)
+open import Real using (ε; embed; 0<ε)
+open import Real.Archimedean using (ε-≤-1; le-add-right; rat-shrink)
 open import Real.IntervalEquiv using (centre; centre-diff; width)
 open import Real.Interval using (RealI)
-open import Real.Interval.Kit using
-  (halveQ; two-half; tri-diff; abs-swap; 0<half; strict-recip)
+open import Real.Interval.Kit using (tri-diff; abs-swap)
 open import Real.Interval.Mul using (_*ℝ_)
 open import Real.Interval.Mul.Core using (centre-*ℝ≤; centre-mag; telesc2)
 open import Real.Interval.Node using (0≤width-n; mul-nonNeg)

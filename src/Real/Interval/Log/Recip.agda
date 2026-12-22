@@ -10,9 +10,9 @@ module Real.Interval.Log.Recip where
 
 open import Data.Empty using (⊥)
 open import Data.Product using (Σ; _×_; _,_; proj₁; proj₂)
-open import Data.Rational using (ℚ; 0ℚ; 1ℚ; _<_; -_)
+open import Data.Rational using (ℚ; 0ℚ; _<_; -_)
 open import Data.Rational.Properties using
-  (≤-refl; ≤-reflexive; ≤-trans; <⇒≤; <-cmp; neg-antimono-<)
+  (≤-refl; ≤-reflexive; <⇒≤; <-cmp; neg-antimono-<)
 open import Relation.Binary.Definitions using (Tri; tri<; tri≈; tri>)
 open import Relation.Binary.PropositionalEquality using
   (_≡_; sym; trans; cong; subst)
@@ -40,8 +40,7 @@ open import Real.Interval.NegLaws using (neg-emb-neg)
 open import Real.Interval.Order as Ord using (_<ℝ_; <-irrefl)
 open import Real.Interval.OrderComplete.Base using (_≤ℝ_)
 open import Real.Interval.OrderLaws using (≈-<-resp; <-neg)
-open import Real.Interval.OrderLe using
-  (≤ℝ-neg; ≤ℝ-resp-≈; ≤ℝ-antisym; ≤ℝ-refl; <⇒≤ℝ)
+open import Real.Interval.OrderLe using (≤ℝ-neg; ≤ℝ-resp-≈; ≤ℝ-antisym; ≤ℝ-refl)
 open import Real.Interval.Recip using (recipℝ)
 open import Real.Interval.RecipLaws using
   (recipℝ-pos; recipℝ-invol; recipℝ-cong; recipℝ-1)

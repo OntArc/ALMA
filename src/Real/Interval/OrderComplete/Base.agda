@@ -17,15 +17,15 @@ open import Data.Rational using
   (ℚ; 0ℚ; 1ℚ; _+_; _-_; _*_; _<_; _≤_; NonNegative; positive)
 open import Data.Rational.Base using (-_)
 open import Data.Rational.Properties using
-  (≤-reflexive; ≤-trans; <-≤-trans; +-mono-≤; +-monoˡ-<; +-monoʳ-<; +-comm
-  ; +-assoc; *-assoc; *-identityˡ; *-identityʳ; *-distribˡ-+; +-identityˡ
-  ; +-identityʳ; pos⇒nonNeg; *-monoʳ-≤-nonNeg; *-monoˡ-≤-nonNeg; neg-antimono-≤
-  ; +-monoˡ-≤; pos*pos⇒pos; positive⁻¹; module ≤-Reasoning)
+  (≤-reflexive; <-≤-trans; +-mono-≤; +-monoˡ-<; +-monoʳ-<; +-comm; +-assoc
+  ; *-assoc; *-identityˡ; *-identityʳ; *-distribˡ-+; +-identityˡ; +-identityʳ
+  ; pos⇒nonNeg; *-monoʳ-≤-nonNeg; *-monoˡ-≤-nonNeg; neg-antimono-≤; +-monoˡ-≤
+  ; pos*pos⇒pos; positive⁻¹; module ≤-Reasoning)
   renaming (+-inverseʳ to +-invʳ; +-inverseˡ to +-invˡ)
 open ≤-Reasoning hiding (step-≡-⟩) renaming (_∎ to _∎≤; begin_ to begin≤_)
 open import Data.Sum using (_⊎_; inj₁; inj₂)
 open import Relation.Binary.PropositionalEquality using
-  (_≡_; refl; cong; cong₂; sym; trans; subst; subst₂; module ≡-Reasoning)
+  (_≡_; refl; cong; cong₂; sym; subst; subst₂; module ≡-Reasoning)
 open ≡-Reasoning
 open import Relation.Nullary.Negation using (¬_)
 

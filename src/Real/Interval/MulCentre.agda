@@ -14,7 +14,7 @@ open import Data.Nat using (ℕ; z≤n; s≤s; _<_)
 open import Data.Nat.Properties using (<⇒≢)
 open import Data.Rational using (ℚ; 1ℚ; _*_)
 open import Data.Rational.Base using (toℚᵘ)
-open import Data.Rational.Unnormalised using (ℚᵘ)
+open import Data.Rational.Unnormalised using (module ℚᵘ)
 open import Data.Rational.Properties using (*-identityˡ)
 open import Relation.Nullary.Negation using (¬_)
 open import Relation.Binary.PropositionalEquality using

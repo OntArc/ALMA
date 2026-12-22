@@ -28,14 +28,14 @@ open import Relation.Binary.PropositionalEquality using
 open ≡-Reasoning
 
 open import Real using (CauchySeq; embed-mono-≤; half; embed; embed-suc-pos)
-open CauchySeq renaming (f to seq-f)
+open CauchySeq hiding (cauchy) renaming (f to seq-f)
 open import Real.CauchyToInterval using (M; K; μ≤M; centre-cauchy→realI)
 open import Real.IntervalEquiv using
   (l; u; centre; width; centre-diff; bound-w; recipPow2; μx-dom)
 open import Real.Interval using (RealI)
 open import Real.Interval.Arith using (0ℝ; 1ℝ; negℝ)
 open import Real.Interval.ArithLaws using (negℝ-negℝ; negℝ-0ℝ)
-open import Real.Interval.Equiv using (_≈ℝ_; ≈ℝ-refl; ≈ℝ-sym; ≈ℝ-trans)
+open import Real.Interval.Equiv using (_≈ℝ_; ≈ℝ-refl; ≈ℝ-sym)
 open import Real.Interval.Kit using
   (0≤half; *-mono-≤-nonNeg; recipPow2-bound; recip-antitone; tri-diff)
 open import Real.Interval.Mul using (_*ℝ_)

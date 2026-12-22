@@ -12,10 +12,9 @@ open import Data.Nat using (ℕ; zero; suc; _^_)
 import Data.Nat.Properties as NP
 open import Data.Product using (Σ; proj₁; proj₂)
 open import Data.Rational using (ℚ; 0ℚ; 1ℚ; _≤_; _<_; _+_; _-_; _*_)
-  renaming (-_ to neg)
 open import Data.Rational.Properties using
   (≤-refl; ≤-trans; ≤-reflexive; ≤-antisym; <⇒≤; <-irrefl; +-identityˡ
-  ; *-distribˡ-+; *-inverseʳ; *-comm)
+  ; *-distribˡ-+; *-comm)
 open import Data.Rational.Solver using (module +-*-Solver)
 open +-*-Solver using (solve; _:+_; _:=_)
 open import Relation.Nullary using (¬_)
@@ -26,8 +25,8 @@ open ≡-Reasoning
 open import Real using (embed; embed-mono-≤; embed-*-hom; 0≤embed; ε)
 open import Real.IntervalEquiv using (n<2^n)
 open import Real.Interval.Atan.Core using
-  (altSum-cong; qpow; qpow-nonNeg; atanInv; atanInv-nonNeg; atanTerm; idx; altSum; altSum-suc
-  ; altSum-bounds; sign; idx·inv≡1)
+  (altSum-cong; qpow; qpow-nonNeg; atanInv; atanInv-nonNeg; atanTerm; idx; altSum
+  ; altSum-suc; altSum-bounds; sign; idx·inv≡1)
 open import Real.Interval.Atan.DiffDec using (diff-dec)
 open import Real.Interval.Kit using (*-mono-≤-nonNeg; 0≤diff)
 open import Real.Interval.Rational using (plus-diff)

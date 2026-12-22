@@ -23,7 +23,7 @@ open import Data.Rational.Properties using
   (<⇒≤; pos⇒nonNeg; *-monoʳ-≤-nonNeg; <-≤-trans)
 open import Relation.Binary.PropositionalEquality using (sym; refl)
 
-open import Real using (CauchySeq; ε; embed; embed-pos→≥1)
+open import Real using (module CauchySeq; ε; embed; embed-pos→≥1)
 open CauchySeq using (μ)
 open import Real.IntervalEquiv using
   (centre; width; width-n; recipPow2; bound-w; realI→cauchy; B<2^sucB

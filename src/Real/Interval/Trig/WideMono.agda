@@ -10,7 +10,7 @@ module Real.Interval.Trig.WideMono where
 
 open import Data.Empty using (⊥)
 open import Data.Nat using (ℕ; zero; suc; _⊔_)
-open import Data.Product using (Σ; _,_)
+open import Data.Product using (_,_)
 open import Data.Rational using (ℚ; 0ℚ; _≤_; _<_; _-_; _+_)
 open import Data.Rational.Properties using
   (≤-trans; <⇒≤; <-irrefl; ≤-<-trans; +-assoc; +-monoˡ-<)
@@ -19,16 +19,16 @@ open import Relation.Binary.PropositionalEquality using
 
 open import Base.RationalRing using (le-sub-shift; sub-shift-cancel)
 open import Real using (CauchySeq; 2ℚ)
-open import Real.CauchyToInterval using (M; a; cauchy→realI)
-open import Real.IntervalEquiv using (l; u)
+open import Real.CauchyToInterval using (M; a)
 open import Real.Interval using (δ)
 open import Real.Interval.Atan.Core using (altSum; altSum-diff)
 open import Real.Interval.Exp.Ceil using (cauchy-u; cauchy-l)
 open import Real.Interval.OrderComplete.Base using (_≤ℝ_)
-open import Real.Interval.Trig.Term using (cosAbs)
+open import Real.Interval.Trig.Mono using (cosDiff; cosDiff-altSum-nonPos)
 open import Real.Interval.Trig.Order using
   (cosqW; cosW-mod; cosPairW; δ-double-pos)
-open import Real.Interval.Trig.Mono using (cosDiff; cosDiff-altSum-nonPos)
+open import Real.Interval.Trig.Term using (cosAbs)
+open import Real.IntervalEquiv using (l; u)
 
 ------------------------------------------------------------------------
 -- The wide cosine coefficient sequence

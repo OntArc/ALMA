@@ -21,7 +21,7 @@ open import Relation.Binary.PropositionalEquality using
 
 open import Base.RationalRing using (neg-involutive)
 open import Real using (ε; 0<ε)
-open import Real.IntervalEquiv using (centre; width; l; u; centre-diff)
+open import Real.IntervalEquiv using (centre; width; centre-diff)
 open import Real.Interval using (RealI)
 open import Real.Interval.Arith using (negℝ; _-ℝ_)
 open import Real.Interval.Budget using (0<halveQ)

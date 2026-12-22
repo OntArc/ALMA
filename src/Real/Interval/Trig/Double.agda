@@ -11,15 +11,14 @@ module Real.Interval.Trig.Double where
 open import Data.Nat using (ℕ; zero; suc; _∸_; _^_; _≤_)
   renaming (_*_ to _*ℕ_; _+_ to _+ℕ_)
 open import Data.Nat.Properties using (+-suc)
-open import Data.Rational using (ℚ; _+_; _*_)
-open import Relation.Binary.PropositionalEquality using
-  (_≡_; refl; sym; trans; cong)
+open import Data.Rational using (_*_)
+open import Relation.Binary.PropositionalEquality using (_≡_; sym; trans; cong)
 
 open import Real using (embed; 2ℚ; embed-*-hom)
 open import Real.Interval.Exp.Factorial using (prod)
-open import Real.Interval.Trig.ParitySum using (E; O; dbl; even-odd; E-closed)
 open import Real.Interval.Trig.Coeff using (conv)
 open import Real.Interval.Trig.CosConv using (conv-prod; dbl-idx)
+open import Real.Interval.Trig.ParitySum using (E; O; dbl; even-odd; E-closed)
 
 ------------------------------------------------------------------------
 -- Closed forms of the two halves

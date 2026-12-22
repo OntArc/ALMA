@@ -24,14 +24,15 @@ open import Real.Interval.Derivative.RecipShiftSecond using
   (shift-inv-value; shift-inv-sq; shift-inv-sq-slope; shift-inv-sq-deriv
   ; shift-inv-sq-deriv-mag; shift-inv-sq-deriv-neg; shift-inv-has-deriv
   ; pslope-shift-deriv-value; shift-second-value; recip-shift-pow-second)
-open import Real.Interval.Derivative.Second using (HasDeriv; second-deriv-of)
+open import Real.Interval.Derivative.Second using
+  (module HasDeriv; second-deriv-of)
 open import Real.Interval.Equiv using (_≈ℝ_; ≈ℝ-refl; ≈ℝ-sym; ≈ℝ-trans)
 open import Real.Interval.Inverse using (*ℝ-inverse-pos)
 open import Real.Interval.Mul using (_*ℝ_)
 open import Real.Interval.Mul.Cong using (*ℝ-cong)
 open import Real.Interval.Mul.Laws using
-  (*ℝ-assoc; *ℝ-comm; *ℝ-identityˡ; *ℝ-identityʳ; *ℝ-zeroˡ; *ℝ-zeroʳ
-  ; *ℝ-distribˡ-+; *ℝ-distribʳ-+)
+  (*ℝ-assoc; *ℝ-comm; *ℝ-identityʳ; *ℝ-zeroˡ; *ℝ-zeroʳ; *ℝ-distribˡ-+
+  ; *ℝ-distribʳ-+)
 open import Real.Interval.Mul.Order using
   (+ℝ-cong; *ℝ-neg; negℝ-*ℝ; pos*pos; ≈-neg)
 open import Real.Interval.NegLaws using (negℝ-+-distrib)

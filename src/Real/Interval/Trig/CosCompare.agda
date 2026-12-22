@@ -13,44 +13,31 @@ open import Data.Nat using (ℕ; zero; suc; _∸_; NonZero; pred; ≢-nonZero)
   renaming (_+_ to _+ℕ_; _≤_ to _≤ℕ_)
 import Data.Nat.Properties as NP
 open import Data.Product using (Σ; proj₁; proj₂; _,_)
-open import Data.Rational using
-  (ℚ; 0ℚ; 1ℚ; _+_; _-_; -_; _*_; _≤_; _<_; ∣_∣; nonNegative)
+open import Data.Rational using (ℚ; 0ℚ; 1ℚ; _+_; _-_; -_; _*_; _≤_; _<_; ∣_∣)
 open import Data.Rational.Properties using
-  (≤-refl; ≤-trans; ≤-<-trans; ≤-reflexive; ≤-total; <⇒≤; +-mono-≤; +-identityˡ
-  ; +-assoc; +-identityʳ; *-assoc; *-identityˡ; *-identityʳ; *-zeroˡ; *-zeroʳ
-  ; *-comm; *-distribʳ-+; *-distribˡ-+; +-comm; neg-antimono-≤; ∣p∣≡p∨∣p∣≡-p
-  ; ∣p+q∣≤∣p∣+∣q∣; ∣p*q∣≡∣p∣*∣q∣; +-inverseʳ; ∣-p∣≡∣p∣; <-irrefl
-  ; 0≤p⇒∣p∣≡p; 0≤∣p∣; *-monoˡ-≤-nonNeg; *-cancelˡ-≤-pos; <-≤-trans
-  ; neg-distribˡ-*; neg-distrib-+; ⊔-lub)
+  (≤-refl; ≤-trans; ≤-<-trans; ≤-reflexive; +-mono-≤; +-identityˡ; +-identityʳ
+  ; *-zeroˡ; *-zeroʳ; ∣p+q∣≤∣p∣+∣q∣; ∣-p∣≡∣p∣; <-irrefl; <-≤-trans)
 open import Data.Sum.Base using ([_,_])
 open import Relation.Binary.PropositionalEquality using
   (_≡_; refl; sym; trans; cong; cong₂; module ≡-Reasoning)
 open ≡-Reasoning
 
-open import Base.RationalRing using
-  (0≤1; 0<1; neg-sub; sub-shift-cancel; swap-mid; flip3; sub-add-split
-  ; neg-involutive; neg-0)
-open import Real using
-  (CauchySeq; ε; 0<ε; embed; 0≤embed; 2ℚ; 2ℚ≡1+1; half; _≈_; _s≈_; embed-*-hom
-  ; embed-+-hom; embed-mono-≤; embed-suc-pos)
+open import Base.RationalRing using (neg-sub; neg-0)
+open import Real using (CauchySeq; ε; 0<ε; embed; 2ℚ; _≈_)
 open import Real.Archimedean using (ε-≤-1)
 open import Real.IntervalEquiv using (centre; recipPow2)
 open import Real.Interval using (RealI)
-open import Real.Interval.Atan.Core using
-  (altSum; altSum-diff; shift; sign; altSum-suc)
-open import Real.Interval.Bounded using (bound; m≤m+nℚ)
+open import Real.Interval.Atan.Core using (altSum; altSum-diff; sign)
+open import Real.Interval.Bounded using (bound)
 open import Real.Interval.Equiv using (_≈ℝ_)
 open import Real.Interval.Kit using
-  (recipPow2-bound; two-half; *-mono-≤-nonNeg; 2ℚ*half≡1; 0≤half; 1-half≡half
-  ; half+half≡1; abs-swap; abs-self-diff)
-open import Real.Interval.Reasoning using
-  (begin<_; _≤⟨_⟩≈[_]; _≤⟨_⟩<[_]; _≤⟨_⟩≤⟨_⟩<[_])
+  (recipPow2-bound; *-mono-≤-nonNeg; abs-swap; abs-self-diff)
+open import Real.Interval.Reasoning using (begin<_; _≤⟨_⟩≤⟨_⟩<[_])
 open import Real.Interval.Series.Bounds using (0≤2ℚ)
 open import Real.Interval.Series.SumTools
-open import Real.Interval.Trig.Term using
-  (cosAbs; cosIdx; cosAbs-nonNeg; cosAbs-geo-three)
+open import Real.Interval.Trig.Term using (cosIdx)
 open import Real.Interval.Trig.CosBase using (abs-centre≤two)
-open import Real.Interval.Trig.Series using (altLimit; altSeq)
+open import Real.Interval.Trig.Series using (altSeq)
 open import Real.Interval.Trig.CosSeqCore
 open import Real.Interval.Trig.CosRep
 open import Real.Interval.Trig.CosCoeff

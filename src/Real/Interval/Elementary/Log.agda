@@ -11,7 +11,7 @@ module Real.Interval.Elementary.Log where
 open import Data.Empty using (⊥; ⊥-elim)
 open import Data.Nat using (ℕ)
 open import Data.Product using (Σ; _×_; _,_; proj₁; proj₂)
-open import Data.Rational using (ℚ; 0ℚ; 1ℚ; _≤_; _<_; _+_)
+open import Data.Rational using (ℚ; 0ℚ; 1ℚ; _≤_; _<_)
 open import Data.Rational.Properties using (<⇒≤; ≤-<-trans; <-cmp; <-trans)
 open import Data.Sum.Base using (_⊎_; inj₁; inj₂)
 

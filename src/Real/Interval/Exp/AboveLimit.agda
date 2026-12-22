@@ -8,21 +8,19 @@
 
 module Real.Interval.Exp.AboveLimit where
 
-open import Data.Nat as Nat using (ℕ; zero; suc)
-open import Data.Product using (Σ; _,_; proj₁; proj₂)
-open import Data.Rational using (ℚ; 0ℚ; _≤_; _<_; _+_; _-_)
-  renaming (-_ to neg)
+open import Data.Nat as Nat using (ℕ)
+open import Data.Product using (Σ; _,_)
+open import Data.Rational using (ℚ; 0ℚ; _≤_; _<_; _+_) renaming (-_ to neg)
 open import Data.Rational.Properties using
-  (≤-refl; ≤-trans; ≤-reflexive; <⇒≤; +-identityˡ; +-identityʳ; +-inverseʳ
-  ; +-inverseˡ; +-assoc; +-comm; +-mono-≤; ≤-<-trans; <-≤-trans)
+  (<⇒≤; +-identityʳ; +-inverseˡ; +-assoc; +-comm)
 open import Relation.Binary.PropositionalEquality using
-  (_≡_; sym; trans; cong; subst; subst₂; module ≡-Reasoning)
+  (_≡_; cong; subst; subst₂; module ≡-Reasoning)
 open ≡-Reasoning
 
 open import Real using (CauchySeq)
 open import Real.CauchyToInterval using (M)
 open import Real.IntervalEquiv using (l; u)
-open import Real.Interval using (RealI; δ; δ-pos; embedℚ)
+open import Real.Interval using (δ; δ-pos; embedℚ)
 open import Real.Interval.ContinuityRecipBasic using (l-cauchy→realI)
 open import Real.Interval.Exp.Core using (expPartial; expSeq; expq)
 open import Real.Interval.LimitLaws using (add-right-<)

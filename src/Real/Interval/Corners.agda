@@ -11,7 +11,7 @@ module Real.Interval.Corners where
 open import Data.Rational using (ℚ; 0ℚ; _≤_; _⊓_; _⊔_; _*_)
 open import Data.Rational.Properties using
   (≤-refl; ≤-trans; p≤q⇒p⊓q≡p; p≤q⇒p⊔q≡q)
-open import Relation.Binary.PropositionalEquality using (_≡_; refl; trans; cong₂)
+open import Relation.Binary.PropositionalEquality using (_≡_; trans; cong₂)
 
 open import Real.Interval.Kit using (*-mono-≤-nonNeg)
 

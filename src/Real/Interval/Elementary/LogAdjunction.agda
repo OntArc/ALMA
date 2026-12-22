@@ -28,7 +28,7 @@ open import Real.Interval.Log.Full using
 open import Real.Interval.OrderComplete using (sup-member-of-lt)
 open import Real.Interval.Order using (_<ℝ_; <-trans)
 open import Real.Interval.OrderLe using (≈⇒≤ℝ; <-≤ℝ-trans; ≤ℝ-<trans)
-open import Real.Interval.OrderComplete.Base using (_≤ℝ_; ≤ℝ-trans)
+open import Real.Interval.OrderComplete.Base using (_≤ℝ_)
 open import Real.Interval.Reasoning.Order using (beginℝ≤_; _≤ℝ⟨_⟩_; _≤ℝ∎)
 open import Real.Interval.Sqrt.Bounds using (embedℚ-≤; embedℚ-reflect)
 

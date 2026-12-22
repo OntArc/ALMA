@@ -15,13 +15,12 @@ import Data.Rational.Properties as ℚP
 
 open import Real using (ε; 0<ε)
 open import Real.Archimedean using (ε-≤-1)
-open import Real.Interval using (RealI; embedℚ)
+open import Real.Interval using (RealI)
 open import Real.Interval.Arith using (0ℝ; 1ℝ; _+ℝ_; _-ℝ_; negℝ)
 open import Real.Interval.ArithLaws using
-  (+ℝ-comm; +ℝ-assoc; +ℝ-identityˡ; +ℝ-identityʳ; negℝ-0ℝ)
+  (+ℝ-assoc; +ℝ-identityˡ; +ℝ-identityʳ; negℝ-0ℝ)
 open import Real.Interval.Derivative.Domain using (DerivAtʳ-dom)
-open import Real.Interval.Derivative.Precision using
-  (E0; E1; E1≤E0; halve-two; k1)
+open import Real.Interval.Derivative.Precision using (E0; E1; E1≤E0; k1)
 open import Real.Interval.Embed using (0ℝ<ℝ1ℝ)
 open import Real.Interval.Elementary.ExpRat using (embed-nonNeg)
 open import Real.Interval.Elementary.LogNear using
@@ -32,13 +31,12 @@ open import Real.Interval.Equiv using (_≈ℝ_; ≈ℝ-refl; ≈ℝ-sym; ≈ℝ
 open import Real.Interval.Log.Full using (logℝ-total)
 open import Real.Interval.Log.Order using (log-total-cong; log-total-one)
 open import Real.Interval.Mul using (_*ℝ_)
-open import Real.Interval.Mul.Laws using (*ℝ-comm; *ℝ-identityˡ; *ℝ-distribʳ-+)
-open import Real.Interval.Mul.Order using
-  (*ℝ-nonNeg; *ℝ-≤-mono; +ℝ-cong; ≈-neg; ≈-<-respʳ)
+open import Real.Interval.Mul.Laws using (*ℝ-comm; *ℝ-identityˡ)
+open import Real.Interval.Mul.Order using (*ℝ-nonNeg; *ℝ-≤-mono; +ℝ-cong; ≈-neg)
 open import Real.Interval.Order using (_<ℝ_; <-trans)
 open import Real.Interval.OrderComplete.Base using (_≤ℝ_; ≤ℝ-trans)
 open import Real.Interval.OrderLe using
-  (≤ℝ-neg; <⇒≤ℝ; ≤ℝ-refl; ≤ℝ-resp-≈; ≤ℝ-+-mono; ≤ℝ-+-monoˡ; <-≤ℝ-trans; ≈⇒≤ℝ)
+  (≤ℝ-neg; <⇒≤ℝ; ≤ℝ-refl; <-≤ℝ-trans; ≈⇒≤ℝ)
 open import Real.Interval.OrderLaws using (<-+mono; ≈-<-resp)
 open import Real.Interval.Recip using (recipℝ)
 open import Real.Interval.RecipLaws using (recipℝ-pos)

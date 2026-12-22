@@ -28,7 +28,7 @@ open ≡-Reasoning
 
 open import Real using
   (CauchySeq; embed; embed-*-hom; embed-mono-<; embed-suc-pos; reciprocal-cong)
-open CauchySeq renaming (f to seq-f)
+open CauchySeq hiding (μ; cauchy) renaming (f to seq-f)
 open import Real.CauchyToInterval using (cauchy→realI; M; node-go)
 open import Real.IntervalEquiv using
   (l; u; pp; centre; centre-u; u-mono; bound-w; n<2^n; realI→cauchy; node)

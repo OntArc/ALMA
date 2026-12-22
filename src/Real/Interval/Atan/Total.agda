@@ -11,13 +11,13 @@ module Real.Interval.Atan.Total where
 open import Data.Empty using (⊥; ⊥-elim)
 open import Data.Integer using (+_)
 open import Data.Nat using (ℕ; zero; suc; _⊔_)
-open import Data.Product using (proj₁; proj₂; _,_)
+open import Data.Product using (_,_)
 open import Data.Rational using
-  (ℚ; 0ℚ; 1ℚ; _≤_; _<_; _+_; _*_; _/_; _÷_; _-_; -_; ∣_∣)
+  (ℚ; 0ℚ; 1ℚ; _≤_; _<_; _+_; _*_; _/_; _÷_; _-_; -_)
 open import Data.Rational.Properties using
-  ( ≤-refl; ≤-trans; ≤-reflexive; <⇒≤; <-cmp; +-mono-<-≤; +-mono-≤; +-comm
+  (≤-refl; ≤-trans; ≤-reflexive; <⇒≤; <-cmp; +-mono-<-≤; +-mono-≤; +-comm
   ; +-identityˡ; <ᵇ⇒<; <-asym; <-irrefl; <-≤-trans; ≤-<-trans; neg-antimono-<
-  ; neg-antimono-≤ )
+  ; neg-antimono-≤)
 open import Data.Unit using (tt)
 open import Relation.Binary using (Tri; tri<; tri≈; tri>)
 open import Relation.Binary.PropositionalEquality using
@@ -25,7 +25,7 @@ open import Relation.Binary.PropositionalEquality using
 open ≡-Reasoning
 
 open import Base.RationalRing using (neg-involutive; neg-0; 0<1; 0≤1)
-open import Real using (CauchySeq; half; embed; ε)
+open import Real using (module CauchySeq; half; embed)
 open CauchySeq
 open import Real.CauchyToInterval using (M; a)
 open import Real.IntervalEquiv using (centre; l; u)

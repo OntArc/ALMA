@@ -9,30 +9,29 @@
 module Real.Interval.Trig.WideLower where
 
 open import Data.Empty using (⊥)
-open import Data.Nat using (ℕ; zero; suc; z≤n; s≤s)
-open import Data.Product using (Σ; _×_; _,_; proj₁; proj₂)
+open import Data.Nat using (ℕ; zero; suc)
+open import Data.Product using (_×_; _,_; proj₂)
 open import Data.Rational using (ℚ; 0ℚ; 1ℚ; _≤_; _<_; _-_; _+_)
-open import Data.Rational.Base using () renaming (-_ to neg)
+  renaming (-_ to neg)
 open import Data.Rational.Properties as RP using
-  (≤-refl; ≤-trans; ≤-reflexive; <⇒≤; <-irrefl; <-trans; ≤-<-trans
-  ; +-comm; +-mono-≤; +-monoˡ-<; neg-antimono-≤; neg-antimono-<)
-open import Relation.Binary.PropositionalEquality using
-  (_≡_; refl; sym; trans; cong; subst; subst₂)
+  (≤-refl; ≤-trans; <⇒≤; <-irrefl; <-trans; ≤-<-trans; +-comm; +-mono-≤
+  ; +-monoˡ-<; neg-antimono-≤; neg-antimono-<)
+open import Relation.Binary.PropositionalEquality using (refl; sym; cong; subst)
 
 open import Base.RationalRing using (0<1; neg-0)
 open import Real using (CauchySeq; 2ℚ)
 open import Real.CauchyToInterval using (M; a; cauchy→realI)
-open import Real.IntervalEquiv using (l; u)
-open import Real.Interval using (RealI; embedℚ; δ; negδ<δ)
+open import Real.Interval using (embedℚ; δ; negδ<δ)
 open import Real.Interval.Atan.Core using (altSum; altSum-bounds)
 open import Real.Interval.Exp.Ceil using (cauchy-u)
 open import Real.Interval.Node using (l-dyadic)
 open import Real.Interval.OrderComplete.Base using (_≤ℝ_)
-open import Real.Interval.Trig.Term using
-  (cosAbs; cosAbs-tail-dec; cosAbs-nonNeg; cosAbs-one≤two)
 open import Real.Interval.Trig.Order using
   (cosqW; cosAbs-zero≡1; altSum-shift-one)
+open import Real.Interval.Trig.Term using
+  (cosAbs; cosAbs-tail-dec; cosAbs-nonNeg; cosAbs-one≤two)
 open import Real.Interval.Trig.WideMono using (cosSeqW)
+open import Real.IntervalEquiv using (l; u)
 
 ------------------------------------------------------------------------
 -- The rational bound minus one

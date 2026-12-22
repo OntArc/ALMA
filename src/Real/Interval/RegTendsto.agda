@@ -10,21 +10,19 @@ module Real.Interval.RegTendsto where
 
 open import Data.Nat using (ℕ; zero; suc; _⊔_; _≥_; s≤s; z≤n)
   renaming (_≤_ to _≤ℕ_; _<_ to _<ℕ_)
-open import Data.Nat.Properties using (m≤m⊔n; m≤n⊔m; n≤1+n; ≤-total; ≤-pred)
+open import Data.Nat.Properties using (m≤m⊔n; m≤n⊔m; n≤1+n; ≤-total)
   renaming (≤-trans to ≤ℕ-trans; ≤-refl to ≤ℕ-refl)
 open import Data.Product using (Σ; _×_; _,_; proj₁; proj₂)
-open import Data.Rational using (ℚ; 0ℚ; 1ℚ; -_; _-_; _<_; _≤_; _+_; _*_; ∣_∣)
+open import Data.Rational using (ℚ; 0ℚ; _-_; _<_; _≤_; _+_; _*_; ∣_∣)
 open import Data.Rational.Base using (positive)
 open import Data.Rational.Properties using
-  (≤-refl; +-identityˡ; +-identityʳ; +-monoʳ-<; +-mono-<; +-mono-≤; +-assoc
-  ; +-comm; <-trans; ≤-<-trans; ≤-trans; <⇒≤; neg-distrib-+; *-comm; *-identityˡ
-  ; *-identityʳ; *-monoʳ-<-pos; pos*pos⇒pos; positive⁻¹; +-mono-<-≤
-  ; <-≤-trans; +-inverseˡ; ∣p+q∣≤∣p∣+∣q∣; 0≤∣p∣)
+  (≤-refl; +-identityʳ; +-mono-<; +-mono-≤; +-assoc; +-comm; <-trans; ≤-<-trans
+  ; <⇒≤; *-identityʳ; *-monoʳ-<-pos; +-mono-<-≤)
 open import Data.Sum using (inj₁; inj₂)
 open import Relation.Binary.PropositionalEquality using
   (_≡_; refl; cong; cong₂; sym; trans; subst)
 
-open import Real using (ε; half; embed; embed-mono-≤; embed-mono-<; 0<embed; 0<ε)
+open import Real using (ε; half; embed; embed-mono-≤; embed-mono-<; 0<embed)
 open import Real.Archimedean using (ε-archimedean)
 open import Real.IntervalEquiv using (centre; centre-diff; width)
 open import Real.Interval using (RealI)
@@ -32,8 +30,8 @@ open import Real.Interval.Arith using (_+ℝ_)
 open import Real.Interval.Budget using (0<halveQ)
 open import Real.Interval.Equiv using (_≈ℝ_)
 open import Real.Interval.Kit using
-  (halveQ; two-half; 0<half; half+half≡1; half<1; tri-diff; recip-antitone
-  ; abs-swap; add-right; strict-recip; pos-lt-double)
+  (halveQ; two-half; half<1; tri-diff; recip-antitone; abs-swap; add-right
+  ; strict-recip; pos-lt-double)
 open import Real.Interval.Node using (centre-add)
 open import Real.Interval.Rational using (sub-add)
 open import Real.Interval.RegularRep using (reg; i; width-i; reg-reg)

@@ -10,26 +10,26 @@ module Real.Interval.Trig.Sign where
 
 open import Data.Nat using (ℕ; suc)
 open import Data.Product using (_×_; _,_)
-open import Data.Rational using (ℚ; 0ℚ; 1ℚ; _+_; _-_; _<_; _≤_)
-open import Data.Rational.Base using (1/_; positive) renaming (-_ to neg)
+open import Data.Rational using (0ℚ; 1ℚ; _+_; _<_; _≤_)
+open import Data.Rational.Base using () renaming (-_ to neg)
 open import Data.Rational.Properties as RP using
   (_<?_; ≤-refl; +-identityʳ; +-identityˡ)
 open import Relation.Binary.PropositionalEquality using
-  (_≡_; refl; sym; trans; subst; subst₂)
+  (sym; trans; subst; subst₂)
 open import Relation.Nullary.Decidable using (from-yes)
 
 open import Base.RationalRing using (lt-shift) renaming (0≤1 to zero≤one)
-open import Real using (2ℚ; embed; CauchySeq)
+open import Real using (2ℚ; CauchySeq)
 open import Real.CauchyToInterval using (cauchy→realI; a)
 open import Real.Interval using (δ)
-open import Real.Interval.Atan.Core using (altSum)
 open import Real.Interval.Arith using (0ℝ)
+open import Real.Interval.Atan.Core using (altSum)
 open import Real.Interval.Exp.Ceil using (cauchy-u)
 open import Real.Interval.Node using (l-dyadic)
 open import Real.Interval.Order using (_<ℝ_)
 open import Real.Interval.Series.Bounds using (0≤2ℚ)
-open import Real.Interval.Trig.Term using (cosAbs)
 open import Real.Interval.Trig.Order using (cosqW; cosW-mod; cosPairW)
+open import Real.Interval.Trig.Term using (cosAbs)
 open import Real.Interval.Trig.Wide using (unit≤2; cosqW-pos)
 
 ------------------------------------------------------------------------

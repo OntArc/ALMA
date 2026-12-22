@@ -11,15 +11,15 @@ module Real.Interval.Exp.Order where
 open import Data.Empty using (⊥-elim)
 open import Data.Nat as Nat using (ℕ; zero; suc; _^_) renaming (_+_ to _+ℕ_)
 import Data.Nat.Properties as NatP
-open import Data.Product using (Σ; _×_; _,_; proj₁)
+open import Data.Product using (Σ; _×_; _,_)
 open import Data.Rational using (ℚ; 0ℚ; 1ℚ; _≤_; _<_; _+_; _-_; _*_; ∣_∣)
   renaming (-_ to neg)
 open import Data.Rational.Base using (_÷_; 1/_; positive)
 open import Data.Rational.Properties using
-  (≤-refl; ≤-trans; <⇒≤; <-≤-trans; <-trans; <-asym; +-mono-≤; +-monoˡ-<
-  ; +-identityˡ; +-identityʳ; +-inverseˡ; +-inverseʳ; +-assoc; +-monoˡ-≤
-  ; +-monoʳ-<; 1/pos⇒pos; positive⁻¹; ≤-<-trans; +-comm; *-zeroˡ; *-zeroʳ
-  ; *-identityˡ; *-identityʳ; ≤-reflexive; 0≤p⇒∣p∣≡p)
+  (≤-refl; ≤-trans; <⇒≤; <-trans; <-asym; +-mono-≤; +-monoˡ-<; +-identityˡ
+  ; +-identityʳ; +-inverseˡ; +-inverseʳ; +-assoc; +-monoˡ-≤; +-monoʳ-<
+  ; 1/pos⇒pos; positive⁻¹; ≤-<-trans; +-comm; *-identityˡ; *-identityʳ
+  ; ≤-reflexive; 0≤p⇒∣p∣≡p)
 open import Relation.Binary.PropositionalEquality using
   (_≡_; refl; sym; trans; cong; cong₂; subst; subst₂; module ≡-Reasoning)
 open ≡-Reasoning
@@ -28,9 +28,9 @@ open import Base.RationalRing using
   (cancel-add; sub-cancel-common; sub-add-split; sub-shift-cancel; lt-sub
   ; lt-add; lt-shift; le-sub-shift; sub-lt; sub-sub)
 open import Real.Archimedean using (ε-archimedean)
-open import Real using (ε; CauchySeq; embed; 0<embed; embed-mono-≤; 0<ε)
+open import Real using (ε; module CauchySeq; embed; 0<embed; embed-mono-≤)
 open import Real.CauchyToInterval using (point; M; K; μ≤M)
-open import Real.IntervalEquiv using (centre; l; u)
+open import Real.IntervalEquiv using (l; u)
 open import Real.Interval using (δ; δ-half; pos-pow)
 open import Real.Interval.Arith using (1ℝ)
 open import Real.Interval.ContinuityRecipBasic using
@@ -49,8 +49,7 @@ open import Real.Interval.OrderComplete.Base using (_≤ℝ_)
 open import Real.Interval.RegLimitLaws using (RegTendsto-unique)
 open import Real.Interval.RegTendsto using (RegTendsto)
 open import Real.Interval.RegularRep using (reg; i)
-open import Real.Interval.Reasoning using
-  (begin<_; _≤⟨_⟩_; _≤⟨_⟩<_; _≤⟨_⟩<[_]; _<⟨_⟩≤_)
+open import Real.Interval.Reasoning using (begin<_; _≤⟨_⟩<_; _≤⟨_⟩<[_]; _<⟨_⟩≤_)
 
 ------------------------------------------------------------------------
 -- L3: monotonicity of expq

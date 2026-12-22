@@ -10,12 +10,12 @@ module Real.Interval.TendstoGap where
 
 open import Data.Nat using (ℕ; zero; suc)
 open import Data.Product using (Σ; _×_; _,_; proj₁; proj₂)
-open import Data.Rational using (ℚ; 0ℚ; _+_; _-_; _<_; _≤_) renaming (-_ to neg)
+open import Data.Rational using (ℚ; 0ℚ; _+_; _-_; _<_) renaming (-_ to neg)
 open import Data.Rational.Properties using
-  (≤-refl; ≤-trans; ≤-<-trans; <-trans; +-mono-<; +-mono-≤-<; +-assoc; +-comm
+  (≤-refl; ≤-<-trans; <-trans; +-mono-<; +-mono-≤-<; +-assoc; +-comm
   ; +-identityʳ; neg-distrib-+)
 open import Relation.Binary.PropositionalEquality using
-  (_≡_; refl; sym; trans; cong; cong₂; subst; subst₂; module ≡-Reasoning)
+  (_≡_; refl; sym; cong; cong₂; subst; subst₂; module ≡-Reasoning)
 open ≡-Reasoning
 open import Relation.Nullary using (¬_)
 

@@ -9,7 +9,7 @@
 module Real.Interval.Derivative.LogArith where
 
 open import Data.Nat using (ℕ; _⊔_)
-open import Data.Nat.Properties as Nat using (m≤m⊔n; m≤n⊔m)
+open import Data.Nat.Properties using (m≤m⊔n; m≤n⊔m)
 open import Data.Rational using (1ℚ; _≤_)
 
 open import Real using (ε)
@@ -20,18 +20,17 @@ open import Real.Interval.ArithLaws using
   (+ℝ-comm; +ℝ-assoc; +ℝ-identityˡ; +ℝ-identityʳ; +ℝ-inverseˡ; +ℝ-inverseʳ
   ; negℝ-negℝ)
 open import Real.Interval.Derivative.Bounds using (lt-self-add)
-open import Real.Interval.Derivative.Precision using (E0; E1)
-open import Real.Interval.Equiv using (_≈ℝ_; ≈ℝ-refl; ≈ℝ-sym; ≈ℝ-trans)
+open import Real.Interval.Derivative.Precision using (E1)
+open import Real.Interval.Equiv using (_≈ℝ_; ≈ℝ-refl; ≈ℝ-sym)
 open import Real.Interval.LimitLaws using (ε-mono)
 open import Real.Interval.Mul using (_*ℝ_)
 open import Real.Interval.Mul.Cong using (*ℝ-cong)
-open import Real.Interval.Mul.Laws using
-  (*ℝ-comm; *ℝ-assoc; *ℝ-distribˡ-+; *ℝ-distribʳ-+)
+open import Real.Interval.Mul.Laws using (*ℝ-comm; *ℝ-assoc; *ℝ-distribʳ-+)
 open import Real.Interval.Mul.Order using
   (*ℝ-nonNeg; *ℝ-≤-mono; +ℝ-cong; ≈-<-respʳ; negℝ-*ℝ)
 open import Real.Interval.Order using (_<ℝ_; <-trans)
-open import Real.Interval.OrderComplete.Base using (_≤ℝ_; ≤ℝ-trans)
-open import Real.Interval.OrderLe using (≤ℝ-+-mono; ≤ℝ-+-monoˡ)
+open import Real.Interval.OrderComplete.Base using (_≤ℝ_)
+open import Real.Interval.OrderLe using (≤ℝ-+-monoˡ)
 open import Real.Interval.OrderLaws using (<-neg; <-+mono; ≈-<-resp)
 open import Real.Interval.Recip using (recipℝ)
 open import Real.Interval.Reasoning.Equiv using (beginℝ_; _≈ℝ⟨_⟩_; _∎ℝ)
@@ -227,10 +226,10 @@ rel-square k h u c u≈ 0≤h sqgate =
 --
 -- 最大值左分支在其下。
 ε-maxˡ : (a b : ℕ) → ε (a ⊔ b) ≤ ε a
-ε-maxˡ a b = ε-mono (Nat.m≤m⊔n a b)
+ε-maxˡ a b = ε-mono (m≤m⊔n a b)
 
 -- The right branch of a maximum sits below it.
 --
 -- 最大值右分支在其下。
 ε-maxʳ : (a b : ℕ) → ε (a ⊔ b) ≤ ε b
-ε-maxʳ a b = ε-mono (Nat.m≤n⊔m a b)
+ε-maxʳ a b = ε-mono (m≤n⊔m a b)

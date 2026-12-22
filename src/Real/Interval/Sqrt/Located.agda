@@ -14,7 +14,7 @@ open import Data.Product using (Σ; _×_; _,_; proj₁; proj₂)
 open import Data.Rational using (ℚ; 0ℚ; _+_; _-_; _*_; _<_; _≤_)
 open import Data.Rational.Base using (-_)
 open import Data.Rational.Properties using
-  (≤-trans; <⇒≤; ≤-<-trans; <-≤-trans; <-trans; +-mono-<-≤; +-comm; ≮⇒≥; <-cmp)
+  (<⇒≤; ≤-<-trans; <-≤-trans; <-trans; +-mono-<-≤; +-comm; ≮⇒≥; <-cmp)
 open import Data.Sum.Base using (_⊎_; inj₁; inj₂; [_,_])
 open import Relation.Binary.Definitions using (tri<; tri≈; tri>)
 open import Relation.Binary.PropositionalEquality using (_≡_; sym; subst; subst₂)

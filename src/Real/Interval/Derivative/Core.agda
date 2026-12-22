@@ -9,7 +9,7 @@
 module Real.Interval.Derivative.Core where
 
 open import Data.Product using (Σ; _×_; _,_)
-open import Data.Rational using (ℚ; 0ℚ; _<_) renaming (-_ to neg)
+open import Data.Rational using (ℚ; 0ℚ; _<_)
 
 open import Real using (ε; 0<ε)
 open import Real.Interval using (RealI; embedℚ)
@@ -17,7 +17,7 @@ open import Real.Interval.Arith using (0ℝ; 1ℝ; _+ℝ_; _-ℝ_; negℝ)
 open import Real.Interval.ArithLaws using
   (x-ℝx; negℝ-0ℝ; +ℝ-identityˡ; +ℝ-identityʳ; +ℝ-comm; +ℝ-assoc)
 open import Real.Interval.Continuity using (0<embedℚ)
-open import Real.Interval.Equiv using (_≈ℝ_; ≈ℝ-refl; ≈ℝ-sym; ≈ℝ-trans)
+open import Real.Interval.Equiv using (_≈ℝ_; ≈ℝ-refl; ≈ℝ-sym)
 open import Real.Interval.Mul using (_*ℝ_)
 open import Real.Interval.Mul.Laws using (*ℝ-zeroˡ; *ℝ-identityˡ)
 open import Real.Interval.Mul.Order using (≈-neg; +ℝ-cong; pos*pos)

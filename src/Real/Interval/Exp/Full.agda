@@ -10,7 +10,7 @@ module Real.Interval.Exp.Full where
 
 open import Data.Empty using (⊥-elim)
 open import Data.Nat using (ℕ)
-open import Data.Product using (Σ; _,_; proj₁; proj₂)
+open import Data.Product using (_,_)
 open import Data.Rational using (ℚ; 0ℚ; _≤_; _<_; _+_; -_)
 open import Data.Rational.Properties using
   (≤-refl; ≤-reflexive; ≤-trans; <⇒≤; neg-antimono-≤; neg-antimono-<; <-cmp
@@ -30,7 +30,7 @@ open import Real.Interval.Exp.Approx using (expq-pos)
 open import Real.Interval.Exp.Order using (expq-zero; expq-mono; expq-strict-mono)
 open import Real.Interval.Kit using (neg-of-nonpos)
 open import Real.Interval.Order using (_<ℝ_; <-trans)
-open import Real.Interval.OrderLe using (<-≤ℝ-trans; <⇒≤ℝ; ≤ℝ-refl)
+open import Real.Interval.OrderLe using (<-≤ℝ-trans; ≤ℝ-refl)
 open import Real.Interval.OrderComplete.Base using (_≤ℝ_; ≤ℝ-trans)
 open import Real.Interval.OrderLaws using (≈-<-resp)
 open import Real.Interval.Mul.Order using (≤-resp-≈ˡ; ≤-resp-≈ʳ; ≈-<-respʳ)

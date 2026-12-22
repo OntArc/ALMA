@@ -8,7 +8,7 @@
 
 module Real.Interval.OrderLaws where
 
-open import Data.Nat using (ℕ; zero; suc; _≥_; _⊔_; _^_; _∸_; s≤s; z≤n)
+open import Data.Nat using (ℕ; zero; suc; _≥_; _⊔_; _^_; _∸_)
   renaming (_≤_ to _≤ℕ_; _+_ to _+ℕ_)
 open import Data.Nat.Properties using (m≤m⊔n; m≤n⊔m; m∸n+n≡m)
   renaming (+-suc to +-sucℕ; +-comm to +-commℕ; +-identityʳ to +-identityʳℕ)
@@ -17,12 +17,12 @@ open import Data.Rational using
   (ℚ; 0ℚ; 1ℚ; _+_; _-_; _*_; _≤_; _<_; ∣_∣; Positive; NonZero; positive)
 open import Data.Rational.Base using (1/_; _÷_) renaming (-_ to neg)
 open import Data.Rational.Properties using
-  (≤-refl; ≤-reflexive; ≤-trans; <⇒≤; ≤-<-trans; <-≤-trans; <-trans; +-mono-≤
-  ; +-mono-<; +-monoˡ-<; +-monoʳ-<; *-monoˡ-≤-nonNeg; *-monoʳ-<-pos
-  ; *-monoˡ-<-pos; pos⇒nonZero; positive⁻¹; 1/pos⇒pos; pos⇒nonNeg; *-inverseʳ
-  ; *-inverseˡ; *-comm; *-assoc; *-identityʳ; *-identityˡ; *-zeroˡ; *-zeroʳ
-  ; *-distribˡ-+; +-inverseʳ; +-inverseˡ; +-identityʳ; +-identityˡ; +-comm
-  ; +-assoc; neg-distrib-+; neg-antimono-≤; neg-antimono-<; ∣-p∣≡∣p∣)
+  (≤-refl; ≤-reflexive; <⇒≤; +-mono-≤; +-mono-<; +-monoˡ-<; +-monoʳ-<
+  ; *-monoˡ-≤-nonNeg; *-monoʳ-<-pos; *-monoˡ-<-pos; pos⇒nonZero; positive⁻¹
+  ; 1/pos⇒pos; pos⇒nonNeg; *-inverseʳ; *-inverseˡ; *-comm; *-assoc; *-identityʳ
+  ; *-identityˡ; *-zeroˡ; *-zeroʳ; *-distribˡ-+; +-inverseʳ; +-inverseˡ
+  ; +-identityʳ; +-identityˡ; +-comm; +-assoc; neg-distrib-+; neg-antimono-≤
+  ; neg-antimono-<; ∣-p∣≡∣p∣)
 open import Relation.Binary.PropositionalEquality using
   (_≡_; refl; cong; cong₂; sym; subst; module ≡-Reasoning)
 open ≡-Reasoning

@@ -10,7 +10,7 @@ module Real.Interval.CentreBound where
 
 open import Data.Nat using (ℕ; zero; z≤n)
 open import Data.Product using (_×_; _,_)
-open import Data.Rational using (ℚ; _≤_)
+open import Data.Rational using (_≤_)
 open import Data.Rational.Properties using (≤-trans)
 
 open import Real.Interval using (RealI)

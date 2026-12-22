@@ -25,14 +25,14 @@ open import Real.Interval.Derivative.Domain using
 open import Real.Interval.Derivative.LawsLeft using
   (deriv-congˡ; deriv-id-domˡ; neg-incr-nonNeg)
 open import Real.Interval.Derivative.Mul using
-  (mul-pad; cap-sq; mul-bt-weaken; mul-cross-cap; mul-cross-capˡ; mul-tight;
-   mul-cap; mul-residual≈; deriv-mul-mono; le-add-ℝˡ)
+  (mul-pad; cap-sq; mul-bt-weaken; mul-cross-cap; mul-cross-capˡ; mul-tight
+  ; mul-cap; mul-residual≈; deriv-mul-mono; le-add-ℝˡ)
 open import Real.Interval.Derivative.Precision using (k3; E3; E0)
 open import Real.Interval.Derivative.ProductBand using (band-self)
 open import Real.Interval.Derivative.ProductBandLeft using (prod-bandˡ)
 open import Real.Interval.Elementary.ExpRat using (embed-nonNeg)
 open import Real.Interval.Embed using (0ℝ<ℝ1ℝ)
-open import Real.Interval.Equiv using (_≈ℝ_; ≈ℝ-refl; ≈ℝ-sym; ≈ℝ-trans)
+open import Real.Interval.Equiv using (_≈ℝ_; ≈ℝ-refl; ≈ℝ-sym)
 open import Real.Interval.Mul using (_*ℝ_)
 open import Real.Interval.Mul.Laws using (*ℝ-identityʳ)
 open import Real.Interval.Mul.Order using (*ℝ-nonNeg; +ℝ-cong)

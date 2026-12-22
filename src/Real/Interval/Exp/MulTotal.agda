@@ -14,7 +14,7 @@ open import Data.Rational.Properties using
   ; neg-distrib-+; +-comm)
 open import Relation.Binary.Definitions using (Tri; tri<; tri≈; tri>)
 open import Relation.Binary.PropositionalEquality using
- (_≡_; refl; sym; trans; cong; cong₂; subst; module ≡-Reasoning)
+  (_≡_; sym; trans; cong; cong₂; subst; module ≡-Reasoning)
 open ≡-Reasoning
 
 open import Base.RationalRing using
@@ -42,7 +42,7 @@ open import Real.Interval.Order using (_<ℝ_)
 open import Real.Interval.Rational using (0≤sum)
 open import Real.Interval.Reasoning.Equiv using (beginℝ_; _≈ℝ⟨_⟩_; _∎ℝ)
 open import Real.Interval.Recip using (recipℝ)
-open import Real.Interval.RecipLaws using (recipℝ-pos; recipℝ-cong; recipℝ-mul)
+open import Real.Interval.RecipLaws using (recipℝ-cong; recipℝ-mul)
 
 ------------------------------------------------------------------------
 -- Nonnegative exponents

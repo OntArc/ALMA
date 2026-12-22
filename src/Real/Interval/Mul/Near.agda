@@ -12,18 +12,16 @@ open import Data.Rational using
   (ℚ; 0ℚ; 1ℚ; _+_; _-_; _*_; _≤_; ∣_∣; nonNegative) renaming (-_ to neg)
 open import Data.Rational.Properties using
   (≤-refl; ≤-reflexive; ≤-trans; +-mono-≤; +-comm; +-assoc; +-identityˡ
-  ; +-identityʳ; +-inverseˡ; +-inverseʳ; *-comm; *-distribʳ-+; *-distribˡ-+
-  ; *-monoˡ-≤-nonNeg; *-monoʳ-≤-nonNeg; ∣p+q∣≤∣p∣+∣q∣; ∣p*q∣≡∣p∣*∣q∣
-  ; ∣p∣≡p∨∣p∣≡-p; 0≤∣p∣; neg-distribˡ-*; neg-distribʳ-*; neg-antimono-≤
-  ; *-identityˡ; *-identityʳ)
+  ; +-inverseʳ; *-comm; *-distribʳ-+; *-distribˡ-+; *-monoˡ-≤-nonNeg; 0≤∣p∣
+  ; *-monoʳ-≤-nonNeg; ∣p+q∣≤∣p∣+∣q∣; ∣p*q∣≡∣p∣*∣q∣; ∣p∣≡p∨∣p∣≡-p
+  ; neg-distribˡ-*; neg-distribʳ-*; neg-antimono-≤; *-identityˡ; *-identityʳ)
 open import Data.Sum using (inj₁; inj₂)
 open import Function.Base using (case_of_)
 open import Relation.Binary.PropositionalEquality using
   (_≡_; refl; sym; trans; cong; cong₂; module ≡-Reasoning)
 open ≡-Reasoning
 
-open import Base.RationalRing
-  using (neg-involutive; telescope; sub-shift-cancel)
+open import Base.RationalRing using (neg-involutive; telescope; sub-shift-cancel)
 open import Real.Interval.Reasoning using (begin≤_; _≤⟨_⟩_; _≤∎)
 
 ------------------------------------------------------------------------

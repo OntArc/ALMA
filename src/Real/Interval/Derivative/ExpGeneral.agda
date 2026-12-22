@@ -10,14 +10,13 @@ module Real.Interval.Derivative.ExpGeneral where
 
 open import Data.Nat using (ℕ)
 open import Data.Product using (Σ; _×_; _,_; proj₁; proj₂)
-open import Data.Rational.Base using (ℚ; 0ℚ; 1ℚ; _≤_; _<_; _*_)
+open import Data.Rational.Base using (ℚ; 0ℚ; _≤_; _<_)
 open import Data.Rational.Properties using (<⇒≤)
 
 open import Real using (ε; 0<ε)
 open import Real.Interval using (RealI; embedℚ)
 open import Real.Interval.Arith using (0ℝ; 1ℝ; _+ℝ_; _-ℝ_; negℝ)
-open import Real.Interval.ArithLaws using
-  (+ℝ-assoc; +ℝ-comm; +ℝ-identityˡ; +ℝ-identityʳ; negℝ-negℝ; negℝ-0ℝ)
+open import Real.Interval.ArithLaws using (+ℝ-identityˡ)
 open import Real.Interval.Derivative.Domain using (DerivAtʳ-dom)
 open import Real.Interval.Derivative.Affine using
   (deriv-affine; deriv-add-const; deriv-id-dom; deriv-linear)
@@ -28,24 +27,23 @@ open import Real.Interval.Derivative.Bounds using
   (rat-above; scale-cap; scale-upper; scale-lower)
 open import Real.Interval.Derivative.Local using (LipAt; deriv-lip)
 open import Real.Interval.Derivative.Laws using
-  (deriv-const-mul; deriv-const-mul-neg; deriv-fun-cong; deriv-cong)
+  (deriv-const-mul-neg; deriv-fun-cong; deriv-cong)
 open import Real.Interval.Elementary.Exp using (expℝ)
 open import Real.Interval.Elementary.ExpLaws using
-  (expℝ-cong; expℝ-zero; expℝ-pos; expℝ-ge-one; expℝ-bound)
+  (expℝ-cong; expℝ-zero; expℝ-pos; expℝ-bound)
 open import Real.Interval.Exp.AddReal using (expℝ-add-real; 0≤add)
 open import Real.Interval.Equiv using (_≈ℝ_; ≈ℝ-refl; ≈ℝ-sym; ≈ℝ-trans)
 open import Real.Interval.Mul using (_*ℝ_)
 open import Real.Interval.Mul.Cong using (*ℝ-cong)
 open import Real.Interval.Mul.Laws using
-  (*ℝ-identityˡ; *ℝ-identityʳ; *ℝ-comm; *ℝ-assoc; *ℝ-distribˡ-+)
-open import Real.Interval.Mul.Order using
-  (+ℝ-cong; ≈-neg; *ℝ-neg; *ℝ-≤-mono; *ℝ-nonNeg; negℝ-*ℝ; pos*pos)
+  (*ℝ-identityˡ; *ℝ-identityʳ; *ℝ-comm; *ℝ-distribˡ-+)
+open import Real.Interval.Mul.Order using (+ℝ-cong; ≈-neg; *ℝ-neg)
 open import Real.Interval.Order using (_<ℝ_)
-open import Real.Interval.OrderComplete.Base using (_≤ℝ_; ≤ℝ-trans)
+open import Real.Interval.OrderComplete.Base using (_≤ℝ_)
 open import Real.Interval.OrderLe using
-  (≤ℝ-resp-≈; <⇒≤ℝ; ≈⇒≤ℝ; <-≤ℝ-trans; ≤ℝ-<trans; ≤ℝ-refl)
+  (≤ℝ-resp-≈; <⇒≤ℝ; <-≤ℝ-trans; ≤ℝ-<trans; ≤ℝ-refl)
 open import Real.Interval.Reasoning.Equiv using (beginℝ_; _≈ℝ⟨_⟩_; _∎ℝ)
-open import Real.Interval.Sqrt.Bounds using (embedℚ-reflect; embedℚ-≤)
+open import Real.Interval.Sqrt.Bounds using (embedℚ-reflect)
 
 ------------------------------------------------------------------------
 -- Points, proofs, and the shape of the residual

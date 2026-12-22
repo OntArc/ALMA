@@ -9,7 +9,7 @@
 module Real.Interval.Exp.Bracket where
 
 open import Data.Nat using (ℕ)
-open import Data.Nat.Properties as NatP using (≤-total)
+open import Data.Nat.Properties using (≤-total)
 open import Data.Product using (Σ; _×_; _,_)
 open import Data.Rational using (ℚ; 0ℚ; _≤_; _<_; _+_)
 open import Data.Rational.Properties using (≤-trans; <⇒≤)
@@ -65,7 +65,7 @@ expq-le-of-tail q 0≤q N d 0<d cert =
       sum-const (λ n≤N → ≤-trans (expPartial-le q 0≤q n N n≤N)
                     (le-self-add {p = expPartial q N} {q = d} (<⇒≤ 0<d)))
                 (λ N≤n → cert n N≤n)
-                (NatP.≤-total n N)
+                (≤-total n N)
   in
     expq-le-of-partials q 0≤q C bound
 

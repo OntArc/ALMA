@@ -30,8 +30,7 @@ open import Real.Interval.Equiv using (_≈ℝ_; ≈ℝ-refl; ≈ℝ-sym; ≈ℝ
 open import Real.Interval.Mul using (_*ℝ_)
 open import Real.Interval.Mul.Cong using (*ℝ-cong)
 open import Real.Interval.Mul.Laws using (*ℝ-zeroˡ; *ℝ-zeroʳ; *ℝ-identityʳ)
-open import Real.Interval.Mul.Order using
-  (pos*pos; *ℝ-nonNeg; ≈-neg; +ℝ-cong; *ℝ-neg)
+open import Real.Interval.Mul.Order using (pos*pos; *ℝ-nonNeg; ≈-neg; *ℝ-neg)
 open import Real.Interval.Order using (_<ℝ_)
 open import Real.Interval.OrderComplete.Base using (_≤ℝ_)
 open import Real.Interval.OrderLe using (<⇒≤ℝ; ≤ℝ-refl)

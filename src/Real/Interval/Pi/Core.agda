@@ -24,7 +24,7 @@ open import Relation.Binary.PropositionalEquality using
   (_≡_; refl; sym; trans; cong; subst)
 
 open import Base.RationalRing using (0≤1; 0<1; lt-shift)
-open import Real using (CauchySeq; embed)
+open import Real using (CauchySeq)
 open import Real.CauchyToInterval using (M; μ≤M; K; node-go)
 open import Real.IntervalEquiv using (l; u)
 open import Real.Interval using (RealI; embedℚ; δ)

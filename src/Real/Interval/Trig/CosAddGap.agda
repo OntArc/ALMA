@@ -8,46 +8,39 @@
 
 module Real.Interval.Trig.CosAddGap where
 
-open import Data.Nat using (ℕ; zero; suc; s≤s; z≤n) renaming (_≤_ to _≤ℕ_)
+open import Data.Nat using (ℕ; suc) renaming (_≤_ to _≤ℕ_)
 open import Data.Nat.Base using (_⊔_)
-open import Data.Nat.Properties as NP using (m≤m⊔n; m≤n⊔m)
-open import Data.Product.Base using (Σ; _,_; proj₁; proj₂)
-open import Data.Rational using
-  (ℚ; 0ℚ; 1ℚ; _+_; _-_; _*_; -_; _≤_; _<_; ∣_∣; nonNegative)
+open import Data.Product.Base using (_,_; proj₁; proj₂)
+open import Data.Rational using (ℚ; 0ℚ; 1ℚ; _+_; _-_; _*_; -_; _≤_; _<_; ∣_∣)
 open import Data.Rational.Properties using
-  (*-assoc; neg-distribˡ-*; neg-distribʳ-*; neg-distrib-+; +-comm; ≤-total
-  ; ≤-trans; ≤-reflexive; 0≤p⇒∣p∣≡p; ∣-p∣≡∣p∣; *-distribʳ-+; +-mono-≤
-  ; neg-antimono-≤; *-monoʳ-≤-nonNeg; +-assoc; +-identityˡ; *-identityˡ; <-trans
-  ; ≤-<-trans; <⇒≤; ∣p+q∣≤∣p∣+∣q∣; ∣p*q∣≡∣p∣*∣q∣; *-comm; 0≤∣p∣)
+  (≤-trans; ≤-reflexive; ∣-p∣≡∣p∣; +-mono-≤; *-identityˡ; <-trans; ≤-<-trans
+  ; <⇒≤; ∣p+q∣≤∣p∣+∣q∣; ∣p*q∣≡∣p∣*∣q∣; *-comm; 0≤∣p∣)
 open import Relation.Binary.PropositionalEquality using
-  (_≡_; refl; sym; trans; cong; cong₂; module ≡-Reasoning)
+  (_≡_; sym; cong; module ≡-Reasoning)
 open ≡-Reasoning
 
 open import Base.NatMax using
   (nest5; bound-a; bound-b; bound-c; bound-d; bound-e; bound-f)
-open import Real using (half; ε; 2ℚ; 2ℚ≡1+1; 0<embed; embed-mono-≤)
+open import Real using (ε; 2ℚ; 2ℚ≡1+1; 0<embed)
 open import Real.IntervalEquiv using (centre; recipPow2)
 open import Real.Interval using (RealI)
 open import Real.Interval.Arith using (_-ℝ_)
-open import Real.Interval.Atan.Core using (altSum; altSum-suc; sign)
+open import Real.Interval.Atan.Core using (altSum)
 open import Real.Interval.Equiv using (_≈ℝ_)
 open import Real.Interval.Kit using
-  (0≤diff; 0≤half; two-half; recipPow2-bound; 0<recipPow2; recipPow2-n≤1
-  ; *-mono-≤-nonNeg; tri-diff)
+  (recipPow2-bound; 0<recipPow2; recipPow2-n≤1; *-mono-≤-nonNeg; tri-diff)
 open import Real.Interval.Mul using (_*ℝ_)
 open import Real.Interval.Mul.Near using
   (diff-split; mul-sub-left; mul-sub-right; abs-shift)
 open import Real.Interval.Mul.Limit using
   (eps-add-below; eps-chunk<; centre-product-gap)
 open import Real.Interval.Node using (centre-sub)
-open import Real.Interval.Reasoning using
-  (begin≤_; _≈⟨_⟩_; _≤⟨_⟩_; _≤⟨_⟩<[_]; _≤⟨_⟩≤⟨_⟩<[_]; _≤∎)
-open import Real.Interval.Trig.Term using
-  (cosAbs; sinAbs; cosAbs-nonNeg; sinAbs-nonNeg; sinAbs-dec)
+open import Real.Interval.Reasoning using (begin≤_; _≈⟨_⟩_; _≤⟨_⟩_; _≤∎)
+open import Real.Interval.Trig.Term using (cosAbs; sinAbs)
 open import Real.Interval.Trig.Order using (cosq; sinq)
 open import Real.Interval.Trig.ConvTail using
-  (sub-diff-shift; a1; a2; a3; cosq-centre-tail; sinq-centre-tail
-  ; cosAbs-abs≤one; sinAbs-abs≤one)
+  (sub-diff-shift; a1; a2; cosq-centre-tail; sinq-centre-tail; cosAbs-abs≤one
+  ; sinAbs-abs≤one)
 open import Real.Interval.Trig.SignFlip
 open import Real.Interval.Trig.CosAdd
 

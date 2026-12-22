@@ -8,22 +8,22 @@
 
 module Real.Interval.ArithLaws where
 
-open import Data.Rational using (_+_; _-_; _<_; ∣_∣) renaming (-_ to neg)
+open import Data.Rational using (_+_) renaming (-_ to neg)
 open import Data.Rational.Base using (0ℚ)
 open import Data.Rational.Properties using
   (+-identityˡ; +-identityʳ; +-inverseˡ; +-inverseʳ; +-assoc; +-comm
   ; neg-distrib-+)
 open import Relation.Binary.PropositionalEquality using
-  (_≡_; cong; cong₂; sym; trans; module ≡-Reasoning)
+  (_≡_; cong; sym; module ≡-Reasoning)
 open ≡-Reasoning
 
-open import Base.RationalRing using (neg-involutive; neg-0; sub-cancel-common)
+open import Base.RationalRing using (neg-involutive; neg-0)
 open import Real.IntervalEquiv using (centre)
 open import Real.Interval using (RealI)
 open import Real.Interval.Arith using (0ℝ; _+ℝ_; negℝ; _-ℝ_)
-open import Real.Interval.Equiv using (_≈ℝ_; ≈ℝ-refl; ≈ℝ-sym; ≈ℝ-trans)
+open import Real.Interval.Equiv using (_≈ℝ_)
 open import Real.Interval.Kit using (≈ℝ-of-eq)
-open import Real.Interval.Node using (centre-add; centre-neg; centre-sub; centre-0ℝ)
+open import Real.Interval.Node using (centre-add; centre-neg; centre-0ℝ)
 
 ------------------------------------------------------------------------
 -- Associativity

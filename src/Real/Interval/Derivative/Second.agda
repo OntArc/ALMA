@@ -8,7 +8,7 @@
 
 module Real.Interval.Derivative.Second where
 
-open import Data.Nat using (ℕ; suc; zero)
+open import Data.Nat using (ℕ; suc)
 
 open import Real.Interval using (RealI)
 open import Real.Interval.Arith using (0ℝ; 1ℝ; _+ℝ_)

@@ -10,7 +10,7 @@ module Real.CauchyConvergence where
 
 open import Data.Nat using (ℕ; suc; _≥_; _⊔_; _*_)
 open import Data.Nat.Properties using (m≤m⊔n; m≤n⊔m; ≤-trans)
-open import Data.Product using (Σ; _,_; proj₁; proj₂)
+open import Data.Product using (proj₁; proj₂)
 open import Data.Rational using (ℚ; _+_; _-_; _<_; _≤_; ∣_∣)
   renaming (-_ to neg)
 open import Data.Rational.Properties using

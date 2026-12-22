@@ -8,47 +8,40 @@
 
 module Real.Interval.Trig.SignFlip where
 
-open import Data.Nat using (ℕ; zero; suc; _∸_; s≤s; z≤n)
-open import Data.Nat.Properties as NP using (m≤m⊔n; m≤n⊔m)
+open import Data.Nat using (ℕ; zero; suc; _∸_)
+open import Data.Nat.Properties as NP using ()
 open import Data.Rational using
-  (ℚ; 0ℚ; 1ℚ; _+_; _-_; _*_; -_; _≤_; _<_; ∣_∣; nonNegative)
+  (ℚ; 0ℚ; 1ℚ; _+_; _-_; _*_; -_; _≤_; ∣_∣; nonNegative)
 open import Data.Rational.Properties using
   (*-assoc; neg-distribˡ-*; neg-distribʳ-*; neg-distrib-+; +-comm; ≤-total
   ; ≤-trans; ≤-reflexive; 0≤p⇒∣p∣≡p; ∣-p∣≡∣p∣; *-distribʳ-+; +-mono-≤
-  ; neg-antimono-≤; *-monoʳ-≤-nonNeg; +-assoc; +-identityˡ; *-identityˡ; <-trans
-  ; ≤-<-trans; <⇒≤; ∣p+q∣≤∣p∣+∣q∣; ∣p*q∣≡∣p∣*∣q∣; *-comm; 0≤∣p∣)
+  ; neg-antimono-≤; *-monoʳ-≤-nonNeg)
 open import Data.Sum.Base using (_⊎_; inj₁; inj₂)
 open import Relation.Binary.PropositionalEquality using
   (_≡_; refl; sym; trans; cong; cong₂; module ≡-Reasoning)
 open ≡-Reasoning
 
-open import Base.RationalRing
-  using (neg-neg-mul; neg-involutive; neg-0; sub-shift-cancel)
-open import Real using (half; ε; 2ℚ; 2ℚ≡1+1; 0<embed; embed-mono-≤)
-open import Real.IntervalEquiv using (centre; recipPow2)
+open import Base.RationalRing using
+  (neg-neg-mul; neg-involutive; neg-0; sub-shift-cancel)
+open import Real using (half)
+open import Real.IntervalEquiv using (recipPow2)
 open import Real.Interval.Atan.Core using (altSum; altSum-suc; sign)
 open import Real.Interval.Exp.Factorial using (invProd)
-open import Real.Interval.Kit using
-  (0≤diff; 0≤half; two-half; recipPow2-mono; recipPow2-bound; 0<recipPow2
-  ; recipPow2-n≤1; *-mono-≤-nonNeg; tri-diff)
+open import Real.Interval.Kit using (0≤diff; 0≤half; two-half; recipPow2-mono)
 open import Real.Interval.Rational using (powQ; powQ-suc)
-open import Real.Interval.Reasoning using
-  (begin≤_; _≈⟨_⟩_; _≤⟨_⟩_; _≤⟨_⟩<[_]; _≤⟨_⟩≤⟨_⟩<[_]; _≤∎)
+open import Real.Interval.Reasoning using (begin≤_; _≈⟨_⟩_; _≤⟨_⟩_; _≤∎)
 open import Real.Interval.Trig.SumSquare using
-  (convRow; up-term; up-abs-le; cosRowB; sign-mul-abs)
+  (convRow; up-term; up-abs-le; cosRowB)
 open import Real.Interval.Trig.ParitySum using (dbl)
 open import Real.Interval.Trig.Term using
-  (cosAbs; sinAbs; cosAbs≤recipPow2; cosAbs-nonNeg; sinAbs-nonNeg; sinAbs-dec
-  ; cosAbs-lt-ε)
+  (cosAbs; sinAbs; cosAbs≤recipPow2; cosAbs-nonNeg; sinAbs-nonNeg; sinAbs-dec)
 open import Real.Interval.Trig.RowConv using (cosAbs-dbl; sinAbs-dbl)
 open import Real.Interval.Trig.Coeff using (nsumQ)
 open import Real.Interval.Trig.SumShift using (nsumQ-cong)
 open import Real.Interval.Trig.SinStepBound using
-  (convS; cosConv-eq; sub-add-cancelˡ; sub-le; cosRowB-step
-  ; nonNeg-mul; row-tail-bound; up-bound; cosS-nonNeg; cosProd-sub)
-open import Real.Interval.Trig.ConvTail using
-  (nsumQ-neg; sub-diff-shift; sin-prod-diag; a1; a2; a3; cosq-centre-tail
-  ; sinq-centre-tail; cosAbs-abs≤one; sinAbs-abs≤one)
+  (convS; cosConv-eq; sub-add-cancelˡ; sub-le; cosRowB-step; nonNeg-mul
+  ; row-tail-bound)
+open import Real.Interval.Trig.ConvTail using (nsumQ-neg; sub-diff-shift)
 open import Real.Interval.Trig.SinHalfSplit using (convS-suc)
 
 ------------------------------------------------------------------------

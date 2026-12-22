@@ -10,19 +10,19 @@ module Base.NatMax where
 
 open import Data.Nat using (ℕ) renaming (_≤_ to _≤ℕ_)
 open import Data.Nat.Base using (_⊔_)
-open import Data.Nat.Properties as NP using (≤-trans; m≤m⊔n; m≤n⊔m)
+open import Data.Nat.Properties using (≤-trans; m≤m⊔n; m≤n⊔m)
 
 -- The left component of a maximum stays below the bound of the maximum.
 --
 -- 最大值的左分量不超过最大值的界。
 peak-left : (m n k : ℕ) → m ⊔ n ≤ℕ k → m ≤ℕ k
-peak-left m n k H = NP.≤-trans (NP.m≤m⊔n m n) H
+peak-left m n k H = ≤-trans (m≤m⊔n m n) H
 
 -- The right component of a maximum stays below the bound of the maximum.
 --
 -- 最大值的右分量不超过最大值的界。
 peak-right : (m n k : ℕ) → m ⊔ n ≤ℕ k → n ≤ℕ k
-peak-right m n k H = NP.≤-trans (NP.m≤n⊔m m n) H
+peak-right m n k H = ≤-trans (m≤n⊔m m n) H
 
 -- The five-fold left-nested maximum of five numbers.
 --

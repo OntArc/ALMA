@@ -20,8 +20,8 @@ open import Data.Rational.Base using
   (1/_; Positive; positive; nonNegative; ≢-nonZero; toℚᵘ)
 open import Data.Rational.Unnormalised.Base using () renaming (↥_ to ↥ᵘ_)
 open import Data.Rational.Properties using
-  (≤-refl; ≤-trans; ≤-<-trans; <-≤-trans; <⇒≤; <-irrefl; +-mono-<-≤; +-monoʳ-<
-  ; +-comm; *-assoc; *-comm; *-identityˡ; *-identityʳ; *-inverseʳ; *-monoˡ-<-pos
+  (≤-refl; ≤-<-trans; <-≤-trans; <⇒≤; <-irrefl; +-mono-<-≤; +-monoʳ-<; +-comm
+  ; *-assoc; *-comm; *-identityˡ; *-identityʳ; *-inverseʳ; *-monoˡ-<-pos
   ; *-monoʳ-<-pos; *-monoˡ-≤-nonNeg; pos*pos⇒pos; positive⁻¹; 1/pos⇒pos
   ; pos⇒nonZero; 0≤∣p∣; ∣p*q∣≡∣p∣*∣q∣; ∣p+q∣≤∣p∣+∣q∣; ∣p∣≡0⇒p≡0
   ; ∣p∣≡p∨∣p∣≡-p; 0≤p⇒∣p∣≡p; ∣-p∣≡∣p∣; nonNeg∧nonZero⇒pos

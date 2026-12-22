@@ -10,20 +10,19 @@ module Real.Interval.Derivative.Sqrt where
 
 open import Data.Nat using (ℕ)
 open import Data.Product using (Σ; _×_; _,_; proj₁; proj₂)
-open import Data.Rational using (ℚ; 0ℚ; _+_; _*_; _<_; _≤_; positive; NonZero)
-open import Data.Rational.Base using (1/_; _-_)
+open import Data.Rational using (ℚ; 0ℚ; _*_; _<_; _≤_; positive; NonZero)
+open import Data.Rational.Base using (1/_)
 open import Data.Rational.Properties as ℚP using
-  (<⇒≤; ≤-refl; *-zeroˡ; *-comm; *-inverseˡ; +-comm; pos⇒nonZero; 1/pos⇒pos
-  ; positive⁻¹; pos*pos⇒pos)
-open import Relation.Binary.PropositionalEquality using (_≡_; sym; subst)
+  (<⇒≤; ≤-refl; *-zeroˡ; *-inverseˡ; pos⇒nonZero; 1/pos⇒pos; positive⁻¹
+  ; pos*pos⇒pos)
+open import Relation.Binary.PropositionalEquality using (sym; subst)
 
 open import Real using (ε; 0<ε)
 open import Real.Archimedean using (rat-shrink)
 open import Real.Interval using (RealI; embedℚ)
 open import Real.Interval.Arith using (0ℝ; 1ℝ; _+ℝ_; _-ℝ_; negℝ)
 open import Real.Interval.ArithLaws using
-  (+ℝ-comm; +ℝ-assoc; +ℝ-identityˡ; +ℝ-identityʳ; +ℝ-inverseʳ; negℝ-negℝ
-  ; sub-add-cancelℝ) renaming (-ℝ-anti to neg-swap)
+  (+ℝ-comm; +ℝ-assoc; +ℝ-identityˡ; +ℝ-identityʳ; +ℝ-inverseʳ; sub-add-cancelℝ) renaming (-ℝ-anti to neg-swap)
 open import Real.Interval.Continuity using (0<embedℚ; embedℚ-mono)
 open import Real.Interval.DensityArch using (dense)
 open import Real.Interval.Derivative.Affine using (shift-cancel)
@@ -37,11 +36,11 @@ open import Real.Interval.Equiv using (_≈ℝ_; ≈ℝ-refl; ≈ℝ-sym; ≈ℝ
 open import Real.Interval.Inverse using (*ℝ-inverse-pos)
 open import Real.Interval.Mul using (_*ℝ_)
 open import Real.Interval.Mul.Laws using
-  (*ℝ-comm; *ℝ-assoc; *ℝ-identityˡ; *ℝ-identityʳ; *ℝ-distribˡ-+; *ℝ-zeroʳ)
+  (*ℝ-comm; *ℝ-assoc; *ℝ-identityʳ; *ℝ-distribˡ-+; *ℝ-zeroʳ)
 open import Real.Interval.Mul.Cong using (*ℝ-cong)
 open import Real.Interval.Mul.Uniqueness using (inverse-unique)
 open import Real.Interval.Mul.Order using
-  (*ℝ-nonNeg; *ℝ-≤-mono; ≈-neg; ≈-<-respʳ; pos*pos; +ℝ-cong; *ℝ-neg)
+  (*ℝ-nonNeg; *ℝ-≤-mono; ≈-neg; ≈-<-respʳ; +ℝ-cong; *ℝ-neg)
 open import Real.Interval.Order using (_<ℝ_; <-trans)
 open import Real.Interval.OrderLe using
   (≤ℝ-neg; <⇒≤ℝ; ≤ℝ-refl; ≤ℝ-antisym; ≤ℝ-resp-≈; ≤ℝ-+-mono; ≤ℝ-self-add)

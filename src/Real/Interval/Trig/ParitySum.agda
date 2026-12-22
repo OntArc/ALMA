@@ -10,7 +10,7 @@ module Real.Interval.Trig.ParitySum where
 
 open import Data.Nat using (ℕ; zero; suc; _+_; _*_; _^_)
 open import Data.Nat.Properties using
-  ( +-assoc; +-comm; +-identityʳ; +-suc; *-assoc; *-distribˡ-+ )
+  (+-assoc; +-comm; +-identityʳ; +-suc; *-assoc)
 open import Relation.Binary.PropositionalEquality using
   (_≡_; refl; sym; trans; cong; cong₂; module ≡-Reasoning)
 open ≡-Reasoning

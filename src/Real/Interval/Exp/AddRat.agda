@@ -15,7 +15,7 @@ open import Data.Rational using (ℚ; 0ℚ; 1ℚ; _+_; _*_; _<_; _≤_)
 open import Data.Rational.Base using (nonNegative)
 open import Data.Rational.Properties using
   (≤-trans; ≤-refl; ≤-reflexive; ≤-<-trans; <⇒≤; +-mono-≤; +-assoc; *-comm
-  ; *-identityˡ; *-identityʳ; *-distribˡ-+; *-distribʳ-+; *-monoˡ-≤-nonNeg)
+  ; *-identityˡ; *-identityʳ; *-distribʳ-+; *-monoˡ-≤-nonNeg)
 open import Relation.Binary.PropositionalEquality using
   (_≡_; sym; trans; cong; cong₂)
 
@@ -43,13 +43,11 @@ open import Real.Interval.Exp.ProductReal using (expPartial-add-close-rat)
 open import Real.Interval.Kit using (two-half)
 open import Real.Interval.Mul using (_*ℝ_)
 open import Real.Interval.Mul.Order using (*ℝ-≤-mono; +ℝ-cong)
-open import Real.Interval.Mul.Laws using
-  (*ℝ-comm; *ℝ-assoc; *ℝ-distribˡ-+; *ℝ-distribʳ-+)
+open import Real.Interval.Mul.Laws using (*ℝ-comm; *ℝ-distribˡ-+; *ℝ-distribʳ-+)
 open import Real.Interval.Order using (_<ℝ_)
 open import Real.Interval.OrderComplete.Base using (_≤ℝ_; ≤ℝ-trans)
 open import Real.Interval.OrderLe using
-  (<⇒≤ℝ; ≤ℝ-refl; ≤ℝ-antisym; ≤ℝ-+-mono; ≤ℝ-+-monoˡ; ≤ℝ-resp-≈
-  ; <-≤ℝ-trans; ≈⇒≤ℝ)
+  (<⇒≤ℝ; ≤ℝ-antisym; ≤ℝ-+-mono; ≤ℝ-+-monoˡ; ≤ℝ-resp-≈; <-≤ℝ-trans; ≈⇒≤ℝ)
 open import Real.Interval.OrderLaws using
   (halved-tolerance-pos; halved-tolerance-below; ≈-<-resp; <-+mono)
 open import Real.Interval.Reasoning.Nat using (beginℕ≤_; _≤ℕ⟨_⟩_; _≤ℕ∎)

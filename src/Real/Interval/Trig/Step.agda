@@ -17,22 +17,21 @@ open import Data.Rational using
 open import Data.Rational.Base using (_÷_; positive)
 open import Data.Rational.Properties using
   (≤-refl; ≤-trans; ≤-reflexive; *-assoc; *-zeroˡ; *-identityˡ; *-identityʳ
-  ; *-comm; +-mono-≤; +-comm; +-identityˡ; +-identityʳ; +-inverseʳ
-  ; neg-antimono-≤; *-distribʳ-+; *-distribˡ-+; neg-distribˡ-*; neg-distribʳ-*
-  ; <⇒≤; <-irrefl; ≤-<-trans; positive⁻¹; pos*pos⇒pos)
+  ; *-comm; +-mono-≤; +-comm; +-identityʳ; +-inverseʳ; neg-antimono-≤
+  ; *-distribʳ-+; *-distribˡ-+; neg-distribˡ-*; neg-distribʳ-*; <⇒≤; <-irrefl
+  ; ≤-<-trans; positive⁻¹; pos*pos⇒pos)
 open import Relation.Binary.PropositionalEquality using
   (_≡_; refl; cong; cong₂; sym; trans; subst; subst₂; module ≡-Reasoning)
 open ≡-Reasoning
 
 open import Base.RationalRing using
-  (0<1; neg-involutive; neg-0; sub-add-split; cancel-common; sub-cancel-common
-  ; swap-mid; neg-sub)
+  (0<1; neg-0; sub-add-split; cancel-common; swap-mid; neg-sub)
 open import Real using
   (embed; 2ℚ; 0<embed; embed-+-hom; embed-*-hom; embed-mono-≤; embed-suc-pos)
 open import Real.IntervalEquiv using (recip≤1; 1≤embed-suc)
 open import Real.Interval.Exp.Core using
   (term; term-suc; div-suc-nonNeg; sucNonZero; sub-nonNeg)
-open import Real.Interval.Exp.Order using (div-mono; term-mono)
+open import Real.Interval.Exp.Order using (div-mono)
 open import Real.Interval.Kit using (*-mono-≤-nonNeg; powQ-nonNeg; powQ-mono)
 open import Real.Interval.Node using (mul-nonNeg)
 open import Real.Interval.OrderLe using (sub-mono)
@@ -40,8 +39,8 @@ open import Real.Interval.Reasoning using (begin≤_; _≈⟨_⟩_; _≤⟨_⟩_
 open import Real.Interval.Rational using
   (powQ; powQ-suc; ÷-cancel; tri-elim; *-<-mono-right; plus-diff)
 open import Real.Interval.Trig.Term using
-  (cosIdx-eq; cosIdx; cosAbs; cosAbs-nonNeg; cosStep-third; cosStep-fourth
-  ; cosStep-num; cosStep-ratio-three; cosStep-ratio-four)
+  (cosIdx-eq; cosIdx; cosAbs; cosStep-third; cosStep-fourth; cosStep-num
+  ; cosStep-ratio-three; cosStep-ratio-four)
 
 ------------------------------------------------------------------------
 -- Prefix negation

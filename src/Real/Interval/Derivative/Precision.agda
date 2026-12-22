@@ -14,7 +14,7 @@ open import Relation.Binary.PropositionalEquality using (cong; subst)
 
 open import Real using (ε; 0<ε; ε-half)
 open import Real.Interval using (RealI; embedℚ)
-open import Real.Interval.Arith using (0ℝ; _+ℝ_)
+open import Real.Interval.Arith using (_+ℝ_)
 open import Real.Interval.Embed using (embedℚ-+)
 open import Real.Interval.Equiv using (_≈ℝ_; ≈ℝ-refl; ≈ℝ-sym; ≈ℝ-trans)
 open import Real.Interval.Elementary.ExpRat using (embed-nonNeg)

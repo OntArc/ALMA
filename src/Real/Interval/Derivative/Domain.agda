@@ -8,7 +8,7 @@
 
 module Real.Interval.Derivative.Domain where
 
-open import Data.Empty using (⊥; ⊥-elim)
+open import Data.Empty using (⊥-elim)
 open import Data.Nat using (ℕ)
 open import Data.Product using (Σ; _,_; _×_; proj₁; proj₂)
 open import Data.Rational using (ℚ; 0ℚ; 1ℚ; _<_)

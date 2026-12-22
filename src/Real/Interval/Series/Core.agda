@@ -14,7 +14,7 @@ open import Relation.Binary.PropositionalEquality using (sym; subst)
 
 open import Real.Interval using (RealI)
 open import Real.Interval.Arith using (0ℝ; _+ℝ_)
-open import Real.Interval.ArithLaws using (+ℝ-comm; +ℝ-identityˡ)
+open import Real.Interval.ArithLaws using (+ℝ-comm)
 open import Real.Interval.Equiv using (≈ℝ-refl)
 open import Real.Interval.OrderLe using (≤ℝ-refl; ≤ℝ-resp-≈; ≤ℝ-self-add)
 open import Real.Interval.OrderComplete.Base using (_≤ℝ_; ≤ℝ-trans)

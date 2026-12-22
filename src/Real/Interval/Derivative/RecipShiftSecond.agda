@@ -11,7 +11,7 @@ module Real.Interval.Derivative.RecipShiftSecond where
 open import Data.Nat using (ℕ; suc; zero)
 
 open import Real.Interval using (RealI)
-open import Real.Interval.Arith using (0ℝ; 1ℝ; negℝ; _+ℝ_)
+open import Real.Interval.Arith using (0ℝ; negℝ; _+ℝ_)
 open import Real.Interval.Derivative.Band using (band-neg; band-pre; nonNeg-add)
 open import Real.Interval.Derivative.Domain using (DerivAtʳ-dom)
 open import Real.Interval.Derivative.Laws using
@@ -33,8 +33,8 @@ open import Real.Interval.Mul.Order using (*ℝ-nonNeg; *ℝ-neg; ≈-neg; pos*p
 open import Real.Interval.Mul.Order using (+ℝ-cong)
 open import Real.Interval.NegLaws using (negℝ-+-distrib)
 open import Real.Interval.Order using (_<ℝ_)
-open import Real.Interval.OrderComplete.Base using (_≤ℝ_; ≤ℝ-trans)
-open import Real.Interval.OrderLe using (<⇒≤ℝ; ≤ℝ-refl; ≈⇒≤ℝ)
+open import Real.Interval.OrderComplete.Base using (_≤ℝ_)
+open import Real.Interval.OrderLe using (<⇒≤ℝ; ≤ℝ-refl)
 open import Real.Interval.Pow using (_^ℝ_; ^ℝ-pos)
 open import Real.Interval.Recip using (recipℝ)
 open import Real.Interval.RecipLaws using (recipℝ-mul; recipℝ-pos)

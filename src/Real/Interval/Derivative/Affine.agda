@@ -9,15 +9,15 @@
 module Real.Interval.Derivative.Affine where
 
 open import Data.Nat using (ℕ)
-open import Data.Product using (Σ; _,_; proj₁; proj₂)
-open import Data.Rational.Base using (ℚ; 0ℚ; _<_)
+open import Data.Product using (_,_; proj₁; proj₂)
+open import Data.Rational.Base using (ℚ)
 open import Data.Rational.Properties using (<⇒≤)
 
 open import Real using (ε; 0<ε)
 open import Real.Interval using (RealI; embedℚ)
 open import Real.Interval.Arith using (0ℝ; 1ℝ; _+ℝ_; _-ℝ_; negℝ)
 open import Real.Interval.ArithLaws using
-  (+ℝ-assoc; +ℝ-comm; +ℝ-identityˡ; +ℝ-identityʳ; negℝ-negℝ; negℝ-0ℝ; x-ℝx)
+  (+ℝ-assoc; +ℝ-comm; +ℝ-identityˡ; +ℝ-identityʳ; negℝ-0ℝ; x-ℝx)
 open import Real.Interval.Derivative.Bounds using (≈⇒≤-l)
 open import Real.Interval.Derivative.Domain using (DerivAtʳ-dom)
 open import Real.Interval.Derivative.Core using (deriv-id)

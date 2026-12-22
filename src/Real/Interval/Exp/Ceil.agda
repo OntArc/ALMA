@@ -9,14 +9,14 @@
 module Real.Interval.Exp.Ceil where
 
 open import Data.Empty using (⊥)
-open import Data.Nat using (ℕ; zero; suc)
-open import Data.Product using (Σ; _,_; proj₁; proj₂)
+open import Data.Nat using (ℕ; zero)
+open import Data.Product using (Σ; _,_)
 open import Data.Rational using (ℚ; 0ℚ; 1ℚ; _≤_; _<_; _+_; _-_; -_)
 open import Data.Rational.Properties using
-  (≤-reflexive; ≤-trans; <⇒≤; ≤-<-trans; <-irrefl; <-cmp; +-comm)
+  (≤-reflexive; ≤-trans; <⇒≤; <-irrefl; <-cmp; +-comm)
 open import Relation.Binary.Definitions using (Tri; tri<; tri≈; tri>)
 open import Relation.Binary.PropositionalEquality using
-  (_≡_; refl; cong; cong₂; sym; subst; subst₂; module ≡-Reasoning)
+  (_≡_; refl; cong; cong₂; subst; subst₂; module ≡-Reasoning)
 open ≡-Reasoning
 
 open import Base.RationalRing using (0≤1; pair-double)
@@ -28,7 +28,7 @@ open import Real.Interval using (RealI; δ; δ-pos; embedℚ)
 open import Real.Interval.Arith using (0ℝ)
 open import Real.Interval.ContinuityMul using (weaken)
 open import Real.Interval.Equiv using (_≈ℝ_; ≈ℝ-refl; ≈ℝ-sym)
-open import Real.Interval.Exp.Core using (expq; expSeq; expPartial; sub-le-shift)
+open import Real.Interval.Exp.Core using (expq; expSeq; expPartial)
 open import Real.Interval.Exp.Approx using (expq-pos)
 open import Real.Interval.Exp.Full using
   (expq-branch; expq-neg; expq-total; expq-total-nonNeg; expq-total-le-one)

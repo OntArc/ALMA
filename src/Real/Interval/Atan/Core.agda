@@ -17,12 +17,11 @@ open import Data.Rational using (ℚ; 0ℚ; 1ℚ; _≤_; _<_; _+_; _*_; _-_; ∣
   renaming (-_ to neg)
 open import Data.Rational.Base using (1/_; NonZero; positive)
 open import Data.Rational.Properties using
-  (≤-refl; ≤-reflexive; ≤-trans; ≤-<-trans; <⇒≤; *-assoc; *-identityˡ
-  ; *-identityʳ; *-zeroˡ; *-zeroʳ; *-distribˡ-+; +-identityˡ; +-identityʳ
-  ; *-inverseʳ; +-assoc; +-comm; +-mono-≤; +-monoʳ-≤; +-inverseˡ; 0≤p⇒∣p∣≡p
-  ; ∣-p∣≡∣p∣; ∣p*q∣≡∣p∣*∣q∣; neg-distribˡ-*; neg-distribʳ-*
-  ; neg-distrib-+; neg-antimono-≤; neg-antimono-<; <-asym; pos⇒nonZero
-  ; 1/pos⇒pos; positive⁻¹)
+  (≤-refl; ≤-reflexive; ≤-trans; <⇒≤; *-assoc; *-identityˡ; *-identityʳ; *-zeroˡ
+  ; *-zeroʳ; *-distribˡ-+; +-identityˡ; +-identityʳ; *-inverseʳ; +-assoc; +-comm
+  ; +-mono-≤; +-monoʳ-≤; +-inverseˡ; 0≤p⇒∣p∣≡p; ∣-p∣≡∣p∣; ∣p*q∣≡∣p∣*∣q∣
+  ; neg-distribˡ-*; neg-distribʳ-*; neg-distrib-+; neg-antimono-≤; neg-antimono-<
+  ; <-asym; pos⇒nonZero; 1/pos⇒pos; positive⁻¹)
 open import Data.Sum.Base using (_⊎_; inj₁; inj₂)
 open import Relation.Binary.PropositionalEquality using
   (_≡_; refl; sym; trans; cong; cong₂; subst; module ≡-Reasoning)

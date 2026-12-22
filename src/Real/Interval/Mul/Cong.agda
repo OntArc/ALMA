@@ -19,11 +19,11 @@ open import Data.Rational using
 open import Data.Rational.Base using
   (1/_; _÷_; mkℚ; positive; nonNegative; *<*) renaming (-_ to neg)
 open import Data.Rational.Properties using
-  (≤-refl; ≤-reflexive; ≤-trans; <⇒≤; ≤-<-trans; <-trans; +-mono-≤; +-mono-<
-  ; +-monoʳ-≤; +-mono-≤-<; +-identityʳ; +-assoc; *-assoc; *-comm; *-identityˡ
-  ; *-identityʳ; *-inverseʳ; *-inverseˡ; *-monoˡ-≤-nonNeg; *-monoʳ-≤-nonNeg
-  ; *-zeroˡ; pos⇒nonNeg; pos⇒nonZero; pos*pos⇒pos; positive⁻¹; 1/pos⇒pos
-  ; *-distribˡ-+; 0≤∣p∣; ∣p*q∣≡∣p∣*∣q∣; ∣p+q∣≤∣p∣+∣q∣)
+  (≤-refl; ≤-reflexive; ≤-trans; <⇒≤; +-mono-≤; +-mono-<; +-monoʳ-≤; +-mono-≤-<
+  ; +-identityʳ; +-assoc; *-assoc; *-comm; *-identityˡ; *-identityʳ; *-inverseʳ
+  ; *-inverseˡ; *-monoˡ-≤-nonNeg; *-monoʳ-≤-nonNeg; *-zeroˡ; pos⇒nonNeg
+  ; pos⇒nonZero; pos*pos⇒pos; positive⁻¹; 1/pos⇒pos; *-distribˡ-+; 0≤∣p∣
+  ; ∣p*q∣≡∣p∣*∣q∣; ∣p+q∣≤∣p∣+∣q∣)
 open import Relation.Binary.PropositionalEquality using
   (_≡_; refl; cong; cong₂; sym; trans; subst; module ≡-Reasoning)
 open ≡-Reasoning

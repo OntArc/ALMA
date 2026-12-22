@@ -9,7 +9,6 @@
 module Real.Interval.Mul.Core where
 
 open import Data.Nat using (ℕ) renaming (_*_ to _ℕ*_)
-import Data.Nat.Properties as ℕP
 open import Data.Product using (_,_; Σ; _×_)
 open import Data.Rational using
   (ℚ; 0ℚ; 1ℚ; _⊓_; _⊔_; _+_; _-_; _*_; _≤_; ∣_∣; nonNegative)
@@ -35,7 +34,7 @@ open import Real.Interval.Bounded using (bounded)
 open import Real.Interval.Kit using
   (*-mono-≤-nonNeg; add-self; 2ℚ*half≡1; 0≤half; recipPow2-n≤1; half≤1; 0≤diff
   ; 0≤recipPow2)
-open import Real.Interval.Mul as MUL using (_*ℝ_; cancelʳ; sub-monoˡ)
+open import Real.Interval.Mul as MUL using (_*ℝ_; sub-monoˡ)
 open import Real.Interval.Node using
   (node-*ℝ; width-rec; mul-pair; mul-nonNeg; 0≤width-n; rr≤r)
 open import Real.Interval.Rational using (sub-add; negsub; plus-diff)

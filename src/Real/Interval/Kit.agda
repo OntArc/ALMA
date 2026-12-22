@@ -8,7 +8,6 @@
 
 module Real.Interval.Kit where
 
-import Data.Integer.Properties as ℤP
 open import Data.Nat using (ℕ; zero; suc; _^_; _∸_; s≤s; z≤n)
   renaming (_*_ to _ℕ*_; _≤_ to _≤ℕ_; _+_ to _+ℕ_)
 open import Data.Nat.Properties as ℕP using (m≤m+n; ^-monoʳ-≤)
@@ -34,7 +33,7 @@ open import Relation.Binary.PropositionalEquality using
 open ≡-Reasoning
 
 open import Base.RationalRing using
-  (0<1; telescope; lt-add; *ʳ-sub; *ˡ-sub; neg-sub; neg-0)
+  (0<1; telescope; lt-add; *ʳ-sub; *ˡ-sub; neg-0)
 open import Real using
   (embed; half; embed2-nonZero; 2ℚ; 2ℚ≡1+1; ε; 0<ε; embed-mono-≤; embed-suc-pos
   ; 0<embed; 0≤embed; embed-mono-<; reciprocal-cong; embed-*-hom; embed1≡1
@@ -302,6 +301,13 @@ tri-diff a b c =
 pos-lt-double : (a : ℚ) → 0ℚ < a → a < a + a
 pos-lt-double a 0<a =
   subst (λ z → z < a + a) (+-identityʳ a) (+-monoʳ-< a 0<a)
+
+-- A nonnegative increment does not decrease the left operand.
+--
+-- 非负增量使左操作数不减。
+le-plus : (a c : ℚ) → 0ℚ ≤ c → a ≤ a + c
+le-plus a c 0≤c =
+  ≤-trans (≤-reflexive (sym (+-identityʳ a))) (+-mono-≤ (≤-refl {a}) 0≤c)
 
 ------------------------------------------------------------------------
 -- Half-scale utilities

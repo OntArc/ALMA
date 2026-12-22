@@ -25,7 +25,7 @@ open import Data.Rational.Properties using
   ; *-identityʳ; *-identityˡ; *-inverseʳ; *-inverseˡ; *-distribʳ-+; *-distribˡ-+
   ; neg-distrib-+; neg-distribˡ-*; pos⇒nonNeg; pos⇒nonZero; *-monoˡ-<-pos
   ; +-inverseʳ; +-inverseˡ; nonNegative⁻¹; neg-antimono-≤; module ≤-Reasoning
-  ; <-≤-trans; +-mono-≤-<; +-mono-<-≤; ∣p∣≡p∨∣p∣≡-p)
+  ; +-mono-≤-<; +-mono-<-≤; ∣p∣≡p∨∣p∣≡-p)
 open import Data.Sum.Base using (_⊎_; inj₁; inj₂)
 open import Relation.Binary.PropositionalEquality using
   (_≡_; refl; sym; cong; cong₂; subst; trans; module ≡-Reasoning)

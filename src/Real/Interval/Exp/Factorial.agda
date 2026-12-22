@@ -14,7 +14,7 @@ open import Data.Rational using
 open import Data.Rational.Base using (positive; _÷_)
 open import Data.Rational.Properties using
   (*-assoc; *-comm; *-identityˡ; 1/pos⇒pos; *-identityʳ; *-inverseˡ
-  ; pos⇒nonZero; pos*pos⇒pos; ≤-refl; ≤-reflexive; ≤-trans; <⇒≤; positive⁻¹)
+  ; pos⇒nonZero; pos*pos⇒pos; ≤-refl; ≤-reflexive; <⇒≤; positive⁻¹)
 open import Data.Rational.Solver using (module +-*-Solver)
 open +-*-Solver
 open import Relation.Binary.PropositionalEquality using
@@ -26,7 +26,7 @@ open import Real using (embed; embed-suc-pos; embed-+-hom; ε)
 open import Real.IntervalEquiv using (recip≤1; 1≤embed-suc)
 open import Real.Interval.Exp.Core using (term; term-suc)
 open import Real.Interval.Kit using (*-mono-≤-nonNeg)
-open import Real.Interval.Reasoning using (begin≤_; _≤⟨_⟩_; _≤∎; _≤⟨_⟩≈[_])
+open import Real.Interval.Reasoning using (begin≤_; _≤⟨_⟩_; _≤∎)
 open import Real.Interval.Rational using (powQ; recip-*-hom)
 
 ------------------------------------------------------------------------

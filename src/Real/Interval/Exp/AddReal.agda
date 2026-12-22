@@ -12,14 +12,14 @@ open import Data.Nat using (ℕ; zero)
 open import Data.Product using (Σ; _×_; _,_; proj₁; proj₂)
 open import Data.Rational using (ℚ; 0ℚ; 1ℚ; _+_; _*_; _<_; _≤_)
 open import Data.Rational.Properties using
-  (≤-refl; ≤-reflexive; ≤-trans; <⇒≤; +-mono-≤; +-assoc; +-comm; *-assoc
-  ; *-identityʳ; *-distribˡ-+)
+  (≤-refl; ≤-reflexive; ≤-trans; <⇒≤; +-mono-≤; +-assoc; *-assoc; *-identityʳ
+  ; *-distribˡ-+)
 open import Relation.Binary.PropositionalEquality using
   (_≡_; sym; trans; cong; cong₂; subst; module ≡-Reasoning)
 open ≡-Reasoning
 
 open import Base.RationalRing using (0<1)
-open import Real using (embed; ε; 0<ε)
+open import Real using (ε; 0<ε)
 open import Real.Archimedean using (rat-shrink; ε-≤-1; le-add-right)
 open import Real.Interval using (RealI; embedℚ)
 open import Real.Interval.Arith using (0ℝ; _+ℝ_; _-ℝ_)

@@ -26,7 +26,7 @@ open import Relation.Binary.PropositionalEquality using
 open ≡-Reasoning
 
 open import Base.RationalRing using (rotate-sum; 0<1; 0≤1)
-open import Real using (ε; half; embed; embed-mono-≤; 0<ε)
+open import Real using (ε; half; 0<ε)
 open import Real.Archimedean using (ε-archimedean; ε-≤-1; le-add-right)
 open import Real.CauchyToInterval using (M; K; K≥k; μ≤M)
 open import Real.IntervalEquiv using (l; u; l-mono; u-mono)

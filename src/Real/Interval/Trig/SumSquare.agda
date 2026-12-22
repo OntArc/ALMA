@@ -10,27 +10,23 @@ module Real.Interval.Trig.SumSquare where
 
 open import Data.Nat using (ℕ; zero; suc; _≤_; _<_; _∸_) renaming (_+_ to _+ℕ_)
 import Data.Nat.Properties as NP
-open import Data.Rational as ℚR using (ℚ; 0ℚ; 1ℚ; _+_; _*_; _-_; -_; ∣_∣)
+open import Data.Rational as ℚR using (ℚ; 0ℚ; 1ℚ; _+_; _*_; ∣_∣)
   renaming (_≤_ to _≤ℚ_)
 open import Data.Rational.Properties using
-  (*-assoc; *-comm; *-identityˡ; *-identityʳ; *-distribˡ-+; *-distribʳ-+
-  ; *-cancelˡ-≤-pos; neg-distribˡ-*; +-assoc; +-identityˡ; +-comm
-  ; ≤-reflexive; ≤-<-trans; *-zeroʳ; +-identityʳ; ≤-refl; ≤-trans; +-mono-≤
-  ; ∣p*q∣≡∣p∣*∣q∣; ∣p+q∣≤∣p∣+∣q∣; 0≤p⇒∣p∣≡p; 0≤∣p∣; ∣-p∣≡∣p∣
-  ; *-zeroˡ; +-inverseʳ; +-inverseˡ)
+  (*-assoc; *-identityˡ; *-distribˡ-+; +-assoc; +-identityˡ; ≤-reflexive
+  ; *-zeroʳ; ≤-refl; ≤-trans; +-mono-≤; ∣p*q∣≡∣p∣*∣q∣; ∣p+q∣≤∣p∣+∣q∣
+  ; 0≤p⇒∣p∣≡p; 0≤∣p∣)
 open import Relation.Binary.PropositionalEquality using
   (_≡_; refl; sym; trans; cong; cong₂; module ≡-Reasoning)
 open ≡-Reasoning
 
-open import Base.RationalRing using (flip3; swap-mid)
+open import Base.RationalRing using (swap-mid)
 open import Real.Interval.Atan.Core using
-  (idx; altSum; altSum-suc; altSum-bounds; altSum-diff; shift; sign; sign-add
-  ; sign-abs)
+  (altSum; altSum-suc; sign; sign-add; sign-abs)
 open import Real.Interval.Kit using (*-mono-≤-nonNeg)
-open import Real.Interval.Trig.Coeff using (nsumQ; coef)
+open import Real.Interval.Trig.Coeff using (nsumQ)
 open import Real.Interval.Trig.SumShift using
-  (row; nsumQ-mul; nsumQ-cong; nsumQ-dbl; nsumQ-add; nsumQ-prefix-≤; dbl-add
-  ; dbl-∸; powQ-add-binom)
+  (nsumQ-mul; nsumQ-cong; nsumQ-add; nsumQ-prefix-≤)
 open import Real.Interval.Trig.RowConv
 
 ------------------------------------------------------------------------

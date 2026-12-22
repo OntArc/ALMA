@@ -8,7 +8,7 @@
 
 module Real.Interval.Derivative.Laws where
 
-open import Data.Nat using (ℕ; _*_)
+open import Data.Nat using (ℕ)
 open import Data.Product using (Σ; _,_; _×_; proj₁; proj₂)
 open import Data.Rational.Base using (ℚ; 0ℚ; _≤_; _<_)
 
@@ -26,14 +26,14 @@ open import Real.Interval.Equiv using (_≈ℝ_; ≈ℝ-refl; ≈ℝ-sym; ≈ℝ
 open import Real.Interval.Mul using (_*ℝ_)
 open import Real.Interval.Mul.Cong using (*ℝ-cong)
 open import Real.Interval.Mul.Laws using
-  (*ℝ-distribʳ-+; *ℝ-distribˡ-+; *ℝ-assoc; *ℝ-comm)
+  (*ℝ-distribʳ-+; *ℝ-distribˡ-+; *ℝ-assoc)
 open import Real.Interval.Mul.Order using (+ℝ-cong; ≈-neg; *ℝ-neg; negℝ-*ℝ)
 open import Real.Interval.NegLaws using (negℝ-+-distrib)
 open import Real.Interval.Order using (_<ℝ_)
 open import Real.Interval.OrderComplete.Base using (_≤ℝ_; ≤ℝ-trans)
 open import Real.Interval.OrderLe using
   (≤ℝ-<trans; <-≤ℝ-trans; <⇒≤ℝ; ≤ℝ-resp-≈; ≤ℝ-+-mono; ≤ℝ-+-monoˡ; ≤ℝ-refl
-  ; ≈⇒≤ℝ; ≤ℝ-neg)
+  ; ≤ℝ-neg)
 open import Real.Interval.Reasoning.Equiv using (beginℝ_; _≈ℝ⟨_⟩_; _∎ℝ)
 open import Real.Interval.Reasoning.Order using
   (beginℝ≤_; _≤ℝ⟨_⟩_; _≈ℝ⟨_⟩≤_; _≤ℝ∎)

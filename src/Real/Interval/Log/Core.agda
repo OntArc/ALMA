@@ -13,12 +13,10 @@ open import Data.Nat using (ℕ; zero; suc)
 open import Data.Product using (Σ; _×_; _,_; proj₁; proj₂)
 open import Data.Rational using (ℚ; 0ℚ; _+_; _<_; _≤_)
 open import Data.Rational.Properties using
-  (≤-refl; ≤-trans; <⇒≤; <-trans; +-monoʳ-<; <-cmp; +-comm; +-assoc; +-identityˡ
-  ; +-identityʳ; +-inverseʳ; ≮⇒≥)
+  (≤-refl; ≤-trans; <⇒≤; <-trans; +-monoʳ-<; <-cmp; +-identityʳ; ≮⇒≥)
 open import Data.Sum.Base using (_⊎_; inj₁; inj₂; [_,_])
 open import Relation.Binary.Definitions using (tri<; tri≈; tri>)
-open import Relation.Binary.PropositionalEquality using
-  (_≡_; refl; sym; trans; cong; subst; subst₂)
+open import Relation.Binary.PropositionalEquality using (refl; sym; subst; subst₂)
 open import Relation.Nullary using (¬_)
 
 open import Real using (embed; 0<embed)
@@ -29,7 +27,8 @@ open import Real.Interval.Continuity using (embedℚ-mono)
 open import Real.Interval.DensityArch using (archimedean)
 open import Real.Interval.Exp.Core using (expq)
 open import Real.Interval.Exp.Order using (expq-zero; expq-mono; expq-strict-mono)
-open import Real.Interval.Exp.Step using (expq-step-up; embed≤exp; m<δ+m; neg-δ+m<m)
+open import Real.Interval.Exp.Step using
+  (expq-step-up; embed≤exp; m<δ+m; neg-δ+m<m)
 open import Real.Interval.Exp.Full using (expq-irr; expq-≤-respʳ)
 open import Real.Interval.Equiv using (_≈ℝ_; ≈ℝ-sym; ≈ℝ-refl)
 open import Real.Interval.Mul.Order using (≈-<-respʳ)

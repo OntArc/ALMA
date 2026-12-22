@@ -13,9 +13,8 @@ open import Data.Product using (_×_; _,_)
 open import Data.Rational using (ℚ; 0ℚ; _+_; _-_; _*_; _≤_; _<_; ∣_∣)
   renaming (-_ to neg)
 open import Data.Rational.Properties as RatP using
-  (≤-refl; ≤-reflexive; +-mono-≤; +-assoc; +-comm; +-identityˡ; ≮⇒≥; +-identityʳ
-  ; +-inverseˡ; +-inverseʳ; *-distribʳ-+; neg-antimono-≤; neg-distrib-+
-  ; ∣p∣≡p∨∣p∣≡-p)
+  (≤-refl; ≤-reflexive; +-mono-≤; +-assoc; +-comm; ≮⇒≥; +-identityʳ
+  ; +-inverseʳ; *-distribʳ-+; neg-antimono-≤; neg-distrib-+; ∣p∣≡p∨∣p∣≡-p)
 open import Data.Sum using (inj₁; inj₂)
 open import Relation.Nullary using (¬_)
 open import Relation.Binary.PropositionalEquality using

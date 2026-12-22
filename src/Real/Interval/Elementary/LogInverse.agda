@@ -8,13 +8,13 @@
 
 module Real.Interval.Elementary.LogInverse where
 
-open import Data.Rational using (ℚ; 0ℚ; _<_)
+open import Data.Rational using (0ℚ)
 open import Data.Rational.Properties using (<⇒≤)
 
 open import Real.Interval using (RealI; embedℚ)
 open import Real.Interval.Arith using (0ℝ)
 open import Real.Interval.Equiv using (_≈ℝ_; ≈ℝ-refl; ≈ℝ-sym; ≈ℝ-trans)
-open import Real.Interval.Exp.Full using (expq-total; expq-total-nonNeg)
+open import Real.Interval.Exp.Full using (expq-total-nonNeg)
 open import Real.Interval.Elementary.Exp using (expℝ)
 open import Real.Interval.Elementary.ExpLaws using
   (expℝ-mono; expℝ-strict-mono; expℝ-pos; expℝ-ge-one)

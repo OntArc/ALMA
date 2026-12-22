@@ -22,11 +22,10 @@ open import Data.Rational.Properties using
   (+-identityˡ; +-identityʳ; +-inverseˡ; +-inverseʳ; +-comm; +-assoc; ≤-trans
   ; *-identityˡ; *-identityʳ; *-assoc; *-comm; *-distribʳ-+; *-zeroˡ; <⇒≤
   ; *-inverseˡ; *-inverseʳ; +-mono-<; +-monoˡ-<; +-mono-≤; neg-distrib-+
-  ; ∣-p∣≡∣p∣; *-monoʳ-<-pos; *-monoˡ-<-pos; +-monoʳ-<; neg-distribˡ-*
-  ; ≤-refl; *-distribˡ-+; +-mono-≤-<; 1/-involutive; neg-antimono-<
-  ; neg-antimono-≤; *-monoʳ-≤-nonNeg; <-trans; <-irrefl; ≤-reflexive
-  ; ≤-<-trans; <-≤-trans; p⊓q≤p; p⊓q≤q; <-cmp; 1/pos⇒pos; pos⇒nonNeg
-  ; pos⇒nonZero; positive⁻¹; pos*pos⇒pos)
+  ; ∣-p∣≡∣p∣; *-monoʳ-<-pos; *-monoˡ-<-pos; +-monoʳ-<; neg-distribˡ-*; ≤-refl
+  ; *-distribˡ-+; +-mono-≤-<; 1/-involutive; neg-antimono-<; *-monoʳ-≤-nonNeg
+  ; <-trans; <-irrefl; ≤-reflexive; ≤-<-trans; <-≤-trans; p⊓q≤p; p⊓q≤q; <-cmp
+  ; 1/pos⇒pos; pos⇒nonZero; positive⁻¹; pos*pos⇒pos)
 open import Data.Sum using (_⊎_; inj₁; inj₂; [_,_]′)
 open import Function.Base using (case_of_)
 open import Relation.Binary.PropositionalEquality using
@@ -49,15 +48,15 @@ open import Real.Interval.DensityArch using (archimedean)
 open import Real.Interval.Embed using (centre-embedℚ)
 open import Real.Interval.Equiv using (_≈ℝ_)
 open import Real.Interval.Kit using
-  (0<half; 2ℚ*half≡1; half+half≡1; add-self; strict-recip; recipPow2-mono)
+  (2ℚ*half≡1; half+half≡1; add-self; strict-recip; recipPow2-mono)
 open import Real.Interval.Mul using (_*ℝ_)
 open import Real.Interval.Mul.Order using (δ-mono)
 open import Real.Interval.Node using
-  (l-dyadic; u-dyadic; l-hom; u-hom; node-*ℝ; l-neg; u-neg; 0≤width-n; u-zero)
+  (l-dyadic; u-dyadic; l-hom; u-hom; node-*ℝ; l-neg; u-neg; u-zero)
 open import Real.Interval.Order using (_<ℝ_; l-mono'; u-mono')
 open import Real.Interval.OrderLaws using (centre-width≤l)
 open import Real.Interval.Rational using (r≤|r|; pos-diff; negsub; suc∸1)
-open import Real.Interval.Reasoning using (_≈⟨_⟩_; _≤⟨_⟩_; _≤∎; _<⟨_⟩≤⟨_⟩≤[_])
+open import Real.Interval.Reasoning using (_≤⟨_⟩_; _≤∎; _<⟨_⟩≤⟨_⟩≤[_])
 
 ------------------------------------------------------------------------
 -- Layer commutation of multiplication

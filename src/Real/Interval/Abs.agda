@@ -12,9 +12,9 @@ open import Data.Rational using (ℚ; 0ℚ; _⊔_; _+_; _-_; _≤_; _<_; _÷_)
   renaming (-_ to neg)
 open import Data.Product using (_,_; proj₁; proj₂)
 open import Data.Rational.Properties using
-  (neg-antimono-≤; neg-antimono-<; ≤-refl; ≤-trans; <⇒≤; ≤-total; <-cmp
-  ; +-mono-≤; +-comm; +-identityʳ; ≤-antisym; ≮⇒≥; p≤p⊔q; p≤q⊔p; p≤q⇒p⊔q≡q
-  ; p≥q⇒p⊔q≡p; ⊔-lub; ⊔-mono-≤)
+  (neg-antimono-≤; neg-antimono-<; ≤-refl; <⇒≤; ≤-total; <-cmp; +-mono-≤; +-comm
+  ; +-identityʳ; ≤-antisym; ≮⇒≥; p≤p⊔q; p≤q⊔p; p≤q⇒p⊔q≡q; p≥q⇒p⊔q≡p; ⊔-lub
+  ; ⊔-mono-≤)
 open import Data.Sum using (inj₁; inj₂)
 open import Relation.Binary.PropositionalEquality using
   (_≡_; cong; cong₂; sym; subst; module ≡-Reasoning)

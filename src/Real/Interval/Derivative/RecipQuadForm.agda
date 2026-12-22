@@ -11,14 +11,14 @@ module Real.Interval.Derivative.RecipQuadForm where
 open import Real.Interval using (RealI)
 open import Real.Interval.Arith using (0ℝ; 1ℝ; _+ℝ_; _-ℝ_; negℝ)
 open import Real.Interval.ArithLaws using
-  (+ℝ-assoc; +ℝ-comm; +ℝ-identityˡ; negℝ-negℝ; x-ℝx)
+  (+ℝ-assoc; +ℝ-identityˡ; negℝ-negℝ; x-ℝx)
 open import Real.Interval.Derivative.Pow using (nℝ; nℝ-add; nℝ-mul; pslope)
 open import Real.Interval.Derivative.RecipQuad using
   (quad-inv; quad-inv-pow; quad-recip-body; quad-second-value;
    quad-g-pos; recip-quad-has-deriv; recip-quad-second)
 open import Real.Interval.Derivative.Laws using (deriv-cong)
 open import Real.Interval.Derivative.Second using
-  (HasDeriv; second-deriv-of; two-sum)
+  (module HasDeriv; second-deriv-of; two-sum)
 open import Real.Interval.Equiv using (_≈ℝ_; ≈ℝ-refl; ≈ℝ-sym; ≈ℝ-trans)
 open import Real.Interval.Inverse using (*ℝ-inverse-pos)
 open import Real.Interval.Mul using (_*ℝ_)

@@ -9,12 +9,12 @@
 module Real.Interval.Retract where
 
 open import Data.Nat using () renaming (_≤_ to _≤N_)
-open import Data.Nat.Properties renaming (≤-trans to ≤N-trans; ≤-refl to ≤N-refl)
+import Data.Nat.Properties as ℕP
 open import Data.Rational using (ℚ; 0ℚ; _≤_; _-_; _*_; ∣_∣)
 open import Relation.Binary.PropositionalEquality using (_≡_; refl; trans; cong)
 
 open import Real using (CauchySeq)
-open CauchySeq renaming (μ to seq-μ)
+open CauchySeq hiding (f; cauchy) renaming (μ to seq-μ)
 open import Real.CauchyToInterval using
   (cauchy→realI; M; K; μ≤M; K≥k; centre-cauchy→realI)
 open import Real.IntervalEquiv using
@@ -73,6 +73,6 @@ cauchy→realI-retract x = ≈ℝ-of-rec y x w0 0≤w0 bound
     ∣ centre y n - centre x n ∣
       ≈⟨ cong (λ z → ∣ z - centre x n ∣) (eq n) ⟩
     ∣ centre x (M r n) - centre x n ∣
-      ≤⟨ centre-diff≤ x n (M r n) n (Mn≥n n) ≤N-refl ⟩
+      ≤⟨ centre-diff≤ x n (M r n) n (Mn≥n n) ℕP.≤-refl ⟩
     w0 * recipPow2 n
     ≤∎

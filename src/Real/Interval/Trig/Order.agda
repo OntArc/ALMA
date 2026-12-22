@@ -13,24 +13,21 @@ open import Data.Nat using (ℕ; zero; suc; _^_; _∸_)
 import Data.Nat.Base as NB
 import Data.Nat.Properties as NP
 open import Data.Product using (Σ; _,_; proj₁; proj₂)
-open import Data.Rational using
-  (ℚ; 0ℚ; 1ℚ; _≤_; _<_; _+_; _-_; _*_; _÷_; NonZero; Positive; ∣_∣)
+open import Data.Rational using (ℚ; 0ℚ; 1ℚ; _≤_; _<_; _+_; _-_; _*_; _÷_; ∣_∣)
 open import Data.Rational.Base using (1/_; positive) renaming (-_ to neg)
 open import Data.Rational.Properties as ℚP using
   (≤-refl; ≤-reflexive; ≤-trans; <⇒≤; ≤-<-trans; +-mono-≤; +-mono-<
   ; *-monoʳ-<-pos; *-identityˡ; *-identityʳ; *-zeroˡ; neg-antimono-≤
-  ; neg-distribˡ-*; +-identityˡ; +-identityʳ; +-assoc; +-inverseʳ; positive⁻¹
-  ; 1/pos⇒pos; +-mono-<-≤; <-≤-trans; <-trans; pos⇒nonZero)
+  ; neg-distribˡ-*; +-identityˡ; positive⁻¹; 1/pos⇒pos; <-≤-trans; pos⇒nonZero)
 open import Data.Sum using (inj₁; inj₂; _⊎_)
-open import Relation.Nullary.Negation using (¬_)
 open import Relation.Binary.PropositionalEquality using
-  (_≡_; refl; sym; trans; cong; cong₂; subst; subst₂; module ≡-Reasoning)
+  (_≡_; refl; sym; trans; cong; cong₂; subst; module ≡-Reasoning)
 open ≡-Reasoning
+open import Relation.Nullary.Negation using (¬_)
 
-open import Base.RationalRing using (neg-involutive; 0<1; lt-shift)
+open import Base.RationalRing using (neg-involutive; lt-shift)
 open import Real using
-  (embed; ε; 0<embed; half; CauchySeq; reciprocal-cong; 2ℚ; 2ℚ≡1+1
-  ; embed-suc-pos)
+  (embed; ε; 0<embed; half; CauchySeq; reciprocal-cong; 2ℚ; embed-suc-pos)
 open import Real.Archimedean using (ε-archimedean)
 open import Real.CauchyToInterval using
   (K; cauchy→realI; M; M-mono; μ≤M; centre-c; centre-cauchy→realI)
@@ -39,7 +36,7 @@ open import Real.IntervalEquiv using
 open import Real.Interval using (RealI; δ; δ-pos; pos-pow)
 open import Real.Interval.Arith using (0ℝ)
 open import Real.Interval.Atan.Core using
-  (altSum; altSum-suc; altSum-one; altSum-bounds; altSum-tail; shift)
+  (altSum; altSum-one; altSum-bounds; altSum-tail; shift)
 open import Real.Interval.Division using (_/ℝ_)
 open import Real.Interval.Embed using (δ0≡half)
 open import Real.Interval.Equiv using (_≈ℝ_)
@@ -49,7 +46,7 @@ open import Real.Interval.Kit using
   (half<1; 0<half; two-half; *-mono-≤-nonNeg; add-self; recipPow2-bound
   ; recipPow2-mono; abs-swap)
 open import Real.Interval.Mul.Order using (≈-<-respʳ; pos*pos)
-open import Real.Interval.Node using (u-dyadic; u-zero)
+open import Real.Interval.Node using (u-zero)
 open import Real.Interval.Order using (_<ℝ_; <-irrefl)
 open import Real.Interval.OrderComplete.Base using (_≤ℝ_)
 open import Real.Interval.OrderLe using (<⇒≤ℝ)

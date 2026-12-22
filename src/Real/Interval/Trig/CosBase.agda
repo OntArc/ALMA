@@ -8,39 +8,33 @@
 
 module Real.Interval.Trig.CosBase where
 
-open import Data.Nat using (ℕ; zero; suc; _^_; _≥_; z≤n; s≤s)
+open import Data.Nat using (ℕ; suc; _^_; _≥_)
   renaming (_*_ to _*ℕ_; _+_ to _+ℕ_; _≤_ to _≤ℕ_)
 import Data.Nat.Properties as NP
 open import Data.Product using (Σ; _,_; proj₁; proj₂)
-open import Data.Rational using
-  (ℚ; 0ℚ; 1ℚ; _≤_; _<_; _-_; _+_; _*_; ∣_∣; Positive) renaming (-_ to neg)
+open import Data.Rational using (ℚ; 0ℚ; _≤_; _<_; _-_; _*_; ∣_∣)
 open import Data.Rational.Properties using
-  (≤-refl; ≤-trans; ≤-<-trans; <⇒≤; +-mono-≤; neg-antimono-≤; ∣-p∣≡∣p∣
-  ; ∣p*q∣≡∣p∣*∣q∣; +-comm; ≤-reflexive; *-zeroˡ; 0≤∣p∣; *-assoc; *-comm
-  ; *-distribʳ-+; 0≤p⇒∣p∣≡p; *-identityʳ; positive⁻¹; 1/pos⇒pos)
+  (≤-refl; ≤-trans; ≤-<-trans; +-mono-≤; ∣p*q∣≡∣p∣*∣q∣; 0≤∣p∣; 0≤p⇒∣p∣≡p)
 open import Data.Sum using (_⊎_; inj₁; inj₂)
-open import Relation.Binary.PropositionalEquality using
-  (_≡_; refl; sym; trans; cong; cong₂)
+open import Relation.Binary.PropositionalEquality using (sym; cong; cong₂)
 
-open import Base.RationalRing using (neg-sub; neg-0; *ʳ-sub; 0≤1)
-open import Real using
-  (ε; 0<ε; CauchySeq; embed; 2ℚ; embed-mono-≤; embed-*-hom; embed-+-hom; 0≤embed)
-open import Real.IntervalEquiv using
-  (node; l; u; width; width-n; recipPow2; centre; recip≤1; l≤u; 1≤embed-suc)
+open import Base.RationalRing using (*ʳ-sub)
+open import Real using (ε; CauchySeq; embed; 2ℚ)
 open import Real.Interval using (RealI)
 open import Real.Interval.Bounded using (bound)
 open import Real.Interval.CloseEquiv using (abs-of-lt)
 open import Real.Interval.Exp.Factorial using
-  (prod; invProd; prod-nonZero;term-factorial; invProd-nonNeg)
+  (invProd; term-factorial; invProd-nonNeg)
 open import Real.Interval.Kit using
-  (0≤diff; recipPow2-bound; *-mono-≤-nonNeg; abs-swap; powQ-nonNeg
-  ; sub-lt-add; diff-lt; powQ-mono; powQ-diff-abs)
+  (0≤diff; recipPow2-bound; *-mono-≤-nonNeg; abs-swap; sub-lt-add; diff-lt
+  ; powQ-diff-abs)
 open import Real.Interval.Order using (u-mono'; l-mono')
-open import Real.Interval.Rational using (powQ; powQ-suc)
-open import Real.Interval.RegTendsto using (ε-suc-strict)
+open import Real.Interval.Rational using (powQ)
 open import Real.Interval.Reasoning
-open import Real.Interval.Trig.Term using (cosAbs; cosIdx)
+open import Real.Interval.RegTendsto using (ε-suc-strict)
 open import Real.Interval.Trig.RepBound using (centre-abs≤bound)
+open import Real.Interval.Trig.Term using (cosAbs; cosIdx)
+open import Real.IntervalEquiv using (l; width; width-n; recipPow2; centre; l≤u)
 
 ------------------------------------------------------------------------
 -- Width of a level

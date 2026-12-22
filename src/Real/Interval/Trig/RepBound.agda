@@ -11,17 +11,16 @@ module Real.Interval.Trig.RepBound where
 open import Data.Nat using (ℕ; suc; s≤s; z≤n) renaming (_≤_ to _≤ℕ_)
 open import Data.Nat.Properties using () renaming (≤-refl to ≤ℕ-refl)
 open import Data.Product using (proj₁)
-open import Data.Rational using (ℚ; 0ℚ; _≤_; _<_; ∣_∣)
-open import Data.Rational.Properties using
-  (≤-refl; ≤-trans; 0≤∣p∣)
+open import Data.Rational using (0ℚ; _≤_; _<_; ∣_∣)
+open import Data.Rational.Properties using (≤-trans; 0≤∣p∣)
 
 open import Real using (embed; ε; 0≤embed; 2ℚ; embed-mono-≤)
-open import Real.IntervalEquiv using (centre; centre-in-l; centre-in-u)
 open import Real.Interval using (RealI)
 open import Real.Interval.Bounded using (bound; inside)
 open import Real.Interval.Kit using (recipPow2-bound)
 open import Real.Interval.Rational using (r≤|r|)
 open import Real.Interval.Trig.Term using (cosAbs; cosAbs-lt-ε-three)
+open import Real.IntervalEquiv using (centre; centre-in-l; centre-in-u)
 
 ------------------------------------------------------------------------
 -- The centre stays inside the uniform bound

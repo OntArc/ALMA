@@ -11,8 +11,6 @@ module Real.Interval.Exp.Splice where
 open import Data.Nat using (ℕ; zero; suc; _<_)
 open import Data.Nat.Properties using (n<1+n; <-trans)
 open import Data.Rational using (ℚ; 0ℚ; _+_)
-open import Data.Rational.Solver using (module +-*-Solver)
-open +-*-Solver
 open import Relation.Binary.PropositionalEquality using
   (_≡_; refl; sym; trans; cong; cong₂)
 

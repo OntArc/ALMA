@@ -9,13 +9,10 @@
 module Real.Interval.Atan.DiffDec where
 
 open import Data.Nat using (ℕ; zero; suc) renaming (_+_ to _+ℕ_)
-import Data.Nat.Properties as NP
 open import Data.Rational using (ℚ; 0ℚ; 1ℚ; _≤_; _+_; _-_; _*_)
-  renaming (-_ to neg)
 open import Data.Rational.Properties using
   (≤-refl; ≤-trans; ≤-reflexive; +-identityˡ; +-inverseʳ; +-assoc; *-identityˡ
-  ; *-identityʳ; *-zeroˡ; *-zeroʳ; *-assoc; *-comm; +-mono-≤; *-distribʳ-+
-  ; *-inverseˡ)
+  ; *-identityʳ; *-zeroʳ; *-assoc; *-comm; +-mono-≤; *-distribʳ-+)
 open import Data.Rational.Solver using (module +-*-Solver)
 open +-*-Solver using (solve; _:+_; _:*_; _:-_; _:=_)
 open import Relation.Binary.PropositionalEquality using
@@ -24,7 +21,7 @@ open import Relation.Binary.PropositionalEquality using (module ≡-Reasoning)
 open ≡-Reasoning
 
 open import Base.RationalRing using (0≤1)
-open import Real using (embed; embed-+-hom; 0≤embed; embed1≡1)
+open import Real using (embed; 0≤embed)
 open import Real.Interval.Atan.Core using
   (qpow; qpow-nonNeg; qpow-zero; atanTerm; atanInv; idx; idx-suc; atanInv-nonNeg
   ; idx·inv≡1)

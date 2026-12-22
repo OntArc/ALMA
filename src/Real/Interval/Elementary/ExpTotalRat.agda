@@ -13,7 +13,7 @@ open import Data.Rational.Properties using (<⇒≤; neg-antimono-<)
 open import Data.Sum.Base using (inj₁; inj₂)
 
 open import Base.RationalRing using (neg-involutive)
-open import Real.Interval using (RealI; embedℚ)
+open import Real.Interval using (embedℚ)
 open import Real.Interval.Arith using (0ℝ; negℝ)
 open import Real.Interval.ArithLaws using (negℝ-0ℝ)
 open import Real.Interval.Continuity using (0<embedℚ)

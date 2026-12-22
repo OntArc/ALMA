@@ -8,7 +8,7 @@
 
 module Real.Interval.Trig.RowAlt where
 
-open import Data.Nat using (ℕ; zero; suc; _≤_; _<_; _∸_) renaming (_+_ to _+ℕ_)
+open import Data.Nat using (ℕ; zero; suc; _≤_; _∸_) renaming (_+_ to _+ℕ_)
 open import Data.Nat.Base using (z≤n; s≤s)
 import Data.Nat.Properties as NP
 open import Data.Product.Base using (proj₁; proj₂)
@@ -16,24 +16,22 @@ open import Data.Rational as ℚR using (ℚ; 0ℚ; 1ℚ; _+_; _*_; _-_; -_; ∣
   renaming (_≤_ to _≤ℚ_)
 open import Data.Rational.Properties using
   (*-assoc; *-comm; *-identityˡ; *-identityʳ; *-distribˡ-+; *-distribʳ-+
-  ; *-cancelˡ-≤-pos; neg-distribˡ-*; +-assoc; +-identityˡ; +-comm; ≤-reflexive
-  ; ≤-<-trans; +-identityʳ; ≤-refl; ≤-trans; +-mono-≤; ∣p*q∣≡∣p∣*∣q∣
-  ; ∣p+q∣≤∣p∣+∣q∣; 0≤p⇒∣p∣≡p; 0≤∣p∣; ∣-p∣≡∣p∣; *-zeroˡ)
+  ; *-cancelˡ-≤-pos; neg-distribˡ-*; +-identityˡ; ≤-reflexive; +-identityʳ
+  ; ≤-refl; ≤-trans; +-mono-≤; ∣p+q∣≤∣p∣+∣q∣; 0≤p⇒∣p∣≡p; ∣-p∣≡∣p∣
+  ; *-zeroˡ)
 open import Relation.Binary.PropositionalEquality using
-  (_≡_; refl; sym; trans; cong; cong₂; module ≡-Reasoning)
+  (_≡_; refl; sym; cong; cong₂; module ≡-Reasoning)
 open ≡-Reasoning
 
 open import Base.RationalRing using (flip3)
-open import Real using
-  (embed; ε; 2ℚ; embed-mono-≤; 0≤embed; embed-suc-pos; 2ℚ≡1+1)
+open import Real using (embed; embed-mono-≤; 0≤embed; 2ℚ≡1+1)
 open import Real.Interval.Atan.Core using
   (altSum-cong; altSum; altSum-suc; altSum-bounds; shift; sign)
 open import Real.Interval.Kit using (*-mono-≤-nonNeg)
 open import Real.Interval.Reasoning using (begin≤_; _≤⟨_⟩_; _≈⟨_⟩_; _≤∎)
 open import Real.Interval.Trig.Term using (cosAbs; sinAbs; sinAbs-nonNeg)
-open import Real.Interval.Trig.Order using
-  (cosq; cosqW; cosPairW; cosW-mod; sinAbs-zero≡q)
-open import Real.Interval.Trig.Coeff using (nsumQ; coef)
+open import Real.Interval.Trig.Order using (sinAbs-zero≡q)
+open import Real.Interval.Trig.Coeff using (nsumQ)
 open import Real.Interval.Trig.SumShift using (nsumQ-mul)
 open import Real.Interval.Trig.RowConv
 open import Real.Interval.Trig.SumSquare

@@ -16,9 +16,8 @@ open import Data.Rational using (0ℚ; _+_; _-_; _*_; _<_; _≤_; ∣_∣)
   renaming (-_ to neg)
 open import Data.Rational.Base using (positive)
 open import Data.Rational.Properties using
-  (≤-refl; ≤-trans; ≤-<-trans; <-trans; <-irrefl; +-mono-<; +-inverseʳ
-  ; 0≤p⇒∣p∣≡p; <⇒≤; pos*pos⇒pos; +-monoʳ-<; +-assoc; +-comm; positive⁻¹
-  ; module ≤-Reasoning)
+  (≤-refl; ≤-trans; <-trans; <-irrefl; +-mono-<; +-inverseʳ; 0≤p⇒∣p∣≡p; <⇒≤
+  ; pos*pos⇒pos; +-monoʳ-<; +-assoc; +-comm; positive⁻¹; module ≤-Reasoning)
 open ≤-Reasoning renaming (begin_ to begin≤_; _∎ to _≤∎)
 open import Data.Sum using (inj₁; inj₂)
 open import Relation.Binary.PropositionalEquality using

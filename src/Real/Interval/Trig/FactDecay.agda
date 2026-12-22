@@ -10,17 +10,17 @@ module Real.Interval.Trig.FactDecay where
 
 open import Data.Nat using (ℕ; zero; suc; _^_; _∸_; z≤n; s≤s)
   renaming (_≤_ to _≤ℕ_; _+_ to _+ℕ_; _*_ to _ℕ*_)
-open import Data.Nat.Properties as NP using
-  (≤-trans; ≤-reflexive; +-comm; m≤m+n; m≤n+m; n≤1+n)
-open import Data.Rational using (ℚ; 0ℚ; 1ℚ; _≤_; _*_; _<_; _+_)
+open import Data.Nat.Properties using (m≤m+n; +-comm; n≤1+n; m∸n+n≡m)
+  renaming (≤-trans to ≤-transℕ; ≤-reflexive to ≤-reflexiveℕ)
+open import Data.Rational using (0ℚ; 1ℚ; _≤_; _*_)
 open import Data.Rational.Properties using
-  (≤-refl; ≤-trans; ≤-reflexive; <⇒≤; *-comm; positive⁻¹; _<?_)
+  (≤-refl; ≤-trans; <⇒≤; *-comm; positive⁻¹; _<?_; ≤-reflexive)
+open import Relation.Binary.PropositionalEquality using (sym; cong)
 open import Relation.Nullary.Decidable using (from-yes)
-open import Relation.Binary.PropositionalEquality using (_≡_; refl; sym; cong)
 
 open import Real using (embed; embed-*-hom; embed-mono-≤; 0≤embed)
 open import Real.Interval.Exp.Factorial using
-  (prod; prod-suc; prod-pos; invProd; invProd-nonNeg; prod-invProd; prod-nonZero)
+  (prod; prod-suc; prod-pos; invProd; invProd-nonNeg; prod-invProd)
 open import Real.Interval.Kit using (*-mono-≤-nonNeg; pow2-ge-add2; coef-le-pow4)
 open import Real.Interval.Reasoning
 
@@ -62,15 +62,15 @@ four≤eleven = s≤s (s≤s (s≤s (s≤s z≤n)))
 -- 十一低于它自己的每个平移。
 eleven≤sum : (j : ℕ) → 11 ≤ℕ j +ℕ 11
 eleven≤sum j =
-  NP.≤-trans (NP.m≤m+n 11 j) (NP.≤-reflexive (NP.+-comm 11 j))
+  ≤-transℕ (m≤m+n 11 j) (≤-reflexiveℕ (+-comm 11 j))
 
 -- Four stays below every sufficiently late index.
 --
 -- 四始终低于每个足够靠后的下标。
 four≤late : (j : ℕ) → 4 ≤ℕ suc (j +ℕ 11)
 four≤late j =
-  NP.≤-trans four≤eleven
-    (NP.≤-trans (eleven≤sum j) (NP.n≤1+n (j +ℕ 11)))
+  ≤-transℕ four≤eleven
+    (≤-transℕ (eleven≤sum j) (n≤1+n (j +ℕ 11)))
 
 ------------------------------------------------------------------------
 -- The induction
@@ -104,13 +104,13 @@ pow4-le-prod (suc j) =
 coef-le-prod : (m : ℕ) → 11 ≤ℕ m
              → embed ((m +ℕ 2) ℕ* 2 ^ m) ≤ prod m
 coef-le-prod m h =
-  Data.Rational.Properties.≤-trans (embed-mono-≤ (coef-le-pow4 m (pow2-ge-add2 m (NP.≤-trans (s≤s (s≤s z≤n)) h))))
+  ≤-trans (embed-mono-≤ (coef-le-pow4 m (pow2-ge-add2 m (≤-transℕ (s≤s (s≤s z≤n)) h))))
     (begin≤ embed (4 ^ m)
-    ≈⟨ cong (λ z → embed (4 ^ z)) (sym (NP.m∸n+n≡m h)) ⟩
+    ≈⟨ cong (λ z → embed (4 ^ z)) (sym (m∸n+n≡m h)) ⟩
     embed (4 ^ ((m ∸ 11) +ℕ 11))
     ≤⟨ pow4-le-prod (m ∸ 11) ⟩
     prod ((m ∸ 11) +ℕ 11)
-    ≤⟨ Data.Rational.Properties.≤-refl ⟩≈[ cong prod (NP.m∸n+n≡m h) ])
+    ≤⟨ ≤-refl ⟩≈[ cong prod (m∸n+n≡m h) ])
 
 -- With the factorial reciprocal the coefficient is at most one.
 --
@@ -118,6 +118,6 @@ coef-le-prod m h =
 coef-invProd≤1 : (m : ℕ) → 11 ≤ℕ m
                → embed ((m +ℕ 2) ℕ* 2 ^ m) * invProd m ≤ 1ℚ
 coef-invProd≤1 m h =
-  Data.Rational.Properties.≤-trans (*-mono-≤-nonNeg (0≤embed ((m +ℕ 2) ℕ* 2 ^ m)) (coef-le-prod m h)
-             (invProd-nonNeg m) Data.Rational.Properties.≤-refl)
-    (Data.Rational.Properties.≤-reflexive (prod-invProd m))
+  ≤-trans (*-mono-≤-nonNeg (0≤embed ((m +ℕ 2) ℕ* 2 ^ m)) (coef-le-prod m h)
+             (invProd-nonNeg m) ≤-refl)
+    (≤-reflexive (prod-invProd m))

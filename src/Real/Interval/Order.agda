@@ -18,9 +18,9 @@ open import Data.Rational using
   (ℚ; 0ℚ; 1ℚ; _-_; _*_; _<_; _≤_; NonZero; Positive; NonNegative)
 open import Data.Rational.Base using (1/_; positive)
 open import Data.Rational.Properties using
-  (+-mono-≤; neg-antimono-≤; *-assoc; *-comm; *-inverseʳ; *-inverseˡ; *-identityˡ
-  ; *-identityʳ; *-zeroˡ; *-monoʳ-≤-nonNeg; *-monoˡ-<-pos; ≤-reflexive; ≤-trans
-  ; <⇒≤; ≤-<-trans; pos⇒nonZero; pos⇒nonNeg; 1/pos⇒pos; <-cmp; ≮⇒≥)
+  (+-mono-≤; neg-antimono-≤; *-assoc; *-comm; *-inverseʳ; *-inverseˡ
+  ; *-identityˡ; *-identityʳ; *-zeroˡ; *-monoʳ-≤-nonNeg; *-monoˡ-<-pos
+  ; ≤-reflexive; <⇒≤; pos⇒nonZero; pos⇒nonNeg; 1/pos⇒pos; <-cmp; ≮⇒≥)
   renaming (<-irrefl to <-irreflℚ)
 open import Data.Sum using (_⊎_; inj₁; inj₂)
 open import Relation.Binary.PropositionalEquality using

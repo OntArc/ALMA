@@ -15,7 +15,7 @@ open import Data.Product using (Σ; _,_)
 open import Data.Rational using (0ℚ; _+_; _-_; _<_; ∣_∣; -_)
 open import Data.Rational.Properties using
   (+-mono-<; +-inverseʳ; 0≤p⇒∣p∣≡p; ∣p+q∣≤∣p∣+∣q∣; ∣-p∣≡∣p∣; ≤-refl
-  ; ≤-<-trans; <-≤-trans; module ≤-Reasoning)
+  ; ≤-<-trans; module ≤-Reasoning)
 open ≤-Reasoning
 open import Relation.Binary.PropositionalEquality using (_≡_; cong; sym)
 open import Relation.Binary.Structures using (IsEquivalence)

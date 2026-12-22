@@ -9,42 +9,30 @@
 module Real.Interval.Series.SumTools where
 
 open import Data.Empty using (⊥)
-open import Data.Nat using
-  (ℕ; zero; suc; z≤n; s≤s; _∸_; NonZero; pred; ≢-nonZero)
+open import Data.Nat using (ℕ; zero; suc; _∸_)
   renaming (_+_ to _+ℕ_; _≤_ to _≤ℕ_)
 import Data.Nat.Properties as NP
-open import Data.Rational using
-  (ℚ; 0ℚ; 1ℚ; _+_; _-_; -_; _*_; _≤_; _<_; ∣_∣; nonNegative)
+open import Data.Rational using (ℚ; 0ℚ; 1ℚ; _+_; _-_; _*_; _≤_; _<_; ∣_∣)
 open import Data.Rational.Properties using
-  (≤-refl; ≤-trans; ≤-<-trans; ≤-reflexive; ≤-total; <⇒≤; +-mono-≤; +-identityˡ
-  ; +-assoc; +-identityʳ; *-assoc; *-identityˡ; *-identityʳ; *-zeroˡ; *-zeroʳ
-  ; *-comm; *-distribʳ-+; *-distribˡ-+; +-comm; neg-antimono-≤; ∣p∣≡p∨∣p∣≡-p
-  ; ∣p+q∣≤∣p∣+∣q∣; +-inverseʳ; ∣-p∣≡∣p∣; <-irrefl; 0≤p⇒∣p∣≡p; 0≤∣p∣
-  ; *-monoʳ-≤-nonNeg; *-monoˡ-≤-nonNeg; *-cancelˡ-≤-pos; neg-distribʳ-*
-  ; <-≤-trans; neg-distribˡ-*; neg-distrib-+; ⊔-lub)
+  (≤-refl; ≤-trans; ≤-<-trans; ≤-reflexive; +-mono-≤; +-identityˡ; +-assoc
+  ; +-identityʳ; *-identityˡ; *-zeroʳ; *-distribʳ-+; *-distribˡ-+; ∣p+q∣≤∣p∣+∣q∣
+  ; ∣-p∣≡∣p∣; <-irrefl; 0≤p⇒∣p∣≡p)
 open import Relation.Binary.PropositionalEquality using
   (_≡_; refl; sym; trans; cong; cong₂; module ≡-Reasoning)
 open ≡-Reasoning
 
 open import Base.RationalRing using
-  (0≤1; 0<1; neg-sub; sub-sum-swap; sub-shift-cancel; swap-mid; flip3
-  ; sub-add-split; neg-involutive; neg-0)
-open import Real using
-  (CauchySeq; ε; 0<ε; embed; 0≤embed; 2ℚ; 2ℚ≡1+1; half; _s≈_; embed-*-hom
-  ; embed-+-hom; embed-mono-≤; embed-suc-pos)
-open import Real.IntervalEquiv using (centre; recipPow2)
-open import Real.Interval.Atan.Core using
-  (altSum; shift; sign; sign-abs; altSum-suc)
-open import Real.Interval.Bounded using (bound; m≤m+nℚ)
-open import Real.Interval.Kit using
-  (0≤recipPow2; abs-self-diff; recipPow2-bound; two-half; *-mono-≤-nonNeg; 2ℚ*half≡1; 0≤half
-  ; half≤1; 1-half≡half; half+half≡1)
-open import Real.Interval.Rational using (r≤|r|; powQ; mag; mag-≤; suc∸1)
-open import Real.Interval.Reasoning using
-  (begin≤_; _≈⟨_⟩_; _≤⟨_⟩_; _≤∎; _≤⟨_⟩≈[_]; _≤⟨_⟩<[_]; _≤⟨_⟩≤⟨_⟩<[_])
-open import Real.Interval.Series.Bounds using (0≤2ℚ; two-mul-add; two-nonNeg)
+  (0≤1; neg-sub; sub-sum-swap; sub-add-split; neg-0)
+open import Real using (CauchySeq; ε; 0<ε; 2ℚ)
+open import Real.IntervalEquiv using (recipPow2)
+open import Real.Interval.Atan.Core using (altSum; shift; sign)
+open import Real.Interval.Bounded using (m≤m+nℚ)
+open import Real.Interval.Kit using (0≤recipPow2; abs-self-diff)
+open import Real.Interval.Rational using (suc∸1)
+open import Real.Interval.Reasoning using (begin≤_; _≈⟨_⟩_; _≤⟨_⟩_; _≤∎; _≤⟨_⟩≈[_])
+open import Real.Interval.Series.Bounds using (two-mul-add; two-nonNeg)
 open import Real.Interval.Trig.SumSquare using (sign-mul-abs)
-open import Real.Interval.WeakArith using (half*recipPow2; two-r-step)
+open import Real.Interval.WeakArith using (two-r-step)
 
 ------------------------------------------------------------------------
 -- Finite prefix sums

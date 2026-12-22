@@ -9,8 +9,7 @@
 module Real.Interval.Trig.AtanCos where
 
 open import Data.Integer using (+_)
-open import Data.Rational using
-  (ℚ; 0ℚ; 1ℚ; _-_; _+_; _*_; _/_; ∣_∣; _<_ ; _≤_)
+open import Data.Rational using (0ℚ; 1ℚ; _-_; _+_; _*_; _/_; ∣_∣; _<_; _≤_)
 open import Data.Rational.Base using () renaming (-_ to neg)
 open import Data.Rational.Properties using
   (≤-refl; ≤-trans; ≤-reflexive; +-mono-≤; +-identityˡ; 0≤∣p∣; nonNegative⁻¹
@@ -128,7 +127,6 @@ one≤bound-atan1 = begin
 -- 于是该界非负。
 zero≤bound-atan1 : 0ℚ ≤ bound atan1
 zero≤bound-atan1 = ≤-trans 0≤1 one≤bound-atan1
-
 
 -- Two steps of the decreasing arctangent series do not lower its sum.
 --

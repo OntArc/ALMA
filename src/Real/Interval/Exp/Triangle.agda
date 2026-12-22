@@ -8,12 +8,12 @@
 
 module Real.Interval.Exp.Triangle where
 
-open import Data.Nat using (ℕ; zero; suc; _<_; _≤_; _∸_)
+open import Data.Nat using (ℕ; zero; suc; _≤_; _∸_)
 open import Data.Nat.Properties using (∸-suc; n∸n≡0; ≤-pred)
 open import Data.Rational using (ℚ; 0ℚ; _+_)
 open import Data.Rational.Properties using (+-identityʳ)
 open import Relation.Binary.PropositionalEquality using
-  (_≡_; refl; sym; trans; cong; cong₂; module ≡-Reasoning)
+  (_≡_; refl; sym; trans; cong; module ≡-Reasoning)
 open ≡-Reasoning
 
 open import Real.Interval.Exp.Core using (sumQ)

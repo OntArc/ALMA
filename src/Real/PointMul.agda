@@ -10,7 +10,7 @@ module Real.PointMul where
 
 open import Data.Nat using (ℕ; _≥_)
 open import Data.Rational using (ℚ; _*_; _-_; _<_; ∣_∣)
-open import Relation.Binary.PropositionalEquality using (_≡_; trans; sym)
+open import Relation.Binary.PropositionalEquality using (trans; sym)
 
 open import Real using (CauchySeq; ε)
 open import Real.Convergence using (Converges)

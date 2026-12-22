@@ -8,20 +8,19 @@
 
 module Real.Interval.Trig.SinConv where
 
-open import Data.Nat as NP using (ℕ; zero; suc; _∸_)
-open import Data.Rational using (ℚ; _+_; _*_; 1/_; NonZero)
+open import Data.Nat as NP using (ℕ; suc; _∸_)
+open import Data.Rational using (_*_)
 open import Data.Rational.Properties using (*-assoc)
-open import Relation.Binary.PropositionalEquality using
-  (_≡_; refl; sym; trans; cong)
+open import Relation.Binary.PropositionalEquality using (_≡_; sym; trans; cong)
 
 open import Real using (embed; embed-*-hom)
 open import Real.Interval.Exp.Factorial using (prod; prod-nonZero)
-open import Real.Interval.Trig.Fac using (nfac)
-open import Real.Interval.Trig.ParitySum using (bc; dbl)
-open import Real.Interval.Trig.Split using (fac-split)
 open import Real.Interval.Trig.Coeff using (coef; prod-nfac)
 open import Real.Interval.Trig.CosConv using (pair-cancel; prod-mul-nonZero)
 open import Real.Interval.Trig.Double using (odd-sum)
+open import Real.Interval.Trig.Fac using (nfac)
+open import Real.Interval.Trig.ParitySum using (bc; dbl)
+open import Real.Interval.Trig.Split using (fac-split)
 
 ------------------------------------------------------------------------
 -- Splitting the embedded factorial at odd indices

@@ -13,7 +13,7 @@ open import Data.Nat.Properties using (m≤m⊔n; m≤n⊔m) renaming (≤-refl 
 open import Data.Product using (Σ; _,_; _×_; proj₁; proj₂)
 open import Data.Rational using (ℚ; 0ℚ; _+_; _-_; _*_; _<_; _≤_; ∣_∣; positive)
 open import Data.Rational.Properties using
-  (≤-<-trans; +-mono-<; <-trans; +-monoʳ-<; +-identityʳ; pos*pos⇒pos; positive⁻¹)
+  (≤-<-trans; +-mono-<; <-trans; pos*pos⇒pos; positive⁻¹)
 open import Relation.Binary.PropositionalEquality using (_≡_; sym; subst)
 
 open import Real using (CauchySeq; half; ε; 0<ε)

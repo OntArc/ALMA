@@ -20,11 +20,11 @@ open import Data.Nat.Properties using
 open import Data.Product using (Σ; _,_; proj₁; proj₂)
 open import Data.Rational using
   (ℚ; 0ℚ; 1ℚ; _+_; _-_; _*_; _<_; _≤_; ∣_∣; Positive; NonZero)
-open import Data.Rational.Base using (1/_; -_)
+open import Data.Rational.Base using (1/_)
 open import Data.Rational.Properties using
   (≤-refl; ≤-reflexive; ≤-<-trans; <-≤-trans; <-trans; +-mono-<; +-mono-≤
-  ; +-mono-≤-<; ∣-p∣≡∣p∣; positive⁻¹; pos⇒nonZero; pos*pos⇒pos; *-comm
-  ; *-identityˡ; *-distribʳ-+)
+  ; +-mono-≤-<; positive⁻¹; pos⇒nonZero; pos*pos⇒pos; *-comm; *-identityˡ
+  ; *-distribʳ-+)
 open import Data.Sum using (_⊎_; inj₁; inj₂)
 open import Relation.Binary.PropositionalEquality using
   (_≡_; refl; cong; sym; trans; subst; module ≡-Reasoning)

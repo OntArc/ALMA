@@ -27,14 +27,14 @@ open import Real.Interval.Derivative.ProductBand using (band-self; neg-nonPos)
 open import Real.Interval.Derivative.Recip using
   (above-pos; band-of-le; deriv-recip-mono)
 open import Real.Interval.Embed using (0ℝ<ℝ1ℝ)
-open import Real.Interval.Equiv using (≈ℝ-refl; ≈ℝ-sym; ≈ℝ-trans)
+open import Real.Interval.Equiv using (≈ℝ-sym; ≈ℝ-trans)
 open import Real.Interval.Mul using (_*ℝ_)
 open import Real.Interval.Mul.Laws using (*ℝ-identityʳ)
 open import Real.Interval.Mul.Order using (pos*pos; ≈-<-respʳ)
 open import Real.Interval.Order using (_<ℝ_)
 open import Real.Interval.OrderComplete.Base using (_≤ℝ_; ≤ℝ-trans)
 open import Real.Interval.OrderLe using
-  (<⇒≤ℝ; ≈⇒≤ℝ; ≤ℝ-+-monoˡ; ≤ℝ-self-add; ≤ℝ-refl; ≤ℝ-resp-≈)
+  (<⇒≤ℝ; ≤ℝ-+-monoˡ; ≤ℝ-self-add; ≤ℝ-refl; ≤ℝ-resp-≈)
 open import Real.Interval.Pow using (_^ℝ_; ^ℝ-cong; ^ℝ-mono; ^ℝ-pos)
 open import Real.Interval.Recip using (recipℝ)
 

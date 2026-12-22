@@ -8,18 +8,18 @@
 
 module Real.Interval.Trig.SinWideLower where
 
-open import Data.Nat using (ℕ; zero; suc; s≤s; z≤n; _∸_) renaming (_≤_ to _≤ℕ_)
-open import Data.Product.Base using (_×_; _,_; proj₂)
-open import Data.Rational using (ℚ; 0ℚ; 1ℚ; _≤_; _<_; _-_; _*_; _+_)
+open import Data.Nat using (ℕ; suc; s≤s; z≤n; _∸_) renaming (_≤_ to _≤ℕ_)
+open import Data.Product.Base using (_×_; proj₂)
+open import Data.Rational using (ℚ; 0ℚ; 1ℚ; _≤_; _<_; _-_; _*_)
 open import Data.Rational.Base using (_÷_; positive) renaming (-_ to neg)
 open import Data.Rational.Properties as RP using
-  (≤-refl; ≤-trans; ≤-reflexive; ≤-total; <⇒≤; ≤-<-trans; <-≤-trans
-  ; +-mono-≤; *-identityʳ; neg-antimono-≤; pos*pos⇒pos; positive⁻¹)
+  (≤-refl; ≤-trans; ≤-reflexive; ≤-total; <⇒≤; <-≤-trans; +-mono-≤; *-identityʳ
+  ; neg-antimono-≤; pos*pos⇒pos; positive⁻¹)
 open import Data.Sum.Base using (_⊎_; inj₁; inj₂)
-open import Relation.Nullary using (¬_)
 open import Relation.Binary.PropositionalEquality using
   (_≡_; refl; sym; cong; module ≡-Reasoning)
 open ≡-Reasoning
+open import Relation.Nullary using (¬_)
 
 open import Base.RationalRing using (0<1)
 open import Real using (2ℚ; embed)
@@ -32,14 +32,13 @@ open import Real.Interval.Kit using (*-mono-≤-nonNeg)
 open import Real.Interval.Mul.Order using (≈-<-respʳ)
 open import Real.Interval.Order using (<-irrefl; _<ℝ_)
 open import Real.Interval.Rational using (suc∸1)
-open import Real.Interval.Reasoning using
-  (begin≤_; _≤⟨_⟩_; _≈⟨_⟩_; _≤∎)
+open import Real.Interval.Reasoning using (begin≤_; _≤⟨_⟩_; _≈⟨_⟩_; _≤∎)
 open import Real.Interval.Trig.Term using
   (term-one≡q; term-dec-of; cosStep-third; cosStep-two-third-nonNeg
   ; cosStep-ratio-three)
 open import Real.Interval.Trig.Step using (mul-subˡ)
 open import Real.Interval.Trig.Order using
-  (cosW-mod; sinq; sinq-pos; third-pos; altSum-shift-one; value-lower-pos)
+  (cosW-mod; sinq-pos; third-pos; altSum-shift-one; value-lower-pos)
 open import Real.Interval.Trig.Wide using (unit≤2)
 open import Real.Interval.Trig.SinWide using
   (sinOdd; sinTail-dec; sinTail-nonNeg-coeff; sinPairW; sinqW; sinqW≈sinq)

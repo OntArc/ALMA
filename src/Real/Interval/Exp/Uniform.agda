@@ -9,11 +9,9 @@
 module Real.Interval.Exp.Uniform where
 
 open import Data.Nat using (ℕ; _∸_) renaming (_+_ to _+ℕ_)
-open import Data.Nat.Properties as NatP using (≤-total; m+[n∸m]≡n)
-open import Data.Rational using (ℚ; 0ℚ; _≤_; _<_; _+_; _-_; _*_)
-open import Data.Rational.Base using (-_; nonNegative)
-open import Data.Rational.Properties using
-  ( ≤-trans; <⇒≤; +-assoc; +-comm; +-identityʳ; +-inverseʳ; +-monoʳ-≤)
+open import Data.Nat.Properties as NatP using (m+[n∸m]≡n)
+open import Data.Rational using (ℚ; 0ℚ; _≤_; _<_; _+_; _-_)
+open import Data.Rational.Properties using (≤-trans; <⇒≤; +-comm; +-monoʳ-≤)
 open import Relation.Binary.PropositionalEquality using
   (_≡_; sym; cong; trans; subst)
 

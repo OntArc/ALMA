@@ -8,7 +8,7 @@
 
 module Real.Interval.Exp.Lipschitz where
 
-open import Data.Nat as Nat using (ℕ; zero; suc; _∸_) renaming (_+_ to _+ℕ_)
+open import Data.Nat using (ℕ; zero; suc; _∸_)
 import Data.Nat.Properties as NatP
 open import Data.Product using (Σ; _,_)
 open import Data.Rational using (ℚ; 0ℚ; 1ℚ; _≤_; _<_; _+_; _*_)
@@ -20,16 +20,16 @@ open import Data.Rational.Properties using
   ; *-distribʳ-+; *-monoˡ-≤-nonNeg; *-monoʳ-≤-nonNeg)
 open import Data.Sum using (inj₁; inj₂)
 open import Relation.Binary.PropositionalEquality using
-  (_≡_; refl; sym; trans; cong; cong₂; subst; subst₂; module ≡-Reasoning)
+  (_≡_; sym; trans; cong; cong₂; subst; subst₂; module ≡-Reasoning)
 open ≡-Reasoning
 
 open import Base.RationalRing using (+interchange; 0≤1)
-open import Real using (embed; 0<embed; embed-+-hom; embed1≡1)
+open import Real using (embed; 0<embed)
 open import Real.Archimedean using (le-add-right)
 open import Real.Interval using (embedℚ; RealI)
 open import Real.Interval.Arith using (_+ℝ_; _-ℝ_; 0ℝ)
 open import Real.Interval.ArithLaws using
-  (+ℝ-comm; +ℝ-identityˡ; +ℝ-identityʳ; sub-add-cancelℝ)
+  (+ℝ-comm; +ℝ-identityˡ; sub-add-cancelℝ)
 open import Real.Interval.Continuity using (Close; 0<embedℚ; embedℚ-mono)
 open import Real.Interval.DensityArch using (≤ℝ-of-slack)
 open import Real.Interval.Embed using (embedℚ-+)

@@ -24,9 +24,9 @@ open import Data.Rational.Properties using
   (pos⇒nonZero; positive⁻¹; 1/pos⇒pos; pos*pos⇒pos; pos⇒nonNeg; <⇒≤
   ; <-trans; ≤-reflexive; ≤-trans; <-irrefl; *-comm; *-assoc; *-identityˡ
   ; *-identityʳ; *-inverseʳ; *-inverseˡ; *-distribʳ-+; neg-distribˡ-*
-  ; neg-distrib-+; +-comm; <-≤-trans; ≤-<-trans; *-monoˡ-≤-nonNeg
-  ; *-monoʳ-≤-nonNeg; *-monoˡ-<-pos; *-cancelˡ-≤-pos; 0≤∣p∣; ∣-p∣≡∣p∣
-  ; ∣p*q∣≡∣p∣*∣q∣; 0≤p⇒∣p∣≡p)
+  ; neg-distrib-+; +-comm; <-≤-trans; *-monoˡ-≤-nonNeg; *-monoʳ-≤-nonNeg
+  ; *-monoˡ-<-pos; *-cancelˡ-≤-pos; 0≤∣p∣; ∣-p∣≡∣p∣; ∣p*q∣≡∣p∣*∣q∣
+  ; 0≤p⇒∣p∣≡p)
 open import Data.Sum using (_⊎_; inj₁; inj₂)
 open import Relation.Nullary using (¬_)
 open import Relation.Binary.PropositionalEquality using
@@ -152,7 +152,6 @@ record PosCauchy : Set₁ where
     0<b   : 0ℚ < b
     N₀    : ℕ
     lower : ∀ n → n ≥ N₀ → b ≤ seq-f seq n
-open PosCauchy
 
 ------------------------------------------------------------------------
 -- Convergence modulus for the reciprocal

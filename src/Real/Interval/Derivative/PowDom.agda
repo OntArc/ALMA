@@ -11,14 +11,14 @@ module Real.Interval.Derivative.PowDom where
 open import Data.Nat using (ℕ; zero; suc)
 open import Data.Product using (Σ; _×_; _,_; proj₁; proj₂)
 open import Data.Rational using (ℚ; 0ℚ; _+_; _<_; _≤_)
-open import Data.Rational.Properties using (≤-trans; <-≤-trans; <⇒≤; ≤-refl)
+open import Data.Rational.Properties using (<-≤-trans; <⇒≤)
 
 open import Real using (ε; 0<ε)
 open import Real.Archimedean using (le-add-right)
 open import Real.Interval using (RealI; embedℚ)
 open import Real.Interval.Arith using (0ℝ; 1ℝ; _+ℝ_; _-ℝ_; negℝ)
 open import Real.Interval.ArithLaws using
-  (+ℝ-assoc; +ℝ-comm; +ℝ-identityˡ; +ℝ-identityʳ; +ℝ-inverseʳ)
+  (+ℝ-assoc; +ℝ-comm; +ℝ-identityˡ; +ℝ-inverseʳ)
 open import Real.Interval.Derivative.Band using (swap-mid)
 open import Real.Interval.Derivative.Bounds using
   (≈⇒≤-l; rat-above; rat-min; scale-cap)
@@ -28,7 +28,7 @@ open import Real.Interval.Derivative.Laws using (deriv-cong)
 open import Real.Interval.Derivative.Pow using
   (pslope; pslope-zero; pslope-step; deriv-pow-one; nℝ; nℝ-nonNeg)
 open import Real.Interval.Derivative.Precision using
-  (k1; k2; k3; E3; E0; E1; E1≤E0; E2; p2; p4; halve-two)
+  (k1; k2; k3; E3; E0; E1; E1≤E0; E2; p2; halve-two)
 open import Real.Interval.Derivative.Product using (mul3-shift; res-recover)
 open import Real.Interval.Elementary.ExpRat using (embed-nonNeg)
 open import Real.Interval.Embed using (embedℚ-+)
@@ -45,7 +45,7 @@ open import Real.Interval.OrderComplete.Base using (_≤ℝ_; ≤ℝ-trans)
 open import Real.Interval.OrderLe using
   (≤ℝ-refl; <⇒≤ℝ; ≤ℝ-resp-≈; ≤ℝ-+-mono; ≤ℝ-+-monoˡ; ≤ℝ-self-add; <-≤ℝ-trans
   ; ≤ℝ-neg; ≤ℝ-<trans)
-open import Real.Interval.Pow using (_^ℝ_; ^ℝ-nonNeg; ^ℝ-one; ^ℝ-of-zero)
+open import Real.Interval.Pow using (_^ℝ_; ^ℝ-nonNeg; ^ℝ-of-zero)
 open import Real.Interval.Reasoning.Equiv using (beginℝ_; _≈ℝ⟨_⟩_; _∎ℝ)
 open import Real.Interval.Reasoning.Order using (beginℝ≤_; _≤ℝ⟨_⟩_; _≤ℝ∎)
 open import Real.Interval.Sqrt.Bounds using (embedℚ-≤; embedℚ-reflect)

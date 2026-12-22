@@ -9,22 +9,22 @@
 module Real.Interval.Trig.PiBound where
 
 open import Data.Nat using (z≤n; s≤s)
-open import Data.Rational using (ℚ; 0ℚ; _+_; _-_; _≤_; 1ℚ) renaming (-_ to neg)
+open import Data.Rational using (ℚ; 0ℚ; _+_; _-_; _≤_) renaming (-_ to neg)
 open import Data.Rational.Properties using
   (≤-refl; ≤-trans; +-mono-≤; neg-antimono-≤; +-comm)
 open import Relation.Binary.PropositionalEquality using
   (_≡_; refl; sym; trans; cong; cong₂)
 
 open import Base.RationalRing using (neg-0)
-open import Real using (half; 2ℚ; embed; embed-mono-≤)
+open import Real using (half; 2ℚ; embed-mono-≤)
 open import Real.CauchyToInterval using (M)
-open import Real.IntervalEquiv using (l; u)
 open import Real.Interval using (δ)
 open import Real.Interval.ContinuityRecipBasic using (u-cauchy→realI)
 open import Real.Interval.Embed using (δ0≡half)
 open import Real.Interval.Kit using (0≤half; half≤1; 0≤diff)
 open import Real.Interval.Pi.Core using (atanPartial; sample; atan1; l-atan)
 open import Real.Interval.Reasoning
+open import Real.IntervalEquiv using (l; u)
 
 ------------------------------------------------------------------------
 -- The measured level-zero endpoints

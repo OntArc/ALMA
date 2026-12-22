@@ -8,15 +8,14 @@
 
 module Real.Interval.Exp.Diag where
 
-open import Data.Nat using (ℕ; zero; suc; pred; _∸_)
+open import Data.Nat using (ℕ; suc; _∸_)
 open import Data.Rational using (ℚ; _+_; _*_)
 open import Data.Rational.Solver using (module +-*-Solver)
 open +-*-Solver
-open import Relation.Binary.PropositionalEquality using
-  (_≡_; refl; cong; cong₂; trans)
+open import Relation.Binary.PropositionalEquality using (_≡_; refl; cong₂; trans)
 
 open import Base.RationalRing using (swap-mid)
-open import Real using (embed; ε)
+open import Real using (ε)
 open import Real.Interval.Exp.Core using (term; term-suc)
 open import Real.Interval.Exp.Factorial using (invProd; term-factorial)
 open import Real.Interval.Rational using (powQ)

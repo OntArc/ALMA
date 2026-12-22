@@ -11,21 +11,21 @@ module Real.Interval.Trig.CosPoint where
 open import Data.Nat using (ℕ; zero; suc; z≤n; s≤s; pred)
   renaming (_≤_ to _≤ℕ_; _+_ to _+ℕ_)
 import Data.Nat.Properties as NP
-open import Data.Product using (Σ; _,_)
+open import Data.Product using (_,_)
 open import Data.Rational using (ℚ; 0ℚ; 1ℚ; _≤_; _<_; _+_; _-_; -_; _*_; ∣_∣)
 open import Data.Rational.Properties using
-  (≤-refl; ≤-reflexive; ≤-trans; ≤-<-trans; +-identityˡ; +-assoc; +-inverseʳ
+  (≤-refl; ≤-reflexive; ≤-<-trans; +-identityˡ; +-assoc; +-inverseʳ
   ; neg-distrib-+; 0≤p⇒∣p∣≡p; *-identityˡ; *-zeroʳ; +-identityʳ)
 open import Relation.Binary.PropositionalEquality using
   (_≡_; refl; sym; trans; cong; cong₂; module ≡-Reasoning)
 open ≡-Reasoning
 
 open import Base.RationalRing using (neg-involutive; 0≤1)
-open import Real using (ε; 0<ε; embed; CauchySeq)
+open import Real using (ε; embed; CauchySeq)
 open import Real.CauchyToInterval using
   (K; M; μ≤M; point; cauchy→realI; centre-cauchy→realI; centre-point)
-open import Real.IntervalEquiv using (centre; n<2^n)
-open import Real.Interval using (RealI; embedℚ)
+open import Real.IntervalEquiv using (centre)
+open import Real.Interval using (embedℚ)
 open import Real.Interval.Arith using (_-ℝ_; negℝ; 0ℝ)
 open import Real.Interval.Atan.Core using (altSum; sign)
 open import Real.Interval.Bounded using (bound)
@@ -37,15 +37,15 @@ open import Real.Interval.Node using
   (centre-add; centre-neg; centre-sub; centre-0ℝ)
 open import Real.Interval.Reasoning.Nat using (beginℕ≤_; _≤ℕ⟨_⟩_; _≤ℕ∎)
 open import Real.Interval.Trig.Term using (cosAbs; cosIdx)
-open import Real.Interval.Trig.Series using (altLimit; altSeq)
+open import Real.Interval.Trig.Series using (altSeq)
   renaming (cosPair to cosPairQ)
 open import Real.Interval.Trig.Order using (cosq)
 open import Real.Interval.Trig.CosSeqCore using (cosMod; cosTerm)
 open import Real.Interval.Trig.CosCauchy using (cosLimit; cosPair-bound)
 open import Real.Interval.Trig.CosCompare using (nonZero-of-one≤)
 open import Real.Interval.Trig.CosRead using
-  (cosAbs-point-pair; cumMod; μ≤cumMod; cumMod-mono≤; bound-point; cosAlt-point-f
-  ; ≈ℝ-of-centre; mono-three-add)
+  (cosAbs-point-pair; cumMod; μ≤cumMod; cumMod-mono≤; bound-point
+  ; cosAlt-point-f; ≈ℝ-of-centre; mono-three-add)
 open import Real.Interval.Trig.Limit using
   (n<K; centre-altLimit; altLimit-cong-eq)
 open import Real.Interval.Trig.Zero using (cosAbs-zero-head; cosAbs-zero-suc)

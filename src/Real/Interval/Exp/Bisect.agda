@@ -12,14 +12,13 @@ open import Data.Empty using (⊥)
 open import Data.Nat using (ℕ; zero; suc)
 open import Data.Product using (Σ; _×_; _,_; proj₁; proj₂)
 open import Data.Rational using (ℚ; 0ℚ; 1ℚ; _≤_; _<_; _+_; _*_)
-open import Data.Rational.Base using (_-_; -_; nonNegative)
+open import Data.Rational.Base using (_-_; nonNegative)
 open import Data.Rational.Properties using
-  ( ≤-trans; +-assoc; +-comm; +-inverseʳ; +-identityˡ; +-identityʳ
-  ; *-assoc; *-comm; *-identityˡ; *-identityʳ; *-zeroʳ; *-distribʳ-+
-  ; +-monoˡ-≤; +-monoʳ-≤; *-monoˡ-≤-nonNeg; ≤-refl; <⇒≤)
+  (≤-trans; +-assoc; *-assoc; *-comm; *-identityˡ; *-identityʳ; *-zeroʳ
+  ; *-distribʳ-+; +-monoʳ-≤; *-monoˡ-≤-nonNeg; ≤-refl; <⇒≤)
 open import Data.Sum.Base using (_⊎_; inj₁; inj₂)
 open import Relation.Binary.PropositionalEquality using
-  (_≡_; refl; sym; cong; cong₂; trans; subst; module ≡-Reasoning)
+  (_≡_; sym; cong; cong₂; trans; subst; module ≡-Reasoning)
 open ≡-Reasoning
 
 open import Real using (half)

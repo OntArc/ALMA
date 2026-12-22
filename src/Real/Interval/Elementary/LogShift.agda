@@ -11,8 +11,8 @@ module Real.Interval.Elementary.LogShift where
 open import Real.Interval using (RealI)
 open import Real.Interval.Arith using (0ℝ; 1ℝ; _+ℝ_; _-ℝ_; negℝ)
 open import Real.Interval.ArithLaws using
-  (+ℝ-comm; +ℝ-assoc; +ℝ-identityˡ; +ℝ-identityʳ; +ℝ-inverseʳ)
-open import Real.Interval.Equiv using (_≈ℝ_; ≈ℝ-refl; ≈ℝ-sym; ≈ℝ-trans)
+  (+ℝ-comm; +ℝ-assoc; +ℝ-identityˡ; +ℝ-inverseʳ)
+open import Real.Interval.Equiv using (_≈ℝ_; ≈ℝ-refl; ≈ℝ-sym)
 open import Real.Interval.Elementary.LogMul using (log-mul)
 open import Real.Interval.Inverse using (*ℝ-inverse-pos)
 open import Real.Interval.Log.Full using (logℝ-total)

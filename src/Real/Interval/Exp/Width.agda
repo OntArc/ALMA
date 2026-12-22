@@ -9,11 +9,9 @@
 module Real.Interval.Exp.Width where
 
 open import Data.Nat using (ℕ)
-open import Data.Rational using (ℚ; 0ℚ; 1ℚ; _+_; _*_; _≤_; _<_)
-  renaming (-_ to neg)
+open import Data.Rational using (ℚ; 0ℚ; 1ℚ; _+_; _*_; _≤_)
 open import Data.Rational.Properties using
-  (≤-reflexive; ≤-refl; ≤-trans; <⇒≤; +-mono-≤; +-identityˡ; +-identityʳ
-  ; +-inverseˡ; <-irrefl; <-≤-trans; ≤-<-trans)
+  (≤-reflexive; ≤-trans; +-mono-≤; +-identityˡ)
 open import Relation.Binary.PropositionalEquality using (refl; sym; subst)
 
 open import Real.Interval using (RealI; embedℚ)

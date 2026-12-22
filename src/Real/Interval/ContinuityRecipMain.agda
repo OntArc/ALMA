@@ -12,25 +12,24 @@ open import Data.Nat using (ℕ)
   renaming (_+_ to _+ℕ_; _*_ to _*ℕ_; _≥_ to _≥ℕ_; _≤_ to _≤ℕ_)
 open import Data.Nat.Properties using (m≤m+n; m≤n+m)
 open import Data.Product using (Σ; _×_; _,_; proj₁; proj₂)
-open import Data.Rational using (ℚ; 0ℚ; 1ℚ; ∣_∣; _≤_; _<_; _-_; _+_; -_; _*_)
-open import Data.Rational.Base using (NonZero; positive; nonNegative; 1/_; _÷_)
+open import Data.Rational using (ℚ; 0ℚ; ∣_∣; _≤_; _<_; _-_; _+_; -_; _*_)
+open import Data.Rational.Base using (NonZero; positive; 1/_)
 open import Data.Rational.Properties using
-  (+-assoc; +-identityˡ; +-inverseʳ; +-mono-≤-<; <-dense; ∣p∣≡p∨∣p∣≡-p
-  ; 0≤∣p∣; neg-distrib-+; <⇒≤; ≤-refl; ≤-trans; ≤-<-trans; +-mono-≤
-  ; +-identityʳ; neg-antimono-≤; <-≤-trans; pos⇒nonZero; pos*pos⇒pos
-  ; *-monoˡ-≤-nonNeg; *-identityʳ) renaming (+-comm to +ℚ-comm)
+  (+-assoc; +-mono-≤-<; <-dense; ∣p∣≡p∨∣p∣≡-p; neg-distrib-+; <⇒≤
+  ; ≤-refl; ≤-trans; ≤-<-trans; +-mono-≤; +-identityʳ; neg-antimono-≤
+  ; <-≤-trans; pos⇒nonZero; pos*pos⇒pos) renaming (+-comm to +ℚ-comm)
 open import Data.Sum using (inj₁; inj₂)
 open import Relation.Binary.PropositionalEquality using
   (_≡_; refl; sym; subst; cong; trans; module ≡-Reasoning)
 open ≡-Reasoning
 
-open import Base.RationalRing
-  using (neg-involutive; neg-0; lt-add; lt-shift; sub-shift-cancel)
-open import Real using (CauchySeq; ε; half; embed)
+open import Base.RationalRing using
+  (neg-involutive; neg-0; lt-add; lt-shift; sub-shift-cancel)
+open import Real using (ε)
 open import Real.CauchyToInterval using
   (M; K; K≥k; μ≤M; centre-cauchy→realI; node-go)
 open import Real.IntervalEquiv using
-  (centre; u; l; node; width; centre-l; centre-u; realI→cauchy; μx-dom; l≤u)
+  (centre; u; l; width; centre-l; centre-u; realI→cauchy; μx-dom; l≤u)
 open import Real.Interval using (RealI; δ; δ-pos)
 open import Real.Interval.Arith using (0ℝ)
 open import Real.Interval.Continuity using (Close)
@@ -43,6 +42,7 @@ open import Real.Interval.ContinuityRecipBasic using
   ; centre-gap-upper; centre-gap-lower; centre-cross-upper; centre-cross-lower
   ; u-shift-upper)
 open import Real.Interval.ContinuityProdBudget using (width-pos)
+open import Real.Interval.Kit using (le-plus)
 open import Real.Interval.Mul using (sub-monoˡ)
 open import Real.Interval.Order using (_<ℝ_)
 open import Real.Interval.OrderLe using (sub-mono)
@@ -65,12 +65,12 @@ open import Real.Interval.Reasoning.Nat using (beginℕ≤_; _≤ℕ⟨_⟩_; _�
 sample-close :
   (x : RealI) (0<x : 0ℝ <ℝ x) (k : ℕ) →
   ∀ t s →
-  t ≥ℕ CauchySeq.μ (recipCauchy (realI→posCauchy x 0<x)) k →
-  s ≥ℕ CauchySeq.μ (recipCauchy (realI→posCauchy x 0<x)) k →
-  ∣ CauchySeq.f (recipCauchy (realI→posCauchy x 0<x)) t
-  - CauchySeq.f (recipCauchy (realI→posCauchy x 0<x)) s ∣ < ε k
+  t ≥ℕ Real.CauchySeq.μ (recipCauchy (realI→posCauchy x 0<x)) k →
+  s ≥ℕ Real.CauchySeq.μ (recipCauchy (realI→posCauchy x 0<x)) k →
+  ∣ Real.CauchySeq.f (recipCauchy (realI→posCauchy x 0<x)) t
+  - Real.CauchySeq.f (recipCauchy (realI→posCauchy x 0<x)) s ∣ < ε k
 sample-close x 0<x k t s t≥ s≥ =
-  CauchySeq.cauchy (recipCauchy (realI→posCauchy x 0<x)) k t s t≥ s≥
+  Real.CauchySeq.cauchy (recipCauchy (realI→posCauchy x 0<x)) k t s t≥ s≥
 
 -- The centre of the reciprocal at level n is the sampled value at the
 -- level M chooses. This is exported as an equality, which sidesteps
@@ -81,7 +81,7 @@ sample-close x 0<x k t s t≥ s≥ =
 centre-recip :
   (x : RealI) (0<x : 0ℝ <ℝ x) (n : ℕ) →
   centre (recipℝ x 0<x) n
-    ≡ CauchySeq.f (recipCauchy (realI→posCauchy x 0<x))
+    ≡ Real.CauchySeq.f (recipCauchy (realI→posCauchy x 0<x))
                   (M (recipCauchy (realI→posCauchy x 0<x)) n)
 centre-recip x 0<x n = centre-cauchy→realI (recipCauchy (realI→posCauchy x 0<x)) n
 
@@ -106,22 +106,6 @@ close-of-shifted :
 close-of-shifted e A B m h₁ h₂ =
   ( m , subst (λ z → z < l B m) (sym (u-sub-emb A e m)) h₁ )
   , ( m , subst (λ z → u B m < z) (sym (l-add-emb A e m)) h₂ )
-
-------------------------------------------------------------------------
--- Adding a nonnegative term on the right never decreases the value
---
--- 右加非负数不减小原值
-
--- A non negative increment does not decrease the left operand.
---
--- 非负增量使左操作数不减。
-le-plus : (a c : ℚ) → 0ℚ ≤ c → a ≤ a + c
-le-plus a c 0≤c =
-  let h : 0ℚ + a ≤ c + a
-      h = add-left 0ℚ c a 0≤c
-      h' : a ≤ c + a
-      h' = subst (λ z → z ≤ c + a) (+-identityˡ a) h
-  in subst (λ z → a ≤ z) (+ℚ-comm c a) h'
 
 ------------------------------------------------------------------------
 -- A neighbourhood moves the upper endpoints
@@ -270,7 +254,7 @@ centre-between r n = centre-l r n , centre-u r n
 -- 底层正序列在采样点的值为正。
 pos-of-sample :
   (pc : PosCauchy) (t : ℕ) →
-  0ℚ < CauchySeq.f (PosCauchy.seq pc) (PosCauchy.N₀ pc +ℕ t)
+  0ℚ < Real.CauchySeq.f (PosCauchy.seq pc) (PosCauchy.N₀ pc +ℕ t)
 pos-of-sample pc t =
   <-≤-trans (PosCauchy.0<b pc)
             (PosCauchy.lower pc (PosCauchy.N₀ pc +ℕ t)
@@ -297,10 +281,10 @@ inv A = 1/ A
 -- 差界估计所需的形状。
 sample-form :
   (pc : PosCauchy) (t : ℕ) →
-  CauchySeq.f (recipCauchy pc) t
-    ≡ inv (CauchySeq.f (PosCauchy.seq pc) (PosCauchy.N₀ pc +ℕ t))
+  Real.CauchySeq.f (recipCauchy pc) t
+    ≡ inv (Real.CauchySeq.f (PosCauchy.seq pc) (PosCauchy.N₀ pc +ℕ t))
           {{pos⇒nonZero
-              (CauchySeq.f (PosCauchy.seq pc) (PosCauchy.N₀ pc +ℕ t))
+              (Real.CauchySeq.f (PosCauchy.seq pc) (PosCauchy.N₀ pc +ℕ t))
               {{positive (pos-of-sample pc t)}}}}
 sample-form pc t = refl
 
@@ -313,7 +297,7 @@ sample-form pc t = refl
 --
 -- 正柯西序列的采样值。
 sample-of : (pc : PosCauchy) (t : ℕ) → ℚ
-sample-of pc t = CauchySeq.f (PosCauchy.seq pc) (PosCauchy.N₀ pc +ℕ t)
+sample-of pc t = Real.CauchySeq.f (PosCauchy.seq pc) (PosCauchy.N₀ pc +ℕ t)
 
 -- gap-c asks for the two values, a common positive lower bound c, the
 -- positivity of both, and a bound W on the difference read as B + -A
@@ -406,17 +390,17 @@ l-recip x 0<x n =
 -- 倒数模数采样超过采样层。
 sample-past :
   (x : RealI) (0<x : 0ℝ <ℝ x) (n : ℕ) →
-  CauchySeq.μ (realI→cauchy x)
+  Real.CauchySeq.μ (realI→cauchy x)
       (recip-modulus (l x (proj₁ 0<x))
                      (PosCauchy.0<b (realI→posCauchy x 0<x)) (K n))
     ≤ℕ proj₁ 0<x +ℕ M (recipCauchy (realI→posCauchy x 0<x)) n
 sample-past x 0<x n =
   let pc = realI→posCauchy x 0<x
       n₀ = proj₁ 0<x
-      h₁ : CauchySeq.μ (recipCauchy pc) (K n) ≤ℕ M (recipCauchy pc) n
+      h₁ : Real.CauchySeq.μ (recipCauchy pc) (K n) ≤ℕ M (recipCauchy pc) n
       h₁ = μ≤M (recipCauchy pc) n
 
-      h₂ : CauchySeq.μ (realI→cauchy x)
+      h₂ : Real.CauchySeq.μ (realI→cauchy x)
              (recip-modulus (l x n₀) (PosCauchy.0<b pc) (K n))
            ≤ℕ M (recipCauchy pc) n
       h₂ = subst (λ z → z ≤ℕ M (recipCauchy pc) n)
@@ -424,7 +408,7 @@ sample-past x 0<x n =
 
       h₃ : M (recipCauchy pc) n ≤ℕ n₀ +ℕ M (recipCauchy pc) n
       h₃ = m≤n+m (M (recipCauchy pc) n) n₀
-  in beginℕ≤ CauchySeq.μ (realI→cauchy x)
+  in beginℕ≤ Real.CauchySeq.μ (realI→cauchy x)
                 (recip-modulus (l x n₀) (PosCauchy.0<b pc) (K n))
        ≤ℕ⟨ h₂ ⟩ M (recipCauchy pc) n
        ≤ℕ⟨ h₃ ⟩ n₀ +ℕ M (recipCauchy pc) n
@@ -440,22 +424,22 @@ sample-past x 0<x n =
 -- 采样层落在倒数模数窗口内。
 sample-near :
   (x : RealI) (0<x : 0ℝ <ℝ x) (n k : ℕ) →
-  CauchySeq.μ (realI→cauchy x)
+  Real.CauchySeq.μ (realI→cauchy x)
       (recip-modulus (l x (proj₁ 0<x))
                      (PosCauchy.0<b (realI→posCauchy x 0<x)) (K n))
     ≤ℕ k →
-  ∣ CauchySeq.f (realI→cauchy x)
+  ∣ Real.CauchySeq.f (realI→cauchy x)
       (proj₁ 0<x +ℕ M (recipCauchy (realI→posCauchy x 0<x)) n)
-    - CauchySeq.f (realI→cauchy x) k ∣
+    - Real.CauchySeq.f (realI→cauchy x) k ∣
     < ε (recip-modulus (l x (proj₁ 0<x))
                        (PosCauchy.0<b (realI→posCauchy x 0<x)) (K n))
 sample-near x 0<x n k k≥μ =
   let pc = realI→posCauchy x 0<x
       η  = recip-modulus (l x (proj₁ 0<x)) (PosCauchy.0<b pc) (K n)
       j  = proj₁ 0<x +ℕ M (recipCauchy pc) n
-      j≥μ : CauchySeq.μ (realI→cauchy x) η ≤ℕ j
+      j≥μ : Real.CauchySeq.μ (realI→cauchy x) η ≤ℕ j
       j≥μ = sample-past x 0<x n
-  in CauchySeq.cauchy (realI→cauchy x) η j k j≥μ k≥μ
+  in Real.CauchySeq.cauchy (realI→cauchy x) η j k j≥μ k≥μ
 
 ------------------------------------------------------------------------
 -- Two sum-shaped endpoint gaps give the reciprocal neighbourhood
@@ -655,7 +639,7 @@ sample-level-unbounded x 0<x L =
       h₁ = recip-modulus-grow b 0b L (K n) (K≥k n)
 
       h₂ : recip-modulus b 0b (K n) ≤ℕ sample-level x 0<x n
-      h₂ = beginℕ≤ recip-modulus b 0b (K n) ≤ℕ⟨ μx-dom x (recip-modulus b 0b (K n)) ⟩ CauchySeq.μ (realI→cauchy x) (recip-modulus b 0b (K n)) ≤ℕ⟨ sample-past x 0<x n ⟩ sample-level x 0<x n ≤ℕ∎
+      h₂ = beginℕ≤ recip-modulus b 0b (K n) ≤ℕ⟨ μx-dom x (recip-modulus b 0b (K n)) ⟩ Real.CauchySeq.μ (realI→cauchy x) (recip-modulus b 0b (K n)) ≤ℕ⟨ sample-past x 0<x n ⟩ sample-level x 0<x n ≤ℕ∎
   in (n , (beginℕ≤ L ≤ℕ⟨ h₁ ⟩ recip-modulus b 0b (K n) ≤ℕ⟨ h₂ ⟩ sample-level x 0<x n ≤ℕ∎))
 
 ------------------------------------------------------------------------
@@ -864,12 +848,12 @@ sample-gap-W d W x 0<x x' 0<x' m n hm hwj hwj' hwq 0≤W 0≤d mn =
 -- gap-c 所需形式的位移界
 
 -- sample-of pc t and sample-deep agree by definition: both unfold to
--- CauchySeq.f (PosCauchy.seq pc) (PosCauchy.N₀ pc + t), and for x the
+-- Real.CauchySeq.f (PosCauchy.seq pc) (PosCauchy.N₀ pc + t), and for x the
 -- sequence is centre x, so the sampled value is the centre at the
 -- level n₀ + M n, exactly the level sample-level names.
 --
 -- sample-of pc t 与 sample-deep 定义一致：都展开成
--- CauchySeq.f (PosCauchy.seq pc) (PosCauchy.N₀ pc + t)，而对 x 序列即
+-- Real.CauchySeq.f (PosCauchy.seq pc) (PosCauchy.N₀ pc + t)，而对 x 序列即
 -- centre x，故采样值即 n₀ + M n 层上的中心，正是 sample-level 所指的层。
 sample-gap-deep :
   (d W : ℚ) (x : RealI) (0<x : 0ℝ <ℝ x) (x' : RealI) (0<x' : 0ℝ <ℝ x')

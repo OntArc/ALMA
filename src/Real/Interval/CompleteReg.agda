@@ -23,7 +23,7 @@ open import Relation.Binary.PropositionalEquality using
 open ≡-Reasoning
 
 open import Real using (ε; half; 0<ε; CauchySeq)
-open CauchySeq renaming (f to seq-f)
+open CauchySeq hiding (μ; cauchy) renaming (f to seq-f)
 open import Real.Archimedean using (ε-archimedean)
 open import Real.CauchyToInterval using
   (K; M; μ≤M; K≥k; cauchy→realI; centre-cauchy→realI)

@@ -10,9 +10,8 @@ module Real.Interval.Exp.ProductReal where
 
 open import Data.Nat using (ℕ) renaming (_+_ to _+ℕ_; _≤_ to _≤ℕ_)
 open import Data.Product using (Σ; _×_; _,_; proj₁; proj₂)
-open import Data.Rational using (ℚ; 0ℚ; 1ℚ; positive; _≤_; _<_; _+_; _*_)
-open import Data.Rational.Properties using
-  (≤-trans; ≤-<-trans; +-monoʳ-<; *-comm; *-identityˡ; *-zeroˡ; *-monoˡ-<-pos)
+open import Data.Rational using (ℚ; 0ℚ; _≤_; _<_; _+_; _*_)
+open import Data.Rational.Properties using (≤-trans; ≤-<-trans; +-monoʳ-<)
 
 open import Real using (half)
 open import Real.Archimedean using (le-add-right)

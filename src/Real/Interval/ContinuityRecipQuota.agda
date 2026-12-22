@@ -10,12 +10,12 @@ module Real.Interval.ContinuityRecipQuota where
 
 open import Data.Nat using (ℕ; suc)
 open import Data.Product using (Σ; _,_; _×_)
-open import Data.Rational using (ℚ; 0ℚ; 1ℚ; _+_; _*_; _<_; _≤_; _-_; _⊓_; -_)
+open import Data.Rational using (ℚ; 0ℚ; 1ℚ; _+_; _*_; _<_; _≤_; _-_; _⊓_)
 open import Data.Rational.Base using (NonZero; positive; nonNegative; 1/_)
 open import Data.Rational.Properties using
   (*-identityˡ; *-assoc; *-comm; *-distribʳ-+; +-mono-<; +-mono-≤-<; ≤-refl
-  ; p⊓q≤p; p⊓q≤q; *-monoʳ-≤-nonNeg; +-assoc; +-inverseʳ; +-identityʳ; <⇒≤
-  ; pos⇒nonZero; pos*pos⇒pos; +-comm; *-inverseʳ; *-identityʳ)
+  ; p⊓q≤p; p⊓q≤q; *-monoʳ-≤-nonNeg; +-assoc; <⇒≤; pos⇒nonZero; pos*pos⇒pos
+  ; +-comm; *-inverseʳ; *-identityʳ)
 open import Relation.Binary.PropositionalEquality using
   (_≡_; sym; cong; trans; subst; module ≡-Reasoning)
 open ≡-Reasoning

@@ -8,7 +8,7 @@
 
 module Real.Interval.Budget where
 
-open import Data.Rational using (ℚ; 0ℚ; _+_; _*_; _<_; _≤_)
+open import Data.Rational using (ℚ; 0ℚ; _+_; _*_; _<_)
 open import Data.Rational.Base using (positive)
 open import Data.Rational.Properties using
   (≤-refl; <⇒≤; +-mono-<; +-mono-≤-<; pos*pos⇒pos; positive⁻¹)

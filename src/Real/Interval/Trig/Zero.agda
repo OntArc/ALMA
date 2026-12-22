@@ -10,19 +10,19 @@ module Real.Interval.Trig.Zero where
 
 open import Data.Nat using (ℕ; zero; suc; z≤n; s≤s) renaming (_≤_ to _≤ℕ_)
 import Data.Nat.Properties as NP
-open import Data.Product using (Σ; _,_)
-open import Data.Rational using (ℚ; 0ℚ; 1ℚ; ∣_∣; _*_; _÷_; _≤_; _<_; _-_; _+_)
+open import Data.Product using (_,_)
+open import Data.Rational using (ℚ; 0ℚ; 1ℚ; ∣_∣; _*_; _≤_; _<_; _-_; _+_)
 import Data.Rational.Properties as RP
 open import Relation.Binary.PropositionalEquality using
-  (_≡_; refl; sym; trans; cong; cong₂; subst; module ≡-Reasoning)
+  (_≡_; refl; sym; cong; subst; module ≡-Reasoning)
 open ≡-Reasoning
 
-open import Real using (embed; ε; 0<ε; 2ℚ)
+open import Real using (ε; 0<ε; 2ℚ)
 open import Real.CauchyToInterval using (M; centre-cauchy→realI)
 open import Real.IntervalEquiv using (centre)
 open import Real.Interval.Arith using (1ℝ)
 open import Real.Interval.Atan.Core using (altSum; sign)
-open import Real.Interval.Exp.Core using (term; term-suc; term-zero-suc)
+open import Real.Interval.Exp.Core using (term-zero-suc)
 open import Real.Interval.Embed using (centre-embedℚ)
 open import Real.Interval.Equiv using (_≈ℝ_; ≈ℝ-refl)
 open import Real.Interval.OrderLe using (≤ℝ-resp-≈)

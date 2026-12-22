@@ -8,7 +8,7 @@
 
 module Real.Interval.Derivative.Exp where
 
-open import Data.Nat using (ℕ; suc; _*_)
+open import Data.Nat using (ℕ)
 open import Data.Product using (Σ; _,_; _×_; proj₁; proj₂)
 open import Data.Rational.Base using (ℚ; 0ℚ; 1ℚ; _≤_; _<_)
 open import Data.Rational.Properties using (<⇒≤)
@@ -18,7 +18,7 @@ open import Real.Archimedean using (ε-≤-1)
 open import Real.Interval using (RealI; embedℚ)
 open import Real.Interval.Arith using (0ℝ; 1ℝ; _+ℝ_; _-ℝ_; negℝ)
 open import Real.Interval.ArithLaws using
-  (+ℝ-assoc; +ℝ-comm; +ℝ-identityˡ; +ℝ-identityʳ; +ℝ-inverseˡ; +ℝ-inverseʳ)
+  (+ℝ-assoc; +ℝ-comm; +ℝ-identityˡ; +ℝ-inverseʳ)
 open import Real.Interval.Continuity using (0<embedℚ)
 open import Real.Interval.Derivative.Bounds using (lt-self-add)
 open import Real.Interval.Derivative.Domain using (DerivAtʳ-dom)
@@ -34,8 +34,7 @@ open import Real.Interval.Mul.Cong using (*ℝ-cong)
 open import Real.Interval.Mul.Order using (*ℝ-nonNeg)
 open import Real.Interval.Mul.Laws using
   (*ℝ-identityˡ; *ℝ-comm; *ℝ-distribˡ-+; *ℝ-distribʳ-+)
-open import Real.Interval.Mul.Order using
-  (+ℝ-cong; pos*pos; ≈-neg; ≈-<-respʳ; *ℝ-≤-mono)
+open import Real.Interval.Mul.Order using (+ℝ-cong; pos*pos; ≈-neg; *ℝ-≤-mono)
 open import Real.Interval.NegLaws using (negℝ-+-distrib)
 open import Real.Interval.Order using (_<ℝ_)
 open import Real.Interval.OrderComplete.Base using (_≤ℝ_; ≤ℝ-trans)
@@ -44,7 +43,7 @@ open import Real.Interval.OrderLe using
   ; ≈⇒≤ℝ; <-≤ℝ-trans)
 open import Real.Interval.Reasoning.Equiv using (beginℝ_; _≈ℝ⟨_⟩_; _∎ℝ)
 open import Real.Interval.Reasoning.Order using
-  (beginℝ≤_; _≤ℝ⟨_⟩_; _≈ℝ⟨_⟩≤_; _≤ℝ∎; _≤ℝ⟨_⟩<[_])
+  (beginℝ≤_; _≤ℝ⟨_⟩_; _≈ℝ⟨_⟩≤_; _≤ℝ∎)
 open import Real.Interval.Sqrt.Bounds using (embedℚ-reflect; embedℚ-≤)
 
 ------------------------------------------------------------------------

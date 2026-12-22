@@ -8,12 +8,12 @@
 
 module Real.Interval.BoundNeg where
 
-open import Data.Rational using (ℚ; 0ℚ; 1ℚ; _+_; ∣_∣)
-open import Data.Rational.Base using () renaming (-_ to negQ)
-open import Data.Rational.Properties using (∣-p∣≡∣p∣; +-comm; +-identityˡ)
-open import Relation.Binary.PropositionalEquality using (_≡_; refl; cong; cong₂; trans)
+open import Data.Rational using (1ℚ; _+_; ∣_∣) renaming (-_ to negQ)
+open import Data.Rational.Properties using (∣-p∣≡∣p∣; +-comm)
+open import Relation.Binary.PropositionalEquality using
+  (_≡_; refl; cong; cong₂; trans)
 
-open import Real.Interval using (RealI; embedℚ)
+open import Real.Interval using (RealI)
 open import Real.Interval.Arith using (negℝ)
 open import Real.Interval.Bounded using (bound)
 

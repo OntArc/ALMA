@@ -14,7 +14,7 @@ open import Data.Product using (Σ; _×_; _,_; proj₁; proj₂)
 open import Data.Rational using (ℚ; 0ℚ; _*_; _<_; _≤_)
 open import Data.Rational.Properties as ℚP using (≤-refl; *-zeroˡ)
 open import Relation.Binary.PropositionalEquality using
-  (_≡_; sym; subst; refl; trans; cong)
+  (_≡_; sym; subst; trans; cong)
 open import Relation.Nullary.Negation using (¬_)
 
 open import Real.IntervalEquiv using (l; u; l-mono; node)
@@ -26,7 +26,7 @@ open import Real.Interval.Embed using (embedℚ-*)
 open import Real.Interval.Equiv using (_≈ℝ_; ≈ℝ-sym; ≈ℝ-trans; ≈ℝ-refl)
 open import Real.Interval.Kit using (n≤2n)
 open import Real.Interval.Mul using (_*ℝ_)
-open import Real.Interval.Mul.Laws using (*ℝ-comm; *ℝ-zeroˡ; *ℝ-assoc)
+open import Real.Interval.Mul.Laws using (*ℝ-comm; *ℝ-assoc)
 open import Real.Interval.Mul.Cong using (*ℝ-cong)
 open import Real.Interval.Mul.Order using
   (<-*mono; ≈-<-respʳ; u-prod-corner; ≤-resp-≈ʳ; l-prod-pos
@@ -34,7 +34,7 @@ open import Real.Interval.Mul.Order using
 open import Real.Interval.Node using (node-*ℝ; u-zero)
 open import Real.Interval.Order using (_<ℝ_; <-trans; <-irrefl)
 open import Real.Interval.OrderLe using
-  (≤ℝ-refl; <⇒≤ℝ; <-≤ℝ-trans; ≤ℝ-<trans; ≤ℝ-antisym)
+  (<⇒≤ℝ; <-≤ℝ-trans; ≤ℝ-<trans; ≤ℝ-antisym)
 open import Real.Interval.OrderLaws using (≈-<-resp)
 open import Real.Interval.OrderComplete.Base using (_≤ℝ_; ≤ℝ-trans; Bracket)
 open import Real.Interval.OrderComplete using (br-seq; u-sup; l-sup)

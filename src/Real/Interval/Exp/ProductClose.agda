@@ -11,7 +11,7 @@ module Real.Interval.Exp.ProductClose where
 open import Data.Nat using (ℕ; _∸_) renaming (_+_ to _+ℕ_; _≤_ to _≤ℕ_)
 import Data.Nat.Properties as NatP
 open import Data.Product using (Σ; _×_; _,_; proj₂)
-open import Data.Rational using (ℚ; 0ℚ; 1ℚ; _≤_; _<_; _+_; _-_; _*_; -_)
+open import Data.Rational using (ℚ; 0ℚ; 1ℚ; _≤_; _<_; _+_; _*_; -_)
 open import Data.Rational.Properties using
   (≤-refl; ≤-trans; +-mono-≤; <⇒≤; *-comm; +-assoc; +-comm; +-identityˡ
   ; +-inverseʳ; *-distribˡ-+)
@@ -23,7 +23,7 @@ open import Base.RationalRing using (0<1)
 open import Real using (ε; 0<ε)
 open import Real.Archimedean using (rat-shrink)
 open import Real.Interval.Exp.Core using
-  (term; sumQ; sumQ-split; sumQ-nonNeg; term-nonNeg; expPartial; expPartial-mono
+  (term; sumQ-split; sumQ-nonNeg; term-nonNeg; expPartial; expPartial-mono
   ; exp-bracket; expPartial-nonNeg)
 open import Real.Interval.Exp.ProductBound using (partial-mul-≤)
 open import Real.Interval.Exp.ProductTail using (tail; partial-mul-upper)

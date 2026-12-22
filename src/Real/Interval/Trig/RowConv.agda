@@ -10,42 +10,32 @@ module Real.Interval.Trig.RowConv where
 
 open import Data.Nat using (ℕ; zero; suc; _≤_; _<_; _∸_) renaming (_+_ to _+ℕ_)
 import Data.Nat.Properties as NP
-open import Data.Rational as ℚR using (ℚ; 0ℚ; 1ℚ; _+_; _*_; _-_; -_; ∣_∣)
+open import Data.Rational as ℚR using (ℚ; 0ℚ; 1ℚ; _+_; _*_; _-_; ∣_∣)
   renaming (_≤_ to _≤ℚ_)
 open import Data.Rational.Properties using
-  (*-assoc; *-comm; *-identityˡ; *-identityʳ; *-distribˡ-+; *-distribʳ-+
-  ; *-cancelˡ-≤-pos; neg-distribˡ-*; +-assoc; +-identityˡ; +-comm
-  ; ≤-reflexive; ≤-<-trans; *-zeroʳ; +-identityʳ; ≤-refl; ≤-trans; +-mono-≤
-  ; ∣p*q∣≡∣p∣*∣q∣; ∣p+q∣≤∣p∣+∣q∣; 0≤p⇒∣p∣≡p; 0≤∣p∣; ∣-p∣≡∣p∣
-  ; *-zeroˡ; +-inverseʳ; +-inverseˡ)
+  (*-assoc; *-comm; *-identityˡ; ≤-reflexive; ≤-<-trans)
 open import Relation.Binary.PropositionalEquality using
-  (_≡_; refl; sym; trans; cong; cong₂)
+  (_≡_; sym; trans; cong; cong₂)
 
 open import Base.RationalRing using (flip3; swap-mid)
-open import Real using
-  (embed; ε; 2ℚ; embed-*; embed-mono-≤; 0≤embed; embed-suc-pos; 2ℚ≡1+1)
+open import Real using (embed; ε; 2ℚ)
 open import Real.CauchyToInterval using (M)
-open import Real.IntervalEquiv using (centre)
-open import Real.Interval.Atan.Core using
-  (altSum-cong; idx; altSum; altSum-suc; altSum-bounds; altSum-diff; shift; sign
-  ; sign-add; sign-abs)
+open import Real.Interval.Atan.Core using (altSum-cong; idx; altSum)
 open import Real.Interval.Equiv using (_≈ℝ_)
 open import Real.Interval.Exp.Factorial using
-  (invProd; prod; prod-invProd; invProd-mul-embed; term-factorial)
-open import Real.Interval.Rational using (powQ; powQ-suc)
-open import Real.Interval.Trig.ParitySum using (bc; dbl)
-open import Real.Interval.Trig.Term using
-  (cosAbs; sinAbs; cosIdx; cosIdx-eq; cosAbs-dec; cosAbs-nonNeg; sinAbs-nonNeg)
-open import Real.Interval.Trig.Series using (altSeq; cosPair; altLimit)
-open import Real.Interval.Trig.Order using
-  (cosq; cosqW; cosPairW; cosW-mod; sinAbs-zero≡q)
-open import Real.Interval.Trig.Limit using
-  (centre-altLimit; altLimit-cong-eq)
+  (invProd; prod; prod-invProd; term-factorial)
+open import Real.Interval.Rational using (powQ)
 open import Real.Interval.Trig.Coeff using (nsumQ; coef)
 open import Real.Interval.Trig.GenConv using (gen-coef-term)
+open import Real.Interval.Trig.Limit using (centre-altLimit; altLimit-cong-eq)
+open import Real.Interval.Trig.Order using (cosq; cosqW; cosPairW; cosW-mod)
+open import Real.Interval.Trig.ParitySum using (bc; dbl)
+open import Real.Interval.Trig.Series using (altSeq; cosPair; altLimit)
 open import Real.Interval.Trig.SumShift using
-  (row; row-term; nsumQ-mul; nsumQ-cong; nsumQ-dbl; nsumQ-add; nsumQ-prefix-≤
-  ; dbl-add; dbl-∸; dbl-∸-suc; dbl-suc-∸; powQ-add-binom)
+  (row; row-term; nsumQ-mul; nsumQ-cong; nsumQ-dbl; dbl-add; dbl-∸; dbl-∸-suc
+  ; dbl-suc-∸; powQ-add-binom)
+open import Real.Interval.Trig.Term using (cosAbs; sinAbs; cosIdx; cosIdx-eq)
+open import Real.IntervalEquiv using (centre)
 
 ------------------------------------------------------------------------
 -- The binomial row of the sum

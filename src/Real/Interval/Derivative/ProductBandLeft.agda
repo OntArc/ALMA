@@ -8,7 +8,7 @@
 
 module Real.Interval.Derivative.ProductBandLeft where
 
-open import Data.Product using (_,_; proj₁; proj₂)
+open import Data.Product using (_,_)
 
 open import Real.Interval using (RealI)
 open import Real.Interval.Arith using (0ℝ; _+ℝ_; _-ℝ_; negℝ)

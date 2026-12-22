@@ -14,11 +14,11 @@ open import Data.Nat.Base using (z≤n; s≤s)
 open import Data.Nat.Properties as NatP using ()
 open import Data.Product using (Σ; _×_; _,_)
 open import Data.Rational using (ℚ; 0ℚ; 1ℚ; _≤_; _<_; _+_; _-_; _*_)
-open import Data.Rational.Base using (Positive; positive; -_)
+open import Data.Rational.Base using (positive)
 open import Data.Rational.Properties using
-  (≤-refl; ≤-trans; <⇒≤; ≤⇒≯; <-asym; <-irrefl; <-≤-trans; ≤-<-trans; +-mono-≤
-  ; +-monoˡ-≤; +-monoˡ-<; +-monoʳ-<; +-assoc; +-comm; +-identityʳ; *-assoc
-  ; *-comm; *-identityʳ; *-distribˡ-+; *-zeroˡ; pos*pos⇒pos; positive⁻¹; <-cmp)
+  (≤-refl; ≤-trans; <⇒≤; ≤⇒≯; <-asym; <-irrefl; <-≤-trans; ≤-<-trans; +-monoˡ-≤
+  ; +-monoˡ-<; +-monoʳ-<; +-assoc; +-comm; +-identityʳ; *-assoc; *-comm
+  ; *-identityʳ; *-distribˡ-+; *-zeroˡ; pos*pos⇒pos; positive⁻¹; <-cmp)
 open import Data.Sum.Base using (_⊎_; inj₁; inj₂)
 open import Relation.Binary.PropositionalEquality using
   (_≡_; refl; sym; cong; trans; subst; module ≡-Reasoning)

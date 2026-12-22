@@ -19,7 +19,7 @@ open import Real using (ε; 0<ε)
 open import Real.Archimedean using (rat-shrink; le-add-right)
 open import Real.Interval using (RealI; embedℚ)
 open import Real.Interval.Arith using (0ℝ; _+ℝ_; _-ℝ_)
-open import Real.Interval.ArithLaws using (+ℝ-assoc; +ℝ-comm)
+open import Real.Interval.ArithLaws using (+ℝ-comm)
 open import Real.Interval.Derivative.Precision using (k3; E3; E0; p8)
 open import Real.Interval.Derivative.Domain using (DerivAtʳ-dom)
 open import Real.Interval.Derivative.Bounds using
@@ -39,8 +39,7 @@ open import Real.Interval.Mul.Order using (*ℝ-≤-mono; *ℝ-nonNeg; +ℝ-cong
 open import Real.Interval.Order using (_<ℝ_)
 open import Real.Interval.OrderComplete.Base using (_≤ℝ_; ≤ℝ-trans)
 open import Real.Interval.OrderLe using
-  (≤ℝ-refl; <⇒≤ℝ; ≤ℝ-resp-≈; ≤ℝ-+-mono; ≤ℝ-+-monoˡ; ≤ℝ-self-add; ≤ℝ-<trans
-  ; <-≤ℝ-trans)
+  (<⇒≤ℝ; ≤ℝ-resp-≈; ≤ℝ-+-mono; ≤ℝ-+-monoˡ; ≤ℝ-self-add; ≤ℝ-<trans; <-≤ℝ-trans)
 open import Real.Interval.Reasoning.Equiv using (beginℝ_; _≈ℝ⟨_⟩_; _∎ℝ)
 open import Real.Interval.Reasoning.Order using
   (beginℝ≤_; _≤ℝ⟨_⟩_; _≈ℝ⟨_⟩≤_; _≤ℝ∎)

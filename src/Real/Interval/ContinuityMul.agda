@@ -15,17 +15,17 @@ open import Data.Rational using
   (ℚ; 0ℚ; _+_; _-_; _<_; _≤_; _⊓_; _⊔_; _*_; ∣_∣; nonNegative)
   renaming (-_ to neg)
 open import Data.Rational.Properties using
-  (+-assoc; +-comm; +-identityʳ ; +-monoˡ-<; +-mono-≤; ≤-refl
-  ; ≤-trans; <⇒≤; ≤-<-trans; <-≤-trans ; neg-antimono-≤; neg-distrib-+; ⊓-glb
-  ; ⊔-lub; p⊓q≤p; p⊓q≤q ; p≤p⊔q; p≤q⊔p; ∣p*q∣≡∣p∣*∣q∣; *-monoʳ-≤-nonNeg
-  ; *-monoˡ-≤-nonNeg ; 0≤∣p∣; *-comm; +-inverseʳ)
+  (+-assoc; +-comm; +-identityʳ; +-monoˡ-<; +-mono-≤; ≤-refl; ≤-trans; <⇒≤
+  ; <-≤-trans; neg-antimono-≤; neg-distrib-+; ⊓-glb; ⊔-lub; p⊓q≤p; p⊓q≤q; p≤p⊔q
+  ; p≤q⊔p; ∣p*q∣≡∣p∣*∣q∣; *-monoʳ-≤-nonNeg; *-monoˡ-≤-nonNeg; 0≤∣p∣
+  ; *-comm)
 open import Relation.Binary.PropositionalEquality using
   (_≡_; cong; cong₂; sym; trans; subst; module ≡-Reasoning)
 open ≡-Reasoning
 
 open import Base.RationalRing using
-  (neg-involutive; neg-0; lt-shift; sub-sum-swap; sub-add-split; cancel-common
-  ; fold-pair; lt-add; lt-sub; sub-shift-cancel)
+  (neg-involutive; neg-0; lt-shift; sub-sum-swap; cancel-common; fold-pair
+  ; lt-add; lt-sub; sub-shift-cancel)
 open import Real.IntervalEquiv using (l; u; width; l-mono; u-mono)
 open import Real.Interval using (RealI; embedℚ; δ; δ-pos)
 open import Real.Interval.Arith using (_+ℝ_; _-ℝ_; negℝ)
@@ -544,7 +544,6 @@ width4 Mx My lx ux ly uy Mx≥0 My≥0 lx≥-Mx ux≤Mx ly≥-My uy≤My lx≤ux
 
       bb : (b : ℚ) → ly ≤ b → b ≤ uy → ∣ b ∣ ≤ My
       bb b lyb buy = abs-≤ (≤-trans ly≥-My lyb) (≤-trans buy uy≤My)
-
 
       ad : (a a' : ℚ) → lx ≤ a → a ≤ ux → lx ≤ a' → a' ≤ ux → ∣ a - a' ∣ ≤ Δx
       ad a a' la ua la' ua' =

@@ -15,13 +15,11 @@ open import Data.Nat.Properties using (m≤m⊔n; m≤n⊔m; m≤m+n)
 open import Data.Product using (_,_; proj₁; proj₂)
 open import Data.Rational.Base using (nonNegative)
 open import Data.Rational using (ℚ; 0ℚ; _+_; _-_; _*_; _≤_; _<_; ∣_∣)
-  renaming (-_ to neg)
 open import Data.Rational.Properties using
-  (∣p+q∣≤∣p∣+∣q∣; ∣p∣≡p∨∣p∣≡-p; ≤-trans; ≤-refl
-  ; ≤-reflexive; ≤-<-trans; <⇒≤; +-mono-≤; +-mono-<; +-assoc; +-comm
-  ; +-identityˡ; +-identityʳ; +-inverseˡ; *-distribʳ-+; *-monoˡ-≤-nonNeg)
+  (∣p+q∣≤∣p∣+∣q∣; ≤-trans; ≤-reflexive; ≤-<-trans; <⇒≤; +-mono-≤; +-mono-<
+  ; +-assoc; +-comm; *-distribʳ-+; *-monoˡ-≤-nonNeg)
 open import Relation.Binary.PropositionalEquality using
-  (_≡_; refl; cong; cong₂; sym; subst; module ≡-Reasoning)
+  (_≡_; cong; sym; subst; module ≡-Reasoning)
 open ≡-Reasoning
 
 open import Real using (ε; ε-half)

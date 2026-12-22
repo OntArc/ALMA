@@ -12,7 +12,7 @@ open import Data.Nat using (ℕ; zero; suc)
 open import Data.Product using (Σ; _×_; _,_; proj₁; proj₂)
 open import Data.Rational using (ℚ; 0ℚ; 1ℚ; _≤_; _<_; _+_; _*_)
 open import Data.Rational.Properties using (≤-refl; ≤-trans; ≤-reflexive; <⇒≤)
-open import Relation.Binary.PropositionalEquality using (subst; sym)
+open import Relation.Binary.PropositionalEquality using (subst)
 
 open import Base.RationalRing using (0<1)
 open import Real using (embed; 0<embed)
@@ -484,7 +484,6 @@ expℝ-bound x 0≤x p 0≤p x≤p d 0<d =
     b = expPartialℝ-bound x 0≤x p 0≤p x≤p d 0<d
   in
     proj₁ b , expℝ-le-of-partials x 0≤x (embedℚ (proj₁ b)) (proj₂ b)
-
 
 ------------------------------------------------------------------------
 -- Natural-form uniform bounds on a rational window

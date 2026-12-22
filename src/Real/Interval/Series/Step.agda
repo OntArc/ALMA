@@ -11,8 +11,8 @@ module Real.Interval.Series.Step where
 open import Data.Nat using (ℕ; suc)
 open import Data.Rational using (ℚ; 0ℚ; 1ℚ; _+_; _*_; _≤_) renaming (-_ to neg)
 open import Data.Rational.Properties using
-  (≤-refl; ≤-trans; ≤-reflexive; +-monoʳ-≤; +-identityʳ; +-assoc; neg-antimono-≤
-  ; neg-distribˡ-*; *-identityˡ)
+  (≤-trans; ≤-reflexive; +-monoʳ-≤; +-identityʳ; +-assoc; neg-antimono-≤
+  ; *-identityˡ)
 open import Relation.Binary.PropositionalEquality using
   (_≡_; refl; sym; trans; cong; module ≡-Reasoning)
 open ≡-Reasoning

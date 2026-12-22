@@ -8,29 +8,27 @@
 
 module Real.Interval.Trig.SinMono where
 
-open import Data.Nat using (ℕ; zero; suc; z≤n; s≤s)
+open import Data.Nat using (ℕ; zero; suc)
 import Data.Nat.Properties as NP
 open import Data.Product using (proj₁)
-open import Data.Rational using (ℚ; 0ℚ; 1ℚ; _≤_; _<_; _*_; _-_; _+_; -_)
+open import Data.Rational using (ℚ; 0ℚ; 1ℚ; _≤_; _*_; _-_; _+_)
 open import Data.Rational.Properties using
-  (≤-refl; ≤-trans; ≤-reflexive; +-identityˡ; +-identityʳ; *-identityˡ
-  ; *-identityʳ; *-comm; +-comm; *-distribʳ-+; positive⁻¹; +-mono-≤
-  ; neg-antimono-≤; <⇒≤)
+  (≤-refl; ≤-trans; ≤-reflexive; +-identityʳ; *-identityˡ; *-identityʳ; *-comm
+  ; +-comm; *-distribʳ-+; positive⁻¹; +-mono-≤)
 open import Relation.Binary.PropositionalEquality using
-  (_≡_; refl; cong; cong₂; sym; trans; subst; module ≡-Reasoning)
+  (_≡_; refl; cong; cong₂; sym; subst; module ≡-Reasoning)
 open ≡-Reasoning
 
-open import Base.RationalRing using (neg-0; neg-sub)
-open import Real using
-  (embed; 2ℚ; 2ℚ≡1+1; 0<embed; 0≤embed; embed-*-hom; embed-mono-≤)
+open import Base.RationalRing using (neg-sub)
+open import Real using (2ℚ; 2ℚ≡1+1; 0≤embed; embed-mono-≤)
 open import Real.Interval.Atan.Core using
   (idx; altSum; altSum-diff; altSum-bounds; altSum-neg)
-open import Real.Interval.Exp.Core using (term; term-suc; sub-nonNeg)
+open import Real.Interval.Exp.Core using (sub-nonNeg)
 open import Real.Interval.Exp.Order using (term-mono)
 open import Real.Interval.Kit using (*-mono-≤-nonNeg; powQ-nonNeg; powQ-mono)
 open import Real.Interval.Rational using (powQ)
 open import Real.Interval.Reasoning using (begin≤_; _≈⟨_⟩_; _≤⟨_⟩_; _≤∎)
-open import Real.Interval.Trig.Term using (sinAbs; sinAbs-nonNeg)
+open import Real.Interval.Trig.Term using (sinAbs)
 open import Real.Interval.Trig.Step using
   (neg; cosFact; cosFact-pos; mul-subʳ; term-pow-fact; le-cancel-pos)
 open import Real.Interval.Trig.Order using (sinAbs-zero≡q)

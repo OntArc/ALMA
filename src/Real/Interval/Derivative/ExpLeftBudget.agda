@@ -9,8 +9,8 @@
 module Real.Interval.Derivative.ExpLeftBudget where
 
 open import Data.Nat using (ℕ)
-open import Data.Product using (Σ; _,_; _×_; proj₁; proj₂)
-open import Data.Rational.Base using (ℚ; 0ℚ; 1ℚ)
+open import Data.Product using (_×_; proj₁; proj₂)
+open import Data.Rational.Base using (1ℚ)
 open import Data.Rational.Properties using (<⇒≤)
 
 open import Real using (ε; 0<ε)
@@ -18,7 +18,7 @@ open import Real.Archimedean using (ε-≤-1)
 open import Real.Interval using (RealI; embedℚ)
 open import Real.Interval.Arith using (0ℝ; 1ℝ; _+ℝ_; _-ℝ_; negℝ)
 open import Real.Interval.ArithLaws using
-  (negℝ-negℝ; +ℝ-comm; +ℝ-identityˡ; +ℝ-identityʳ; sub-add-cancelℝ)
+  (negℝ-negℝ; +ℝ-comm; +ℝ-identityˡ; sub-add-cancelℝ)
 open import Real.Interval.Derivative.Band using (band-sub-nonNeg)
 open import Real.Interval.Derivative.Exp using (exp-deriv)
 open import Real.Interval.Derivative.Mul using (sub-cong)
@@ -28,9 +28,9 @@ open import Real.Interval.Derivative.Precision using (k3; E0; E3; p8)
 open import Real.Interval.Elementary.Exp using (expℝ)
 open import Real.Interval.Elementary.ExpLaws using
   (expℝ-ge-one; expℝ-pos; expℝ-cong; expℝ-zero)
-open import Real.Interval.Elementary.ExpNeg using (expInv; nonNeg-neg)
+open import Real.Interval.Elementary.ExpNeg using (expInv)
 open import Real.Interval.Elementary.ExpRat using (embed-nonNeg)
-open import Real.Interval.Elementary.ExpSigned using (negℝ-antitone; 0<-negℝ)
+open import Real.Interval.Elementary.ExpSigned using (negℝ-antitone)
 open import Real.Interval.Equiv using (_≈ℝ_; ≈ℝ-refl; ≈ℝ-sym; ≈ℝ-trans)
 open import Real.Interval.Exp.AddReal using (0≤add)
 open import Real.Interval.Mul using (_*ℝ_)
@@ -41,7 +41,7 @@ open import Real.Interval.Mul.Order using
 open import Real.Interval.Order using (_<ℝ_)
 open import Real.Interval.OrderComplete.Base using (_≤ℝ_; ≤ℝ-trans)
 open import Real.Interval.OrderLe using
-  (≤ℝ-resp-≈; ≤ℝ-+-mono; ≤ℝ-+-monoˡ; ≤ℝ-self-add; <⇒≤ℝ; ≤ℝ-refl; <-≤ℝ-trans)
+  (≤ℝ-resp-≈; ≤ℝ-+-mono; ≤ℝ-+-monoˡ; ≤ℝ-self-add; <⇒≤ℝ; ≤ℝ-refl)
 open import Real.Interval.RecipLaws using (recipℝ-pos)
 open import Real.Interval.RecipOrder using (recipℝ-≤-1)
 open import Real.Interval.Reasoning.Equiv using (beginℝ_; _≈ℝ⟨_⟩_; _∎ℝ)

@@ -16,7 +16,7 @@ open import Data.Nat.Properties using (m+[n∸m]≡n; +-suc; ^-monoʳ-≤)
 open import Data.Product using (proj₁; proj₂; _,_)
 open import Data.Rational using
   (0ℚ; _+_; _-_; _*_; _<_; _≤_; ∣_∣; positive; Positive; NonZero)
-open import Data.Rational.Base using (1/_; -_)
+open import Data.Rational.Base using (1/_)
 open import Data.Rational.Properties using
   (≤-refl; ≤-trans; ≤-reflexive; ≤-<-trans; +-mono-<; +-mono-≤; +-assoc; +-comm
   ; pos⇒nonZero; pos*pos⇒pos; positive⁻¹; <⇒≤; *-monoˡ-<-pos)

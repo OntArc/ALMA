@@ -8,13 +8,13 @@
 
 module Real.Interval.Derivative.Band where
 
-open import Data.Product using (_×_; _,_; proj₁; proj₂)
+open import Data.Product using (_×_; _,_)
 
 open import Real.Interval using (RealI)
 open import Real.Interval.Arith using (0ℝ; _+ℝ_; _-ℝ_; negℝ)
 open import Real.Interval.ArithLaws using
-  (+ℝ-assoc; +ℝ-comm; -ℝ-zeroˡ; +ℝ-identityˡ; +ℝ-identityʳ; +ℝ-inverseʳ
-  ; negℝ-negℝ; sub-add-cancelℝ)
+  (+ℝ-assoc; +ℝ-comm; -ℝ-zeroˡ; +ℝ-identityˡ; +ℝ-inverseʳ; negℝ-negℝ
+  ; sub-add-cancelℝ)
 open import Real.Interval.Equiv using (_≈ℝ_; ≈ℝ-refl; ≈ℝ-sym; ≈ℝ-trans)
 open import Real.Interval.Mul using (_*ℝ_)
 open import Real.Interval.Mul.Cong using (*ℝ-cong)
@@ -26,7 +26,7 @@ open import Real.Interval.Order using (_<ℝ_)
 open import Real.Interval.OrderLaws using (<-+mono)
 open import Real.Interval.OrderComplete.Base using (_≤ℝ_; ≤ℝ-trans)
 open import Real.Interval.OrderLe using
-  (≤ℝ-neg; ≤ℝ-refl; <⇒≤ℝ; ≤ℝ-resp-≈; ≤ℝ-<trans; ≤ℝ-+-mono; ≤ℝ-+-monoˡ)
+  (≤ℝ-neg; <⇒≤ℝ; ≤ℝ-resp-≈; ≤ℝ-<trans; ≤ℝ-+-mono; ≤ℝ-+-monoˡ)
 open import Real.Interval.Reasoning.Equiv using (beginℝ_; _≈ℝ⟨_⟩_; _∎ℝ)
 
 ------------------------------------------------------------------------

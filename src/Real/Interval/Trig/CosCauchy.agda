@@ -8,43 +8,30 @@
 
 module Real.Interval.Trig.CosCauchy where
 
-open import Data.Nat using
-  (ℕ; zero; suc; z≤n; s≤s; _∸_; NonZero; pred; ≢-nonZero)
-  renaming (_+_ to _+ℕ_; _≤_ to _≤ℕ_)
+open import Data.Nat using (ℕ; _∸_) renaming (_+_ to _+ℕ_; _≤_ to _≤ℕ_)
 import Data.Nat.Properties as NP
-open import Data.Product using (Σ; proj₁; proj₂; _,_)
-open import Data.Rational using
-  (ℚ; 0ℚ; 1ℚ; _+_; _-_; -_; _*_; _≤_; _<_; ∣_∣; nonNegative)
+open import Data.Product using (proj₂)
+open import Data.Rational using (_-_; _*_; _≤_; _<_; ∣_∣)
 open import Data.Rational.Properties using
-  (≤-refl; ≤-trans; ≤-<-trans; ≤-reflexive; ≤-total; <⇒≤; +-mono-≤; +-identityˡ
-  ; +-assoc; +-identityʳ; *-assoc; *-identityˡ; *-identityʳ; *-zeroˡ; *-zeroʳ
-  ; *-comm; *-distribʳ-+; *-distribˡ-+; +-comm; neg-antimono-≤; ∣p∣≡p∨∣p∣≡-p
-  ; ∣p+q∣≤∣p∣+∣q∣; ∣p*q∣≡∣p∣*∣q∣; +-inverseʳ; ∣-p∣≡∣p∣; <-irrefl
-  ; 0≤p⇒∣p∣≡p; 0≤∣p∣; *-monoʳ-≤-nonNeg; *-monoˡ-≤-nonNeg; *-cancelˡ-≤-pos
-  ; neg-distribʳ-*; <-≤-trans; neg-distribˡ-*; neg-distrib-+; ⊔-lub)
+  (≤-refl; ≤-<-trans; ≤-reflexive; *-assoc)
 open import Data.Sum using (_⊎_; inj₁; inj₂)
 open import Relation.Binary.PropositionalEquality using
-  (_≡_; refl; sym; trans; cong; cong₂)
+  (_≡_; refl; sym; trans; cong)
 
-open import Real using
-  (CauchySeq; ε; 0<ε; embed; 0≤embed; 2ℚ; 2ℚ≡1+1; half; _≈_; _s≈_; embed-*-hom
-  ; embed-+-hom; embed-mono-≤; embed-suc-pos)
-open import Real.CauchyToInterval using
-  (cauchy→realI; point; centre-point; centre-cauchy→realI)
-open import Real.IntervalEquiv using (centre; recipPow2)
+open import Real using (CauchySeq; ε; embed; 0≤embed; 2ℚ; _≈_)
+open import Real.CauchyToInterval using (cauchy→realI)
 open import Real.Interval using (RealI)
-open import Real.Interval.Atan.Core using (altSum; shift; sign; altSum-suc)
-open import Real.Interval.Bounded using (bound; m≤m+nℚ)
+open import Real.Interval.Atan.Core using (altSum)
+open import Real.Interval.Bounded using (bound)
 open import Real.Interval.Equiv using (_≈ℝ_)
-open import Real.Interval.Kit using
-  (recipPow2-bound; 0≤recipPow2; two-half; *-mono-≤-nonNeg; 2ℚ*half≡1; 0≤half
-  ; 1-half≡half; half+half≡1)
-open import Real.Interval.RetractCauchy using (cauchy→realI-cong)
+open import Real.Interval.Kit using (recipPow2-bound; *-mono-≤-nonNeg)
 open import Real.Interval.Reasoning using
-  (begin≤_; begin<_; _≤⟨_⟩_; _≤∎; _≤⟨_⟩≈[_]; _≤⟨_⟩<[_]; _≤⟨_⟩≤⟨_⟩<[_])
+  (begin≤_; begin<_; _≤⟨_⟩_; _≤∎; _≤⟨_⟩≤⟨_⟩<[_])
+open import Real.Interval.RetractCauchy using (cauchy→realI-cong)
 open import Real.Interval.Series.SumTools
-open import Real.Interval.Trig.Series using (altLimit; altSeq)
 open import Real.Interval.Trig.CosSeqCore
+open import Real.Interval.Trig.Series using (altLimit; altSeq)
+open import Real.IntervalEquiv using (recipPow2)
 
 ------------------------------------------------------------------------
 -- Geometric sums of the dyadic reciprocals

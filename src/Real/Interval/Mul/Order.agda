@@ -36,13 +36,13 @@ open import Real.Interval using (RealI; δ; δ-pos; pos-pow)
 open import Real.Interval.Arith using (0ℝ; _+ℝ_; _-ℝ_; negℝ)
 open import Real.Interval.ArithLaws using
   (x-ℝx; +ℝ-assoc; +ℝ-inverseˡ; +ℝ-identityˡ; +ℝ-identityʳ)
-open import Real.Interval.Equiv using (_≈ℝ_; ≈ℝ-refl; ≈ℝ-sym; ≈ℝ-trans)
+open import Real.Interval.Equiv using (_≈ℝ_; ≈ℝ-refl; ≈ℝ-sym)
 open import Real.Interval.Kit using
   (n≤2n; *-mono-≤-nonNeg; recip-antitone; ≈ℝ-of-eq)
 open import Real.Interval.Mul using (_*ℝ_)
 open import Real.Interval.Mul.Laws using (*ℝ-distribʳ-+; *ℝ-comm)
 open import Real.Interval.Node using
-  (node-*ℝ; node-negℝ; centre-add; u-dyadic; l-dyadic; centre-neg; l-neg; u-neg; u-zero)
+  (node-*ℝ; node-negℝ; centre-add; l-dyadic; centre-neg; l-neg; u-neg; u-zero)
 open import Real.Interval.Order using (_<ℝ_)
 open import Real.Interval.OrderComplete.Base using (_≤ℝ_; ≤ℝ-trans)
 open import Real.Interval.OrderLaws using (<-+mono; <-neg; <-sub; ≈-<-resp)

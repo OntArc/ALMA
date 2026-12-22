@@ -13,16 +13,17 @@ open import Data.Nat using (ℕ; zero; suc; s≤s; z≤n; _∸_)
 import Data.Nat.Properties as NP
 open import Data.Product.Base using (proj₁; proj₂)
 open import Data.Rational using (ℚ; 0ℚ; 1ℚ; _≤_; _<_; _*_)
-open import Data.Rational.Base using (1/_; _÷_; NonZero; Positive; positive)
+open import Data.Rational.Base using (1/_; _÷_; positive)
 open import Data.Rational.Properties using
-  (≤-refl; ≤-trans; ≤-reflexive; *-comm; *-identityʳ; *-identityˡ; <⇒≤; *-assoc
-  ; *-zeroˡ; *-zeroʳ; *-inverseˡ; positive⁻¹; 1/pos⇒pos; pos⇒nonZero)
+  (≤-refl; ≤-trans; ≤-reflexive; *-comm; *-identityʳ; *-identityˡ; <⇒≤
+  ; *-assoc; *-zeroˡ; *-zeroʳ; *-inverseˡ; positive⁻¹; 1/pos⇒pos)
 open import Relation.Binary.PropositionalEquality using
   (_≡_; refl; sym; subst; trans; cong; module ≡-Reasoning)
 open ≡-Reasoning
 
 open import Base.RationalRing using (0<1)
-open import Real using (embed; 0<embed; embed-mono-≤; 2ℚ; half; ε; embed-*-hom; 0≤embed; embed1≡1)
+open import Real using
+  (embed; 0<embed; embed-mono-≤; 2ℚ; half; ε; embed-*-hom; 0≤embed; embed1≡1)
 open import Real.IntervalEquiv using (1≤embed-suc; recip≤1; recipPow2)
 open import Real.Interval.Atan.Core using
   (idx; idx-suc; atanInv; qpow; qpow-nonNeg; qpow-le-one)
@@ -461,6 +462,15 @@ cosAbs-step q 0≤q q≤2 j = cosStep-term q 0≤q q≤2 (cosIdx j)
 cosGeo-shift : (j : ℕ) → powQ cosStep-third j * cosStep-third ≡ powQ cosStep-third (suc j)
 cosGeo-shift j = trans (*-comm (powQ cosStep-third j) cosStep-third) (sym (powQ-suc cosStep-third j))
 
+-- A fold of an association step and a step identity, stated once.
+--
+-- 把结合步与步进等式折叠一次的通用形式。
+fold-step : (C s : ℚ) (X : ℕ → ℚ)
+  → ((d : ℕ) → X d * s ≡ X (suc d))
+  → (d : ℕ) → (C * X d) * s ≡ C * X (suc d)
+fold-step C s X step d =
+  trans (*-assoc C (X d) s) (cong (C *_) (step d))
+
 -- The fold is the association step followed by the exponent shift; both
 -- halves are two-step equalities, so the composite stays short.
 --
@@ -469,8 +479,7 @@ cosGeo-fold : (q : ℚ) (j : ℕ)
   → (cosAbs q 1 * powQ cosStep-third j) * cosStep-third
     ≡ cosAbs q 1 * powQ cosStep-third (suc j)
 cosGeo-fold q j =
-  trans (*-assoc (cosAbs q 1) (powQ cosStep-third j) cosStep-third)
-        (cong (λ z → cosAbs q 1 * z) (cosGeo-shift j))
+  fold-step (cosAbs q 1) cosStep-third (powQ cosStep-third) cosGeo-shift j
 
 -- Iterating the contraction gives a geometric bound: from the first pair
 -- on, the cosine coefficients sit below the first pair times one third to

@@ -22,9 +22,9 @@ open import Data.Rational using
   ; NonNegative; fromℚᵘ) renaming (-_ to neg)
 open import Data.Rational.Base using (mkℚ; _÷_; 1/_; normalize; positive; *≤*)
 open import Data.Rational.Properties using
-  (≤-reflexive; ≤-refl; ≤-trans; <⇒≤; <-≤-trans; ≤-<-trans; +-inverseʳ
-  ; +-mono-≤; *-assoc; *-comm; *-identityˡ; *-identityʳ; *-inverseˡ; *-inverseʳ
-  ; *-distribʳ-+; *-monoˡ-≤-nonNeg; *-monoʳ-≤-nonNeg; pos⇒nonZero; pos⇒nonNeg
+  (≤-reflexive; ≤-refl; ≤-trans; <⇒≤; <-≤-trans; +-inverseʳ; +-mono-≤; *-assoc
+  ; *-comm; *-identityˡ; *-identityʳ; *-inverseˡ; *-inverseʳ; *-distribʳ-+
+  ; *-monoˡ-≤-nonNeg; *-monoʳ-≤-nonNeg; pos⇒nonZero; pos⇒nonNeg
   ; pos*pos⇒pos; 1/pos⇒pos; neg-antimono-≤; ∣p∣≡p∨∣p∣≡-p; /-cong
   ; normalize-coprime; mkℚ-cong)
 open import Data.Rational.Unnormalised.Base using (ℚᵘ; mkℚᵘ)

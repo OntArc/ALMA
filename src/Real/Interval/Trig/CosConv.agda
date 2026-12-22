@@ -8,7 +8,7 @@
 
 module Real.Interval.Trig.CosConv where
 
-open import Data.Nat as NP using (ℕ; zero; suc; _∸_; _≤_; z≤n)
+open import Data.Nat as NP using (ℕ; zero; suc; _∸_; z≤n)
 import Data.Nat.Properties as NPr
 open import Data.Rational using (ℚ; 1ℚ; _+_; _*_; 1/_; NonZero)
 open import Data.Rational.Properties using
@@ -20,10 +20,10 @@ open import Relation.Binary.PropositionalEquality using
 open import Real using (embed; embed-*-hom; embed-+-hom)
 open import Real.Interval.Exp.Factorial using (prod; prod-pos; prod-nonZero)
 open import Real.Interval.Rational using (recip-*-hom)
+open import Real.Interval.Trig.Coeff using (coef; prod-nfac; nsumQ; conv)
 open import Real.Interval.Trig.Fac using (nfac)
 open import Real.Interval.Trig.ParitySum using (bc; dbl; nsum; E)
 open import Real.Interval.Trig.Split using (fac-split; ∸-decomp)
-open import Real.Interval.Trig.Coeff using (coef; prod-nfac; nsumQ; conv)
 
 ------------------------------------------------------------------------
 -- The doubled index

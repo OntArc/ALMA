@@ -12,15 +12,13 @@ open import Data.Nat using (ℕ; zero; suc; _∸_) renaming (_+_ to _+ℕ_)
 import Data.Nat.Base as NB
 import Data.Nat.Properties as NP
 open import Data.Rational using (ℚ; 0ℚ; 1ℚ; _≤_; _<_; _-_; ∣_∣)
-open import Data.Rational.Properties using
-  (≤-refl; ≤-reflexive; ≤-trans; <⇒≤; ∣-p∣≡∣p∣)
+open import Data.Rational.Properties using (≤-reflexive; ≤-trans; ∣-p∣≡∣p∣)
 open import Data.Sum.Base using (inj₁; inj₂)
 open import Relation.Binary.PropositionalEquality using
-  (_≡_; refl; sym; trans; cong; subst)
+  (_≡_; sym; trans; cong; subst)
 
 open import Base.RationalRing using (neg-sub)
 open import Real using (ε; CauchySeq)
-open CauchySeq
 open import Real.CauchyToInterval using (cauchy→realI)
 open import Real.Interval using (RealI)
 open import Real.Interval.Atan.Core using (altSum; altSum-tail; atanInv-lt-ε)

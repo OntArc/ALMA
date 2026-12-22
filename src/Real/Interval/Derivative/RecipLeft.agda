@@ -9,18 +9,17 @@
 module Real.Interval.Derivative.RecipLeft where
 
 open import Data.Nat using (ℕ)
-open import Data.Product using (_,_; Σ; proj₁; proj₂)
+open import Data.Product using (_,_; proj₁; proj₂)
 open import Data.Rational using (ℚ; 0ℚ; _≤_; _*_; _<_)
 open import Data.Rational.Properties using (<⇒≤)
 
 open import Real using (ε; 0<ε)
 open import Real.Interval using (RealI; embedℚ)
-open import Real.Interval.Arith using (0ℝ; 1ℝ; negℝ; _+ℝ_; _-ℝ_)
-open import Real.Interval.ArithLaws using
-  (+ℝ-assoc; +ℝ-comm; negℝ-negℝ; negℝ-0ℝ; sub-add-cancelℝ)
+open import Real.Interval.Arith using (0ℝ; negℝ; _+ℝ_; _-ℝ_)
+open import Real.Interval.ArithLaws using (negℝ-negℝ; sub-add-cancelℝ)
 open import Real.Interval.Derivative.Band using
   (InBand; nonNeg-add; band-neg; band-add; band-mul; band-weaken; band-pre)
-open import Real.Interval.Derivative.Bounds using (scale-cap; rat-min)
+open import Real.Interval.Derivative.Bounds using (rat-min)
 open import Real.Interval.Derivative.Domain using
   (DerivAtʳ-dom; DerivAtˡ-dom-at; DerivAt-dom-at; deriv-two-sided)
 open import Real.Interval.Derivative.LawsLeft using (neg-incr-nonNeg)
@@ -34,14 +33,13 @@ open import Real.Interval.Elementary.ExpRat using (embed-nonNeg)
 open import Real.Interval.Equiv using (_≈ℝ_; ≈ℝ-refl; ≈ℝ-sym; ≈ℝ-trans)
 open import Real.Interval.Mul using (_*ℝ_)
 open import Real.Interval.Mul.Cong using (*ℝ-cong)
-open import Real.Interval.Mul.Laws using
-  (*ℝ-comm; *ℝ-assoc; *ℝ-identityˡ; *ℝ-identityʳ; *ℝ-distribˡ-+; *ℝ-distribʳ-+)
+open import Real.Interval.Mul.Laws using (*ℝ-comm; *ℝ-assoc; *ℝ-distribʳ-+)
 open import Real.Interval.Mul.Order using
-  (mul-sub-distrib; pos*pos; +ℝ-cong; negℝ-*ℝ; *ℝ-≤-mono; *ℝ-nonNeg; ≈-neg)
+  (mul-sub-distrib; pos*pos; *ℝ-≤-mono; *ℝ-nonNeg; ≈-neg)
 open import Real.Interval.Order using (_<ℝ_)
 open import Real.Interval.OrderComplete.Base using (_≤ℝ_; ≤ℝ-trans)
 open import Real.Interval.OrderLe using
-  (<⇒≤ℝ; ≤ℝ-resp-≈; <-≤ℝ-trans; ≤ℝ-+-mono; ≤ℝ-+-monoˡ; ≤ℝ-<trans)
+  (<⇒≤ℝ; ≤ℝ-resp-≈; <-≤ℝ-trans; ≤ℝ-+-mono; ≤ℝ-+-monoˡ)
 open import Real.Interval.Reasoning.Equiv using (beginℝ_; _≈ℝ⟨_⟩_; _∎ℝ)
 open import Real.Interval.Reasoning.Order using
   (beginℝ≤_; _≤ℝ⟨_⟩_; _≈ℝ⟨_⟩≤_; _≤ℝ∎)

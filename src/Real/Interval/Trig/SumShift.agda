@@ -14,16 +14,16 @@ open import Data.Nat using (ℕ; zero; suc; _∸_; _≤_; _<_; s≤s; z≤n)
 import Data.Nat.Properties as NP
 open import Data.Rational using (ℚ; 0ℚ; 1ℚ; _+_; _*_)
 open import Data.Rational.Properties using
-  (*-zeroˡ; *-assoc; *-comm; *-distribʳ-+; *-distribˡ-+; *-identityˡ; *-identityʳ
-  ; +-assoc; +-comm; +-identityˡ; +-identityʳ)
+  (*-zeroˡ; *-assoc; *-comm; *-distribʳ-+; *-distribˡ-+; *-identityʳ; +-assoc
+  ; +-comm; +-identityˡ; +-identityʳ)
 open import Relation.Binary.PropositionalEquality using
   (_≡_; refl; sym; trans; cong; cong₂)
 
 open import Base.RationalRing using (rotate-sum; +interchange)
 open import Real using (embed; embed-+-hom; embed1≡1)
 open import Real.Interval.Rational using (powQ; powQ-suc; +rearrange)
-open import Real.Interval.Trig.ParitySum using (bc; bc-zero; bc-succ; dbl)
 open import Real.Interval.Trig.Coeff using (nsumQ)
+open import Real.Interval.Trig.ParitySum using (bc; bc-zero; bc-succ; dbl)
 
 ------------------------------------------------------------------------
 -- Sum conventions

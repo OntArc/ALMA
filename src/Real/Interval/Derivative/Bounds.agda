@@ -9,10 +9,9 @@
 module Real.Interval.Derivative.Bounds where
 
 open import Data.Nat using (ℕ)
-open import Data.Product using (Σ; _×_; _,_; proj₁; proj₂)
+open import Data.Product using (Σ; _×_; _,_)
 open import Data.Rational.Base using (ℚ; 0ℚ; _≤_; _<_; _*_; _⊔_)
-open import Data.Rational.Properties using
-  (<⇒≤; p≤p⊔q; ⊔-comm; <-cmp; ≤-refl; ≤-reflexive)
+open import Data.Rational.Properties using (<⇒≤; p≤p⊔q; ⊔-comm; <-cmp; ≤-refl)
 open import Relation.Binary.Definitions using (Tri; tri<; tri≈; tri>)
 open import Relation.Binary.PropositionalEquality using (subst; sym; _≡_)
 
@@ -27,18 +26,17 @@ open import Real.Interval.Elementary.ExpRat using (embed-nonNeg)
 open import Real.Interval.Equiv using (_≈ℝ_; ≈ℝ-refl; ≈ℝ-sym; ≈ℝ-trans)
 open import Real.Interval.Mul using (_*ℝ_)
 open import Real.Interval.Mul.Cong using (*ℝ-cong)
-open import Real.Interval.Mul.Laws using (*ℝ-comm; *ℝ-assoc; *ℝ-identityˡ)
+open import Real.Interval.Mul.Laws using (*ℝ-comm; *ℝ-assoc)
 open import Real.Interval.Mul.Order using
   (≈-neg; ≈-<-respʳ; *ℝ-≤-mono; negℝ-*ℝ; *ℝ-neg)
 open import Real.Interval.Order using (_<ℝ_)
 open import Real.Interval.OrderLaws using (<-+mono; ≈-<-resp)
-open import Real.Interval.OrderComplete.Base using (_≤ℝ_; ≤ℝ-trans)
-open import Real.Interval.OrderLe using
-  (≤ℝ-neg; ≤ℝ-resp-≈; <⇒≤ℝ; <-≤ℝ-trans; ≤ℝ-<trans; ≤ℝ-refl)
+open import Real.Interval.OrderComplete.Base using (_≤ℝ_)
+open import Real.Interval.OrderLe using (≤ℝ-neg; ≤ℝ-resp-≈; <-≤ℝ-trans; ≤ℝ-refl)
 open import Real.Interval.Reasoning.Order using
   (beginℝ≤_; _≤ℝ⟨_⟩_; _≈ℝ⟨_⟩≤_; _≤ℝ∎)
 open import Real.Interval.Reasoning.Equiv using (beginℝ_; _≈ℝ⟨_⟩_; _∎ℝ)
-open import Real.Interval.Sqrt.Bounds using (embedℚ-reflect; embedℚ-≤)
+open import Real.Interval.Sqrt.Bounds using (embedℚ-≤)
 
 ------------------------------------------------------------------------
 -- Order facts

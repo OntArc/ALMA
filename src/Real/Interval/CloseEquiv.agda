@@ -15,10 +15,9 @@ open import Data.Product using (Σ; _,_; proj₁; proj₂)
 open import Data.Rational using (ℚ; 0ℚ; _+_; _-_; _*_; _<_; _≤_; ∣_∣; -_)
 open import Data.Rational.Properties using
   (≤-<-trans; <-≤-trans; ≤-trans; <-trans; +-mono-<; +-mono-≤; +-monoˡ-<
-  ; +-monoʳ-<; +-assoc; +-comm; +-identityʳ; +-inverseʳ; ≤-refl; <⇒≤
-  ; neg-antimono-<)
+  ; +-monoʳ-<; +-assoc; +-comm; +-identityʳ; ≤-refl; <⇒≤; neg-antimono-<)
 open import Relation.Binary.PropositionalEquality using
-  (_≡_; refl; sym; subst; cong; trans; module ≡-Reasoning)
+  (_≡_; sym; subst; cong; module ≡-Reasoning)
 open ≡-Reasoning
 
 open import Base.RationalRing using (neg-involutive; sub-shift-cancel; lt-shift)

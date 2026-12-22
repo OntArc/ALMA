@@ -17,7 +17,7 @@ open import Data.Rational using (ℚ; 0ℚ; 1ℚ; _≤_; _<_; _+_; _*_)
 open import Data.Rational.Properties using
   (<⇒≤; <-≤-trans; ≤-<-trans; +-monoˡ-≤; +-assoc; +-comm; +-identityʳ
   ; +-inverseˡ; <-irrefl; ≤-refl; ≤-trans; ≤-reflexive; +-identityˡ; +-monoʳ-≤
-  ; *-identityʳ; *-comm; *-assoc; *-zeroʳ; *-monoˡ-≤-nonNeg)
+  ; *-identityʳ; *-comm; *-assoc)
 open import Relation.Binary.PropositionalEquality using
   (_≡_; refl; sym; trans; cong; subst; subst₂; module ≡-Reasoning)
 open ≡-Reasoning
@@ -27,7 +27,7 @@ open import Real using (embed; half; 2ℚ; embed-mono-≤)
 open import Real.Archimedean using (le-add-right)
 open import Real.CauchyToInterval using (M)
 open import Real.IntervalEquiv using (l; u)
-open import Real.Interval using (RealI; δ; δ-pos; embedℚ)
+open import Real.Interval using (δ; δ-pos; embedℚ)
 open import Real.Interval.ContinuityRecipBasic using (l-cauchy→realI)
 open import Real.Interval.Exp.Core using
   (expPartial; expSeq; expq; term; term-suc; expPartial-zero; expPartial-suc

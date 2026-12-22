@@ -19,7 +19,9 @@ open import Real.Interval.DensityArch using (dense)
 open import Real.Interval.Equiv using (_≈ℝ_; ≈ℝ-refl; ≈ℝ-sym)
 open import Real.Interval.Exp.Full using
   (expq-total; expq-total-pos; expq-total-mono; expq-total-strict-mono)
-open import Real.Interval.Log.Full as LogF using (P; logℝ-total)
+open import Real.Interval.Log.Full using
+  (P; M; isUpper; logℝ-total; log-total-least; not-le-strict; located
+  ; x₀; x₀-member)
 open import Real.Interval.Order using (_<ℝ_; <-irrefl)
 open import Real.Interval.OrderComplete.Base using (Subset; _≤ℝ_)
 open import Real.Interval.OrderComplete.Limit using (sup-≤-of-limit)
@@ -53,12 +55,12 @@ open import Real.Interval.Sqrt.Bounds using (embedℚ-reflect)
 module _ (q : ℚ) where
 
   P-cut : Subset
-  P-cut = LogF.P (expq-total q) (expq-total-pos q)
+  P-cut = P (expq-total q) (expq-total-pos q)
 
   log-expq-total-upper :
-      LogF.logℝ-total (expq-total q) (expq-total-pos q) ≤ℝ embedℚ q
+      logℝ-total (expq-total q) (expq-total-pos q) ≤ℝ embedℚ q
   log-expq-total-upper =
-    LogF.log-total-least (expq-total q) (expq-total-pos q) (embedℚ q)
+    log-total-least (expq-total q) (expq-total-pos q) (embedℚ q)
       (λ x (r , (x≈ , er<q)) →
         let
           nle : ¬ (q ≤ r)
@@ -66,7 +68,7 @@ module _ (q : ℚ) where
                       (≤ℝ-<trans (expq-total-mono q r q≤r) er<q)
 
           r<q : r < q
-          r<q = LogF.not-le-strict r q (<-cmp r q) nle
+          r<q = not-le-strict r q (<-cmp r q) nle
 
           er<eq : embedℚ r <ℝ embedℚ q
           er<eq = embedℚ-mono r q r<q
@@ -74,14 +76,14 @@ module _ (q : ℚ) where
           ≤ℝ-resp-≈ (≈ℝ-sym x≈) ≈ℝ-refl (<⇒≤ℝ er<eq))
 
   log-expq-total-lower :
-      embedℚ q ≤ℝ LogF.logℝ-total (expq-total q) (expq-total-pos q)
+      embedℚ q ≤ℝ logℝ-total (expq-total q) (expq-total-pos q)
   log-expq-total-lower =
     sup-≤-of-limit {P = P-cut}
-      (LogF.located (expq-total q) (expq-total-pos q))
-      {x₀ = LogF.x₀ (expq-total q) (expq-total-pos q)}
-      (LogF.x₀-member (expq-total q) (expq-total-pos q))
-      {u₀ = embedℚ (LogF.M (expq-total q) (expq-total-pos q))}
-      (LogF.isUpper (expq-total q) (expq-total-pos q))
+      (located (expq-total q) (expq-total-pos q))
+      {x₀ = x₀ (expq-total q) (expq-total-pos q)}
+      (x₀-member (expq-total q) (expq-total-pos q))
+      {u₀ = embedℚ (M (expq-total q) (expq-total-pos q))}
+      (isUpper (expq-total q) (expq-total-pos q))
       q
       (λ x x<eq →
         let
@@ -96,6 +98,6 @@ module _ (q : ℚ) where
           embedℚ s , ((s , (≈ℝ-refl , es<eq)) , x<es))
 
   log-expq-total :
-      LogF.logℝ-total (expq-total q) (expq-total-pos q) ≈ℝ embedℚ q
+      logℝ-total (expq-total q) (expq-total-pos q) ≈ℝ embedℚ q
   log-expq-total =
     ≤ℝ-antisym log-expq-total-upper log-expq-total-lower

@@ -10,27 +10,26 @@ module Real.Interval.Trig.MonoReal where
 
 open import Data.Empty using (⊥)
 open import Data.Nat using (ℕ; zero; suc; _⊔_)
-open import Data.Product using (Σ; _,_)
-open import Data.Rational using (ℚ; 0ℚ; 1ℚ; _≤_; _<_; _-_; _+_; _*_)
+open import Data.Product using (_,_)
+open import Data.Rational using (ℚ; 0ℚ; 1ℚ; _≤_; _<_; _-_; _+_)
 open import Data.Rational.Properties using
-  (≤-refl; ≤-trans; <⇒≤; <-irrefl; ≤-<-trans; +-assoc; +-identityˡ
-  ; +-monoˡ-<; +-mono-<)
+  (≤-trans; <⇒≤; <-irrefl; ≤-<-trans; +-assoc; +-monoˡ-<)
 open import Relation.Binary.PropositionalEquality using
   (_≡_; refl; cong; cong₂; sym; subst; subst₂)
 
-open import Base.RationalRing using (lt-shift; le-sub-shift; sub-shift-cancel)
-open import Real using (ε; CauchySeq)
-open import Real.CauchyToInterval using (M; a; cauchy→realI)
-open import Real.IntervalEquiv using (l; u)
+open import Base.RationalRing using (le-sub-shift; sub-shift-cancel)
+open import Real using (CauchySeq)
+open import Real.CauchyToInterval using (M; a)
 open import Real.Interval using (δ)
 open import Real.Interval.Atan.Core using (altSum; altSum-diff)
 open import Real.Interval.Exp.Ceil using (cauchy-u; cauchy-l)
 open import Real.Interval.OrderComplete.Base using (_≤ℝ_)
-open import Real.Interval.Trig.Term using (cosAbs)
-open import Real.Interval.Trig.Series using (cosPair)
-open import Real.Interval.Trig.Order using (cosq; δ-double-pos)
-open import Real.Interval.Trig.Wide using (unit≤2)
 open import Real.Interval.Trig.Mono using (cosDiff; cosDiff-altSum-nonPos)
+open import Real.Interval.Trig.Order using (cosq; δ-double-pos)
+open import Real.Interval.Trig.Series using (cosPair)
+open import Real.Interval.Trig.Term using (cosAbs)
+open import Real.Interval.Trig.Wide using (unit≤2)
+open import Real.IntervalEquiv using (l; u)
 
 ------------------------------------------------------------------------
 -- The cosine coefficient sequence

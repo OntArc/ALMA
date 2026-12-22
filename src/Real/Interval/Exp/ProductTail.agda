@@ -17,9 +17,9 @@ open import Data.Rational.Properties using (≤-refl; ≤-trans; +-mono-≤)
 open import Relation.Binary.PropositionalEquality using
   (_≡_; sym; trans; cong; cong₂; subst)
 
-open import Real.Interval.Exp.Core using
-  (term; sumQ; sumQ-split; term-nonNeg; expPartial)
-open import Real.Interval.Exp.Conv using (expPartial-mul; *-sumQˡ; *-sumQʳ; mul-sumQ)
+open import Real.Interval.Exp.Core using (term; sumQ; sumQ-split; expPartial)
+open import Real.Interval.Exp.Conv using
+  (expPartial-mul; *-sumQˡ; *-sumQʳ; mul-sumQ)
 open import Real.Interval.Exp.Lipschitz using (sumQ-add)
 open import Real.Interval.Exp.Triangle using (cut-sum)
 open import Real.Interval.Exp.ProductBound using

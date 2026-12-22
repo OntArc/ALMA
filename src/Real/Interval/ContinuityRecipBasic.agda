@@ -31,7 +31,7 @@ open ≡-Reasoning
 open import Base.RationalRing using (0<1; sub-shift-cancel)
 open import Real using
   (ε; 0<ε; CauchySeq; half; embed; 0≤embed; embed-mono-≤; embed-*-hom)
-open CauchySeq renaming (f to seq-f; μ to seq-μ)
+open CauchySeq hiding (cauchy) renaming (f to seq-f; μ to seq-μ)
 open import Real.Archimedean using (ε-≤-1)
 open import Real.CauchyToInterval using (M; K; K≥k; μ≤M; node-go; cauchy→realI)
 open import Real.IntervalEquiv using

@@ -8,15 +8,15 @@
 
 module Real.Interval.RegTendstoRecip where
 
-open import Data.Nat using (ℕ; zero; suc; s≤s; _^_; _⊔_)
+open import Data.Nat using (ℕ; suc; _^_; _⊔_)
   renaming (_≤_ to _≤ℕ_; _+_ to _+ℕ_)
 import Data.Nat.Properties as ℕP
 open import Data.Product using (Σ; _×_; _,_; proj₁; proj₂)
 open import Data.Rational using
   (ℚ; 0ℚ; 1ℚ; positive; _<_; _≤_; _+_; _-_; _*_; ∣_∣)
 open import Data.Rational.Properties using
-  (≤-refl; ≤-trans; <-trans; ≤-<-trans; <-≤-trans; +-mono-<; +-mono-≤-<; +-mono-≤
-  ; <⇒≤; +-identityˡ; *-distribˡ-+; *-identityʳ; *-zeroʳ; *-monoʳ-<-pos)
+  (≤-refl; ≤-trans; <-trans; ≤-<-trans; <-≤-trans; +-mono-<; +-mono-≤; <⇒≤
+  ; +-identityˡ; *-distribˡ-+; *-identityʳ; *-zeroʳ; *-monoʳ-<-pos)
 open import Data.Rational.Solver using (module +-*-Solver)
 open +-*-Solver
 open import Relation.Binary.PropositionalEquality using
@@ -43,8 +43,7 @@ open import Real.Interval.RegularRep using (reg; i; i≥self)
 open import Real.Interval.RegTendsto using
   (RegTendsto; RegTendsto-widen; ε-suc≤; ε-suc-strict; width-i<)
 open import Real.Interval.RegClose using (close-reg; close-of-reg)
-open import Real.Interval.Reasoning using
-  (begin≤_; _≤⟨_⟩_; _≈⟨_⟩_; _≤∎; _≤⟨_⟩<[_]; _<⟨_⟩≈[_])
+open import Real.Interval.Reasoning using (begin≤_; _≤⟨_⟩_; _≈⟨_⟩_; _≤∎; _≤⟨_⟩<[_])
 
 ------------------------------------------------------------------------
 -- Tolerances and levels

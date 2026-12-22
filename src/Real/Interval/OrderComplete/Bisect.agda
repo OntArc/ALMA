@@ -10,14 +10,13 @@ module Real.Interval.OrderComplete.Bisect where
 
 open import Data.Nat using (ℕ; zero; suc; z≤n)
 open import Data.Product using (Σ; _,_; proj₁; proj₂; _×_)
-open import Data.Rational using
-  (ℚ; 0ℚ; 1ℚ; _+_; _-_; _*_; _<_; _≤_; NonNegative; positive)
+open import Data.Rational using (ℚ; 0ℚ; 1ℚ; _+_; _-_; _*_; _<_; _≤_; positive)
 open import Data.Rational.Base using (-_; nonNegative)
 open import Data.Rational.Properties using
   (≤-refl; ≤-reflexive; ≤-trans; ≤-<-trans; <-≤-trans; <-trans; <⇒≤; +-mono-≤
   ; +-monoʳ-<; +-comm; +-assoc; *-assoc; *-identityʳ; *-distribˡ-+; +-identityˡ
-  ; +-identityʳ; pos⇒nonNeg; *-monoˡ-<-pos; neg-distrib-+; *-monoʳ-≤-nonNeg
-  ; *-monoˡ-≤-nonNeg; +-monoˡ-≤; +-monoʳ-≤; ≮⇒≥)
+  ; +-identityʳ; *-monoˡ-<-pos; neg-distrib-+; *-monoʳ-≤-nonNeg; *-monoˡ-≤-nonNeg
+  ; +-monoˡ-≤; +-monoʳ-≤; ≮⇒≥)
   renaming (+-inverseʳ to +-invʳ)
 open import Data.Sum using (_⊎_; inj₁; inj₂)
 open import Function using (_∘_)
@@ -28,9 +27,11 @@ open ≡-Reasoning
 open import Real using (embed; half; 0<embed)
 open import Real.IntervalEquiv using (l; u; u-mono; width; recipPow2)
 open import Real.Interval using (RealI; δ; δ-half; δ-pos; sub-cancel)
-open import Real.Interval.Kit using (0<half; 0≤half; half+half≡1)
+open import Real.Interval.Kit using (0<half; half+half≡1)
 open import Real.Interval.Node using (u-dyadic; l-dyadic)
-open import Real.Interval.Order renaming (<-trans to <-transR)
+open import Real.Interval.Order hiding
+  (_<ℝ_; <-cotrans; <-irrefl; l-mono'; l-step; l-up; u-down; u-mono'; u-step)
+  renaming (<-trans to <-transR)
 open import Real.Interval.OrderLaws using (width-below-strict)
 open import Real.Interval.OrderComplete.Base using
   (_≤ℝ_; x<x+; emb<; δ-dec; Subset; Upper; Occupied; Located; Bracket; mkB

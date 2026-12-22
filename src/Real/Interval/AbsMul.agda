@@ -13,12 +13,11 @@ open import Data.Product using (_,_; proj₁; proj₂)
 open import Data.Rational using
   (ℚ; 0ℚ; 1ℚ; _+_; _-_; _*_; _≤_; ∣_∣; nonNegative) renaming (-_ to neg)
 open import Data.Rational.Properties using
-  (≤-refl; ≤-reflexive; ≤-trans; <⇒≤; +-mono-≤; +-comm; +-assoc; +-identityʳ
-  ; +-identityˡ; +-inverseˡ; +-inverseʳ; *-assoc; *-comm; *-identityʳ
-  ; *-distribʳ-+; ∣p+q∣≤∣p∣+∣q∣; ∣p*q∣≡∣p∣*∣q∣; ∣p∣≡p∨∣p∣≡-p
-  ; neg-distrib-+; 0≤∣p∣; *-monoˡ-≤-nonNeg; +-monoˡ-≤; ∣-p∣≡∣p∣
-  ; 0≤p⇒∣p∣≡p; *-distribˡ-+; *-zeroʳ; neg-distribˡ-*; neg-distribʳ-*
-  ; ∣∣p∣∣≡∣p∣)
+  (≤-refl; ≤-reflexive; <⇒≤; +-mono-≤; +-comm; +-assoc; +-identityʳ; +-identityˡ
+  ; +-inverseˡ; +-inverseʳ; *-assoc; *-comm; *-identityʳ; *-distribʳ-+
+  ; ∣p+q∣≤∣p∣+∣q∣; ∣p*q∣≡∣p∣*∣q∣; ∣p∣≡p∨∣p∣≡-p; neg-distrib-+
+  ; 0≤∣p∣; *-monoˡ-≤-nonNeg; +-monoˡ-≤; ∣-p∣≡∣p∣; 0≤p⇒∣p∣≡p; *-distribˡ-+
+  ; *-zeroʳ; neg-distribˡ-*; neg-distribʳ-*; ∣∣p∣∣≡∣p∣)
 open import Data.Sum using (inj₁; inj₂)
 open import Function.Base using (case_of_)
 open import Relation.Binary.PropositionalEquality using

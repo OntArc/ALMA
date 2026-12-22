@@ -10,17 +10,16 @@ module Real.Interval.Trig.SinMonoReal where
 
 open import Data.Empty using (⊥)
 open import Data.Nat using (ℕ; zero; suc; _⊔_)
-open import Data.Product using (Σ; _,_)
-open import Data.Rational using (ℚ; 0ℚ; 1ℚ; _≤_; _<_; _-_; _+_; _*_)
+open import Data.Product using (_,_)
+open import Data.Rational using (ℚ; 0ℚ; 1ℚ; _≤_; _<_; _-_; _+_)
 open import Data.Rational.Properties using
-  (≤-refl; ≤-trans; <⇒≤; <-irrefl; ≤-<-trans; +-assoc; +-identityˡ; <-≤-trans
-  ; +-monoˡ-<; +-mono-<)
+  (≤-trans; <⇒≤; <-irrefl; ≤-<-trans; +-assoc; <-≤-trans; +-monoˡ-<)
 open import Relation.Binary.PropositionalEquality using
   (_≡_; refl; cong; cong₂; sym; subst; subst₂; module ≡-Reasoning)
 open ≡-Reasoning
 
 open import Base.RationalRing using (le-sub-shift; sub-shift-cancel; neg-sub)
-open import Real using (ε; CauchySeq)
+open import Real using (CauchySeq)
 open import Real.CauchyToInterval using (M; a)
 open import Real.IntervalEquiv using (l; u)
 open import Real.Interval using (δ)

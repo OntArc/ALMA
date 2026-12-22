@@ -18,13 +18,12 @@ open import Real.Archimedean using (rat-shrink)
 open import Real.Interval using (RealI; embedℚ)
 open import Real.Interval.Arith using (0ℝ; _+ℝ_; _-ℝ_; negℝ)
 open import Real.Interval.ArithLaws using
-  (+ℝ-assoc; +ℝ-comm; -ℝ-zeroˡ; +ℝ-identityˡ; sub-add-cancelℝ; x-ℝx
-  ; negℝ-negℝ; negℝ-0ℝ)
-open import Real.Interval.Continuity using (0<embedℚ; embedℚ-mono)
+  (+ℝ-comm; -ℝ-zeroˡ; sub-add-cancelℝ; negℝ-negℝ; negℝ-0ℝ)
+open import Real.Interval.Continuity using (0<embedℚ)
 open import Real.Interval.Derivative.Band using
-  (InBand; band-mul; band-weaken; band-pre; band-neg)
+  (InBand; band-mul; band-weaken; band-pre)
 open import Real.Interval.Derivative.Bounds using
-  (rat-above; rat-min; scale-cap; cap-mul; ≈⇒≤-l)
+  (rat-above; rat-min; scale-cap; ≈⇒≤-l)
 open import Real.Interval.Derivative.Chain using
   (scale-up-mul; split-two; gr-shape; fr-shift; kk-le-dF; deriv-chain-mono)
 open import Real.Interval.Derivative.Domain using
@@ -36,16 +35,14 @@ open import Real.Interval.Exp.AddReal using (0≤add)
 open import Real.Interval.Equiv using (_≈ℝ_; ≈ℝ-refl; ≈ℝ-sym; ≈ℝ-trans)
 open import Real.Interval.Mul using (_*ℝ_)
 open import Real.Interval.Mul.Cong using (*ℝ-cong)
-open import Real.Interval.Mul.Laws using
-  (*ℝ-comm; *ℝ-assoc; *ℝ-distribˡ-+; *ℝ-distribʳ-+)
+open import Real.Interval.Mul.Laws using (*ℝ-comm; *ℝ-assoc; *ℝ-distribʳ-+)
 open import Real.Interval.Mul.Order using
   (+ℝ-cong; ≈-neg; *ℝ-neg; *ℝ-≤-mono; *ℝ-nonNeg; ≈-<-respʳ)
 open import Real.Interval.NegLaws using (negℝ-+-distrib)
 open import Real.Interval.Order using (_<ℝ_)
 open import Real.Interval.OrderComplete.Base using (_≤ℝ_; ≤ℝ-trans)
 open import Real.Interval.OrderLe using
-  (≤ℝ-neg; ≤ℝ-refl; <⇒≤ℝ; ≤ℝ-resp-≈; ≤ℝ-+-mono; ≤ℝ-+-monoˡ; ≤ℝ-<trans
-  ; <-≤ℝ-trans)
+  (≤ℝ-neg; <⇒≤ℝ; ≤ℝ-resp-≈; ≤ℝ-+-mono; ≤ℝ-+-monoˡ; ≤ℝ-<trans; <-≤ℝ-trans)
 open import Real.Interval.OrderLaws using (<-neg; ≈-<-resp)
 open import Real.Interval.Reasoning.Equiv using (beginℝ_; _≈ℝ⟨_⟩_; _∎ℝ)
 open import Real.Interval.Reasoning.Order using

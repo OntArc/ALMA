@@ -13,13 +13,12 @@ open import Data.Nat.Properties as ℕP using (+-comm; m∸n+n≡m)
 open import Data.Product using (Σ; _×_; _,_; proj₁; proj₂)
 open import Data.Rational using (ℚ; 0ℚ; 1ℚ; 1/_; _+_; _-_; _*_; _≤_; _<_)
 open import Data.Rational.Properties using
-  (≤-refl; ≤-trans; <⇒≤; ≤-<-trans; <-≤-trans; ≮⇒≥; +-identityˡ; +-identityʳ
-  ; +-assoc; +-monoʳ-<; +-mono-≤; +-mono-<-≤; ≤-reflexive; <-cmp
-  ; *-distribˡ-+; *-comm; *-identityˡ; *-identityʳ; pos⇒nonZero)
+  (≤-refl; ≤-trans; <⇒≤; ≤-<-trans; ≮⇒≥; +-identityˡ; +-identityʳ; +-assoc
+  ; +-monoʳ-<; +-mono-≤; +-mono-<-≤; ≤-reflexive; <-cmp; *-distribˡ-+; *-comm
+  ; *-identityʳ; pos⇒nonZero)
 open import Data.Sum.Base using (_⊎_; inj₁; inj₂; [_,_]′)
 open import Relation.Binary.Definitions using (Tri; tri<; tri≈; tri>)
-open import Relation.Binary.PropositionalEquality using
-  (_≡_; refl; sym; trans; subst)
+open import Relation.Binary.PropositionalEquality using (_≡_; sym; trans; subst)
 
 open import Base.RationalRing using (0<1)
 open import Real using (embed; embed-mono-≤; 0<embed; embed-suc-pos)
@@ -31,20 +30,19 @@ open import Real.Interval.DensityArch using (dense; archimedean)
 open import Real.Interval.Equiv using (_≈ℝ_; ≈ℝ-refl; ≈ℝ-sym)
 open import Real.Interval.Exp.Dense using (lt-split)
 open import Real.Interval.Exp.Core using
-  (expPartial; expPartial-zero; expPartial-nonNeg; expPartial-le; exp-bracket-le)
+  (expPartial; expPartial-zero; expPartial-le; exp-bracket-le)
 open import Real.Interval.Exp.Order using (expPartial-le-param)
 open import Real.Interval.Exp.Lipschitz using
   (expPartial-param-bnd; expPartial-bound)
 open import Real.Interval.Exp.Series using
-  (termℝ; termℝ-nonNeg; expPartialℝ; expPartialℝ-nonNeg; expPartialℝ-≤-of-bound
+  (termℝ; termℝ-nonNeg; expPartialℝ; expPartialℝ-≤-of-bound
   ; expPartialℝ-≥-of-bound)
 open import Real.Interval.Kit using (*-mono-≤-nonNeg)
 
 open import Real.Interval.Order using (_<ℝ_)
 open import Real.Interval.OrderComplete.Base using
   (Subset; Occupied; Upper; Located; _≤ℝ_; ≤ℝ-trans)
-open import Real.Interval.OrderLe using
-  (<⇒≤ℝ; ≈⇒≤ℝ; ≤ℝ-<trans; <-≤ℝ-trans; ≤ℝ-refl)
+open import Real.Interval.OrderLe using (<⇒≤ℝ; ≈⇒≤ℝ; <-≤ℝ-trans)
 open import Real.Interval.OrderComplete using (sup; sup-upper; sup-least)
 open import Real.Interval.OrderLaws using (≈-<-resp; width-below-strict)
 open import Real.Interval.Rational using
@@ -343,6 +341,7 @@ module _ (x : RealI) (0≤x : 0ℝ ≤ℝ x) where
   -- 割的上界论证要的是非严格形式。
   Pℝ-isUpper : (r : RealI) → Pℝ r → r ≤ℝ embedℚ (B₀ + 1ℚ)
   Pℝ-isUpper r pr = <⇒≤ℝ (Pℝ-upper r pr)
+
   ----------------------------------------------------------------------
   -- Locatedness
   --

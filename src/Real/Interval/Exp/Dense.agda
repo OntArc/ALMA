@@ -11,14 +11,12 @@ module Real.Interval.Exp.Dense where
 open import Data.Empty using (⊥-elim)
 open import Data.Product using (Σ; _×_; _,_; proj₁; proj₂)
 open import Data.Sum.Base using (_⊎_; inj₁; inj₂; [_,_])
-open import Data.Rational using
-  (ℚ; 0ℚ; 1ℚ; _≤_; _<_; _+_; -_; 1/_; NonZero; Positive)
+open import Data.Rational using (ℚ; 0ℚ; 1ℚ; _≤_; _<_; -_; 1/_; NonZero)
 open import Data.Rational.Base using (positive)
 open import Data.Rational.Properties using
   (≤-refl; <⇒≤; <-cmp; <-trans; positive⁻¹; 1/pos⇒pos; pos⇒nonZero)
 open import Relation.Binary.Definitions using (Tri; tri<; tri≈; tri>)
-open import Relation.Binary.PropositionalEquality using
-  (_≡_; refl; sym; trans; subst)
+open import Relation.Binary.PropositionalEquality using (_≡_; sym; subst)
 
 open import Real.Interval using (RealI; embedℚ)
 open import Real.Interval.Arith using (0ℝ; 1ℝ)

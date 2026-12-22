@@ -8,34 +8,30 @@
 
 module Real.Interval.Trig.SinStepBound where
 
-open import Data.Nat using (ℕ; zero; suc; _≤_; _<_; _∸_) renaming (_+_ to _+ℕ_)
+open import Data.Nat using (ℕ; suc; _≤_; _∸_) renaming (_+_ to _+ℕ_)
 import Data.Nat.Properties as NP
 open import Data.Product.Base using (proj₁; proj₂)
 open import Data.Rational as ℚR using (ℚ; 0ℚ; 1ℚ; _+_; _*_; _-_; -_; ∣_∣)
   renaming (_≤_ to _≤ℚ_)
 open import Data.Rational.Properties using
-  (*-assoc; *-comm; *-identityˡ; *-identityʳ; *-distribˡ-+; *-distribʳ-+
-  ; *-cancelˡ-≤-pos; neg-distribˡ-*; +-assoc; +-identityˡ; +-comm
-  ; ≤-reflexive; ≤-<-trans; *-zeroʳ; +-identityʳ; ≤-refl; ≤-trans; +-mono-≤
-  ; ∣p*q∣≡∣p∣*∣q∣; ∣p+q∣≤∣p∣+∣q∣; 0≤p⇒∣p∣≡p; 0≤∣p∣; ∣-p∣≡∣p∣
-  ; *-zeroˡ; +-inverseʳ; +-inverseˡ)
+  (*-assoc; +-assoc; +-comm; ≤-reflexive; *-zeroʳ; +-identityʳ; ≤-refl; ≤-trans
+  ; +-mono-≤; 0≤p⇒∣p∣≡p; +-inverseʳ)
 open import Relation.Binary.PropositionalEquality using
-  (_≡_; refl; sym; trans; cong; cong₂; module ≡-Reasoning)
+  (_≡_; refl; sym; trans; cong; module ≡-Reasoning)
 open ≡-Reasoning
 
 open import Base.RationalRing using (sub-shift-cancel)
 open import Real.Interval.Atan.Core using
-  (altSum-cong; idx; altSum; altSum-suc; altSum-bounds; altSum-diff; shift; sign; sign-add)
-open import Real.Interval.Exp.Factorial using
-  (invProd; prod; invProd-mul-embed; term-factorial)
+  (altSum-cong; idx; altSum; altSum-bounds; altSum-diff; sign; sign-add)
+open import Real.Interval.Exp.Factorial using (invProd; term-factorial)
 open import Real.Interval.Kit using (*-mono-≤-nonNeg)
-open import Real.Interval.Rational using (powQ; powQ-suc; add-then-drop)
-open import Real.Interval.Trig.ParitySum using (bc; dbl)
+open import Real.Interval.Rational using (powQ; add-then-drop)
+open import Real.Interval.Trig.ParitySum using (dbl)
 open import Real.Interval.Trig.Term using
-  (cosAbs; sinAbs; cosIdx; cosAbs-dec; cosAbs-nonNeg; sinAbs-nonNeg)
+  (cosAbs; sinAbs; cosAbs-dec; cosAbs-nonNeg; sinAbs-nonNeg)
 open import Real.Interval.Trig.Coeff using (nsumQ; coef)
 open import Real.Interval.Trig.SumShift using
-  (row; nsumQ-mul; nsumQ-cong; nsumQ-dbl; dbl-add; dbl-∸; powQ-add-binom)
+  (row; nsumQ-cong; nsumQ-dbl; dbl-add; dbl-∸; powQ-add-binom)
 open import Real.Interval.Trig.RowConv
 open import Real.Interval.Trig.SumSquare
 

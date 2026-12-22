@@ -12,24 +12,24 @@ open import Data.Empty using (⊥-elim)
 open import Data.Integer using (+_; -[1+_]) renaming (+<+ to ℤ+<+)
 open import Data.Integer.Properties using (<-irrefl)
   renaming (*-identityˡ to ℤ*-identityˡ)
-open import Data.Nat using (ℕ; suc; _+_; s≤s; z≤n) renaming (_*_ to _ℕ*_)
+open import Data.Nat using (ℕ; suc; s≤s; z≤n) renaming (_*_ to _ℕ*_)
 open import Data.Nat.Properties as Nat using (≤-refl; m≤m+n)
 open import Data.Product using (Σ; _,_; proj₁; proj₂)
 open import Data.Rational using (ℚ; 0ℚ; 1ℚ; _<_; _≤_; _*_; NonZero; *<*)
   renaming (_+_ to _+ℚ_)
 open import Data.Rational.Base using
-  (↥_; ↧_; ↧ₙ_; NonZero; Positive; positive; 1/_)
+  (↥_; ↧_; ↧ₙ_; Positive; positive; 1/_)
 open import Data.Rational.Properties using
   (positive⁻¹; *-inverseˡ; *-inverseʳ; *-assoc; *-comm; *-identityˡ; *-identityʳ
   ; +-comm; +-identityˡ; +-identityʳ; +-monoˡ-<; +-mono-≤; *-monoˡ-<-pos
   ; pos*pos⇒pos; pos⇒nonZero; ≤-reflexive; ≤-trans; <-≤-trans; <-trans
   ; <⇒≤; ≤-<-trans; 1/pos⇒pos; *-monoˡ-≤-nonNeg; pos⇒nonNeg)
 open import Relation.Binary.PropositionalEquality using
-  (_≡_; sym; cong; trans; refl; subst; subst₂; inspect; [_]; module ≡-Reasoning)
+  (_≡_; sym; cong; refl; subst; subst₂; inspect; [_]; module ≡-Reasoning)
 open ≡-Reasoning
 open import Relation.Nullary.Negation using (¬_)
 
-open import Base.RationalRing using (swap-mid; 0≤1; 0<1)
+open import Base.RationalRing using (swap-mid; 0<1)
 open import Real using
   (ε; embed; 0<ε; 0<embed; embed-*; embed-mono-<; embed-mono-≤)
 

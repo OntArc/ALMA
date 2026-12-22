@@ -9,7 +9,7 @@
 module Real.Interval.DensityArch where
 
 open import Data.Empty using (⊥)
-open import Data.Nat using (ℕ; suc; z≤n) renaming (_+_ to _+N_; _≤_ to _≤N_)
+open import Data.Nat using (ℕ; suc) renaming (_+_ to _+N_; _≤_ to _≤N_)
 open import Data.Nat.Properties using ()
   renaming (≤-refl to ≤ℕ-refl; +-comm to +-commℕ)
 open import Data.Product using (Σ; _,_; proj₁; proj₂; _×_)

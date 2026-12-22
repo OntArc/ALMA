@@ -21,7 +21,7 @@ open import Real.Interval.ArithLaws using
   (+ℝ-assoc; +ℝ-comm; +ℝ-identityˡ; sub-add-cancelℝ; x-ℝx)
 open import Real.Interval.Continuity using (0<embedℚ; embedℚ-mono)
 open import Real.Interval.Derivative.Bounds using
-  (rat-above; rat-min; scale-cap; scale-upper; cap-mul; ≈⇒≤-l)
+  (rat-above; rat-min; scale-cap; cap-mul; ≈⇒≤-l)
 open import Real.Interval.Derivative.Band using
   (InBand; band-mul; band-weaken; band-pre)
 open import Real.Interval.Derivative.ProductBand using (band-self)
@@ -39,10 +39,10 @@ open import Real.Interval.Mul.Order using
 open import Real.Interval.Order using (_<ℝ_)
 open import Real.Interval.OrderComplete.Base using (_≤ℝ_; ≤ℝ-trans)
 open import Real.Interval.OrderLe using
-  (≤ℝ-neg; ≤ℝ-resp-≈; <⇒≤ℝ; ≤ℝ-<trans; <-≤ℝ-trans; ≤ℝ-refl; ≤ℝ-+-mono)
+  (≤ℝ-neg; ≤ℝ-resp-≈; <⇒≤ℝ; ≤ℝ-<trans; <-≤ℝ-trans; ≤ℝ-+-mono)
 open import Real.Interval.Reasoning.Equiv using (beginℝ_; _≈ℝ⟨_⟩_; _∎ℝ)
 open import Real.Interval.Reasoning.Order using
-  (beginℝ≤_; _≤ℝ⟨_⟩_; _≈ℝ⟨_⟩≤_; _≤ℝ∎; _≤ℝ⟨_⟩<[_])
+  (beginℝ≤_; _≤ℝ⟨_⟩_; _≈ℝ⟨_⟩≤_; _≤ℝ∎)
 open import Real.Interval.Sqrt.Bounds using (embedℚ-reflect; embedℚ-≤)
 
 ------------------------------------------------------------------------

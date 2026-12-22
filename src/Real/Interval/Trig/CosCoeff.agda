@@ -8,49 +8,41 @@
 
 module Real.Interval.Trig.CosCoeff where
 
-open import Data.Nat using
-  (ℕ; zero; suc; z≤n; s≤s; _^_; NonZero; pred; ≢-nonZero)
+open import Data.Nat using (ℕ; zero; suc; z≤n; s≤s; _^_)
   renaming (_+_ to _+ℕ_; _*_ to _*ℕ_; _≤_ to _≤ℕ_)
 import Data.Nat.Properties as NP
-open import Data.Product using (Σ; proj₁; proj₂; _,_)
+open import Data.Product using (Σ; _,_)
 open import Data.Rational using
-  (ℚ; 0ℚ; 1ℚ; _+_; _-_; -_; _*_; _≤_; _<_; ∣_∣; nonNegative)
+  (ℚ; 0ℚ; 1ℚ; _+_; _-_; _*_; _≤_; _<_; ∣_∣; nonNegative)
 open import Data.Rational.Properties using
-  (≤-refl; ≤-trans; ≤-<-trans; ≤-reflexive; ≤-total; <⇒≤; +-mono-≤; +-identityˡ
-  ; +-assoc; +-identityʳ; *-assoc; *-identityˡ; *-identityʳ; *-zeroˡ; *-zeroʳ
-  ; *-comm; *-distribʳ-+; *-distribˡ-+; +-comm; neg-antimono-≤; ∣p∣≡p∨∣p∣≡-p
-  ; ∣p+q∣≤∣p∣+∣q∣; ∣p*q∣≡∣p∣*∣q∣; +-inverseʳ; ∣-p∣≡∣p∣; <-irrefl
-  ; 0≤p⇒∣p∣≡p; 0≤∣p∣; *-monoʳ-≤-nonNeg; *-monoˡ-≤-nonNeg; *-cancelˡ-≤-pos
-  ; neg-distribʳ-*; <-≤-trans; neg-distribˡ-*; neg-distrib-+; ⊔-lub)
+  (≤-refl; ≤-trans; ≤-reflexive; <⇒≤; +-mono-≤; +-assoc; +-identityʳ; *-assoc
+  ; *-identityˡ; *-identityʳ; *-zeroˡ; *-comm; *-distribʳ-+; *-monoʳ-≤-nonNeg
+  ; *-monoˡ-≤-nonNeg; *-cancelˡ-≤-pos)
 open import Relation.Binary.PropositionalEquality using
   (_≡_; refl; sym; trans; cong; cong₂; module ≡-Reasoning)
 open ≡-Reasoning
 
-open import Base.RationalRing using
-  (0≤1; 0<1; neg-sub; sub-shift-cancel; swap-mid; flip3; sub-add-split
-  ; neg-involutive; neg-0)
+open import Base.RationalRing using (0<1; swap-mid; flip3)
 open import Real using
-  (CauchySeq; ε; 0<ε; embed; 0≤embed; 2ℚ; 2ℚ≡1+1; half; _s≈_; embed-*-hom
-  ; embed-+-hom; embed-mono-≤; embed-suc-pos)
+  (ε; 0<ε; embed; 0≤embed; 2ℚ; 2ℚ≡1+1; half; embed-*-hom; embed-+-hom
+  ; embed-mono-≤; embed-suc-pos)
 open import Real.IntervalEquiv using (centre; recipPow2)
 open import Real.Interval using (RealI)
-open import Real.Interval.Bounded using (bound; m≤m+nℚ)
+open import Real.Interval.Bounded using (bound)
 open import Real.Interval.Exp.Factorial using
   (invProd; invProd-suc; embed-ε; invProd-nonNeg)
 open import Real.Interval.Kit using
-  (recipPow2-bound; two-half; *-mono-≤-nonNeg; 2ℚ*half≡1; 0≤half; 1-half≡half
-  ; half+half≡1; abs-swap)
+  (recipPow2-bound; two-half; *-mono-≤-nonNeg; 2ℚ*half≡1; 0≤half)
 open import Real.Interval.Mul.Core using (half*half≤half)
-open import Real.Interval.Rational using (r≤|r|; powQ; mag; mag-≤)
+open import Real.Interval.Rational using (powQ)
 open import Real.Interval.Reasoning using
-  (begin≤_; begin<_; _≈⟨_⟩_; _≤⟨_⟩_; _≤∎; _≤⟨_⟩≈[_]; _≤⟨_⟩<[_]; _≤⟨_⟩≤⟨_⟩<[_])
+  (begin≤_; begin<_; _≈⟨_⟩_; _≤⟨_⟩_; _≤∎; _≤⟨_⟩≈[_]; _≤⟨_⟩≤⟨_⟩<[_])
 open import Real.Interval.Reasoning.Nat using (beginℕ≤_; _≤ℕ⟨_⟩_; _≤ℕ∎)
 open import Real.Interval.Series.SumTools using
   (sumTo; sumTo-mono; sumTo-scale; sumTo-abs)
 open import Real.Interval.Series.Bounds using (0≤2ℚ)
 open import Real.Interval.Trig.Step using (powQ-add; powQ-mul)
-open import Real.Interval.Trig.Term using
-  (cosAbs; cosIdx; cosIdx-eq; cosAbs-nonNeg; cosAbs-geo-three)
+open import Real.Interval.Trig.Term using (cosIdx; cosIdx-eq)
 open import Real.Interval.Trig.CosSeqCore
 open import Real.Interval.Trig.CosRep
 open import Real.Interval.WeakArith using (half*recipPow2)

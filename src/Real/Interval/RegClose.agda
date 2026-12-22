@@ -15,13 +15,13 @@ open import Data.Rational using (ℚ; 0ℚ; _≤_; _<_; _+_; _-_; ∣_∣)
 open import Data.Rational.Base using () renaming (-_ to neg)
 open import Data.Rational.Properties using
   (≤-refl; ≤-reflexive; ≤-trans; ≤-<-trans; <⇒≤; +-mono-≤; +-mono-<; +-mono-≤-<
-  ; +-comm; +-mono-<-≤; ∣p∣≡p∨∣p∣≡-p; 0≤∣p∣; +-assoc; +-identityʳ
-  ; +-identityˡ; +-inverseˡ; +-inverseʳ; neg-antimono-≤)
+  ; +-comm; +-mono-<-≤; +-assoc; +-identityʳ; +-identityˡ; +-inverseˡ
+  ; neg-antimono-≤)
 open import Relation.Binary.PropositionalEquality using
   (_≡_; refl; sym; trans; cong; subst; module ≡-Reasoning)
 open ≡-Reasoning
 
-open import Base.RationalRing using (neg-involutive; lt-sub; lt-shift)
+open import Base.RationalRing using (lt-sub; lt-shift)
 open import Real using (ε)
 open import Real.IntervalEquiv using (centre; width; l; u; centre-u; centre-diff)
 open import Real.Interval using (RealI; δ; embedℚ)
@@ -144,7 +144,6 @@ close-reg-of e x y t eb = ≤-<-trans S≤ strict
   p = ∣ reg x t - centre x k ∣
   q = ∣ centre x k - centre y k ∣
   r = ∣ centre y k - reg y t ∣
-
 
   m≤k = ℕP.≤-trans (ℕP.m≤m⊔n m₀ (i x t))
           (ℕP.m≤m⊔n (m₀ ⊔ i x t) (i y t))

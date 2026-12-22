@@ -12,7 +12,7 @@ open import Data.Nat using (ℕ; suc)
 open import Data.Product using (proj₂)
 open import Data.Rational using (ℚ; 0ℚ; 1ℚ; _≤_; _-_)
 open import Data.Rational.Properties using (≤-trans; ≤-reflexive)
-open import Relation.Binary.PropositionalEquality using (_≡_; cong₂)
+open import Relation.Binary.PropositionalEquality using (cong₂)
 
 open import Real.Interval.Atan.Core using
   (altSum; altSum-bounds; atanTerm; atanTerm-zero)

@@ -9,18 +9,17 @@
 module Real.Interval.Trig.GenConv where
 
 open import Data.Nat using (ℕ; _+_) renaming (_*_ to _*ℕ_)
-open import Data.Rational using (ℚ; _*_; 1/_; NonZero)
-open import Data.Rational.Properties using (*-assoc; *-comm)
-open import Relation.Binary.PropositionalEquality using
-  (_≡_; refl; sym; trans; cong)
+open import Data.Rational using (_*_)
+open import Data.Rational.Properties using (*-assoc)
+open import Relation.Binary.PropositionalEquality using (_≡_; sym; trans; cong)
 
 open import Real using (embed; embed-*-hom)
 open import Real.Interval.Exp.Factorial using (prod; prod-nonZero)
+open import Real.Interval.Trig.Coeff using (coef; prod-nfac)
+open import Real.Interval.Trig.CosConv using (pair-cancel; prod-mul-nonZero)
 open import Real.Interval.Trig.Fac using (nfac)
 open import Real.Interval.Trig.ParitySum using (bc)
 open import Real.Interval.Trig.Split using (fac-split)
-open import Real.Interval.Trig.Coeff using (coef; prod-nfac)
-open import Real.Interval.Trig.CosConv using (pair-cancel; prod-mul-nonZero)
 
 ------------------------------------------------------------------------
 -- Splitting the embedded factorial at an arbitrary pair

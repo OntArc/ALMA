@@ -8,10 +8,10 @@
 
 module Real.Pushback where
 
-open import Data.Nat using (ℕ; zero; suc; s≤s; z≤n; _⊔_; _≥_; _*_; _∸_)
+open import Data.Nat using (ℕ; zero; suc; s≤s; _⊔_; _≥_; _*_; _∸_)
   renaming (_+_ to _+N_; _≤_ to _≤N_; _<_ to _<N_)
 open import Data.Nat.Properties as ℕP using
-  (≤-refl; ≤-trans; m≤m+n; m≤n+m; m≤m⊔n; m≤n⊔m; +-suc; +-cancelʳ-≤; m∸n+n≡m)
+  (≤-refl; ≤-trans; m≤m+n; m≤n+m; m≤m⊔n; +-suc; +-cancelʳ-≤; m∸n+n≡m)
 open import Data.Product using (Σ; _,_; proj₁; proj₂)
 open import Data.Rational using (ℚ; 0ℚ; _+_; _-_; _<_; _≤_; ∣_∣)
 open import Data.Rational.Properties using
@@ -22,7 +22,7 @@ open import Relation.Binary.PropositionalEquality using
 open ≡-Reasoning
 
 open import Real using (CauchySeq; ε; 0<ε; embed; 0<embed; ε-half; embed-mono-<)
-open CauchySeq renaming (f to seq-f; cauchy to seq-cauchy)
+open CauchySeq hiding (μ) renaming (f to seq-f; cauchy to seq-cauchy)
 open import Real.Archimedean using (ε-archimedean)
 open import Real.Convergence using (Converges)
 open import Real.CauchyToInterval using

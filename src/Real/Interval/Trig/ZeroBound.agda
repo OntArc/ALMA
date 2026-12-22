@@ -13,27 +13,27 @@ open import Data.Nat using (ℕ; zero; suc; _∸_)
   renaming (_+_ to _+ℕ_; _≤_ to _≤ℕ_)
 import Data.Nat.Properties as NP
 open import Data.Product.Base using (_×_; _,_; proj₁; proj₂)
-open import Data.Rational using (ℚ; 0ℚ; 1ℚ; ½; _+_; _*_; _≤_; _<_; _-_; _/_)
-open import Data.Rational.Properties as RP
-  using (≤-refl; ≤-reflexive; ≤-trans; *-identityˡ; +-identityʳ; +-mono-≤)
-open import Relation.Nullary.Decidable using (from-yes)
+open import Data.Rational using (ℚ; 0ℚ; 1ℚ; ½; _+_; _*_; _≤_; _<_; _/_)
+open import Data.Rational.Properties as RP using
+  (≤-refl; ≤-trans; *-identityˡ; +-identityʳ; +-mono-≤)
 open import Relation.Binary.PropositionalEquality using
   (_≡_; refl; sym; trans; cong; subst)
+open import Relation.Nullary.Decidable using (from-yes)
 
 open import Real using (2ℚ; CauchySeq)
-open import Real.CauchyToInterval using (M; a; cauchy→realI; M-mono)
-open import Real.Interval using (RealI; dyadic; embedℚ)
+open import Real.CauchyToInterval using (M; a; M-mono)
+open import Real.Interval using (embedℚ)
 open import Real.Interval.Arith using (0ℝ)
 open import Real.Interval.Atan.Core using (altSum; altSum-bounds; shift; sign)
 open import Real.Interval.Continuity using (0<embedℚ; embedℚ-mono)
 open import Real.Interval.Order using (_<ℝ_)
 open import Real.Interval.OrderComplete.Base using (_≤ℝ_)
 open import Real.Interval.OrderLe using (<-≤ℝ-trans; ≤ℝ-<trans)
-open import Real.Interval.Trig.Term using (cosAbs; cosAbs-nonNeg; cosAbs-tail-dec)
 open import Real.Interval.Trig.Order using (cosqW; cosW-mod; cosPairW; M-chain)
+open import Real.Interval.Trig.Term using (cosAbs; cosAbs-nonNeg; cosAbs-tail-dec)
+open import Real.Interval.Trig.Upper using (limit≤bound)
 open import Real.Interval.Trig.WideLower using (bound≤limit)
 open import Real.Interval.Trig.WideMono using (cosqW-antitone)
-open import Real.Interval.Trig.Upper using (limit≤bound)
 
 ------------------------------------------------------------------------
 -- Partial-sum bounds from an arbitrary truncation index

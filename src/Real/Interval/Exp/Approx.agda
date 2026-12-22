@@ -14,14 +14,14 @@ open import Data.Product using (Σ; _,_; proj₁; proj₂)
 open import Data.Rational using (ℚ; 0ℚ; 1ℚ; _≤_; _<_; _+_; _-_; ∣_∣)
   renaming (-_ to neg)
 open import Data.Rational.Properties using
-  (≤-refl; ≤-trans; <⇒≤; <-≤-trans; <-trans; <-asym; +-mono-≤; +-mono-≤-<
-  ; +-monoˡ-<; +-identityˡ; +-identityʳ; +-inverseˡ; +-inverseʳ; +-assoc
-  ; ≤-<-trans; +-monoˡ-≤; +-monoʳ-≤; neg-antimono-≤)
+  (≤-refl; <⇒≤; <-≤-trans; <-trans; <-asym; +-mono-≤; +-mono-≤-<; +-monoˡ-<
+  ; +-identityˡ; +-identityʳ; +-inverseˡ; +-inverseʳ; +-assoc; ≤-<-trans
+  ; +-monoˡ-≤; +-monoʳ-≤; neg-antimono-≤)
 open import Relation.Binary.PropositionalEquality using
   (_≡_; refl; sym; trans; cong; cong₂; subst; subst₂; module ≡-Reasoning)
 open ≡-Reasoning
 
-open import Real using (ε; CauchySeq; half)
+open import Real using (ε; module CauchySeq; half)
 open import Real.Archimedean using (ε-archimedean)
 open import Real.CauchyToInterval using
   (cauchy→realI; point; centre-point; centre-cauchy→realI; M; K; K≥k; μ≤M)

@@ -17,9 +17,8 @@ open import Real.Interval.Arith using (0ℝ; 1ℝ; _+ℝ_; _-ℝ_; negℝ)
 open import Real.Interval.ArithLaws using
   (+ℝ-comm; +ℝ-assoc; +ℝ-identityʳ; +ℝ-inverseˡ; +ℝ-inverseʳ; negℝ-0ℝ
   ; sub-add-cancelℝ)
-open import Real.Interval.Embed using
-  (0ℝ<ℝ1ℝ; embedℚ-+; embedℚ-*; embedℚ-cong)
-open import Real.Interval.Equiv using (_≈ℝ_; ≈ℝ-refl; ≈ℝ-sym; ≈ℝ-trans)
+open import Real.Interval.Embed using (0ℝ<ℝ1ℝ)
+open import Real.Interval.Equiv using (_≈ℝ_; ≈ℝ-refl; ≈ℝ-sym)
 open import Real.Interval.Exp.UpperBound using (expq-near-zero-one)
 open import Real.Interval.Exp.Full using (expq-total; expq-total-nonNeg)
 open import Real.Interval.Elementary.ExpRat using (embed-nonNeg; expℝ-at-rat)
@@ -30,8 +29,7 @@ open import Real.Interval.Elementary.LogAdjunction using
 open import Real.Interval.Log.Full using (logℝ-total)
 open import Real.Interval.Log.Order using (log-total-nonNeg)
 open import Real.Interval.Mul using (_*ℝ_)
-open import Real.Interval.Mul.Laws using
-  (*ℝ-comm; *ℝ-assoc; *ℝ-identityʳ; *ℝ-distribˡ-+)
+open import Real.Interval.Mul.Laws using (*ℝ-comm)
 open import Real.Interval.Mul.Order using
   (*ℝ-nonNeg; *ℝ-≤-mono; ≈-<-respʳ; +ℝ-cong)
 open import Real.Interval.OrderLaws using (<-+mono; ≈-<-resp)

@@ -12,7 +12,7 @@ open import Data.Empty using (⊥)
 open import Data.Nat using (ℕ; zero; suc; _≤_; _≥_)
 open import Data.Nat.Properties as NatP using ()
 open import Data.Product using (_×_; _,_; proj₁; proj₂)
-open import Data.Rational using (ℚ; 0ℚ; _+_; _-_; _<_; ∣_∣)
+open import Data.Rational using (0ℚ; _+_; _-_; _<_; ∣_∣)
 open import Data.Rational.Base using (_÷_)
 open import Data.Rational.Properties using
   (≤-refl; <⇒≤; <-irrefl; 0≤p⇒∣p∣≡p; +-inverseʳ)
@@ -22,7 +22,7 @@ open import Relation.Nullary using (¬_)
 
 open import Real using (ε; 0<ε; embed)
 open import Real.IntervalEquiv using (centre; node)
-open import Real.Interval using (RealI)
+open import Real.Interval using (module RealI)
 open import Real.Interval.Complete using (_⟶_)
 open import Real.Interval.Countermodel using
   (shifted; shifted-centre0; shifted-tail)

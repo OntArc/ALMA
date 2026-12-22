@@ -8,10 +8,9 @@
 
 module Real.Interval.Elementary.LogMul where
 
-open import Data.Product using (Σ; _×_; _,_; proj₁; proj₂)
-open import Data.Rational using (ℚ; 0ℚ; _+_; _-_; _*_; _<_)
-open import Data.Rational.Properties using
-  (+-assoc; +-comm; +-identityˡ; +-identityʳ; *-comm; *-distribˡ-+; *-identityʳ)
+open import Data.Product using (Σ; _×_; proj₁; proj₂)
+open import Data.Rational using (ℚ; 0ℚ; _+_; _*_; _<_)
+open import Data.Rational.Properties using (+-assoc; +-comm)
 open import Relation.Binary.PropositionalEquality using
   (_≡_; cong; sym; module ≡-Reasoning)
 open ≡-Reasoning
@@ -19,10 +18,9 @@ open ≡-Reasoning
 open import Real using (half)
 open import Real.Interval using (RealI; embedℚ)
 open import Real.Interval.Arith using (0ℝ; 1ℝ; _+ℝ_; _-ℝ_)
-open import Real.Interval.ArithLaws using
-  (+ℝ-assoc; +ℝ-comm; +ℝ-identityˡ; sub-add-cancelℝ)
+open import Real.Interval.ArithLaws using (+ℝ-assoc; +ℝ-comm; sub-add-cancelℝ)
 open import Real.Interval.DensityArch using (≤ℝ-of-slack)
-open import Real.Interval.Embed using (0ℝ<ℝ1ℝ; embedℚ-+; embedℚ-cong)
+open import Real.Interval.Embed using (embedℚ-+; embedℚ-cong)
 open import Real.Interval.Equiv using (_≈ℝ_; ≈ℝ-refl; ≈ℝ-sym; ≈ℝ-trans)
 open import Real.Interval.Exp.Bisect using (half-add)
 open import Real.Interval.Exp.Full using (expq-total; expq-total-pos)

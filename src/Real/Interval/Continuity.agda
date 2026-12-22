@@ -12,7 +12,7 @@ open import Data.Nat using (ℕ; suc) renaming (_*_ to _ℕ*_)
 open import Data.Product using (Σ; _,_; _×_; proj₁; proj₂)
 open import Data.Rational using (ℚ; 0ℚ; _+_; _-_; _<_) renaming (-_ to neg)
 open import Data.Rational.Properties using
-  (+-assoc; +-comm; +-identityˡ; +-identityʳ; +-inverseˡ; +-inverseʳ ; +-monoˡ-<
+  (+-assoc; +-comm; +-identityˡ; +-identityʳ; +-inverseʳ; +-monoˡ-<
   ; neg-distrib-+)
 open import Relation.Binary.PropositionalEquality using
   (_≡_; sym; trans; cong; cong₂; subst; subst₂; module ≡-Reasoning)
@@ -27,7 +27,7 @@ open import Real.Interval using (RealI; embedℚ; δ)
 open import Real.Interval.Arith using (0ℝ; _+ℝ_; _-ℝ_; negℝ)
 open import Real.Interval.ArithLaws using
   (+ℝ-comm; +ℝ-identityˡ; negℝ-negℝ; negℝ-0ℝ)
-open import Real.Interval.DensityArch using (width-0ℝ; dense; ≤ℝ-of-slack)
+open import Real.Interval.DensityArch using (width-0ℝ)
 open import Real.Interval.Embed using (embedℚ-+; embedℚ-cong; centre-embedℚ)
 open import Real.Interval.Equiv using (_≈ℝ_; ≈ℝ-sym; ≈ℝ-refl; ≈ℝ-trans)
 open import Real.Interval.Kit using (≈ℝ-of-eq)

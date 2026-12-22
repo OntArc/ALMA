@@ -8,10 +8,10 @@
 
 module Real.Interval.NegLaws where
 
-open import Data.Rational using (ℚ; _+_; _-_) renaming (-_ to neg)
+open import Data.Rational using (ℚ; _+_) renaming (-_ to neg)
 open import Data.Rational.Properties using (neg-distrib-+)
 open import Relation.Binary.PropositionalEquality using
-  (_≡_; cong; cong₂; sym; trans; module ≡-Reasoning)
+  (cong; cong₂; sym; module ≡-Reasoning)
 open ≡-Reasoning
 
 open import Base.RationalRing using (neg-involutive)

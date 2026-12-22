@@ -8,14 +8,14 @@
 
 module Real.Interval.Exp.ProductBound where
 
-open import Data.Nat using (ℕ; zero; suc; _<_; _∸_; z≤n; s≤s)
+open import Data.Nat using (ℕ; zero; suc; _<_; _∸_)
   renaming (_+_ to _+ℕ_; _≤_ to _≤ℕ_)
 open import Data.Nat.Properties using
   (n<1+n; <-trans; m≤m+n; m+[n∸m]≡n; +-∸-assoc; <⇒≤)
 open import Data.Rational using (ℚ; 0ℚ; _+_; _*_; _≤_)
-open import Data.Rational.Properties using (≤-refl; ≤-trans; +-mono-≤; *-zeroʳ)
+open import Data.Rational.Properties using (≤-refl; +-mono-≤; *-zeroʳ)
 open import Relation.Binary.PropositionalEquality using
-  (_≡_; refl; sym; trans; cong; subst)
+  (_≡_; sym; trans; cong; subst)
 
 open import Real.Interval.Exp.Core using
   (term; sumQ; sumQ-split; sumQ-nonNeg; term-nonNeg; expPartial)

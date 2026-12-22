@@ -20,8 +20,7 @@ open import Real.Interval.Elementary.Exp using (expℝ)
 open import Real.Interval.Elementary.ExpLaws using (expℝ-cong; expℝ-pos)
 open import Real.Interval.Elementary.ExpNeg using (expInv; nonNeg-neg)
 open import Real.Interval.Elementary.ExpSigned using
-  (0<-negℝ; expℝ'; expℝ'-add-nonneg; expℝ'-add-neg; expInv-same; expℝ-same
-  ; sum-neg)
+  (expℝ'; expℝ'-add-nonneg; expℝ'-add-neg; expInv-same; expℝ-same; sum-neg)
 open import Real.Interval.Exp.AddReal using (0≤add; expℝ-add-real)
 open import Real.Interval.Inverse using (*ℝ-inverse-pos)
 open import Real.Interval.Mul using (_*ℝ_)

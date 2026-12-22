@@ -11,29 +11,27 @@ module Real.Interval.Trig.SinWide where
 open import Data.Nat using (ℕ; zero; suc; s≤s; z≤n; _∸_)
   renaming (_+_ to _+ℕ_; _≤_ to _≤ℕ_; _<_ to _<ℕ_)
 import Data.Nat.Base as NB
-open import Data.Nat.Properties as NP using (+-suc; ≤-total; m+[n∸m]≡n)
-open import Data.Product.Base using (proj₁; proj₂; Σ; _,_)
+open import Data.Nat.Properties as NP using ()
+open import Data.Product.Base using (proj₂; Σ; _,_)
 open import Data.Rational using (ℚ; 0ℚ; 1ℚ; _≤_; _<_; _*_; _+_)
-open import Data.Rational.Base using
-  (1/_; _÷_; NonZero; Positive; positive; ∣_∣; _-_) renaming (-_ to neg)
+open import Data.Rational.Base using (_÷_; ∣_∣; _-_) renaming (-_ to neg)
 open import Data.Rational.Properties using
-  (≤-refl; ≤-trans; ≤-reflexive; *-comm; *-identityʳ; *-identityˡ; <⇒≤; *-assoc
-  ; +-inverseʳ; ≤-<-trans)
+  (≤-refl; ≤-trans; ≤-reflexive; *-identityʳ; <⇒≤; *-assoc; +-inverseʳ
+  ; ≤-<-trans)
 open import Data.Sum.Base using (_⊎_; inj₁; inj₂)
 open import Relation.Binary.PropositionalEquality using
   (_≡_; refl; sym; cong; cong₂; trans; module ≡-Reasoning)
 open ≡-Reasoning
 
-open import Real using
-  (embed; 0<embed; embed-mono-≤; 2ℚ; ε; CauchySeq; _s≈_; 0<ε)
+open import Real using (embed; 0<embed; embed-mono-≤; 2ℚ; ε; _s≈_; 0<ε)
 open import Real.Interval using (RealI)
 open import Real.Interval.Atan.Core using (altSum-cong; idx; altSum; altSum-tail)
 open import Real.Interval.Equiv using (_≈ℝ_)
 open import Real.Interval.Exp.Core using
-  (term; term-suc; term-nonNeg; div-suc-nonNeg; sucNonZero)
+  (term; term-suc; term-nonNeg; div-suc-nonNeg)
 open import Real.Interval.Kit using
   (*-mono-≤-nonNeg; recipPow2-bound; abs-swap; powQ-nonNeg)
-open import Real.Interval.Rational using (powQ; powQ-suc; suc∸1)
+open import Real.Interval.Rational using (powQ; suc∸1)
 open import Real.Interval.Reasoning using
   (begin≤_; begin<_; _≈⟨_⟩_; _≤⟨_⟩_; _≤∎; _≤⟨_⟩≤⟨_⟩<[_])
 open import Real.Interval.RetractCauchy using (cauchy→realI-cong)
@@ -43,8 +41,8 @@ open import Real.Interval.Trig.Series using (altLimit)
 open import Real.Interval.Trig.Step using (cosStep-third≤1)
 open import Real.Interval.Trig.Wide using (unit≤2)
 open import Real.Interval.Trig.Term using
-  (sinAbs; sinAbs-nonNeg; cosStep-term; cosStep-third; cosStep-third-nonNeg
-  ; cosGeo-shift; term-one≡q; quot-le-suc; powQ-le-recipPow2)
+  (sinAbs; cosStep-term; cosStep-third; cosStep-third-nonNeg; cosGeo-shift
+  ; term-one≡q; quot-le-suc; powQ-le-recipPow2)
 
 ------------------------------------------------------------------------
 -- The odd index in its own recursion

@@ -10,35 +10,32 @@ module Real.Interval.Derivative.Pow where
 
 open import Data.Nat using (ℕ; zero; suc; _+_; _*_)
 open import Data.Product using (_,_)
-open import Data.Rational using (0ℚ; 1ℚ)
+open import Data.Rational using (0ℚ)
 open import Relation.Binary.PropositionalEquality using (_≡_; refl)
 
 open import Real using (ε; 0<ε)
 open import Real.Interval using (RealI; embedℚ)
 open import Real.Interval.Arith using (0ℝ; 1ℝ; _+ℝ_)
 open import Real.Interval.ArithLaws using
-  (+ℝ-identityˡ; +ℝ-identityʳ; +ℝ-comm; +ℝ-assoc; negℝ-0ℝ)
+  (+ℝ-identityˡ; +ℝ-identityʳ; +ℝ-comm; +ℝ-assoc)
 open import Real.Interval.Continuity using (embedℚ-mono)
 open import Real.Interval.Derivative.Domain using (DerivAtʳ-dom)
 open import Real.Interval.Derivative.Affine using (deriv-id-dom)
-open import Real.Interval.Derivative.Laws using (deriv-cong; deriv-fun-cong)
+open import Real.Interval.Derivative.Laws using (deriv-fun-cong)
 open import Real.Interval.Derivative.Core using
   (deriv-const-upper; deriv-const-lower)
-open import Real.Interval.Equiv using (_≈ℝ_; ≈ℝ-refl; ≈ℝ-sym; ≈ℝ-trans)
+open import Real.Interval.Equiv using (_≈ℝ_; ≈ℝ-refl; ≈ℝ-sym)
 open import Real.Interval.Embed using (0ℝ<ℝ1ℝ)
 open import Real.Interval.Mul using (_*ℝ_)
 open import Real.Interval.Mul.Laws using
-  (*ℝ-comm; *ℝ-assoc; *ℝ-identityˡ; *ℝ-identityʳ; *ℝ-zeroˡ; *ℝ-zeroʳ
-  ; *ℝ-distribʳ-+; *ℝ-distribˡ-+)
+  (*ℝ-comm; *ℝ-assoc; *ℝ-identityˡ; *ℝ-identityʳ; *ℝ-zeroˡ; *ℝ-distribʳ-+)
 open import Real.Interval.Mul.Cong using (*ℝ-cong)
-open import Real.Interval.Mul.Order using
-  (pos*pos; *ℝ-≤-mono; +ℝ-cong; ≈-<-respʳ; ≈-neg)
+open import Real.Interval.Mul.Order using (pos*pos; +ℝ-cong; ≈-<-respʳ)
 open import Real.Interval.Order using (_<ℝ_)
 open import Real.Interval.OrderComplete.Base using (_≤ℝ_; ≤ℝ-trans)
 open import Real.Interval.OrderLe using
   (≤ℝ-refl; <⇒≤ℝ; ≤ℝ-resp-≈; ≤ℝ-+-mono; ≤ℝ-+-monoˡ; <-≤ℝ-trans)
-open import Real.Interval.Pow using
-  (_^ℝ_; ^ℝ-zero; ^ℝ-one; ^ℝ-cong; ^ℝ-pos; ^ℝ-suc-comm; ^ℝ-of-zero; ^ℝ-nonNeg)
+open import Real.Interval.Pow using (_^ℝ_; ^ℝ-zero; ^ℝ-one; ^ℝ-suc-comm)
 open import Real.Interval.Reasoning.Equiv using (beginℝ_; _≈ℝ⟨_⟩_; _∎ℝ)
 
 ------------------------------------------------------------------------

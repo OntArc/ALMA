@@ -12,16 +12,15 @@ open import Data.Nat using (ℕ; suc; zero)
 open import Data.Product using (Σ; _×_; _,_; proj₁; proj₂)
 open import Data.Rational using (ℚ; 0ℚ; 1ℚ; _+_; _*_; _<_; _≤_)
 open import Data.Rational.Properties using
-  (≤-total; ≤-refl; ≤-reflexive; ≤-trans; ≤-<-trans; <-≤-trans; <⇒≤; +-mono-≤
-  ; +-identityˡ; +-identityʳ; +-assoc; +-comm; +-mono-<-≤; *-assoc; *-comm
-  ; *-identityʳ; *-distribˡ-+; *-distribʳ-+)
-open import Data.Sum using (_⊎_; [_,_])
+  (≤-total; ≤-refl; ≤-reflexive; ≤-trans; <⇒≤; +-mono-≤; +-identityˡ; +-assoc
+  ; +-comm; *-assoc; *-identityʳ; *-distribˡ-+)
+open import Data.Sum using ([_,_])
 open import Relation.Binary.PropositionalEquality using
   (_≡_; sym; trans; cong; cong₂; subst; module ≡-Reasoning)
 open ≡-Reasoning
 
-open import Base.RationalRing using (0<1; 0≤1)
-open import Real using (embed; half; ε; 0<ε; 0<embed)
+open import Base.RationalRing using (0<1)
+open import Real using (embed; ε; 0<ε; 0<embed)
 open import Real.Archimedean using (rat-shrink; ε-≤-1)
 open import Real.Interval using (RealI; embedℚ)
 open import Real.Interval.Arith using (0ℝ; _+ℝ_; _-ℝ_)
@@ -45,13 +44,13 @@ open import Real.Interval.Mul using (_*ℝ_)
 open import Real.Interval.Mul.Order using (*ℝ-≤-mono; +ℝ-cong; ≈-<-respʳ)
 open import Real.Interval.Mul.Laws using (*ℝ-comm; *ℝ-distribʳ-+)
 open import Real.Interval.Order using (_<ℝ_)
-open import Real.Interval.OrderComplete.Base using (_≤ℝ_; ≤ℝ-trans)
+open import Real.Interval.OrderComplete.Base using (_≤ℝ_)
 open import Real.Interval.OrderLe using
   (<⇒≤ℝ; ≈⇒≤ℝ; ≤ℝ-refl; ≤ℝ-resp-≈; ≤ℝ-+-mono; ≤ℝ-+-monoˡ; ≤ℝ-antisym
   ; ≤ℝ-<trans; <-≤ℝ-trans)
 open import Real.Interval.OrderLaws using (≈-<-resp; <-+mono)
-open import Real.Interval.Reasoning.Equiv using (_≈ℝ⟨_⟩_)
-open import Real.Interval.Reasoning.Order using (beginℝ≤_; _≤ℝ⟨_⟩_; _≈ℝ⟨_⟩≤_; _≤ℝ∎)
+open import Real.Interval.Reasoning.Order using
+  (beginℝ≤_; _≤ℝ⟨_⟩_; _≈ℝ⟨_⟩≤_; _≤ℝ∎)
 open import Real.Interval.Sqrt.Bounds using (embedℚ-≤; embedℚ-reflect)
 
 ------------------------------------------------------------------------
@@ -376,7 +375,6 @@ expℝ-add-shift-tail x 0≤x q 0≤q e 0<e hh 0<hh 0≤hh hh≤1 p 0≤p p≤x 
     -- 两个窗口端点处的有理加法律。
     rat : PQ ≈ℝ ep *ℝ Q
     rat = expℝ-add-rat p q 0≤p 0≤q
-
 
     -- The two rational products with the exponential at `q`.
     --

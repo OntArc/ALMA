@@ -11,8 +11,8 @@ module Real.Interval.Derivative.ExpLeft where
 open import Real.Interval using (RealI)
 open import Real.Interval.Arith using (0ℝ; 1ℝ; _+ℝ_; _-ℝ_; negℝ)
 open import Real.Interval.ArithLaws using
-  (negℝ-negℝ; +ℝ-comm; +ℝ-assoc; +ℝ-identityˡ; x-ℝx; sub-add-cancelℝ)
-open import Real.Interval.Equiv using (_≈ℝ_; ≈ℝ-refl; ≈ℝ-sym; ≈ℝ-trans)
+  (negℝ-negℝ; +ℝ-comm; +ℝ-assoc; sub-add-cancelℝ)
+open import Real.Interval.Equiv using (_≈ℝ_; ≈ℝ-refl; ≈ℝ-sym)
 open import Real.Interval.Elementary.Exp using (expℝ)
 open import Real.Interval.Elementary.ExpLaws using (expℝ-pos)
 open import Real.Interval.Elementary.ExpNeg using (expInv)

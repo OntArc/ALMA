@@ -11,7 +11,7 @@ module Real.Interval.Log.Order where
 open import Data.Empty using (⊥; ⊥-elim)
 open import Data.Product using (Σ; _×_; _,_; proj₁; proj₂)
 open import Data.Rational using (ℚ; 0ℚ; 1ℚ; _<_; _≤_)
-open import Data.Rational.Properties using (<-cmp; ≤-refl; <-trans)
+open import Data.Rational.Properties using (<-cmp)
 open import Data.Sum.Base using (_⊎_; inj₁; inj₂)
 open import Relation.Nullary using (¬_)
 
@@ -24,15 +24,15 @@ open import Real.Interval.Embed using (0ℝ<ℝ1ℝ)
 open import Real.Interval.Equiv using (_≈ℝ_; ≈ℝ-refl; ≈ℝ-sym; ≈ℝ-trans)
 open import Real.Interval.Exp.Dense using (expq-dense; lt-split)
 open import Real.Interval.Exp.Full using
-  (expq-total; expq-total-mono; expq-total-nonNeg; expq-total-pos
-  ; expq-total-le-one; expq-total-zero)
+  (expq-total; expq-total-mono; expq-total-pos; expq-total-le-one
+  ; expq-total-zero)
 open import Real.Interval.Log.Full as LogF using
-  (logℝ-total; log-total-upper; log-total-member; not-le-strict)
+  (log-total-upper; log-total-member; not-le-strict)
 open import Real.Interval.Log.RoundTrip using (log-expq-total)
 open import Real.Interval.Order using (_<ℝ_; <-irrefl)
 open import Real.Interval.OrderComplete.Base using (_≤ℝ_)
 open import Real.Interval.OrderLe using
-  (≤ℝ-resp-≈; ≤ℝ-antisym; ≈⇒≤ℝ; <-≤ℝ-trans; ≤ℝ-<trans; <⇒≤ℝ)
+  (≤ℝ-resp-≈; ≤ℝ-antisym; ≈⇒≤ℝ; <-≤ℝ-trans; <⇒≤ℝ)
 open import Real.Interval.Reasoning.Order using (beginℝ<_; _≤ℝ⟨_⟩<ℝ⟨_⟩≤ℝ[_])
 open import Real.Interval.Sqrt.Bounds using (embedℚ-reflect)
 

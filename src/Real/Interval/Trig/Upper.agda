@@ -10,25 +10,24 @@ module Real.Interval.Trig.Upper where
 
 open import Data.Empty using (⊥)
 open import Data.Nat using (ℕ)
-open import Data.Product using (Σ; _,_; proj₁; proj₂)
+open import Data.Product using (_,_; proj₂)
 open import Data.Rational using (ℚ; 0ℚ; 1ℚ; _≤_; _<_; _-_; _+_)
 open import Data.Rational.Base using () renaming (-_ to neg)
 open import Data.Rational.Properties using
-  (≤-refl; ≤-trans; <⇒≤; <-irrefl; <-trans; <-≤-trans; +-assoc; +-comm
-  ; +-identityˡ; +-monoˡ-<; +-mono-<)
+  (<⇒≤; <-irrefl; +-assoc; +-comm; +-monoˡ-<)
 open import Relation.Binary.PropositionalEquality using
-  (_≡_; refl; sym; trans; cong; subst; subst₂; module ≡-Reasoning)
+  (refl; sym; trans; cong; subst; subst₂; module ≡-Reasoning)
 open ≡-Reasoning
 
 open import Base.RationalRing using (sub-shift-cancel)
 open import Real using (CauchySeq)
 open import Real.CauchyToInterval using (M; a; cauchy→realI)
 open import Real.IntervalEquiv using (l; u)
-open import Real.Interval using (RealI; embedℚ; δ)
+open import Real.Interval using (embedℚ; δ)
 open import Real.Interval.Arith using (1ℝ)
-open import Real.Interval.Atan.Core using (altSum; altSum-bounds)
+open import Real.Interval.Atan.Core using (altSum-bounds)
 open import Real.Interval.Atan.Total using (one<half-pi)
-open import Real.Interval.Exp.Ceil using (cauchy-l; cauchy-u)
+open import Real.Interval.Exp.Ceil using (cauchy-l)
 open import Real.Interval.Exp.Cross using (lt-self-add)
 open import Real.Interval.Node using (l-dyadic; u-dyadic)
 open import Real.Interval.Order using (_<ℝ_)

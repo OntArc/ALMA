@@ -9,7 +9,7 @@
 module Real.Interval.RegTendstoFromTendsto where
 
 open import Data.Nat using (ℕ; suc; _≥_)
-open import Data.Product using (Σ; _×_; _,_; proj₁; proj₂)
+open import Data.Product using (Σ; _×_; _,_)
 open import Data.Rational using (ℚ; 0ℚ; _<_; _+_; _-_; ∣_∣)
 open import Data.Rational.Properties using (≤-refl; <-trans; +-mono-<; +-mono-≤-<)
 open import Relation.Binary.PropositionalEquality using (subst)

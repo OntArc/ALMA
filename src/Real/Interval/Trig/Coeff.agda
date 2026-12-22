@@ -9,11 +9,11 @@
 module Real.Interval.Trig.Coeff where
 
 open import Data.Nat using (ℕ; zero; suc; _∸_)
-open import Data.Rational using (ℚ; 1ℚ; _+_; _*_; 1/_)
+open import Data.Rational using (ℚ; 1ℚ; _+_; _*_)
 open import Data.Rational.Base using (0ℚ)
 open import Data.Rational.Properties using (+-identityˡ; *-identityˡ)
 open import Relation.Binary.PropositionalEquality using
-  (_≡_; refl; sym; trans; cong; cong₂)
+  (_≡_; sym; trans; cong; cong₂)
 
 open import Real using (embed; embed-*-hom; embed1≡1)
 open import Real.Interval.DensityArch using (1/1≡1)

@@ -8,40 +8,28 @@
 
 module Real.Interval.Trig.CosSeqCore where
 
-open import Data.Nat using (ℕ; zero; suc; z≤n; s≤s; NonZero; pred; ≢-nonZero)
-  renaming (_+_ to _+ℕ_; _≤_ to _≤ℕ_)
+open import Data.Nat using (ℕ; suc) renaming (_≤_ to _≤ℕ_)
 import Data.Nat.Properties as NP
-open import Data.Product using (Σ; proj₁; proj₂; _,_)
-open import Data.Rational using
-  (ℚ; 0ℚ; 1ℚ; _+_; _-_; -_; _*_; _≤_; _<_; ∣_∣; nonNegative)
+open import Data.Product using (proj₁; proj₂)
+open import Data.Rational using (ℚ; 0ℚ; _-_; _*_; _≤_; _<_; ∣_∣)
 open import Data.Rational.Properties using
-  (≤-refl; ≤-trans; ≤-<-trans; ≤-reflexive; ≤-total; <⇒≤; +-mono-≤; +-identityˡ
-  ; +-assoc; +-identityʳ; *-assoc; *-identityˡ; *-identityʳ; *-zeroˡ; *-zeroʳ
-  ; *-comm; *-distribʳ-+; *-distribˡ-+; +-comm; neg-antimono-≤; ∣p∣≡p∨∣p∣≡-p
-  ; ∣p+q∣≤∣p∣+∣q∣; ∣p*q∣≡∣p∣*∣q∣; +-inverseʳ; ∣-p∣≡∣p∣; <-irrefl
-  ; 0≤p⇒∣p∣≡p; 0≤∣p∣; *-monoʳ-≤-nonNeg; *-monoˡ-≤-nonNeg; *-cancelˡ-≤-pos
-  ; neg-distribʳ-*; <-≤-trans; neg-distribˡ-*; neg-distrib-+; ⊔-lub)
-open import Relation.Binary.PropositionalEquality using
-  (_≡_; refl; sym; trans; cong; cong₂)
+  (≤-refl; ≤-trans; ≤-<-trans; ≤-reflexive; *-assoc; *-zeroˡ; 0≤∣p∣)
+open import Relation.Binary.PropositionalEquality using (sym)
 
-open import Base.RationalRing using
-  (0≤1; 0<1; neg-sub; sub-shift-cancel; swap-mid; flip3; sub-add-split
-  ; neg-involutive; neg-0)
-open import Real using
-  (CauchySeq; ε; 0<ε; embed; 0≤embed; 2ℚ; 2ℚ≡1+1; half; _s≈_; embed-*-hom
-  ; embed-+-hom; embed-mono-≤; embed-suc-pos)
-open import Real.IntervalEquiv using (centre; recipPow2)
+open import Base.RationalRing using (neg-sub)
+open import Real using (CauchySeq; ε; embed; 0≤embed; 2ℚ)
 open import Real.Interval using (RealI)
-open import Real.Interval.Bounded using (bound; m≤m+nℚ)
+open import Real.Interval.Bounded using (bound)
 open import Real.Interval.Kit using
-  (recipPow2-bound; 0≤recipPow2; two-half; *-mono-≤-nonNeg; 2ℚ*half≡1; 0≤half
-  ; 1-half≡half; half+half≡1; abs-swap; sub≤self; abs-lt-two; one≤two-mul)
+  (recipPow2-bound; 0≤recipPow2; *-mono-≤-nonNeg; sub≤self; abs-lt-two
+  ; one≤two-mul)
 open import Real.Interval.Reasoning using
-  (begin≤_; begin<_; _≤⟨_⟩_; _≤∎; _≤⟨_⟩≈[_]; _≤⟨_⟩<[_]; _≤⟨_⟩≤⟨_⟩<[_])
+  (begin≤_; begin<_; _≤⟨_⟩_; _≤∎; _≤⟨_⟩<[_])
 open import Real.Interval.Series.Bounds using (0≤2ℚ)
-open import Real.Interval.Trig.Term using
-  (cosAbs; cosIdx; cosIdx-eq; cosAbs-nonNeg; cosAbs-geo-three)
 open import Real.Interval.Trig.RepBound using (centre-abs≤bound)
+open import Real.Interval.Trig.Term using
+  (cosAbs; cosAbs-nonNeg; cosAbs-geo-three)
+open import Real.IntervalEquiv using (centre; recipPow2)
 
 ------------------------------------------------------------------------
 -- Difference bounds of non-negative terms

@@ -18,13 +18,12 @@ open import Data.Rational using
   renaming (-_ to neg)
 open import Data.Rational.Base using (nonNegative)
 open import Data.Rational.Properties using
-  (≤-refl; ≤-reflexive; ≤-trans; <⇒≤; +-mono-≤; +-mono-<-≤; +-comm; +-assoc
-  ; +-identityˡ; +-identityʳ; +-inverseʳ; +-inverseˡ; *-assoc; *-identityˡ
-  ; *-identityʳ; *-distribʳ-+; *-distribˡ-+; pos⇒nonNeg; ∣p+q∣≤∣p∣+∣q∣
-  ; ∣p-q∣≤∣p∣+∣q∣; 0≤∣p∣; 0≤p⇒∣p∣≡p; ∣-p∣≡∣p∣; *-monoˡ-≤-nonNeg
-  ; ≤-total; neg-distrib-+; neg-antimono-≤; neg-antimono-<; ∣p*q∣≡∣p∣*∣q∣
-  ; p≤q⊔p; ⊔-lub; *-zeroˡ; <-trans; ≤-<-trans; <-irrefl; *-zeroʳ
-  ; ∣p∣≡p∨∣p∣≡-p)
+  (≤-refl; ≤-reflexive; <⇒≤; +-mono-≤; +-mono-<-≤; +-comm; +-assoc; +-identityˡ
+  ; +-identityʳ; +-inverseʳ; +-inverseˡ; *-assoc; *-identityˡ; *-identityʳ
+  ; *-distribʳ-+; *-distribˡ-+; pos⇒nonNeg; ∣p+q∣≤∣p∣+∣q∣; ∣p-q∣≤∣p∣+∣q∣
+  ; 0≤∣p∣; 0≤p⇒∣p∣≡p; ∣-p∣≡∣p∣; *-monoˡ-≤-nonNeg; ≤-total; neg-distrib-+
+  ; neg-antimono-≤; neg-antimono-<; ∣p*q∣≡∣p∣*∣q∣; p≤q⊔p; ⊔-lub; *-zeroˡ
+  ; <-irrefl; *-zeroʳ; ∣p∣≡p∨∣p∣≡-p)
 open import Data.Sum.Base using (inj₁; inj₂)
 open import Function.Base using (case_of_)
 open import Relation.Binary.PropositionalEquality using
@@ -42,10 +41,9 @@ open import Real.Interval.Abs using
   (∣_∣ℝ; absLo; absHi; lo-pos; hi-pos; lo-neg; hi-neg; lo-mid)
 open import Real.Interval.Equiv using (_≈ℝ_)
 open import Real.Interval.Kit using
-  (≈ℝ-of-rec; half+half≡1; 0≤recipPow2; recipPow2-mul; recipPow2-n≤1
-  ; recipPow2-≤; halveQ; 0≤half; halveQ-mono; 0≤halveQ; halveQ-distrib
-  ; halveQ-neg; same⇒diff0; 0≤diff; move-≤; move-≤-back; neg-of-nonpos
-  ; npos⇒∣p∣≡neg; tail-bound; 0<embed2)
+  (≈ℝ-of-rec; half+half≡1; recipPow2-≤; halveQ; 0≤half; halveQ-mono; 0≤halveQ
+  ; halveQ-distrib; halveQ-neg; same⇒diff0; 0≤diff; move-≤; move-≤-back
+  ; neg-of-nonpos; npos⇒∣p∣≡neg; tail-bound; 0<embed2)
 open import Real.Interval.Node using
   (centre-add; 0≤width-n; l-hom; u-hom; l-neg; u-neg; node-dyadic)
 open import Real.Interval.OrderComplete.Base using (_≤ℝ_)

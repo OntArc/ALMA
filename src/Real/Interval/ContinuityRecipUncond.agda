@@ -11,11 +11,10 @@ module Real.Interval.ContinuityRecipUncond where
 open import Data.Nat using (ℕ) renaming (_+_ to _+ℕ_; _≤_ to _≤ℕ_)
 open import Data.Nat.Properties using (m≤m+n; m≤n+m)
 open import Data.Product using (Σ; _×_; _,_; proj₁; proj₂)
-open import Data.Rational using (ℚ; 0ℚ; _+_; _-_; -_; _*_; _⊓_; _<_; _≤_)
+open import Data.Rational using (ℚ; 0ℚ; _+_; _-_; _*_; _⊓_; _<_; _≤_)
 open import Data.Rational.Base using (NonNegative; nonNegative)
 open import Data.Rational.Properties using
-  (≤-trans; ≤-refl; <⇒≤; <-≤-trans; ≤-<-trans; +-comm; *-monoʳ-≤-nonNeg; p⊓q≤p
-  ; p⊓q≤q)
+  (≤-refl; <⇒≤; ≤-<-trans; +-comm; *-monoʳ-≤-nonNeg; p⊓q≤p; p⊓q≤q)
 open import Relation.Binary.PropositionalEquality using (sym; subst)
 
 open import Base.RationalRing using (lt-shift)

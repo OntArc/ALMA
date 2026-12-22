@@ -11,9 +11,9 @@ module Real.Interval.Trig.HalfPi where
 open import Data.Integer using (+_)
 open import Data.Nat using (ℕ; zero; suc; _∸_; z≤n; s≤s)
   renaming (_≤_ to _≤ℕ_; _+_ to _+ℕ_)
-open import Data.Nat.Properties using (≤-trans; ≤-refl; +-mono-≤; m+[n∸m]≡n)
+open import Data.Nat.Properties using (≤-trans; ≤-refl; m+[n∸m]≡n)
 open import Data.Product using (_×_; _,_; proj₂)
-open import Data.Rational using (ℚ; 0ℚ; 1ℚ; _+_; _*_; _≤_; _<_; _-_; _/_)
+open import Data.Rational using (ℚ; 0ℚ; 1ℚ; _+_; _*_; _≤_; _<_; _/_)
 open import Data.Rational.Properties as RP using (_<?_; _≤?_; *-identityˡ)
 open import Relation.Binary.PropositionalEquality using
   (_≡_; sym; cong; subst; module ≡-Reasoning)

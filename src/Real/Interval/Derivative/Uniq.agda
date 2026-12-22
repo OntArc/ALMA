@@ -10,7 +10,7 @@ module Real.Interval.Derivative.Uniq where
 
 open import Data.Nat using (ℕ)
 open import Data.Product using (_,_; proj₁; proj₂)
-open import Data.Rational.Base using (ℚ; 0ℚ; _<_)
+open import Data.Rational.Base using (0ℚ; _<_)
 open import Data.Rational.Properties using (<-≤-trans)
 
 open import Real using (ε)
@@ -36,8 +36,7 @@ open import Real.Interval.NegLaws using (negℝ-+-distrib)
 open import Real.Interval.Order using (_<ℝ_; <-irrefl; <-trans)
 open import Real.Interval.OrderComplete.Base using (_≤ℝ_)
 open import Real.Interval.OrderLe using
-  (≤ℝ-neg; ≤ℝ-<trans; <-≤ℝ-trans; <⇒≤ℝ; ≤ℝ-resp-≈; ≤ℝ-+-mono; ≤ℝ-+-monoˡ
-  ; ≤ℝ-antisym)
+  (≤ℝ-neg; ≤ℝ-<trans; ≤ℝ-resp-≈; ≤ℝ-+-mono; ≤ℝ-+-monoˡ; ≤ℝ-antisym)
 open import Real.Interval.OrderLaws using
   (halved-tolerance-below; ≈-<-resp; <-sub)
 open import Real.Interval.Reasoning.Equiv using (beginℝ_; _≈ℝ⟨_⟩_; _∎ℝ)

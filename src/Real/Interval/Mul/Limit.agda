@@ -13,20 +13,19 @@ open import Data.Nat using (ℕ; suc; _⊔_; s≤s; z≤n)
 import Data.Nat.Properties as ℕP
 open import Data.Product using (Σ; _,_; proj₁; proj₂)
 open import Data.Rational using
-  (ℚ; 0ℚ; 1ℚ; _+_; _-_; _*_; _<_; _≤_; ∣_∣; Positive; NonZero)
+  (ℚ; 0ℚ; 1ℚ; _+_; _-_; _*_; _<_; _≤_; ∣_∣; NonZero)
 open import Data.Rational.Base using (1/_; _÷_; nonNegative; positive)
   renaming (-_ to neg)
 open import Data.Rational.Properties using
-  (≤-refl; ≤-reflexive; ≤-trans; <⇒≤; <-trans; <-≤-trans; ≤-<-trans; +-mono-≤
-  ; +-mono-<; +-assoc; +-comm; +-identityˡ; +-identityʳ; +-inverseʳ; +-inverseˡ
-  ; *-comm; *-assoc; *-zeroʳ; *-identityʳ; *-monoˡ-≤-nonNeg; *-monoʳ-≤-nonNeg
-  ; *-monoˡ-<-pos; *-monoʳ-<-pos; ∣p+q∣≤∣p∣+∣q∣; ∣p*q∣≡∣p∣*∣q∣; 0≤∣p∣
-  ; pos⇒nonZero)
+  (≤-refl; ≤-reflexive; ≤-trans; <⇒≤; <-trans; ≤-<-trans; +-mono-≤; +-mono-<
+  ; +-assoc; +-comm; +-identityˡ; +-identityʳ; +-inverseʳ; *-comm; *-zeroʳ
+  ; *-identityʳ; *-monoˡ-≤-nonNeg; *-monoʳ-≤-nonNeg; *-monoʳ-<-pos
+  ; ∣p+q∣≤∣p∣+∣q∣; 0≤∣p∣; pos⇒nonZero)
 open import Relation.Binary.PropositionalEquality using
-  (_≡_; refl; sym; cong; cong₂; subst; module ≡-Reasoning)
+  (_≡_; sym; cong; subst; module ≡-Reasoning)
 open ≡-Reasoning
 
-open import Base.RationalRing using (neg-involutive; telescope; 0≤1)
+open import Base.RationalRing using (telescope; 0≤1)
 open import Real using (ε; 0<ε; ε-half; half; embed; embed-mono-<; 0<embed)
 open import Real.IntervalEquiv using
   (2m; l; u; centre; width; centre-l; centre-u; l-mono; u-mono; recipPow2)

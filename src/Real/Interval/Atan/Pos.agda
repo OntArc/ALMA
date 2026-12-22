@@ -11,27 +11,25 @@ module Real.Interval.Atan.Pos where
 open import Data.Integer.Base using (+<+)
 open import Data.Nat using (ℕ; zero; suc; _∸_; z≤n; s≤s; z<s; s<s)
   renaming (_+_ to _+ℕ_; _≤_ to _≤N_)
-import Data.Nat.Base as NB
 import Data.Nat.Properties as NP
 open import Data.Product using (Σ; _,_; proj₁; proj₂)
-open import Data.Rational using (ℚ; 0ℚ; 1ℚ; _≤_; _<_; _+_; _*_; _-_; ∣_∣)
+open import Data.Rational using (ℚ; 0ℚ; 1ℚ; _≤_; _<_; _+_; _*_; _-_)
   renaming (-_ to neg)
-open import Data.Rational.Base using (1/_; NonZero; positive; *≡*; *<*)
+open import Data.Rational.Base using (1/_; positive; *≡*; *<*)
 open import Data.Rational.Properties using
-  (≤-refl; ≤-reflexive; ≤-trans; ≤-<-trans; <-≤-trans; <⇒≤; *-assoc
-  ; *-identityˡ; *-identityʳ; *-comm; *-monoʳ-<-pos; +-identityˡ; +-identityʳ
-  ; +-assoc; +-comm; +-mono-≤; neg-distribˡ-*; *-zeroˡ; pos⇒nonZero; 1/pos⇒pos
-  ; positive⁻¹; ≃⇒≡; <-irrefl)
+  (≤-refl; ≤-reflexive; ≤-trans; ≤-<-trans; <-≤-trans; <⇒≤; *-identityˡ
+  ; *-identityʳ; *-monoʳ-<-pos; +-identityʳ; +-mono-≤; neg-distribˡ-*
+  ; pos⇒nonZero; 1/pos⇒pos; positive⁻¹; ≃⇒≡; <-irrefl)
 open import Relation.Nullary.Negation using (¬_)
 open import Relation.Binary.PropositionalEquality using
-  (_≡_; refl; sym; trans; cong; cong₂; subst; subst₂; module ≡-Reasoning)
+  (_≡_; refl; sym; trans; cong; subst; subst₂; module ≡-Reasoning)
 open ≡-Reasoning
 
 open import Base.RationalRing using (neg-involutive; 0<1; lt-shift)
 open import Real using (CauchySeq; embed; embed-mono-<)
 open CauchySeq renaming (f to seq-f)
-open import Real.CauchyToInterval using (M; M-mono; μ≤M; node-go; cauchy→realI; K)
-open import Real.IntervalEquiv using (l; u; width)
+open import Real.CauchyToInterval using (M; M-mono; μ≤M; node-go; cauchy→realI)
+open import Real.IntervalEquiv using (l)
 open import Real.Interval using (RealI; δ)
 open import Real.Interval.Arith using (0ℝ)
 open import Real.Interval.Atan.Core using
@@ -40,7 +38,7 @@ open import Real.Interval.Atan.Core using
   ; shift; atanSeq; atanq; altSum-one)
 open import Real.Interval.Kit using
   (*-mono-≤-nonNeg; strict-recip; recip-antitone; 0<embed2)
-open import Real.Interval.Node using (u-dyadic; width-dyadic; u-zero)
+open import Real.Interval.Node using (width-dyadic; u-zero)
 open import Real.Interval.OrderLaws using (width-below)
 open import Real.Interval.Order using (_<ℝ_)
 open import Real.Interval.Rational using (pos-diff)

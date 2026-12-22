@@ -34,8 +34,10 @@ open import Real.Interval.ApartnessInvertible using (invertible⇒#)
 open import Real.Interval.Arith using (0ℝ; 1ℝ; _+ℝ_; negℝ; _-ℝ_)
 open import Real.Interval.ArithLaws using
   (+ℝ-assoc; +ℝ-comm; +ℝ-identityˡ; +ℝ-identityʳ; +ℝ-inverseˡ; +ℝ-inverseʳ)
-open import Real.Interval.DensityArch renaming
-  (dense to dense-proof; archimedean to archimedean-proof)
+open import Real.Interval.DensityArch hiding
+  (1/1≡1; 2δ<d⇒δ<half-d; embed-suc-half; midpoint-l; midpoint-u
+  ; not-CauchyI-zero; width-0ℝ; ≤ℝ-of-slack)
+  renaming (dense to dense-proof; archimedean to archimedean-proof)
 open import Real.Interval.Equiv using (_≈ℝ_; ≈ℝ-isEquivalence; ≈ℝ-trans; ≈ℝ-sym)
 open import Real.Interval.Embed using (0ℝ<ℝ1ℝ; embedℚ-+; embedℚ-*; embedℚ-neg)
 open import Real.Interval.Infimum using (LocatedBelow)

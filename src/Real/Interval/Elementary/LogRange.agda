@@ -8,10 +8,10 @@
 
 module Real.Interval.Elementary.LogRange where
 
-open import Data.Nat using (ℕ; zero; suc)
+open import Data.Nat using (zero; suc)
 open import Data.Product using (Σ; _,_)
 open import Data.Rational using
-  (ℚ; 0ℚ; 1ℚ; _≤_; _<_; _+_; _*_; 1/_; NonZero; Positive) renaming (-_ to neg)
+  (ℚ; 0ℚ; 1ℚ; _≤_; _<_; _+_; _*_; 1/_; NonZero) renaming (-_ to neg)
 open import Data.Rational.Base using (positive)
 open import Data.Rational.Properties using
   (<⇒≤; <-cmp; <-trans; +-identityˡ; +-identityʳ; +-comm; +-monoˡ-<; +-monoʳ-<
@@ -23,7 +23,7 @@ open import Relation.Binary.PropositionalEquality using
 open ≡-Reasoning
 
 open import Base.RationalRing using (0<1; neg-0; neg-involutive)
-open import Real.Interval using (RealI; embedℚ)
+open import Real.Interval using (embedℚ)
 open import Real.Interval.Arith using (0ℝ; 1ℝ)
 open import Real.Interval.Continuity using (embedℚ-mono; 0<embedℚ)
 open import Real.Interval.Embed using (0ℝ<ℝ1ℝ)
@@ -37,8 +37,8 @@ open import Real.Interval.Exp.Approx using (expq-pos)
 open import Real.Interval.Exp.Dense using (lt-split)
 open import Real.Interval.Kit using (neg-of-nonpos)
 open import Real.Interval.Order using (_<ℝ_)
-open import Real.Interval.OrderComplete.Base using (_≤ℝ_; ≤ℝ-trans)
-open import Real.Interval.OrderLe using (≈⇒≤ℝ; ≤ℝ-<trans; <-≤ℝ-trans)
+open import Real.Interval.OrderComplete.Base using (_≤ℝ_)
+open import Real.Interval.OrderLe using (≈⇒≤ℝ; ≤ℝ-<trans)
 open import Real.Interval.Rational using (÷-pos; *-<-mono-right)
 open import Real.Interval.Recip using (recipℝ)
 open import Real.Interval.RecipOrder using (recipℝ-antitone-of)

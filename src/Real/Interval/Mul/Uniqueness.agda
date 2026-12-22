@@ -10,7 +10,7 @@ module Real.Interval.Mul.Uniqueness where
 
 open import Real.Interval using (RealI)
 open import Real.Interval.Arith using (1ℝ)
-open import Real.Interval.Equiv using (_≈ℝ_; ≈ℝ-refl; ≈ℝ-sym; ≈ℝ-trans)
+open import Real.Interval.Equiv using (_≈ℝ_; ≈ℝ-refl; ≈ℝ-sym)
 open import Real.Interval.Mul using (_*ℝ_)
 open import Real.Interval.Mul.Cong using (*ℝ-cong)
 open import Real.Interval.Mul.Laws using (*ℝ-assoc; *ℝ-identityˡ; *ℝ-identityʳ)

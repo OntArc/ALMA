@@ -12,8 +12,7 @@ open import Data.Product using (_,_; proj₁; proj₂)
 open import Data.Rational using (ℚ; 0ℚ; 1ℚ; _+_; _-_; _≤_)
 open import Data.Rational.Base using (_÷_; 1/_) renaming (-_ to neg)
 open import Data.Rational.Properties using
-  (+-mono-<; +-mono-≤; neg-antimono-<; neg-antimono-≤; *-distribʳ-+;
-   ≤-reflexive; ≤-trans)
+  (+-mono-<; +-mono-≤; neg-antimono-<; neg-antimono-≤; *-distribʳ-+)
 open import Relation.Binary.PropositionalEquality using
   (_≡_; cong; sym; subst; module ≡-Reasoning)
 open ≡-Reasoning

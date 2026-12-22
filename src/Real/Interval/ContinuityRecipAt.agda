@@ -14,7 +14,7 @@ open import Data.Nat.Properties using (m≤m+n; m≤n+m; m≤n⇒m≤1+n)
   renaming (+-comm to +ℕ-comm; +-identityʳ to +ℕ-identityʳ; +-suc to +ℕ-suc
   ; ≤-refl to ≤ℕ-refl ; +-mono-≤ to +ℕ-mono-≤; m∸n+n≡m to ∸-plus)
 open import Data.Product using (Σ; _×_; _,_; proj₁; proj₂)
-open import Data.Rational using (ℚ; 0ℚ; 1ℚ; ∣_∣; _≤_; _<_; _+_; _-_; _*_; -_)
+open import Data.Rational using (ℚ; 0ℚ; 1ℚ; ∣_∣; _≤_; _<_; _+_; _-_; _*_)
 open import Data.Rational.Base using
   (NonZero; Positive; positive; 1/_; nonNegative)
 open import Data.Rational.Properties using

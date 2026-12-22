@@ -8,33 +8,27 @@
 
 module Real.Interval.Trig.SinHalfSplit where
 
-open import Data.Nat using (ℕ; zero; suc; _<_; _∸_)
+open import Data.Nat using (ℕ; suc; _∸_)
 open import Data.Nat.Base using (z≤n; s≤s)
 import Data.Nat.Properties as NP
-open import Data.Rational as ℚR using (ℚ; 0ℚ; 1ℚ; _+_; _*_; _-_; -_; ∣_∣)
+open import Data.Rational as ℚR using (ℚ; 0ℚ; 1ℚ; _+_; _*_)
   renaming (_≤_ to _≤ℚ_)
 open import Data.Rational.Properties using
-  (*-assoc; *-comm; *-identityˡ; *-identityʳ; *-distribˡ-+; *-distribʳ-+
-  ; *-cancelˡ-≤-pos; neg-distribˡ-*; +-assoc; +-identityˡ; +-comm
-  ; ≤-reflexive; ≤-<-trans; +-identityʳ; ≤-refl; ≤-trans; +-mono-≤
-  ; ∣p*q∣≡∣p∣*∣q∣; ∣p+q∣≤∣p∣+∣q∣; 0≤p⇒∣p∣≡p; 0≤∣p∣; ∣-p∣≡∣p∣
-  ; *-zeroˡ)
+  (*-assoc; *-comm; *-identityˡ; ≤-reflexive; ≤-refl; ≤-trans)
 open import Relation.Binary.PropositionalEquality using
   (_≡_; refl; sym; trans; cong; cong₂; module ≡-Reasoning)
 open ≡-Reasoning
 
-open import Real using
-  (embed; ε; 2ℚ; embed-*; embed-mono-≤; 0≤embed; embed-suc-pos; 2ℚ≡1+1)
-open import Real.Interval.Atan.Core using
-  (altSum-cong; altSum; altSum-suc; altSum-bounds; shift; sign)
-open import Real.Interval.Exp.Factorial using (invProd; prod; invProd-mul-embed)
+open import Real using (embed; embed-*; embed-mono-≤; 0≤embed)
+open import Real.Interval.Atan.Core using (altSum-cong; altSum)
+open import Real.Interval.Exp.Factorial using (invProd; invProd-mul-embed)
 open import Real.Interval.Kit using (*-mono-≤-nonNeg)
 open import Real.Interval.Rational using (powQ; powQ-suc)
 open import Real.Interval.Reasoning using (begin≤_; _≤⟨_⟩_; _≈⟨_⟩_; _≤∎)
-open import Real.Interval.Trig.ParitySum using (bc; dbl)
-open import Real.Interval.Trig.Term using (cosAbs; sinAbs; cosIdx; sinAbs-nonNeg)
+open import Real.Interval.Trig.ParitySum using (dbl)
+open import Real.Interval.Trig.Term using (cosAbs; sinAbs; sinAbs-nonNeg)
 open import Real.Interval.Trig.Coeff using (nsumQ; coef)
-open import Real.Interval.Trig.SumShift using (nsumQ-mul; nsumQ-cong; dbl-∸)
+open import Real.Interval.Trig.SumShift using (nsumQ-cong; dbl-∸)
 open import Real.Interval.Trig.RowConv
 open import Real.Interval.Trig.SumSquare
 open import Real.Interval.Trig.SinStepBound

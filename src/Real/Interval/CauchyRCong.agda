@@ -12,21 +12,20 @@ open import Data.Nat using (ℕ; suc; _⊔_; _≥_) renaming (_≤_ to _≤ℕ_)
 open import Data.Nat.Properties using (m≤m⊔n; m≤n⊔m)
   renaming (≤-trans to ≤ℕ-trans; ≤-refl to ≤ℕ-refl)
 open import Data.Product using (Σ; _×_; _,_; proj₁; proj₂)
-open import Data.Rational using (ℚ; 0ℚ; _+_; _-_; _<_; _≤_; ∣_∣)
+open import Data.Rational using (ℚ; 0ℚ; _+_; _-_; _<_; ∣_∣)
 open import Data.Rational.Properties using
-  (≤-refl; ≤-reflexive; ≤-trans; <-trans; ≤-<-trans; +-mono-<; +-mono-≤-<)
+  (≤-refl; ≤-reflexive; <-trans; ≤-<-trans; +-mono-<; +-mono-≤-<)
 open import Data.Rational.Solver using (module +-*-Solver)
 open +-*-Solver
 open import Relation.Binary.PropositionalEquality using (_≡_; refl)
 
-open import Real using (ε; 0<ε)
+open import Real using (ε)
 open import Real.IntervalEquiv using (centre; width; centre-diff)
 open import Real.Interval using (RealI)
 open import Real.Interval.Budget using (eight; eight-eighth; 0<halveQ)
 open import Real.Interval.Complete using (CauchyR)
 open import Real.Interval.Equiv using (_≈ℝ_; ≈ℝ-sym)
-open import Real.Interval.Kit using
-  (halveQ; 0<half; pos-lt-double; tri-diff; abs-swap)
+open import Real.Interval.Kit using (halveQ; pos-lt-double; tri-diff; abs-swap)
 open import Real.Interval.RegTendsto using (ε-suc<)
 open import Real.Interval.RegularRep using (reg; i; width-i)
 open import Real.Interval.Reasoning using
