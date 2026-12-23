@@ -24,6 +24,7 @@ open ≡-Reasoning
 
 open import Base.RationalRing using (neg-0; neg-sub)
 open import Real using (2ℚ; 2ℚ≡1+1; _≈_; half; ε)
+open import Real.CauchyToInterval using (ε-lt-of-lt)
 open import Real.Interval.Atan.Core using (altSum; altSum-one)
 open import Real.Interval.Equiv using (_≈ℝ_)
 open import Real.Interval.Exp.Core using (abs-le; sub-nonNeg)
@@ -34,7 +35,6 @@ open import Real.Interval.Node using (mul-nonNeg)
 open import Real.Interval.Rational using (0≤sum)
 open import Real.Interval.Reasoning using (_≤∎; _≤⟨_⟩_; begin≤_)
 open import Real.Interval.RetractCauchy using (cauchy→realI-cong)
-open import Real.Interval.Trig.Limit using (ε-lt-of-lt)
 open import Real.Interval.Trig.Mono using
   (cosAbs-altSum-abs-le; cosAbs-altSum-ge-one; cosAbs-altSum-le-one; cosDiff
   ; cosDiff-nonNeg)

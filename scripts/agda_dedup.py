@@ -19,12 +19,14 @@
   由 Agda 自己吸收。判的是「类型相等」，不是「证明体相似」。
 
 边界
-  * 只解析顶格声明。**这不是 Agda 的要求**：`module X where` 后接缩进模块体完全合法
+  * 默认只解析顶格声明。**这不是 Agda 的要求**：`module X where` 后接缩进模块体完全合法
     （实测 rc=0），缩进写的探针也能编过（rc=0）。本工具把探针追加在第 1 列，所以只支持
     顶格体；缩进风格的库会大面积漏收，`scan`/`l1` 会打 `note:` 提示。按**命题型**算的覆盖率：
     ALMA 1991/(1991+492)=89%，agda-categories 933/(933+560)=74%（均实测）。
     （旧文案写的 19% 是错口径：分母把 record 字段与 `let`/`where` 绑定也算成"同级声明"，
     真实同级声明只算 `module _` 块体内的那批，见 `indented_stat`。）
+    `scan --nested` 另收 `where` 块与**具名** `module … where` 体内的同级声明（文本档，
+    不进探针）；`module _` 由上面那档单独统计。`let` 绑定与 record 字段仍不在候选内。
   * `--prop` 只决定**候选池**（命题型才进 L1），非命题型（`ℕ → ℕ`、`(v : ℕ) → Fin (n-at v)`
     这类数据/函数定义）整类不进候选——探针也判不了它们（类型本就不 defeq）。这一类由
     `scan --all-types` 用"同名跨文件 + 定义体逐字相同"补，走文本档，不进探针。
@@ -74,7 +76,7 @@ KEY = {'record', 'data', 'module', 'open', 'private', 'variable', 'infix', 'infi
        'infixr', 'postulate', 'primitive', 'instance', 'field', 'constructor',
        'pattern', 'macro', 'syntax', 'mutual', 'abstract', 'public', 'where',
        'using', 'hiding', 'renaming', 'let', 'in'}
-DECL = re.compile(r'^([^\s]+?)\s*:\s')
+DECL = re.compile(r'^([^\s]+?)\s*:\s*')
 TOP = re.compile(r'^(?:record|data|module|pattern|postulate|primitive|instance|field|constructor)\s+([^\s(:]+)')
 BIND = re.compile(r'[{(]\s*([^{}()]*?)\s*:')
 IDENT = re.compile(r'^[A-Za-z][A-Za-z0-9′₀-₉]*$')
@@ -222,14 +224,19 @@ def parse_lines(lines, rel):
 
 
 def shape(typ):
-    """只重命名 Pi 绑定变量，其余原样（运算符、字面量、类型名保留）。"""
-    names = set()
+    """按绑定次序重命名 Pi 变量为 v0、v1、…，其余原样。
+
+    不能把所有绑定名统一换成同一个占位符：`→ b ≤ n` 与 `→ d ≤ n` 会被并成
+    同一形状，而它们命题不同（`Base/NatMax` 的 bound-b 与 bound-d 即如此）。
+    """
+    names = []
     for m in BIND.finditer(typ):
         for n in m.group(1).split():
             if IDENT.match(n):
-                names.add(n)
-    for n in sorted(names, key=len, reverse=True):
-        typ = re.sub(r'(?<![A-Za-z0-9′₀-₉])' + re.escape(n) + r'(?![A-Za-z0-9′₀-₉])', 'v', typ)
+                names.append(n)
+    for i, n in enumerate(names):
+        typ = re.sub(r'(?<![A-Za-z0-9′₀-₉])' + re.escape(n) + r'(?![A-Za-z0-9′₀-₉])',
+                     'v%d' % i, typ)
     return re.sub(r'\s+', '', typ)
 
 
@@ -1090,9 +1097,24 @@ def where_block_ranges(lines):
     `where` 属于它上面那条子句，块体是 `where` 之后缩进更深的部分；块在遇到顶格行、
     或缩进回落到 `where` 自身缩进之下时结束。块体列取块内非空非注释行的最小缩进
     （与 `mod_block_ranges` 同口径），所以 `private` / `abstract` 这类壳不会把同级列算歪。
+    `module … where` 头里的 `where` 不算 where 块，见下面的 `owned`。
     """
     n = len(lines)
+    # `module Foo ... where` 跨行时，末尾那个 `where` 属于 module 头，不是子句的
+    # where 块；不排掉就会把同一个 module 体按 where 再收一遍（同一声明两条记录，
+    # 报出 file:line 完全相同的"配对"）。
+    owned = set()
+    for i in range(n):
+        if not MODHEAD.match(lines[i]):
+            continue
+        h, limit = i, min(n, i + 12)
+        while h < limit and not lines[h].split('--', 1)[0].rstrip().endswith('where'):
+            h += 1
+        if h < limit and lines[h].split('--', 1)[0].rstrip().endswith('where'):
+            owned.update(range(i, h + 1))
     for h in range(n):
+        if h in owned:
+            continue
         if lines[h].strip() != 'where':
             continue
         wind = len(lines[h]) - len(lines[h].lstrip())
@@ -1116,8 +1138,94 @@ def where_block_ranges(lines):
             yield h, h + 1, end, col
 
 
+MODHEAD = re.compile(r'^(\s*)module\s+([^\s({]+)\s*(.*)$')
+
+
+def module_block_ranges(lines):
+    """具名 module 体：(头行, 体起, 体止, 体列, 模块名, 头文本)。
+
+    `module _` 不在这里（由 `mod_block_ranges` 管），否则同一批声明会被两档各收一次。
+    文件自身的顶层 module（`module Foo where` 后体在列 0）也跳过：那批声明本来就是
+    顶格声明，已在 `parse_lines` 里。块头可能跨行，读到代码部分以 `where` 结尾为止
+    （上限 12 行，避免把后面无关的 `where` 误认成块头）。块体止于缩进回到头缩进或更浅。
+    """
+    n = len(lines)
+    for i in range(n):
+        raw = lines[i]
+        if raw.lstrip().startswith('--'):
+            continue
+        m = MODHEAD.match(raw)
+        if not m:
+            continue
+        name = m.group(2)
+        if name == '_':
+            continue
+        ind = len(m.group(1))
+        h, limit = i, min(n, i + 12)
+        while h < limit and not lines[h].split('--', 1)[0].rstrip().endswith('where'):
+            h += 1
+        if h >= limit or not lines[h].split('--', 1)[0].rstrip().endswith('where'):
+            continue
+        end = h + 1
+        while end < n:
+            t = lines[end]
+            if not t.strip():
+                end += 1
+                continue
+            if len(t) - len(t.lstrip()) <= ind:
+                break
+            end += 1
+        col = None
+        for t in lines[h + 1:end]:
+            if t.strip() and not t.lstrip().startswith('--'):
+                ii = len(t) - len(t.lstrip())
+                if col is None or ii < col:
+                    col = ii
+        if col is not None and col > ind:
+            header = ' '.join(x.strip() for x in lines[i:h + 1])
+            yield i, h + 1, end, col, name, header
+
+
+def _telescope_locals(header):
+    """module 头里的参数名 → 类型文本，供 `nested_pairs` 的遮蔽检查。
+
+    参数是块内类型会引用的自由名（`q`、`0≤q`）。两个模块用同名参数、类型不同时，
+    类型文本可以逐字相同而命题不同；把它们并进 `locals`，遮蔽检查才拦得住。
+    """
+    body = re.sub(r'^\s*module\s+[^\s({]+', '', header).strip()
+    body = re.sub(r'\bwhere\s*$', '', body).strip()
+    out = {}
+    opens = {'(': ')', '{': '}', '⦃': '⦄'}
+    i, n = 0, len(body)
+    while i < n:
+        c = body[i]
+        if c in opens:
+            close = opens[c]
+            depth, j = 0, i
+            while j < n:
+                if body[j] == c:
+                    depth += 1
+                elif body[j] == close:
+                    depth -= 1
+                    if depth == 0:
+                        break
+                j += 1
+            inner = body[i + 1:j]
+            if ':' in inner:
+                names, typ = inner.split(':', 1)
+                t = norm_txt(typ)
+                for nm in names.split():
+                    if nm not in KEY and not nm.startswith(('(', '{', '[', '⟨')):
+                        out[nm] = 'param:' + t
+            i = j + 1
+        else:
+            i += 1
+    return out
+
+
 def _where_name(b):
     """块体一行开头的名字：声明 `x :` 或定义 `x … =`。判断不出就 None。"""
+
     m = DECL.match(b)
     if m:
         return m.group(1)
@@ -1127,7 +1235,11 @@ def _where_name(b):
     if not head or head.startswith(('_', '(', '{', '...')):
         return None
     t = head.split()[0]
-    return t if (IDENT.match(t) or t.startswith('_')) else None
+    # 名字可能含连字符、≈、≤ 或数字开头（`pyth-reduce`、`sumSq≈1`、`0≤q`），
+    # 不能只认 IDENT；只排除关键字与明显不是名字的起始符号。
+    if t == '_' or t in KEY or t.startswith(('(', '{', '[', '⟨', '...')):
+        return None
+    return t
 
 
 def _is_shell(b):
@@ -1199,6 +1311,9 @@ def _nested_body(lines, idx, name, col, end):
             b = s.lstrip()
             if _is_shell(b):
                 break
+            # 同级的新块（嵌套 module、record、open 等）是下一条目，不是本条声明体。
+            if re.match(r'^(module|record|data|open|variable|postulate|field|pattern|infix[lr]?)\b', b):
+                break
             nm = _where_name(b)
             if nm and nm != name:
                 break
@@ -1206,22 +1321,70 @@ def _nested_body(lines, idx, name, col, end):
     return norm_txt('\n'.join(out)).replace(name, '\x00NAME')
 
 
-def where_block_decls(src_dirs, filters):
-    """收 where 块内与块体同级的声明，并记下该块的局部名表。
+def _nested_type(lines, idx, name, col, end):
+    """块内一条声明的完整类型文本。
 
-    局部名表用在 `nested_pairs` 的遮蔽检查上：where 里的类型会引用块内局部定义
-    （`0ℚ < w0` 的 `w0`），两边同名不同义时字面可以完全一样、命题却不同。
-    返回 (声明列表, 块数)。
+    不能取 `lines[idx].split(':', 1)[1]`：Agda 常见写法是 `step1 :` 后换行再写类型，
+    首行冒号后为空，按首行取会把这类声明整条丢掉（Pythagoras 的 `step1`/`step2`
+    就是这样漏的）。类型读到同列的下一条目或本条的定义子句（`name … =`）为止。
     """
-    out, nblocks = [], 0
+    out = []
+    for k in range(idx, end):
+        s = lines[k]
+        if k > idx:
+            if not s.strip():
+                out.append('')
+                continue
+            ind = len(s) - len(s.lstrip())
+            if ind < col:
+                break
+            if ind == col:
+                b = s.lstrip()
+                if _is_shell(b):
+                    break
+                if re.match(r'^(module|record|data|open|variable|postulate|field|pattern|infix[lr]?)\b', b):
+                    break
+                nm = _where_name(b)
+                if nm and nm != name:
+                    break
+                if nm == name and '=' in b:
+                    break
+        out.append(s)
+    txt = '\n'.join(out)
+    txt = re.sub(r'^\s*' + re.escape(name) + r'\s*:\s*', '', txt, count=1)
+    txt = '\n'.join(x for x in txt.split('\n')
+                    if x.strip() and not x.lstrip().startswith('--'))
+    return re.sub(r'\s+', ' ', txt).strip()
+
+
+def nested_block_decls(src_dirs, filters):
+    """收 where 块与具名 module 体内、与块体同级的声明，并记下该块的局部名表。
+
+    局部名表用在 `nested_pairs` 的遮蔽检查上：块内类型会引用块内局部定义
+    （`0ℚ < w0` 的 `w0`）或 module 头参数（`q`、`0≤q`），两边同名不同义时字面
+    可以完全一样、命题却不同。module 头参数按 `param:` 前缀记入，避免与块内定义混同。
+    返回 (声明列表, 块数, where 块数, 具名 module 块数)。
+    """
+    out, nblocks, nwhere, nmodule = [], 0, 0, 0
     for root in src_dirs:
         for p in list_agda_files(root, filters):
             rel = os.path.relpath(p, root)
             lines = read_src(p)
+            blocks = []
             for h, s0, s1, col in where_block_ranges(lines):
+                blocks.append(('where', h, s0, s1, col, {}, '%s:%d' % (rel, h + 1)))
+            for h, s0, s1, col, mname, header in module_block_ranges(lines):
+                blocks.append(('module', h, s0, s1, col,
+                               _telescope_locals(header), '%s:%d' % (rel, h + 1)))
+            for kind, h, s0, s1, col, extra, bid in blocks:
                 nblocks += 1
+                if kind == 'where':
+                    nwhere += 1
+                else:
+                    nmodule += 1
                 items = _block_items(lines, s0, s1, col)
-                local = {}
+                local = dict(extra)
+                ltype = {}
                 for k, c in items:
                     b = lines[k].lstrip()
                     if ':' in b.split('=', 1)[0]:
@@ -1235,23 +1398,25 @@ def where_block_decls(src_dirs, filters):
                     if not (mt and mt.group(1) not in KEY):
                         continue
                     name = mt.group(1)
-                    typ = lines[k].split(':', 1)[1].strip()
+                    typ = _nested_type(lines, k, name, c, s1)
                     if not typ:
                         continue
                     body = _nested_body(lines, k, name, c, s1)
                     local[name] = body
+                    ltype[name] = typ
                     out.append(dict(file=rel, name=name, line=k + 1, typ=typ,
-                                    body=body, kind='where', locals=local,
-                                    block='%s:%d' % (rel, h + 1)))
-    return out, nblocks
+                                    body=body, kind=kind, locals=local,
+                                    ltypes=ltype, block=bid))
+    return out, nblocks, nwhere, nmodule
 
 
 def nested_pairs(nds, src_dirs, prop_re):
-    """where 块声明的文本档配对，附一道局部名遮蔽检查。
+    """where / 具名 module 体内声明的文本档配对，附一道局部名遮蔽检查。
 
     只认类型文本归一后完全相同——与 `module _` 那档同口径（按 shape 配会造出一片假
-    候选）。遮蔽检查只在两侧定义体不同时生效：真副本（体逐字相同）不因局部名可疑被丢，
-    因为它本来就是同一个东西抄了两遍。
+    候选）。遮蔽检查对所有配对生效：类型字面一样，但块内定义的值不同（`c0 = 1` 对
+    `c0 = 2`），命题就不是同一个，哪怕定义体逐字相同也不算副本。只比可计算值的局部量；
+    命题型局部的定义体是证明项，写法不同不代表命题不同，不参与。
 
     返回 (配对列表, 被遮蔽挡下的列表)。
     """
@@ -1265,15 +1430,23 @@ def nested_pairs(nds, src_dirs, prop_re):
             if a['block'] == b['block']:
                 continue
             same = a['body'] == b['body']
-            if not same:
-                toks = set(re.findall(r'[A-Za-z_\u2080-\u2089\u2032][A-Za-z0-9_\u2080-\u2089\u2032]*',
-                                      a['typ']))
-                la, lb = a.get('locals', {}), b.get('locals', {})
-                conflict = [t for t in sorted(toks)
-                            if t in la and t in lb and la[t] != lb[t]]
-                if conflict:
-                    shadowed.append((a, b, conflict))
+            toks = set(re.findall(r'[A-Za-z_\u2080-\u2089\u2032][A-Za-z0-9_\u2080-\u2089\u2032]*',
+                                  a['typ']))
+            la, lb = a.get('locals', {}), b.get('locals', {})
+            lta, ltb = a.get('ltypes', {}), b.get('ltypes', {})
+            conflict = []
+            for t in sorted(toks):
+                if t not in la or t not in lb or la[t] == lb[t]:
                     continue
+                if la[t].startswith('param:') or lb[t].startswith('param:'):
+                    conflict.append(t)      # 块参数：记的是类型，不同即遮蔽
+                    continue
+                ta, tb = lta.get(t, ''), ltb.get(t, '')
+                if ta and tb and not prop_re.search(ta) and not prop_re.search(tb):
+                    conflict.append(t)      # 块内值定义：类型可计算才比定义体
+            if conflict:
+                shadowed.append((a, b, conflict))
+                continue
             out.append((a, b, same))
     return out, shadowed
 
@@ -1364,22 +1537,24 @@ def cmd_scan(args, ctx):
                  '类型与定义体都相同' if same else '类型相同、定义体不同'))
     nst = None
     if getattr(args, 'nested', False):
-        wds, wblocks = where_block_decls(ctx['src'], args.filter)
+        wds, wblocks, wwhere, wmod = nested_block_decls(ctx['src'], args.filter)
         wpr, wshadow = nested_pairs(wds, ctx['src'], ctx['prop'])
         wprop = sum(1 for d in wds if ctx['prop'].search(d['typ']))
-        nst = dict(blocks=wblocks, decls=len(wds), prop=wprop,
+        nst = dict(blocks=wblocks, where_blocks=wwhere, module_blocks=wmod,
+                   decls=len(wds), prop=wprop,
                    pairs=len(wpr), shadowed=len(wshadow))
-        print('nested  where/模块体块 %d 个，同级声明 %d 条（命题型 %d），'
+        print('nested  块 %d 个（where %d / 具名 module %d），同级声明 %d 条（命题型 %d），'
               '文本相同配对 %d，被局部名遮蔽挡下 %d'
-              % (wblocks, len(wds), wprop, len(wpr), len(wshadow)))
+              % (wblocks, wwhere, wmod, len(wds), wprop, len(wpr), len(wshadow)))
         for a, b, same in wpr[:args.show]:
-            print('  [where] %s @ %s:%d  <->  %s @ %s:%d  %s'
-                  % (a['name'], a['file'], a['line'], b['name'], b['file'], b['line'],
+            print('  [%s] %s @ %s:%d  <->  %s @ %s:%d  %s'
+                  % (a.get('kind', 'nested'), a['name'], a['file'], a['line'],
+                     b['name'], b['file'], b['line'],
                      '类型与定义体都相同' if same else '类型相同、定义体不同'))
         for a, b, cn in wshadow[:3]:
-            print('  [where:遮蔽] %s @ %s:%d  <->  %s @ %s:%d  局部名 %s 两侧定义不同'
-                  % (a['name'], a['file'], a['line'], b['name'], b['file'], b['line'],
-                     '/'.join(cn)))
+            print('  [%s:遮蔽] %s @ %s:%d  <->  %s @ %s:%d  局部名 %s 两侧定义不同'
+                  % (a.get('kind', 'nested'), a['name'], a['file'], a['line'],
+                     b['name'], b['file'], b['line'], '/'.join(cn)))
     for k, (a, b) in enumerate(cands[:args.show], 1):
         print('  [%d] %s @ %s:%d  <->  %s @ %s:%d'
               % (k, a['name'], a['file'], a['line'], b['name'], b['file'], b['line']))
@@ -1403,7 +1578,10 @@ def cmd_scan(args, ctx):
                   indented=ind[0], indented_prop=ind[1],
                   all_types=len(copies))
     if nst is not None:
-        report.update(nested_blocks=nst['blocks'], nested_decls=nst['decls'],
+        report.update(nested_blocks=nst['blocks'],
+                      nested_where_blocks=nst['where_blocks'],
+                      nested_module_blocks=nst['module_blocks'],
+                      nested_decls=nst['decls'],
                       nested_prop=nst['prop'], nested_pairs=nst['pairs'],
                       nested_shadowed=nst['shadowed'])
     return report, [dict(a=x, b=y) for x, y in cands]
@@ -1449,22 +1627,26 @@ def collect_bodies(ctx, filters, alpha=False, min_len=0):
 
 
 def collect_block_bodies(ctx, filters, alpha=False, min_len=0):
-    """`module _` 块体内与块体同级的声明，体用 `_nested_body` 取。
+    """`module _` 与具名 module 体内与块体同级的声明，体用 `_nested_body` 取。
 
-    与 `block_decls` 共用 `mod_block_ranges` 的骨架，区别是这里要的是**证明体**：
-    块内 `typ` 只有半截（块参数在块头上、还可能引用块内 private 定义），拿它配对会
-    造出假候选；定义体本身是完整的，可以比。`_nested_body` 按同级条目截断，不能用
+    与 `block_decls` 共用骨架，区别是这里要的是**证明体**：块内 `typ` 只有半截
+    （块参数在块头上、还可能引用块内 private 定义），拿它配对会造出假候选；
+    定义体本身是完整的，可以比。`_nested_body` 按同级条目截断，不能用
     `decl_body`——后者按"顶格才算新声明"截，会把后面几个同级条目一起吞进来。
+    具名 module 体与 `module _` 体同属缩进体，走同一套截断。
     """
     out = []
     for root in ctx['src']:
         for p in list_agda_files(root, filters):
             rel = os.path.relpath(p, root)
             lines = read_src(p)
-            for h, col, end in mod_block_ranges(lines):
-                if col is None:
+            ranges = [(h, h + 1, end, col) for h, col, end in mod_block_ranges(lines)]
+            ranges += [(h, s0, s1, col)
+                       for h, s0, s1, col, _mname, _header in module_block_ranges(lines)]
+            for h, s0, s1, col in ranges:
+                if not col:
                     continue
-                for k in range(h + 1, end):
+                for k in range(s0, s1):
                     t = lines[k]
                     if not t.strip() or (len(t) - len(t.lstrip())) != col:
                         continue
@@ -1475,7 +1657,7 @@ def collect_block_bodies(ctx, filters, alpha=False, min_len=0):
                     if not (mt and mt.group(1) not in KEY and ':' in t):
                         continue
                     name = mt.group(1)
-                    body = _nested_body(lines, k, name, col, end)
+                    body = _nested_body(lines, k, name, col, s1)
                     if alpha:
                         body = shape(body)
                     d = dict(file=rel, name=name, line=k + 1,
@@ -1979,16 +2161,16 @@ def main(argv=None):
                             help='补一档文本比对：非命题型（数据/函数定义，探针判不了）里'
                                  '"同名跨文件 + 定义体逐字相同"的纯副本。不进编译，秒级')
             sp.add_argument('--nested', action='store_true',
-                            help='补 where 块内同级声明（默认不收）：只出文本档证据，'
-                                 '不进探针；类型相同但块内局部名两侧定义不同时会被遮蔽'
-                                 '检查挡下，不配对')
+                            help='补 where 块与具名 module 体内同级声明（默认不收）：'
+                                 '只出文本档证据，不进探针；类型相同但块内局部名或 '
+                                 'module 参数两侧定义不同时会被遮蔽检查挡下，不配对')
         if name == 'l2':
             sp.add_argument('--cases', required=True, help='用例 JSON（见 使用说明.md）')
             sp.add_argument('--imports', help='覆盖默认 import 块，用 \\n 分行')
         if name == 'body':
             sp.add_argument('--blocks', action='store_true',
-                            help='把 `module _` 块体内同级声明并入（与 scan 的 blocks '
-                                 '档同口径）；块内类型是半截的，只比定义体')
+                            help='把 `module _` 与具名 module 体内同级声明并入（与 scan '
+                                 '的 blocks/nested 档同口径）；块内类型是半截的，只比定义体')
             sp.add_argument('--block-min-len', type=int, default=40,
                             help='--blocks 下块内定义体的长度下限（默认 40，低于顶格的 '
                                  '60：块内多是结构别名/短定义，按 60 会漏掉 arch 这类'

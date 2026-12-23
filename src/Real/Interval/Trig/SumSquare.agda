@@ -24,10 +24,11 @@ open import Base.RationalRing using (swap-mid)
 open import Real.Interval.Atan.Core using
   (altSum; altSum-suc; sign; sign-add; sign-abs)
 open import Real.Interval.Kit using (*-mono-≤-nonNeg)
+open import Real.Interval.Node using (mul-nonNeg)
 open import Real.Interval.Trig.Coeff using (nsumQ)
+open import Real.Interval.Trig.RowConv
 open import Real.Interval.Trig.SumShift using
   (nsumQ-mul; nsumQ-cong; nsumQ-add; nsumQ-prefix-≤)
-open import Real.Interval.Trig.RowConv
 
 ------------------------------------------------------------------------
 -- The square of the partial sums
@@ -560,6 +561,17 @@ nsumQ-abs f zero    = ≤-refl
 nsumQ-abs f (suc n) =
   ≤-trans ((∣p+q∣≤∣p∣+∣q∣) (nsumQ f n) (f n))
           (+-mono-≤ (nsumQ-abs f n) (≤-refl))
+
+-- A row of a convolution of two non-negative sequences is non-negative.
+--
+-- 两个非负序列的卷积行非负。
+convRow-nonNeg : (a b : ℕ → ℚ) (0≤a : ∀ i → 0ℚ ≤ℚ a i)
+                 (0≤b : ∀ i → 0ℚ ≤ℚ b i) (k : ℕ)
+               → 0ℚ ≤ℚ convRow a b k
+convRow-nonNeg a b 0≤a 0≤b k =
+  nsumQ-nonNeg (λ i → a i * b (k ∸ i))
+    (λ i → mul-nonNeg {p = a i} {q = b (k ∸ i)} (0≤a i) (0≤b (k ∸ i)))
+    (suc k)
 
 -- The signed coefficient keeps the modulus of its bare term.
 --

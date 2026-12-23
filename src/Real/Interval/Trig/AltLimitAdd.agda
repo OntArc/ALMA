@@ -21,7 +21,7 @@ open import Relation.Binary.PropositionalEquality using
   (_≡_; refl; cong; cong₂; sym; trans)
 
 open import Real using (ε; ε-half)
-open import Real.CauchyToInterval using (K; M; μ≤M)
+open import Real.CauchyToInterval using (K; M; μ≤M; ε-lt-of-lt)
 open import Real.Interval.Arith using (_+ℝ_)
 open import Real.Interval.Atan.Core using (altSum)
 open import Real.Interval.Equiv using (_≈ℝ_; ≈ℝ-sym)
@@ -30,8 +30,7 @@ open import Real.Interval.Rational using (sub-add)
 open import Real.Interval.Reasoning.Equiv using (beginℝ_; _≈ℝ⟨_⟩_; _∎ℝ)
 open import Real.Interval.Trig.CosAddPoint using (altSum-add)
 open import Real.Interval.Trig.Limit using
-  (ε-level; ε-lt-of-lt; ε-triple; n<K; centre-altLimit; gap-three
-  ; altLimit-cong-eq)
+  (ε-level; ε-triple; n<K; centre-altLimit; gap-three; altLimit-cong-eq)
 open import Real.Interval.Trig.Series using (altLimit; altSeq)
 open import Real.IntervalEquiv using (centre)
 

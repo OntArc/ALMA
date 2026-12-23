@@ -1,7 +1,7 @@
 ------------------------------------------------------------------------
--- Corrected cosine product: gap, Cauchy sequence, and limit
+-- Corrected cosine and sine products: gaps and limits
 --
--- 修正余弦乘积：差界、柯西序列与极限
+-- 修正余弦与正弦乘积：差界与极限
 ------------------------------------------------------------------------
 
 {-# OPTIONS --safe --cubical-compatible --guardedness --exact-split --double-check #-}
@@ -40,6 +40,7 @@ open import Real.Interval.Trig.CosAdd using (cos-up-below)
 open import Real.Interval.Trig.CosAddPoint
 open import Real.Interval.Trig.Order using (cosPairW; cosW-mod; cosqW)
 open import Real.Interval.Trig.Series using (altSeq)
+open import Real.Interval.Trig.SinWide using (sinOdd; sinPairW; sinqW)
 open import Real.Interval.Trig.SumSquare using
   (altSum-mul-diag; convRow; up-term)
 open import Real.Interval.Trig.Term using (cosAbs; sinAbs)
@@ -271,3 +272,26 @@ cosqW-prod-limit q 0≤q q≤2 r 0≤r r≤2 =
     (cosPairW q 0≤q q≤2)
     (cosAbs r) (λ k → suc (cosW-mod k))
     (cosPairW r 0≤r r≤2)
+
+------------------------------------------------------------------------
+-- Product limit
+--
+-- 乘积极限
+
+-- The product of two wide sines is the completion of their pointwise
+-- product sequence.
+--
+-- 两个宽域正弦之积是其逐点乘积序列的完备化。
+sinqW-prod-limit : (q : ℚ) (0≤q : 0ℚ ≤ q) (q≤2 : q ≤ 2ℚ)
+  (r : ℚ) (0≤r : 0ℚ ≤ r) (r≤2 : r ≤ 2ℚ)
+  → sinqW q 0≤q q≤2 *ℝ sinqW r 0≤r r≤2
+    ≈ℝ cauchy→realI
+         (mulSeq (altSeq (sinOdd q) (λ k → suc (cosW-mod k))
+                         (sinPairW q 0≤q q≤2))
+                 (altSeq (sinOdd r) (λ k → suc (cosW-mod k))
+                         (sinPairW r 0≤r r≤2)))
+sinqW-prod-limit q 0≤q q≤2 r 0≤r r≤2 =
+  altLimit-mul (sinOdd q) (λ k → suc (cosW-mod k))
+    (sinPairW q 0≤q q≤2)
+    (sinOdd r) (λ k → suc (cosW-mod k))
+    (sinPairW r 0≤r r≤2)

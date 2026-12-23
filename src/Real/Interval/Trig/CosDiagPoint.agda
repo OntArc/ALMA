@@ -20,7 +20,7 @@ open import Relation.Binary.PropositionalEquality using
 open import Relation.Nullary using (¬_)
 
 open import Real using (2ℚ; embed; embed-mono-<; ε; ε-half)
-open import Real.CauchyToInterval using (K; M; point; μ≤M)
+open import Real.CauchyToInterval using (K; K-dom; M; point; μ≤M)
 open import Real.Interval using (RealI)
 open import Real.Interval.Arith using (0ℝ)
 open import Real.Interval.Atan.Core using (altSum; altSum-cong)
@@ -36,13 +36,13 @@ open import Real.Interval.Trig.CosDiagCong using (cosAbs-point; cosDiaPointCentr
 open import Real.Interval.Trig.CosDiagTail using (cosDiaTerm)
 open import Real.Interval.Trig.CosRead using (cosAbs-partial-lt)
 open import Real.Interval.Trig.CosSeqCore using (cosMod)
-open import Real.Interval.Trig.CosTotal using (cosBoundN)
+open import Real.Interval.Trig.CosTotal using (cosBoundN; cosℝ; cosℝ-point≈cosqW)
 open import Real.Interval.Trig.Limit using (centre-altLimit)
 open import Real.Interval.Trig.Order using
   (cosPairW; cosW-mod; cosq; cosq-nonzero; cosq-pos; cosqW)
 open import Real.Interval.Trig.Series using (altSeq; cosPair)
 open import Real.Interval.Trig.Term using (cosAbs)
-open import Real.IntervalEquiv using (bound-w; centre; n<2^n)
+open import Real.IntervalEquiv using (bound-w; centre)
 
 ------------------------------------------------------------------------
 -- Bounds on the two moduli
@@ -123,13 +123,6 @@ centre-cosq r 0≤r r≤1 n =
 -- Alignment of the two centres
 --
 -- 两个中心的对齐
-
--- The numerical precision level dominates the natural number.
---
--- 数值精度层压住自然数。
-K-dom : (n : ℕ) → n ≤ℕ K n
-K-dom n =
-  NP.≤-trans (NP.<⇒≤ (n<2^n n)) (NP.^-monoʳ-≤ 2 (NP.m≤n+m n 2))
 
 -- The diagonal sampling index is at least the successor of the level.
 --
@@ -373,3 +366,21 @@ cosDiaPoint≈cosqW r 0≤r r≤2 k =
                (sym (cong₂ _-_ (cosDiaPointCentre r 0≤r n)
                                (centre-cosqW r 0≤r r≤2 n)))))
       (cosDiaPointTail-wide r 0≤r r≤2 k n N≤n))
+
+------------------------------------------------------------------------
+-- Agreement with the representative cosine at embedded points
+--
+-- 嵌入点上与代表元余弦的一致
+
+-- The congruent diagonal cosine and the representative cosine agree at an
+-- embedded rational below two. This is the transfer bridge for the point
+-- theorems of the representative cosine, which stays as the witness of
+-- CosRepGap.cosℝ-rep-dependent.
+--
+-- 同余的对角余弦与代表元余弦在二以下的嵌入有理点上一致。这是代表元余弦
+-- 各点值定理的搬运桥；后者保留为 CosRepGap.cosℝ-rep-dependent 的见证。
+cosDia-point≈cosℝ : (q : ℚ) (0≤q : 0ℚ ≤ q) (q≤2 : q ≤ 2ℚ)
+  → cosDia (point q) ≈ℝ cosℝ (point q)
+cosDia-point≈cosℝ q 0≤q q≤2 =
+  ≈ℝ-trans (cosDiaPoint≈cosqW q 0≤q q≤2)
+            (≈ℝ-sym (cosℝ-point≈cosqW q 0≤q q≤2))

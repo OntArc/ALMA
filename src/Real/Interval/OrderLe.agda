@@ -13,8 +13,8 @@ open import Data.Product using (_×_; _,_)
 open import Data.Rational using (ℚ; 0ℚ; _+_; _-_; _*_; _≤_; _<_; ∣_∣)
   renaming (-_ to neg)
 open import Data.Rational.Properties as RatP using
-  (≤-refl; ≤-reflexive; +-mono-≤; +-assoc; +-comm; ≮⇒≥; +-identityʳ
-  ; +-inverseʳ; *-distribʳ-+; neg-antimono-≤; neg-distrib-+; ∣p∣≡p∨∣p∣≡-p)
+  (≤-refl; ≤-reflexive; +-mono-≤; +-assoc; +-comm; ≮⇒≥; +-identityʳ; +-inverseʳ
+  ; *-distribʳ-+; neg-antimono-≤; neg-distrib-+; ∣p∣≡p∨∣p∣≡-p)
 open import Data.Sum using (inj₁; inj₂)
 open import Relation.Nullary using (¬_)
 open import Relation.Binary.PropositionalEquality using
@@ -35,7 +35,7 @@ open import Real.Interval.Mul using (sub-monoˡ)
 open import Real.Interval.Mul.Order using (≈-<-respʳ)
 open import Real.Interval.Node using (0≤width-n; centre-add; centre-neg)
 open import Real.Interval.Order using (_<ℝ_; <-irrefl; <-trans; <-cotrans)
-open import Real.Interval.OrderComplete.Base using (_≤ℝ_)
+open import Real.Interval.OrderComplete.Base using (_≤ℝ_; ≤ℝ-trans)
 open import Real.Interval.OrderLaws using (≈-<-resp; <-sub; <-+mono; <-neg)
 open import Real.Interval.Rational using (diff-chain)
 open import Real.Interval.Reasoning using (begin≤_; _≤⟨_⟩_; _≤∎)
@@ -338,6 +338,15 @@ module AntisymAux (x y : RealI)
 ≤ℝ-+-monoˡ {x} {y} {z} x≤y =
   ≤ℝ-resp-≈ (+ℝ-comm x z) (+ℝ-comm y z)
     (≤ℝ-+-mono {x} {y} {z} x≤y)
+
+-- Two inequalities add summand by summand.
+--
+-- 两条不等式逐项相加。
+add-mono2 :
+  (a b a' b' : RealI) → a ≤ℝ a' → b ≤ℝ b' → a +ℝ b ≤ℝ a' +ℝ b'
+add-mono2 a b a' b' a≤a' b≤b' =
+  ≤ℝ-trans (≤ℝ-+-mono {x = a} {y = a'} {z = b} a≤a')
+            (≤ℝ-+-monoˡ {x = b} {y = b'} {z = a'} b≤b')
 
 -- A point lies below itself plus a nonnegative term. The derivative and
 -- series subtrees both use it, so it sits with the additive laws.

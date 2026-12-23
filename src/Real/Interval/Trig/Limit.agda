@@ -8,7 +8,7 @@
 
 module Real.Interval.Trig.Limit where
 
-open import Data.Nat using (ℕ; zero; suc; _⊔_; s≤s)
+open import Data.Nat using (ℕ; zero; suc; _⊔_)
   renaming (_≤_ to _≤ℕ_; _<_ to _<ℕ_; _*_ to _*ℕ_)
 open import Data.Nat.Properties using (m≤m⊔n; m≤n⊔m; n≤1+n; ^-monoʳ-≤)
   renaming (≤-trans to ≤-transℕ; ≤-<-trans to ≤-<-transℕ
@@ -16,19 +16,19 @@ open import Data.Nat.Properties using (m≤m⊔n; m≤n⊔m; n≤1+n; ^-monoʳ-�
 open import Data.Product using (Σ; _,_; proj₁; proj₂)
 open import Data.Rational using (ℚ; 0ℚ; _<_; _≤_; _+_; _-_; ∣_∣)
 open import Data.Rational.Properties using
-  (≤-refl; ≤-reflexive; ≤-trans; ≤-<-trans; +-mono-<; +-mono-<-≤
-  ; +-monoʳ-<; +-mono-≤; +-assoc)
+  (≤-refl; ≤-reflexive; ≤-trans; ≤-<-trans; +-mono-<; +-mono-<-≤; +-monoʳ-<
+  ; +-mono-≤; +-assoc)
 open import Relation.Binary.PropositionalEquality using
   (_≡_; sym; trans; cong; cong₂)
 
-open import Real using (ε; 0<ε; ε-half; embed; embed-suc-pos; embed-mono-<)
+open import Real using (ε; 0<ε; ε-half)
 open import Real.Archimedean using (lt-add-right)
-open import Real.CauchyToInterval using (K; M; μ≤M; centre-cauchy→realI)
-open import Real.Interval.AbsCong using (abs-three)
+open import Real.CauchyToInterval using
+  (K; M; μ≤M; centre-cauchy→realI; ε-lt-of-lt)
 open import Real.Interval.Atan.Core using (altSum; altSum-cong)
 open import Real.Interval.Equiv using (_≈ℝ_)
 open import Real.Interval.Kit using (abs-self-diff)
-open import Real.Interval.Rational using (recip-lt-of-lt)
+open import Real.Interval.Rational using (abs-three)
 open import Real.Interval.Reasoning using (_≤⟨_⟩<[_]; _<⟨_⟩<[_]; _<⟨_⟩≈[_])
 open import Real.Interval.Trig.Series using (altLimit; altSeq)
 open import Real.IntervalEquiv using (centre; n<2^n)
@@ -37,15 +37,6 @@ open import Real.IntervalEquiv using (centre; n<2^n)
 -- Precision levels
 --
 -- 精度层
-
--- A strictly larger level carries a strictly smaller tolerance.
---
--- 层数严格更大时容差严格更小。
-ε-lt-of-lt : (j m : ℕ) → j <ℕ m → ε m < ε j
-ε-lt-of-lt j m j<m =
-  recip-lt-of-lt (embed (suc j)) (embed (suc m))
-    {{embed-suc-pos}} {{embed-suc-pos}}
-    (embed-mono-< {suc j} {suc m} (s≤s j<m))
 
 -- The level at which four copies make one tolerance of level k.
 --

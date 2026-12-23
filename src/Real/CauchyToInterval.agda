@@ -8,8 +8,8 @@
 
 module Real.CauchyToInterval where
 
-open import Data.Nat using
-  (ℕ; zero; suc; _^_; _⊔_; _≥_; s≤s) renaming (_≤_ to _≤N_; _<_ to _<N_)
+open import Data.Nat using (ℕ; zero; suc; _^_; _⊔_; _≥_; s≤s)
+  renaming (_≤_ to _≤N_; _<_ to _<N_)
 open import Data.Nat.Properties as ℕP using (m≤m⊔n; m≤n⊔m; ^-monoʳ-≤; m≤n+m)
   renaming (≤-refl to ≤N-refl; ≤-trans to ≤N-trans; ≤-reflexive to ≤N-reflexive)
 open import Data.Product using (_,_)
@@ -24,13 +24,30 @@ open import Relation.Binary.PropositionalEquality using
 open ≡-Reasoning
 
 open import Base.RationalRing using (neg-involutive; +interchange; telescope)
-open import Real using (CauchySeq; ε; const; embed; embed-mono-<)
+open import Real using
+  (CauchySeq; ε; const; embed; embed-suc-pos; embed-mono-<)
 open CauchySeq renaming (f to seq-f; μ to seq-μ; cauchy to seq-cauchy)
-open import Real.IntervalEquiv using (node; centre; n<2^n)
 open import Real.Interval using (RealI; δ; δ-half; negδ<δ; pos-pow; double-half)
 open import Real.Interval.Kit using (strict-recip)
 open import Real.Interval.Mul using (cancel-z; le-shift; cancelʳ)
-open import Real.Interval.Rational using (r≤|r|; -r≤|r|; sub-add)
+open import Real.Interval.Rational using
+  (r≤|r|; -r≤|r|; sub-add; recip-lt-of-lt)
+open import Real.IntervalEquiv using (node; centre; n<2^n)
+
+------------------------------------------------------------------------
+-- Tolerance levels
+--
+-- 容差层
+
+-- A strictly larger level carries a strictly smaller tolerance. The Cauchy
+-- layer and the trigonometric layer share this form, so it is sunk here.
+--
+-- 层数严格更大时容差严格更小。柯西层与三角层共用此形式，故下沉至此。
+ε-lt-of-lt : (j m : ℕ) → j <N m → ε m < ε j
+ε-lt-of-lt j m j<m =
+  recip-lt-of-lt (embed (suc j)) (embed (suc m))
+    {{embed-suc-pos}} {{embed-suc-pos}}
+    (embed-mono-< {suc j} {suc m} (s≤s j<m))
 
 ------------------------------------------------------------------------
 -- Sampling index and position
@@ -42,6 +59,13 @@ open import Real.Interval.Rational using (r≤|r|; -r≤|r|; sub-add)
 -- K 取 2 的后继后继次幂，使得相应精度上的 ε 严格小于后继层的 δ。
 K : ℕ → ℕ
 K n = 2 ^ suc (suc n)
+
+-- The sampling level dominates its index.
+--
+-- 采样层数支配其下标。
+K-dom : (n : ℕ) → n ≤N K n
+K-dom n =
+  ≤N-trans (ℕP.<⇒≤ (n<2^n n)) (ℕP.^-monoʳ-≤ 2 (ℕP.m≤n+m n 2))
 
 -- Sampling index: prefix maximum, so M is monotone. This replaces the
 -- naive definition, which need not be monotone since CauchySeq carries
@@ -78,6 +102,13 @@ M-mono x n = m≤m⊔n (M x n) (seq-μ x (K (suc n)))
 -- 第 n 层模数被 M 在第 n+1 层支配。
 μ≤M-suc : (x : CauchySeq) (n : ℕ) → seq-μ x (K n) ≤N M x (suc n)
 μ≤M-suc x n = ≤N-trans (μ≤M x n) (M-mono x n)
+
+-- The modulus at level zero is dominated by M at every level.
+--
+-- 第零层的模数被各层的 M 支配。
+μK0≤M : (x : CauchySeq) (n : ℕ) → seq-μ x (K 0) ≤N M x n
+μK0≤M x zero    = μ≤M x 0
+μK0≤M x (suc n) = ≤N-trans (μK0≤M x n) (M-mono x n)
 
 -- The sampling index is strictly below its successor.
 --

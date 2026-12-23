@@ -8,18 +8,25 @@
 
 module Real.Interval.Budget where
 
-open import Data.Rational using (ℚ; 0ℚ; _+_; _*_; _<_)
+open import Data.Nat renaming
+  (_*_ to _*ℕ_; _≤_ to _≤ℕ_; _+_ to _+ℕ_; _<_ to _<ℕ_)
+open import Data.Product using (Σ; _×_; _,_)
+open import Data.Rational using (ℚ; 0ℚ; _+_; _*_; _<_; _≤_)
 open import Data.Rational.Base using (positive)
 open import Data.Rational.Properties using
-  (≤-refl; <⇒≤; +-mono-<; +-mono-≤-<; pos*pos⇒pos; positive⁻¹)
+  (≤-refl; <⇒≤; ≤-<-trans; +-mono-<; +-mono-≤-<; *-monoʳ-≤-nonNeg
+  ; pos*pos⇒pos; pos⇒nonNeg; positive⁻¹)
 open import Data.Rational.Solver using (module +-*-Solver)
 open +-*-Solver
 open import Relation.Binary.PropositionalEquality using
   (_≡_; refl; sym; trans; subst; cong)
 
-open import Real using (half)
-open import Real.Interval.Kit using (halveQ; two-half; 0<half)
+open import Real using (half; ε; 0<ε; ε-half; embed)
+open import Real.Archimedean using (rat-under-nat; ε-scale)
+open import Real.Interval.Kit using
+  (halveQ; two-half; 0<half; recipPow2-bound)
 open import Real.Interval.Reasoning using (begin<_; _<⟨_⟩≈[_])
+open import Real.IntervalEquiv using (recipPow2)
 
 ------------------------------------------------------------------------
 -- Eight copies of a tolerance
@@ -134,3 +141,30 @@ eight-eighth d =
 0<halveQ : {x : ℚ} → 0ℚ < x → 0ℚ < halveQ x
 0<halveQ {x} 0<x =
   positive⁻¹ (x * half) {{pos*pos⇒pos x {{positive 0<x}} half {{positive 0<half}}}}
+
+------------------------------------------------------------------------
+-- Precision budget for a linear gap bound
+--
+-- 线性差界的精度预算
+
+-- For a linear gap bound C·2^{-n} + S·w, pick a positive width w and a
+-- depth N so that the bound stays below ε k from N on.
+--
+-- 对线性差界 C·2^{-n} + S·w，选取正宽度 w 与深度 N，使自 N 起该界低于 ε k。
+gapBudget : (C S : ℚ) (0≤C : 0ℚ ≤ C) (0≤S : 0ℚ ≤ S) (k : ℕ)
+  → Σ (ℚ × ℕ) (λ (w , N) → (0ℚ < w)
+      × ((n : ℕ) → N ≤ℕ n → C * recipPow2 n + S * w < ε k))
+gapBudget C S 0≤C 0≤S k =
+  let j = suc (2 *ℕ k)
+      N₁ , bound₁ = recipPow2-bound C 0≤C j
+      N₂ , S≤e = rat-under-nat S 0≤S
+      m , key = ε-scale N₂ j
+      w = ε m
+      0<w = 0<ε m
+      S*w≤ : S * w ≤ embed (suc N₂) * w
+      S*w≤ = *-monoʳ-≤-nonNeg w {{pos⇒nonNeg w {{positive 0<w}}}} S≤e
+      S*w< = ≤-<-trans S*w≤ key
+  in (w , N₁) , 0<w ,
+     λ n N₁≤n →
+       begin< C * recipPow2 n + S * w
+       <⟨ +-mono-< (bound₁ n N₁≤n) S*w< ⟩≈[ ε-half k ]

@@ -16,8 +16,8 @@ open import Data.Product using (_,_; proj₁; proj₂)
 open import Data.Rational.Base using (nonNegative)
 open import Data.Rational using (ℚ; 0ℚ; _+_; _-_; _*_; _≤_; _<_; ∣_∣)
 open import Data.Rational.Properties using
-  (∣p+q∣≤∣p∣+∣q∣; ≤-trans; ≤-reflexive; ≤-<-trans; <⇒≤; +-mono-≤; +-mono-<
-  ; +-assoc; +-comm; *-distribʳ-+; *-monoˡ-≤-nonNeg)
+  (≤-trans; ≤-reflexive; ≤-<-trans; <⇒≤; +-mono-≤; +-mono-<; +-assoc; +-comm
+  ; *-distribʳ-+; *-monoˡ-≤-nonNeg)
 open import Relation.Binary.PropositionalEquality using
   (_≡_; cong; sym; subst; module ≡-Reasoning)
 open ≡-Reasoning
@@ -33,21 +33,7 @@ open import Real.Interval.Equiv using (_≈ℝ_)
 open import Real.Interval.Kit using
   (halveQ; abs-swap; recipPow2-≤; recipPow2-bound)
 open import Real.Interval.Node using (0≤width-n)
-open import Real.Interval.Rational using (diff-chain)
-
-------------------------------------------------------------------------
--- Three-term triangle inequality
---
--- 三项三角不等式
-
--- The distance of the ends is bounded by the two intermediate distances.
---
--- 首尾距离被两个中间距离界住。
-abs-three : (a b c : ℚ) → ∣ a - c ∣ ≤ ∣ a - b ∣ + ∣ b - c ∣
-abs-three a b c =
-  subst (λ z → ∣ z ∣ ≤ ∣ a - b ∣ + ∣ b - c ∣)
-        (diff-chain a b c)
-        (∣p+q∣≤∣p∣+∣q∣ (a - b) (b - c))
+open import Real.Interval.Rational using (abs-three)
 
 ------------------------------------------------------------------------
 -- Lipschitz estimate on centres

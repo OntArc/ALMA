@@ -17,19 +17,24 @@ open import Relation.Binary.PropositionalEquality using
   (_≡_; refl; sym; cong; subst; module ≡-Reasoning)
 open ≡-Reasoning
 
-open import Real using (ε; 0<ε; 2ℚ)
-open import Real.CauchyToInterval using (M; centre-cauchy→realI)
-open import Real.IntervalEquiv using (centre)
-open import Real.Interval.Arith using (1ℝ)
+open import Real using (ε; 0<ε; 2ℚ; 0≤embed)
+open import Real.CauchyToInterval using (M; centre-cauchy→realI; point)
+open import Real.Interval.Arith using (0ℝ; 1ℝ)
 open import Real.Interval.Atan.Core using (altSum; sign)
-open import Real.Interval.Exp.Core using (term-zero-suc)
 open import Real.Interval.Embed using (centre-embedℚ)
-open import Real.Interval.Equiv using (_≈ℝ_; ≈ℝ-refl)
-open import Real.Interval.OrderLe using (≤ℝ-resp-≈)
+open import Real.Interval.Equiv using (_≈ℝ_; ≈ℝ-refl; ≈ℝ-sym)
+open import Real.Interval.Exp.Core using (term-zero-suc)
 open import Real.Interval.OrderComplete.Base using (_≤ℝ_)
-open import Real.Interval.Trig.Term using (cosAbs; cosIdx)
+open import Real.Interval.OrderLe using (≤ℝ-resp-≈)
+open import Real.Interval.Reasoning.Equiv using (beginℝ_; _≈ℝ⟨_⟩_; _∎ℝ)
+open import Real.Interval.Trig.CosDiag using (cosDia)
+open import Real.Interval.Trig.CosDiagCong using (cosDia-cong)
+open import Real.Interval.Trig.CosDiagPoint using (cosDiaPoint≈cosqW)
 open import Real.Interval.Trig.Order using (cosqW)
+open import Real.Interval.Trig.Term using (cosAbs; cosIdx)
 open import Real.Interval.Trig.WideMono using (cosSeqW; cosqW-antitone)
+open import Real.IntervalEquiv using (centre)
+open import Real.PointMul using (point≈dyadic)
 
 ------------------------------------------------------------------------
 -- The coefficients at zero
@@ -170,3 +175,20 @@ cosqW≤one q 0≤q q≤2 =
     ≈ℝ-refl
     (cos-zero-approx (RP.≤-trans 0≤q q≤2))
     (cosqW-antitone 0ℚ q RP.≤-refl 0≤q 0≤q q≤2)
+
+------------------------------------------------------------------------
+-- The diagonal cosine at zero is one
+--
+-- 零处的对角余弦为一
+
+cosDia-zero-approx : cosDia 0ℝ ≈ℝ 1ℝ
+cosDia-zero-approx =
+  beginℝ
+    cosDia 0ℝ
+  ≈ℝ⟨ cosDia-cong 0ℝ (point 0ℚ) (≈ℝ-sym (point≈dyadic 0ℚ)) ⟩
+    cosDia (point 0ℚ)
+  ≈ℝ⟨ cosDiaPoint≈cosqW 0ℚ RP.≤-refl (0≤embed 2) ⟩
+    cosqW 0ℚ RP.≤-refl (0≤embed 2)
+  ≈ℝ⟨ cos-zero-approx (0≤embed 2) ⟩
+    1ℝ
+  ∎ℝ

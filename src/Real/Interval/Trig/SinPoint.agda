@@ -10,38 +10,51 @@ module Real.Interval.Trig.SinPoint where
 
 open import Data.Nat using (_+_)
 open import Data.Nat using (suc; s≤s; z≤n; ℕ)
-  renaming (_+_ to _+ℕ_; _≤_ to _≤ℕ_)
+  renaming (_+_ to _+ℕ_; _*_ to _*ℕ_; _≤_ to _≤ℕ_)
 import Data.Nat.Properties as NP
-open import Data.Product using (_,_)
-open import Data.Rational using (0ℚ; _-_; _<_; _≤_; ℚ; ∣_∣)
+open import Data.Product using (_,_; proj₁; proj₂)
+open import Data.Rational using (0ℚ; 1ℚ; _-_; _<_; _≤_; ℚ; ∣_∣)
+  renaming (_+_ to _+ℚ_; _*_ to _*ℚ_)
 open import Data.Rational.Properties using
-  (0≤p⇒∣p∣≡p; <-respˡ-≡; ≤-<-trans; ≤-refl; ≤-reflexive)
+  (0≤p⇒∣p∣≡p; <-respˡ-≡; ≤-<-trans; ≤-refl; ≤-reflexive; ≤-trans; <⇒≤
+  ; +-identityʳ; +-mono-≤; *-identityˡ)
 open import Relation.Binary.PropositionalEquality using
   (_≡_; cong; cong₂; module ≡-Reasoning; sym; trans)
 open ≡-Reasoning
 
-open import Base.RationalRing using (sub-zero)
-open import Real using (0<ε; 2ℚ; ε)
+open import Base.RationalRing using (0<1; sub-zero)
+open import Real using
+  (0<ε; 2ℚ; ε; embed; 0≤embed; embed-mono-≤; embed-mono-<; embed1≡1)
 open import Real.CauchyToInterval using
-  (K; M; centre-cauchy→realI; centre-point; point; μ≤M)
+  (K; K-dom; M; centre-cauchy→realI; centre-point; point; μ≤M)
+open import Real.Interval using (RealI)
 open import Real.Interval.Arith using (0ℝ)
 open import Real.Interval.Atan.Core using (altSum; altSum-cong)
+open import Real.Interval.ContinuityRecipBasic using (≤-from-embed-<)
 open import Real.Interval.Embed using (centre-embedℚ)
 open import Real.Interval.Equiv using (_≈ℝ_)
 open import Real.Interval.Exp.Core using (term-zero-suc)
+open import Real.Interval.Kit using (*-mono-≤-nonNeg)
+open import Real.Interval.Node using (mul-nonNeg; 0≤width-n)
+open import Real.Interval.Rational using (0≤sum)
+open import Real.Interval.Reasoning using (begin≤_; _≤⟨_⟩_; _≤∎)
 open import Real.Interval.Trig.ConvTail using (altSeq-M-lower)
 open import Real.Interval.Trig.CosCompare using (altSum-zero)
-open import Real.Interval.Trig.CosDiagPoint using (K-dom; X-lb; k≤cosW-mod)
-open import Real.Interval.Trig.CosTotal using (cosBoundN)
+open import Real.Interval.Trig.CosDiagBound using (one≤pow)
+open import Real.Interval.Trig.CosDiagPoint using (X-lb; k≤cosW-mod)
+open import Real.Interval.Trig.CosTotal using (cosBoundN; cosGeo-const)
 open import Real.Interval.Trig.Limit using (centre-altLimit)
 open import Real.Interval.Trig.Order using (cosW-mod)
 open import Real.Interval.Trig.Series using (altSeq)
-open import Real.Interval.Trig.SinDiaReal using (sinDia; sinDiaMu-suc; sinDiaSeq)
-open import Real.Interval.Trig.SinDiag using (sinDiaTerm)
+open import Real.Interval.Trig.SinDiaReal using
+  (sinDia; sinDiaMu-suc; sinDiaSeq; sinDiaConst; 0≤sinDiaConst; sinDiaSeqMod)
+open import Real.Interval.Trig.SinDiag using
+  (sinDiaTerm; sinDiaTailConst; 0≤sinDiaTailConst)
+open import Real.Interval.Trig.SinGap using (sinDiaSumConst; 0≤sinDiaSumConst)
 open import Real.Interval.Trig.SinWide using
   (sinOdd; sinOdd≡sinAbs; sinPairW; sinqW)
 open import Real.Interval.Trig.Term using (sinAbs)
-open import Real.IntervalEquiv using (centre)
+open import Real.IntervalEquiv using (centre; bound-w; width)
 
 ------------------------------------------------------------------------
 -- Coefficient alignment at an embedded point
@@ -252,3 +265,76 @@ sinDiaPoint-zero k = 0 , λ n _ →
     ∣ 0ℚ ∣
       ≡⟨ 0≤p⇒∣p∣≡p {0ℚ} ≤-refl ⟩
     0ℚ ∎)) (0<ε k)
+
+------------------------------------------------------------------------
+-- The diagonal sine tail constant is at least two.
+--
+-- 对角正弦尾常数至少为二。
+
+2≤sinDiaTailConst : (x : RealI) → 2ℚ ≤ sinDiaTailConst x
+2≤sinDiaTailConst x =
+  let B = cosBoundN x
+      1≤B : 1 ≤ℕ B
+      1≤B = s≤s z≤n
+      1≤e : 1ℚ ≤ embed B
+      1≤e = ≤-trans (≤-reflexive (sym embed1≡1)) (embed-mono-≤ 1≤B)
+      1≤g : 1ℚ ≤ cosGeo-const B
+      1≤g = ≤-trans (≤-reflexive (sym embed1≡1))
+              (embed-mono-≤ (one≤pow B (2 *ℕ (3 +ℕ B)) 1≤B))
+      2≤e : 2ℚ ≤ embed B *ℚ 2ℚ
+      2≤e = ≤-trans (≤-reflexive (sym (*-identityˡ 2ℚ)))
+              (*-mono-≤-nonNeg {a = 1ℚ} {a' = embed B} {b = 2ℚ} {b' = 2ℚ}
+                (<⇒≤ 0<1) 1≤e (0≤embed 2) (≤-refl {2ℚ}))
+      2≤g2 : 2ℚ ≤ cosGeo-const B *ℚ 2ℚ
+      2≤g2 = ≤-trans (≤-reflexive (sym (*-identityˡ 2ℚ)))
+               (*-mono-≤-nonNeg {a = 1ℚ} {a' = cosGeo-const B}
+                 {b = 2ℚ} {b' = 2ℚ}
+                 (<⇒≤ 0<1) 1≤g (0≤embed 2) (≤-refl {2ℚ}))
+  in ≤-trans 2≤e
+       (*-mono-≤-nonNeg {a = embed B} {a' = embed B}
+         {b = 2ℚ} {b' = cosGeo-const B *ℚ 2ℚ}
+         (0≤embed B) (≤-refl {embed B}) (0≤embed 2) 2≤g2)
+
+-- The diagonal sine constant is at least two.
+--
+-- 对角正弦常数至少为二。
+2≤sinDiaConst : (x : RealI) → 2ℚ ≤ sinDiaConst x
+2≤sinDiaConst x =
+  let rest = sinDiaSumConst (cosBoundN x) *ℚ width x 0 +ℚ sinDiaTailConst x
+      0≤rest : 0ℚ ≤ rest
+      0≤rest =
+        0≤sum (sinDiaSumConst (cosBoundN x) *ℚ width x 0)
+          (sinDiaTailConst x)
+          (mul-nonNeg (0≤sinDiaSumConst (cosBoundN x)) (0≤width-n x 0))
+          (0≤sinDiaTailConst x)
+  in begin≤ 2ℚ
+       ≤⟨ 2≤sinDiaTailConst x ⟩
+         sinDiaTailConst x
+       ≤⟨ ≤-reflexive (sym (+-identityʳ (sinDiaTailConst x))) ⟩
+         sinDiaTailConst x +ℚ 0ℚ
+       ≤⟨ +-mono-≤ (≤-refl {sinDiaTailConst x}) 0≤rest ⟩
+         sinDiaTailConst x +ℚ rest
+     ≤∎
+
+-- The base factor of the diagonal sine modulus is at least two.
+--
+-- 对角正弦模数的底因子至少为二。
+2≤sinDiaBase : (x : RealI)
+  → 2 ≤ℕ proj₁ (bound-w (sinDiaConst x) (0≤sinDiaConst x))
+2≤sinDiaBase x =
+  let b = proj₁ (bound-w (sinDiaConst x) (0≤sinDiaConst x))
+      2≤eb : 2ℚ ≤ embed b
+      2≤eb = ≤-trans (2≤sinDiaConst x)
+               (proj₂ (bound-w (sinDiaConst x) (0≤sinDiaConst x)))
+  in ≤-from-embed-< 2 b
+       (≤-<-trans 2≤eb (embed-mono-< (NP.n<1+n b)))
+
+-- The diagonal sine modulus is at least the doubled successor.
+--
+-- 对角正弦模数不小于双倍后继。
+sinDiaSeqMod-lb : (x : RealI) (n : ℕ)
+  → suc (2 *ℕ suc n) ≤ℕ sinDiaSeqMod x n
+sinDiaSeqMod-lb x n =
+  s≤s (NP.*-mono-≤
+    {2} {proj₁ (bound-w (sinDiaConst x) (0≤sinDiaConst x))}
+    {suc n} {suc n} (2≤sinDiaBase x) (NP.≤-refl {suc n}))

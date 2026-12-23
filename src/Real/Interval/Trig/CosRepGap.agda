@@ -9,34 +9,47 @@
 module Real.Interval.Trig.CosRepGap where
 
 open import Data.Empty using (⊥-elim)
-open import Data.Nat using (ℕ; zero; suc; _≥_) renaming (_≤_ to _≤ℕ_)
-open import Data.Nat.Properties as ℕP using ()
-open import Data.Product using (_,_)
-open import Data.Rational using (ℚ; 0ℚ; _+_; _-_; _*_; _<_; _≤_; ∣_∣)
+open import Data.Nat using (ℕ; zero; suc; s≤s; z≤n; _≥_)
+  renaming (_≤_ to _≤ℕ_; _+_ to _+ℕ_)
+open import Data.Nat.Properties as ℕP using (1+n≢0; m≤n⇒m∸n≡0)
+open import Data.Product using (Σ; _,_)
+open import Data.Rational using (ℚ; 0ℚ; 1ℚ; _+_; _-_; _*_; _<_; _≤_; ∣_∣)
   renaming (-_ to neg)
 open import Data.Rational.Base using (_÷_; 1/_; positive)
 open import Data.Rational.Properties using
-  (+-comm; +-identityˡ; ≤-refl; ≤-reflexive; ≤-trans; ≤-<-trans; <-trans
-  ; <-≤-trans; +-mono-≤; +-mono-<-≤; <⇒≤; 0≤p⇒∣p∣≡p; <-irrefl; *-monoʳ-<-pos
-  ; *-zeroʳ; positive⁻¹; 1/pos⇒pos; neg-antimono-<; neg-antimono-≤)
+  (+-comm; +-identityˡ; +-identityʳ; +-inverseʳ; ≤-refl; ≤-reflexive; ≤-trans
+  ; ≤-<-trans; <-trans; <-≤-trans; +-mono-≤; +-mono-<-≤; <⇒≤; 0≤p⇒∣p∣≡p
+  ; <-irrefl; *-monoʳ-<-pos; *-zeroʳ; *-identityʳ; ∣-p∣≡∣p∣; positive⁻¹
+  ; 1/pos⇒pos; neg-antimono-<; neg-antimono-≤)
+open import Data.Rational.Solver using (module +-*-Solver)
+open +-*-Solver using (solve; _:-_; _:=_)
 open import Relation.Binary.PropositionalEquality using
-  (_≡_; _≢_; refl; sym; cong; trans; module ≡-Reasoning)
+  (_≡_; _≢_; refl; sym; cong; cong₂; trans; module ≡-Reasoning)
 open ≡-Reasoning
 open import Relation.Nullary.Negation using (¬_)
 
-open import Base.RationalRing using (sub-zero)
+open import Base.RationalRing using (sub-zero; 0<1)
 open import Real using (embed; 0<embed; ε; 0<ε)
+open import Real.Archimedean using (rat-shrink)
+open import Real.CauchyToInterval using (K; M; μK0≤M)
 open import Real.Interval using (RealI; δ; δ-pos)
 open import Real.Interval.Arith using (0ℝ)
+open import Real.Interval.Atan.Core using (altSum; altSum-one; altSum-suc; sign)
 open import Real.Interval.Countermodel using
   (prepend; shifted; shifted-centre0; diff-double; double-div2)
 open import Real.Interval.Equiv using (_≈ℝ_)
 open import Real.Interval.Exp.Core using (term; term-zero-suc; sucNonZero)
 open import Real.Interval.Kit using (le-plus)
 open import Real.Interval.Node using (centre-0ℝ)
+open import Real.Interval.Reasoning.Nat
+  using (beginℕ≤_; _≤ℕ⟨_⟩_; _≤ℕ∎)
 open import Real.Interval.Separation using (centre-suc-shift)
-open import Real.Interval.Trig.CosTotal using (cosTermG)
-open import Real.Interval.Trig.Term using (cosAbs)
+open import Real.Interval.Trig.CosTotal using
+  (cosTermG; cosModG; cosPairG; cosℝ; cosBoundN; anchor≤modG)
+open import Real.Interval.Trig.Limit using (centre-altLimit)
+open import Real.Interval.Trig.Order using (altSum-shift-one)
+open import Real.Interval.Trig.Series using (altSeq)
+open import Real.Interval.Trig.Term using (cosAbs; cosIdx)
 open import Real.IntervalEquiv using (centre; width; 0<width; node-suc)
 
 ------------------------------------------------------------------------
@@ -237,7 +250,7 @@ abs-diff-zero m = begin
 --
 -- 二不小于一。
 not-two≤one : ¬ (2 ≤ℕ 1)
-not-two≤one h = ℕP.1+n≢0 (ℕP.m≤n⇒m∸n≡0 h)
+not-two≤one h = 1+n≢0 (m≤n⇒m∸n≡0 h)
 
 -- Two does not lie below zero.
 --
@@ -345,3 +358,243 @@ cosTermG-gap e =
 cosTermG-rep-dependent :
   ¬ ((x y : RealI) → x ≈ℝ y → (j : ℕ) → cosTermG x j ≡ cosTermG y j)
 cosTermG-rep-dependent h = cosTermG-gap (h z 0ℝ z≈0 1)
+
+------------------------------------------------------------------------
+-- The value-level failure of representative invariance
+--
+-- 值层代表无关性的失败
+
+-- Since the centre of z vanishes from level two on, cosTermG z is
+-- finitely supported: (1, term (δ 2) 2, 0, 0, ...). Hence every
+-- alternating partial sum of z from index two onward is exactly
+-- 1 - term (δ 2) 2, while that of 0ℝ is 1, and ε becomes smaller than
+-- term (δ 2) 2 by Archimedean smallness.
+--
+-- 由于 z 的中心自第二层起为零，cosTermG z 是有限支撑的
+-- (1, term (δ 2) 2, 0, 0, ...)；故 z 自下标二起的交错部分和恒等于
+-- 1 - term (δ 2) 2，而 0ℝ 的恒等于 1，再由 ε 的阿基米德小性得值层间隙。
+
+-- A natural number at least two is the successor of a successor.
+--
+-- 不小于二的自然数可写成双重后继。
+lower-two : (m : ℕ) → 2 ≤ℕ m → Σ ℕ (λ k → suc (suc k) ≡ m)
+lower-two zero h = ⊥-elim (not-two≤zero h)
+lower-two (suc zero) h = ⊥-elim (not-two≤one h)
+lower-two (suc (suc k)) _ = k , refl
+
+-- Every later cosine coefficient of zero vanishes.
+--
+-- 零实数的每个后继余弦系数为零。
+cosTermG-0-suc : (m : ℕ) → cosTermG 0ℝ (suc m) ≡ 0ℚ
+cosTermG-0-suc m = begin
+  cosTermG 0ℝ (suc m)
+    ≡⟨ cong (λ c → cosAbs ∣ c ∣ (suc m)) (centre-0ℝ (suc m)) ⟩
+  cosAbs ∣ 0ℚ ∣ (suc m)
+    ≡⟨ cong (λ z → cosAbs z (suc m))
+            (0≤p⇒∣p∣≡p {0ℚ} (≤-refl {0ℚ})) ⟩
+  cosAbs 0ℚ (suc m)
+    ≡⟨⟩
+  term 0ℚ (suc (suc (cosIdx m)))
+    ≡⟨ term-zero-suc (suc (cosIdx m)) ⟩
+  0ℚ
+  ∎
+
+-- From level two on, z has centre zero, hence vanishing coefficients.
+--
+-- 从第二层起 z 的中心为零，故其余系数全为零。
+cosTermG-z-suc-suc : (m : ℕ) → cosTermG z (suc (suc m)) ≡ 0ℚ
+cosTermG-z-suc-suc m = begin
+  cosTermG z (suc (suc m))
+    ≡⟨ cong (λ c → cosAbs ∣ c ∣ (suc (suc m))) (centre-z-tail m) ⟩
+  cosAbs ∣ 0ℚ ∣ (suc (suc m))
+    ≡⟨ cong (λ z → cosAbs z (suc (suc m)))
+            (0≤p⇒∣p∣≡p {0ℚ} (≤-refl {0ℚ})) ⟩
+  cosAbs 0ℚ (suc (suc m))
+    ≡⟨⟩
+  term 0ℚ (suc (suc (cosIdx (suc m))))
+    ≡⟨ term-zero-suc (suc (cosIdx (suc m))) ⟩
+  0ℚ
+  ∎
+
+-- The shifted alternating tail of z is its single first nonzero term.
+--
+-- z 的平移交错尾只有首项非零。
+altSum-tail-z : (m : ℕ) →
+  altSum (λ j → cosTermG z (suc j)) (suc m) ≡ term (δ 2) 2
+altSum-tail-z zero = begin
+  altSum (λ j → cosTermG z (suc j)) 1
+    ≡⟨ altSum-one (λ j → cosTermG z (suc j)) ⟩
+  cosTermG z 1
+    ≡⟨ cosTermG-z ⟩
+  term (δ 2) 2
+  ∎
+altSum-tail-z (suc m) = begin
+  altSum (λ j → cosTermG z (suc j)) (suc (suc m))
+    ≡⟨ altSum-suc (λ j → cosTermG z (suc j)) (suc m) ⟩
+  altSum (λ j → cosTermG z (suc j)) (suc m)
+    + sign (suc m) * cosTermG z (suc (suc m))
+    ≡⟨ cong (λ p → p + sign (suc m) * cosTermG z (suc (suc m)))
+            (altSum-tail-z m) ⟩
+  term (δ 2) 2 + sign (suc m) * cosTermG z (suc (suc m))
+    ≡⟨ cong (λ p → term (δ 2) 2 + sign (suc m) * p)
+            (cosTermG-z-suc-suc m) ⟩
+  term (δ 2) 2 + sign (suc m) * 0ℚ
+    ≡⟨ cong (term (δ 2) 2 +_) (*-zeroʳ (sign (suc m))) ⟩
+  term (δ 2) 2 + 0ℚ
+    ≡⟨ +-identityʳ (term (δ 2) 2) ⟩
+  term (δ 2) 2
+  ∎
+
+-- Every partial sum of z from index two onward equals one minus t.
+--
+-- z 自下标二起的每个交错部分和等于一减 t。
+altSum-z-suc-suc : (m : ℕ) →
+  altSum (cosTermG z) (suc (suc m)) ≡ 1ℚ - term (δ 2) 2
+altSum-z-suc-suc m = begin
+  altSum (cosTermG z) (suc (suc m))
+    ≡⟨ altSum-shift-one (cosTermG z) (suc m) ⟩
+  cosTermG z 0 - altSum (λ j → cosTermG z (suc j)) (suc m)
+    ≡⟨⟩
+  1ℚ - altSum (λ j → cosTermG z (suc j)) (suc m)
+    ≡⟨ cong (1ℚ -_) (altSum-tail-z m) ⟩
+  1ℚ - term (δ 2) 2
+  ∎
+
+-- The shifted alternating tail of zero vanishes identically.
+--
+-- 零实数的平移交错尾恒为零。
+altSum-tail-0 : (m : ℕ) →
+  altSum (λ j → cosTermG 0ℝ (suc j)) m ≡ 0ℚ
+altSum-tail-0 zero = refl
+altSum-tail-0 (suc m) = begin
+  altSum (λ j → cosTermG 0ℝ (suc j)) (suc m)
+    ≡⟨ altSum-suc (λ j → cosTermG 0ℝ (suc j)) m ⟩
+  altSum (λ j → cosTermG 0ℝ (suc j)) m
+    + sign m * cosTermG 0ℝ (suc m)
+    ≡⟨ cong (λ z → z + sign m * cosTermG 0ℝ (suc m))
+            (altSum-tail-0 m) ⟩
+  0ℚ + sign m * cosTermG 0ℝ (suc m)
+    ≡⟨ cong (0ℚ +_) (cong (sign m *_) (cosTermG-0-suc m)) ⟩
+  0ℚ + sign m * 0ℚ
+    ≡⟨ cong (0ℚ +_) (*-zeroʳ (sign m)) ⟩
+  0ℚ + 0ℚ
+    ≡⟨ +-identityʳ 0ℚ ⟩
+  0ℚ
+  ∎
+
+-- Every partial sum of zero is one.
+--
+-- 零实数的每个交错部分和为一。
+altSum-0-suc : (m : ℕ) → altSum (cosTermG 0ℝ) (suc m) ≡ 1ℚ
+altSum-0-suc m = begin
+  altSum (cosTermG 0ℝ) (suc m)
+    ≡⟨ altSum-shift-one (cosTermG 0ℝ) m ⟩
+  cosTermG 0ℝ 0 - altSum (λ j → cosTermG 0ℝ (suc j)) m
+    ≡⟨⟩
+  1ℚ - altSum (λ j → cosTermG 0ℝ (suc j)) m
+    ≡⟨ cong (1ℚ -_) (altSum-tail-0 m) ⟩
+  1ℚ - 0ℚ
+    ≡⟨ sub-zero 1ℚ ⟩
+  1ℚ
+  ∎
+
+-- The sampling index of any cosine sequence is at least two.
+--
+-- 任一余弦序列的采样下标至少为二。
+cosSample≥2 : (x : RealI) (n : ℕ) →
+  2 ≤ℕ M (altSeq (cosTermG x) (cosModG x) (cosPairG x)) n
+cosSample≥2 x n =
+  beginℕ≤ 2
+    ≤ℕ⟨ s≤s (s≤s z≤n) ⟩
+  3
+    ≤ℕ⟨ ℕP.m≤m+n 3 (cosBoundN x) ⟩
+  3 +ℕ cosBoundN x
+    ≤ℕ⟨ anchor≤modG x (K 0) ⟩
+  cosModG x (K 0)
+    ≤ℕ⟨ μK0≤M (altSeq (cosTermG x) (cosModG x) (cosPairG x)) n ⟩
+  M (altSeq (cosTermG x) (cosModG x) (cosPairG x)) n
+  ≤ℕ∎
+
+-- The constant centre gap between the two cosine values.
+--
+-- 两个余弦中心之间的恒定间隙。
+centre-cosℝ-gap : (n : ℕ) →
+  ∣ centre (cosℝ z) n - centre (cosℝ 0ℝ) n ∣ ≡ term (δ 2) 2
+centre-cosℝ-gap n =
+  let (sz , ez) = lower-two
+        (M (altSeq (cosTermG z) (cosModG z) (cosPairG z)) n)
+        (cosSample≥2 z n)
+      (s0 , e0) = lower-two
+        (M (altSeq (cosTermG 0ℝ) (cosModG 0ℝ) (cosPairG 0ℝ)) n)
+        (cosSample≥2 0ℝ n)
+      cz : centre (cosℝ z) n ≡ 1ℚ - term (δ 2) 2
+      cz = begin
+        centre (cosℝ z) n
+          ≡⟨ centre-altLimit (cosTermG z) (cosModG z) (cosPairG z) n ⟩
+        altSum (cosTermG z)
+          (M (altSeq (cosTermG z) (cosModG z) (cosPairG z)) n)
+          ≡⟨ cong (altSum (cosTermG z)) (sym ez) ⟩
+        altSum (cosTermG z) (suc (suc sz))
+          ≡⟨ altSum-z-suc-suc sz ⟩
+        1ℚ - term (δ 2) 2
+        ∎
+      c0 : centre (cosℝ 0ℝ) n ≡ 1ℚ
+      c0 = begin
+        centre (cosℝ 0ℝ) n
+          ≡⟨ centre-altLimit (cosTermG 0ℝ) (cosModG 0ℝ) (cosPairG 0ℝ) n ⟩
+        altSum (cosTermG 0ℝ)
+          (M (altSeq (cosTermG 0ℝ) (cosModG 0ℝ) (cosPairG 0ℝ)) n)
+          ≡⟨ cong (altSum (cosTermG 0ℝ)) (sym e0) ⟩
+        altSum (cosTermG 0ℝ) (suc (suc s0))
+          ≡⟨ altSum-0-suc (suc s0) ⟩
+        1ℚ
+        ∎
+      diff : centre (cosℝ z) n - centre (cosℝ 0ℝ) n ≡ neg (term (δ 2) 2)
+      diff = begin
+        centre (cosℝ z) n - centre (cosℝ 0ℝ) n
+          ≡⟨ cong₂ _-_ cz c0 ⟩
+        (1ℚ - term (δ 2) 2) - 1ℚ
+          ≡⟨ solve 2
+               (λ A T → (A :- T) :- A := (A :- A) :- T)
+               refl 1ℚ (term (δ 2) 2) ⟩
+        (1ℚ - 1ℚ) - term (δ 2) 2
+          ≡⟨ cong (λ p → p - term (δ 2) 2) (+-inverseʳ 1ℚ) ⟩
+        0ℚ - term (δ 2) 2
+          ≡⟨ +-identityˡ (neg (term (δ 2) 2)) ⟩
+        neg (term (δ 2) 2)
+        ∎
+  in begin
+    ∣ centre (cosℝ z) n - centre (cosℝ 0ℝ) n ∣
+      ≡⟨ cong ∣_∣ diff ⟩
+    ∣ neg (term (δ 2) 2) ∣
+      ≡⟨ ∣-p∣≡∣p∣ (term (δ 2) 2) ⟩
+    ∣ term (δ 2) 2 ∣
+      ≡⟨ 0≤p⇒∣p∣≡p {term (δ 2) 2}
+                (<⇒≤ (term-pos (δ 2) (δ-pos 2) 2)) ⟩
+    term (δ 2) 2
+    ∎
+
+-- The total cosine reads its representative at the value level.
+--
+-- 全域余弦在值层读取代表元。
+cosℝ-rep-dependent : ¬ (cosℝ z ≈ℝ cosℝ 0ℝ)
+cosℝ-rep-dependent h =
+  let k , εk<t' = rat-shrink 1ℚ (<⇒≤ 0<1)
+                    (term (δ 2) 2) (term-pos (δ 2) (δ-pos 2) 2)
+      εk<t : ε k < term (δ 2) 2
+      εk<t = ≤-<-trans (≤-reflexive (sym (*-identityʳ (ε k)))) εk<t'
+      N , w = h k
+      hlt : ∣ centre (cosℝ z) N - centre (cosℝ 0ℝ) N ∣ < ε k
+      hlt = w N ℕP.≤-refl
+      t<εk : term (δ 2) 2 < ε k
+      t<εk = ≤-<-trans (≤-reflexive (sym (centre-cosℝ-gap N))) hlt
+  in <-irrefl refl (<-trans εk<t t<εk)
+
+-- The total cosine is not a function of the real: two equivalent
+-- representatives already give cosines that stay apart by a fixed
+-- positive amount at every layer.
+--
+-- 全域余弦不是实数的函数：两个等价代表给出的余弦，在每一层都相隔一个
+-- 固定的正量。
+cosℝ-nonCong : ¬ ((x y : RealI) → x ≈ℝ y → cosℝ x ≈ℝ cosℝ y)
+cosℝ-nonCong H = cosℝ-rep-dependent (H z 0ℝ z≈0)

@@ -43,8 +43,8 @@ open import Real.Interval.NegLaws using (negℝ-+-distrib)
 open import Real.Interval.Order using (_<ℝ_)
 open import Real.Interval.OrderComplete.Base using (_≤ℝ_; ≤ℝ-trans)
 open import Real.Interval.OrderLe using
-  (≤ℝ-refl; <⇒≤ℝ; ≤ℝ-resp-≈; ≤ℝ-+-mono; ≤ℝ-+-monoˡ; ≤ℝ-self-add; <-≤ℝ-trans
-  ; ≤ℝ-neg; ≤ℝ-<trans)
+  (add-mono2; ≤ℝ-refl; <⇒≤ℝ; ≤ℝ-resp-≈; ≤ℝ-+-mono; ≤ℝ-+-monoˡ; ≤ℝ-self-add
+  ; <-≤ℝ-trans; ≤ℝ-neg; ≤ℝ-<trans)
 open import Real.Interval.Pow using (_^ℝ_; ^ℝ-nonNeg; ^ℝ-of-zero)
 open import Real.Interval.Reasoning.Equiv using (beginℝ_; _≈ℝ⟨_⟩_; _∎ℝ)
 open import Real.Interval.Reasoning.Order using (beginℝ≤_; _≤ℝ⟨_⟩_; _≤ℝ∎)
@@ -224,19 +224,6 @@ pow-step-res A X x p ρ h A≈ =
       ≈ℝ⟨ ≈ℝ-sym (res-regroup ρ p x h) ⟩
     (ρ *ℝ (x +ℝ h) +ℝ (p *ℝ (h *ℝ h)))
   ∎ℝ
-
-------------------------------------------------------------------------
--- Adding two bounds
---
--- 两个界的相加
-
--- Two inequalities are added summand by summand.
---
--- 两条不等式逐项相加。
-add2 : (a b a' b' : RealI) → a ≤ℝ a' → b ≤ℝ b' → a +ℝ b ≤ℝ a' +ℝ b'
-add2 a b a' b' a≤a' b≤b' =
-  ≤ℝ-trans (≤ℝ-+-mono {x = a} {y = a'} {z = b} a≤a')
-            (≤ℝ-+-monoˡ {x = b} {y = b'} {z = a'} b≤b')
 
 ------------------------------------------------------------------------
 -- The halving chain is monotone downwards
@@ -473,7 +460,7 @@ pow-step-upper x 0≤x n k df d j jh Cx d≤d1 d≤jh x<Cx capP≤ capY≤ h 0<h
 
     upper₀ : (ρ *ℝ (x +ℝ h) +ℝ p *ℝ (h *ℝ h))
                ≤ℝ (E3 k *ℝ h) +ℝ (E3 k *ℝ h)
-    upper₀ = add2 (ρ *ℝ (x +ℝ h)) (p *ℝ (h *ℝ h))
+    upper₀ = add-mono2 (ρ *ℝ (x +ℝ h)) (p *ℝ (h *ℝ h))
                (E3 k *ℝ h) (E3 k *ℝ h)
                left≤ (≤ℝ-trans vp1 vp2)
 

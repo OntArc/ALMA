@@ -15,17 +15,18 @@ open import Data.Nat using (ℕ; zero; suc; z≤n; s≤s; _^_; _∸_)
   renaming (_+_ to _+ℕ_; _*_ to _*ℕ_; _<_ to _<ℕ_)
 import Data.Nat.Properties as ℕP
 open import Data.Rational using
- (ℚ; 0ℚ; 1ℚ; _⊓_; _⊔_; _+_; _-_; _*_; _<_; _≤_; 1/_; ∣_∣; fromℚᵘ; toℚᵘ
- ; NonZero; Positive) renaming (-_ to neg)
+  (ℚ; 0ℚ; 1ℚ; _⊓_; _⊔_; _+_; _-_; _*_; _<_; _≤_; 1/_; ∣_∣; fromℚᵘ; toℚᵘ
+  ; NonZero; Positive) renaming (-_ to neg)
 open import Data.Rational.Base using (_÷_; positive)
 open import Data.Rational.Properties using
   (+-comm; +-inverseʳ; neg-distrib-+; +-mono-<-≤; +-mono-≤; ≤-refl; *-assoc
   ; *-identityˡ; *-comm; <⇒≤; <-cmp; ≤-trans; ≤-reflexive; *-inverseʳ
   ; *-identityʳ; ≤-antisym; neg-antimono-≤; 0≤∣p∣; ∣-p∣≡∣p∣; *-inverseˡ
-  ; ∣p∣≡p∨∣p∣≡-p; 0≤p⇒∣p∣≡p; toℚᵘ-cancel-<; toℚᵘ-fromℚᵘ; p⊓q≤p; p⊓q≤q
-  ; p≤p⊔q; p≤q⊔p; p≤q⇒p⊓q≡p; p≥q⇒p⊓q≡q; p≤q⇒p⊔q≡q; p≥q⇒p⊔q≡p; ⊓-glb; ⊔-lub
-  ; ⊓-sel; ⊔-sel; +-assoc; +-identityˡ; +-identityʳ; +-inverseˡ; positive⁻¹
-  ; 1/pos⇒pos; pos*pos⇒pos; *-monoˡ-<-pos; *-distribʳ-+; pos⇒nonZero)
+  ; ∣p+q∣≤∣p∣+∣q∣; ∣p∣≡p∨∣p∣≡-p; 0≤p⇒∣p∣≡p; toℚᵘ-cancel-<
+  ; toℚᵘ-fromℚᵘ; p⊓q≤p; p⊓q≤q; p≤p⊔q; p≤q⊔p; p≤q⇒p⊓q≡p; p≥q⇒p⊓q≡q
+  ; p≤q⇒p⊔q≡q; p≥q⇒p⊔q≡p; ⊓-glb; ⊔-lub; ⊓-sel; ⊔-sel; +-assoc; +-identityˡ
+  ; +-identityʳ; +-inverseˡ; positive⁻¹; 1/pos⇒pos; pos*pos⇒pos; *-monoˡ-<-pos
+  ; *-distribʳ-+; pos⇒nonZero)
 open import Data.Rational.Unnormalised.Base using
   (ℚᵘ; mkℚᵘ; _≃_; *≡*; *<*) renaming (_<_ to _<ᵘ_)
 open import Data.Rational.Unnormalised.Properties using (<-respˡ-≃; <-respʳ-≃)
@@ -703,3 +704,16 @@ diff-chain a b c =
   ≡⟨ cong (λ z → a + z) (+-identityˡ (neg c)) ⟩
     a + neg c
   ∎
+
+------------------------------------------------------------------------
+-- Three-term triangle inequality
+--
+-- 三项三角不等式
+
+-- The distance of the ends is bounded by the two intermediate distances.
+--
+-- 首尾距离被两个中间距离界住。
+abs-three : (a b c : ℚ) → ∣ a - c ∣ ≤ ∣ a - b ∣ + ∣ b - c ∣
+abs-three a b c =
+  ≤-trans (≤-reflexive (cong (λ z → ∣ z ∣) (sym (diff-chain a b c))))
+          (∣p+q∣≤∣p∣+∣q∣ (a - b) (b - c))

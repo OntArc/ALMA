@@ -29,14 +29,14 @@ open import Real.Interval.Atan.Core using
   (altSum-cong; altSum; altSum-suc; altSum-bounds; shift; sign)
 open import Real.Interval.Kit using (*-mono-≤-nonNeg)
 open import Real.Interval.Reasoning using (begin≤_; _≤⟨_⟩_; _≈⟨_⟩_; _≤∎)
-open import Real.Interval.Trig.Term using (cosAbs; sinAbs; sinAbs-nonNeg)
-open import Real.Interval.Trig.Order using (sinAbs-zero≡q)
 open import Real.Interval.Trig.Coeff using (nsumQ)
-open import Real.Interval.Trig.SumShift using (nsumQ-mul)
+open import Real.Interval.Trig.Order using (sinAbs-zero≡q)
 open import Real.Interval.Trig.RowConv
-open import Real.Interval.Trig.SumSquare
-open import Real.Interval.Trig.SinStepBound
 open import Real.Interval.Trig.SinHalfSplit
+open import Real.Interval.Trig.SinStepBound
+open import Real.Interval.Trig.SumShift using (nsumQ-mul)
+open import Real.Interval.Trig.SumSquare
+open import Real.Interval.Trig.Term using (cosAbs; sinAbs; sinAbs-nonNeg)
 
 -- The row sum splits off its last summand.
 --
@@ -275,15 +275,6 @@ convRow-le-one q r 0≤q q≤1 0≤r r≤1 k = begin≤
     ≤⟨ qmul-le-one q r 0≤q q≤1 0≤r r≤1 ⟩
   1ℚ ≤∎
 
--- A sine row is non-negative termwise.
---
--- 正弦行逐项非负。
-convRow-nonNeg : (q r : ℚ) (0≤q : 0ℚ ≤ℚ q) (0≤r : 0ℚ ≤ℚ r) (n : ℕ)
-               → 0ℚ ≤ℚ convRow (sinAbs q) (sinAbs r) n
-convRow-nonNeg q r 0≤q 0≤r n =
-  nsumQ-nonNeg (λ i → sinAbs q i * sinAbs r (n ∸ i))
-    (λ k → sinAbs-mul-nonNeg q r 0≤q 0≤r k (n ∸ k)) (suc n)
-
 -- The alternating sum of a sine row is non-negative.
 --
 -- 正弦行的交错和非负。
@@ -293,7 +284,8 @@ altSum-row-nonNeg : (q r : ℚ) (0≤q : 0ℚ ≤ℚ q) (q≤1 : q ≤ℚ 1ℚ)
 altSum-row-nonNeg q r 0≤q q≤1 0≤r r≤1 d =
   proj₁ (altSum-bounds (convRow (sinAbs q) (sinAbs r))
     (λ n → convRow-mono q r 0≤q q≤1 0≤r r≤1 n)
-    (λ n → convRow-nonNeg q r 0≤q 0≤r n) d)
+    (λ n → convRow-nonNeg (sinAbs q) (sinAbs r)
+             (λ i → sinAbs-nonNeg q 0≤q i) (λ i → sinAbs-nonNeg r 0≤r i) n) d)
 
 -- The alternating sum of a sine row is bounded by the argument product.
 --
@@ -304,7 +296,8 @@ altSum-row-le : (q r : ℚ) (0≤q : 0ℚ ≤ℚ q) (q≤1 : q ≤ℚ 1ℚ)
 altSum-row-le q r 0≤q q≤1 0≤r r≤1 d =
   ≤-trans (proj₂ (altSum-bounds (convRow (sinAbs q) (sinAbs r))
     (λ n → convRow-mono q r 0≤q q≤1 0≤r r≤1 n)
-    (λ n → convRow-nonNeg q r 0≤q 0≤r n) d))
+    (λ n → convRow-nonNeg (sinAbs q) (sinAbs r)
+             (λ i → sinAbs-nonNeg q 0≤q i) (λ i → sinAbs-nonNeg r 0≤r i) n) d))
     (≤-reflexive (convRow-head-qr q r))
 
 -- The sine correction at index one vanishes.

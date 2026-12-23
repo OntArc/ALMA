@@ -39,7 +39,7 @@ open import Real.Interval.Mul.Order using (*ℝ-≤-mono; *ℝ-nonNeg; +ℝ-cong
 open import Real.Interval.Order using (_<ℝ_)
 open import Real.Interval.OrderComplete.Base using (_≤ℝ_; ≤ℝ-trans)
 open import Real.Interval.OrderLe using
-  (<⇒≤ℝ; ≤ℝ-resp-≈; ≤ℝ-+-mono; ≤ℝ-+-monoˡ; ≤ℝ-self-add; ≤ℝ-<trans; <-≤ℝ-trans)
+  (add-mono2; <⇒≤ℝ; ≤ℝ-resp-≈; ≤ℝ-+-mono; ≤ℝ-self-add; ≤ℝ-<trans; <-≤ℝ-trans)
 open import Real.Interval.Reasoning.Equiv using (beginℝ_; _≈ℝ⟨_⟩_; _∎ℝ)
 open import Real.Interval.Reasoning.Order using
   (beginℝ≤_; _≤ℝ⟨_⟩_; _≈ℝ⟨_⟩≤_; _≤ℝ∎)
@@ -69,15 +69,6 @@ le-add-ℝˡ : (x y : RealI) → 0ℝ ≤ℝ x → y ≤ℝ x +ℝ y
 le-add-ℝˡ x y 0≤x =
   ≤ℝ-resp-≈ {x = y} {x' = y} {y = y +ℝ x} {y' = x +ℝ y}
     ≈ℝ-refl (+ℝ-comm y x) (≤ℝ-self-add y x 0≤x)
-
--- Monotonicity of addition in both summands.
---
--- 加法在两个加项上的单调性。
-add-mono2 :
-  (a b a' b' : RealI) → a ≤ℝ a' → b ≤ℝ b' → a +ℝ b ≤ℝ a' +ℝ b'
-add-mono2 a b a' b' a≤a' b≤b' =
-  ≤ℝ-trans (≤ℝ-+-mono {x = a} {y = a'} {z = b} a≤a')
-            (≤ℝ-+-monoˡ {x = b} {y = b'} {z = a'} b≤b')
 
 -- Congruence for subtraction.
 --
