@@ -51,8 +51,7 @@ open import Real.Interval.Trig.CosDiagBound using
   (0≤cosDiaSumConst; 0≤cosDiaTailConst; cosDiaMidSym; cosDiaSumConst
   ; cosDiaTailConst)
 open import Real.Interval.Trig.CosDiagPoint using
-  (centre-cosqW; cosDiaMod-suc; cosDiaPoint≈cosqW; cosqW-idx
-  ; cosqW-idx-suc)
+  (centre-cosqW; cosDiaMod-suc; cosDiaPoint≈cosqW; cosqW-idx; cosqW-idx-suc)
 open import Real.Interval.Trig.CosDiagTail using (cosDiaTail; cosDiaTerm)
 open import Real.Interval.Trig.CosTotal using (centre≤cosBoundN; cosBoundN)
 open import Real.Interval.Trig.Limit using
@@ -765,8 +764,6 @@ cosqW-centre-gap q r 0≤q 0≤r q≤2 r≤2 k n N≤n =
       N≤Tr = idx-dominates r 0≤r r≤2 k n N≤n
       Tq≤T : Tq ≤ℕ T
       Tq≤T = NP.m≤m+n Tq Tr
-      Tr≤T : Tr ≤ℕ T
-      Tr≤T = NP.m≤n+m Tr Tq
       N≤T : suc (cosW-mod k) ≤ℕ T
       N≤T = NP.≤-trans N≤Tq Tq≤T
       1≤T : 1 ≤ℕ T

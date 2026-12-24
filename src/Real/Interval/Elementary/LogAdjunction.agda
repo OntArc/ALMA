@@ -115,20 +115,10 @@ expq-le-of-lt-log y 0<y q q<log = λ y<eq →
   let
     bound : (x : RealI) → P y 0<y x → x ≤ℝ embedℚ q
     bound x (r , (x≈r , er<y)) =
-      let
-        er<eq : expq-total r <ℝ expq-total q
-        er<eq = <-trans er<y y<eq
-
-        r<q : r < q
-        r<q = expq-total-reflect r q er<eq
-
-        er≤eq : embedℚ r ≤ℝ embedℚ q
-        er≤eq = embedℚ-≤ r q (<⇒≤ r<q)
-      in
-        beginℝ≤
-          x          ≤ℝ⟨ ≈⇒≤ℝ x≈r ⟩
-          embedℚ r   ≤ℝ⟨ er≤eq ⟩
-          embedℚ q   ≤ℝ∎
+      beginℝ≤
+        x          ≤ℝ⟨ ≈⇒≤ℝ x≈r ⟩
+        embedℚ r   ≤ℝ⟨ embedℚ-≤ r q (<⇒≤ (expq-total-reflect r q (<-trans er<y y<eq))) ⟩
+        embedℚ q   ≤ℝ∎
 
     le : logℝ-total y 0<y ≤ℝ embedℚ q
     le = log-total-least y 0<y (embedℚ q) bound

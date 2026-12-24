@@ -142,6 +142,27 @@ rev-tri a b =
     ∣ a - b ∣
   ≤∎
 
+-- The negated difference of magnitudes is also bounded by the gap.
+--
+-- 幅度差的相反数同样被差距控制。
+abs-lip-neg : (a b w : ℚ) → ∣ b - a ∣ ≡ w → neg (∣ a ∣ - ∣ b ∣) ≤ w
+abs-lip-neg a b w eq =
+  let k : ∣ b ∣ - ∣ a ∣ ≤ w
+      k = subst (λ z → ∣ b ∣ - ∣ a ∣ ≤ z) eq (rev-tri b a)
+      neq : neg (∣ a ∣ - ∣ b ∣) ≡ ∣ b ∣ - ∣ a ∣
+      neq =
+        begin neg (∣ a ∣ - ∣ b ∣)
+          ≡⟨ refl ⟩
+        neg (∣ a ∣ + neg ∣ b ∣)
+          ≡⟨ neg-distrib-+ ∣ a ∣ (neg ∣ b ∣) ⟩
+        neg ∣ a ∣ + neg (neg ∣ b ∣)
+          ≡⟨ cong (neg ∣ a ∣ +_) (neg-involutive ∣ b ∣) ⟩
+        neg ∣ a ∣ + ∣ b ∣
+          ≡⟨ +-comm (neg ∣ a ∣) ∣ b ∣ ⟩
+        ∣ b ∣ + neg ∣ a ∣
+        ∎
+  in subst (λ z → z ≤ w) (sym neq) k
+
 -- The absolute value is 1-Lipschitz.
 --
 -- 绝对值函数是 1-Lipschitz 的。
@@ -166,22 +187,7 @@ abs-lip a b =
       eq : ∣ b - a ∣ ≡ w
       eq = trans (cong ∣_∣ e) (∣-p∣≡∣p∣ (a - b))
       d2 : neg X ≤ w
-      d2 =
-        let k : ∣ b ∣ - ∣ a ∣ ≤ w
-            k = subst (λ z → ∣ b ∣ - ∣ a ∣ ≤ z) eq (rev-tri b a)
-            neq : neg X ≡ ∣ b ∣ - ∣ a ∣
-            neq =
-              begin neg X
-                ≡⟨ refl ⟩
-              neg (∣ a ∣ + neg ∣ b ∣)
-                ≡⟨ neg-distrib-+ ∣ a ∣ (neg ∣ b ∣) ⟩
-              neg ∣ a ∣ + neg (neg ∣ b ∣)
-                ≡⟨ cong (neg ∣ a ∣ +_) (neg-involutive ∣ b ∣) ⟩
-              neg ∣ a ∣ + ∣ b ∣
-                ≡⟨ +-comm (neg ∣ a ∣) ∣ b ∣ ⟩
-              ∣ b ∣ + neg ∣ a ∣
-              ∎
-        in subst (λ z → z ≤ w) (sym neq) k
+      d2 = abs-lip-neg a b w eq
   in case ∣p∣≡p∨∣p∣≡-p X of λ
        { (inj₁ e) → subst (λ z → z ≤ w) (sym e) d1
        ; (inj₂ e) → subst (λ z → z ≤ w) (sym e) d2
@@ -403,6 +409,103 @@ abs-mul-sumEq Wxy0 T1 Cross4 T1abs r =
 --
 -- 逐点中心差界
 
+-- The cross term: the difference of the two products is bounded by the cross budget times the tail.
+--
+-- 交叉项：两乘积之差的绝对值不超过交叉预算乘二进尾。
+abs-mul-cross : (cx4 cy4 bx by wx0 wy0 r Mx My : ℚ) →
+  ∣ bx - ∣ cx4 ∣ ∣ ≤ wx0 * r → ∣ by - ∣ cy4 ∣ ∣ ≤ wy0 * r →
+  ∣ cy4 ∣ ≤ My → ∣ bx ∣ ≤ Mx + wx0 →
+  ∣ (∣ cx4 ∣ * ∣ cy4 ∣) - bx * by ∣ ≤ (My * wx0 + Mx * wy0 + wx0 * wy0) * r
+abs-mul-cross cx4 cy4 bx by wx0 wy0 r Mx My e4 e5 q≤My bxB =
+  let p = ∣ cx4 ∣
+      q = ∣ cy4 ∣
+      inv0 =
+        begin neg bx * q + bx * q
+          ≡⟨ cong (_+ bx * q) (sym (neg-distribˡ-* bx q)) ⟩ neg (bx * q) + bx * q
+          ≡⟨ +-inverseˡ (bx * q) ⟩ 0ℚ ∎
+      ide =
+        sym (
+        begin (p - bx) * q + bx * (q - by)
+          ≡⟨ refl ⟩ (p + neg bx) * q + bx * (q + neg by)
+          ≡⟨ cong₂ _+_ (*-distribʳ-+ q p (neg bx)) (*-distribˡ-+ bx q (neg by)) ⟩
+        (p * q + neg bx * q) + (bx * q + bx * neg by)
+          ≡⟨ cong (λ z → (p * q + neg bx * q) + (bx * q + z)) (sym (neg-distribʳ-* bx by)) ⟩
+        (p * q + neg bx * q) + (bx * q + neg (bx * by))
+          ≡⟨ sym (+-assoc (p * q + neg bx * q) (bx * q) (neg (bx * by))) ⟩
+        ((p * q + neg bx * q) + bx * q) + neg (bx * by)
+          ≡⟨ cong (_+ neg (bx * by)) (+-assoc (p * q) (neg bx * q) (bx * q)) ⟩
+        (p * q + (neg bx * q + bx * q)) + neg (bx * by)
+          ≡⟨ cong (λ z → (p * q + z) + neg (bx * by)) inv0 ⟩
+        (p * q + 0ℚ) + neg (bx * by)
+          ≡⟨ cong (λ z → z + neg (bx * by)) (+-identityʳ (p * q)) ⟩
+        p * q + neg (bx * by) ∎)
+      t1 =
+        subst (λ z → z ≤ (wx0 * r) * My)
+          (sym (∣p*q∣≡∣p∣*∣q∣ (p - bx) q))
+          (*-mono-≤-nonNeg (0≤∣p∣ (p - bx))
+             (subst (λ z → z ≤ wx0 * r)
+               (sym (begin ∣ p - bx ∣
+                 ≡⟨ cong ∣_∣ (begin p - bx
+                   ≡⟨ +-comm p (neg bx) ⟩ neg bx + p
+                   ≡⟨ cong (neg bx +_) (sym (neg-involutive p)) ⟩ neg bx + neg (neg p)
+                   ≡⟨ sym (neg-distrib-+ bx (neg p)) ⟩ neg (bx - p) ∎) ⟩
+                 ∣ neg (bx - p) ∣
+                 ≡⟨ ∣-p∣≡∣p∣ (bx - p) ⟩ ∣ bx - p ∣ ∎)) e4)
+             (0≤∣p∣ q)
+             (subst (λ z → z ≤ My) (sym (∣∣p∣∣≡∣p∣ cy4)) q≤My))
+      t2 =
+        subst (λ z → z ≤ (Mx + wx0) * (wy0 * r))
+          (sym (∣p*q∣≡∣p∣*∣q∣ bx (q - by)))
+          (*-mono-≤-nonNeg (0≤∣p∣ bx) bxB
+             (0≤∣p∣ (q - by))
+             (subst (λ z → z ≤ wy0 * r)
+               (sym (begin ∣ q - by ∣
+                 ≡⟨ cong ∣_∣ (begin q - by
+                   ≡⟨ +-comm q (neg by) ⟩ neg by + q
+                   ≡⟨ cong (neg by +_) (sym (neg-involutive q)) ⟩ neg by + neg (neg q)
+                   ≡⟨ sym (neg-distrib-+ by (neg q)) ⟩ neg (by - q) ∎) ⟩
+                 ∣ neg (by - q) ∣
+                 ≡⟨ ∣-p∣≡∣p∣ (by - q) ⟩ ∣ by - q ∣ ∎)) e5))
+  in
+  subst (λ z → ∣ z ∣ ≤ (My * wx0 + Mx * wy0 + wx0 * wy0) * r) (sym ide)
+    (begin≤
+      ∣ (p - bx) * q + bx * (q - by) ∣
+        ≤⟨ ∣p+q∣≤∣p∣+∣q∣ ((p - bx) * q) (bx * (q - by)) ⟩
+      ∣ (p - bx) * q ∣ + ∣ bx * (q - by) ∣
+        ≤⟨ subst (λ z →
+               ∣ (p - bx) * q ∣ + ∣ bx * (q - by) ∣ ≤ z)
+             (begin (wx0 * r) * My + (Mx + wx0) * (wy0 * r)
+               ≡⟨ cong₂ _+_
+                   (*-comm (wx0 * r) My)
+                   (*-comm (Mx + wx0) (wy0 * r)) ⟩
+             My * (wx0 * r) + (wy0 * r) * (Mx + wx0)
+               ≡⟨ cong₂ _+_
+                   (begin My * (wx0 * r)
+                     ≡⟨ cong (My *_) (*-comm wx0 r) ⟩ My * (r * wx0)
+                     ≡⟨ sym (*-assoc My r wx0) ⟩ (My * r) * wx0
+                     ≡⟨ cong (_* wx0) (*-comm My r) ⟩ (r * My) * wx0
+                     ≡⟨ *-assoc r My wx0 ⟩ r * (My * wx0) ∎)
+                   (begin (wy0 * r) * (Mx + wx0)
+                     ≡⟨ cong (_* (Mx + wx0)) (*-comm wy0 r) ⟩ (r * wy0) * (Mx + wx0)
+                     ≡⟨ *-assoc r wy0 (Mx + wx0) ⟩ r * (wy0 * (Mx + wx0)) ∎) ⟩
+             r * (My * wx0) + r * (wy0 * (Mx + wx0))
+               ≡⟨ sym (*-distribˡ-+ r (My * wx0) (wy0 * (Mx + wx0))) ⟩
+             r * (My * wx0 + wy0 * (Mx + wx0))
+               ≡⟨ *-comm r (My * wx0 + wy0 * (Mx + wx0)) ⟩
+             (My * wx0 + wy0 * (Mx + wx0)) * r
+               ≡⟨ cong (λ z → z * r)
+                 (begin My * wx0 + wy0 * (Mx + wx0)
+                   ≡⟨ cong (My * wx0 +_) (*-distribˡ-+ wy0 Mx wx0) ⟩
+                 My * wx0 + (wy0 * Mx + wy0 * wx0)
+                   ≡⟨ cong (λ z → My * wx0 + z)
+                       (cong₂ _+_ (*-comm wy0 Mx) (*-comm wy0 wx0)) ⟩
+                 My * wx0 + (Mx * wy0 + wx0 * wy0)
+                   ≡⟨ sym (+-assoc (My * wx0) (Mx * wy0) (wx0 * wy0)) ⟩
+                 (My * wx0 + Mx * wy0 + wx0 * wy0) ∎) ⟩
+             (My * wx0 + Mx * wy0 + wx0 * wy0) * r ∎) (+-mono-≤ t1 t2) ⟩
+      (My * wx0 + Mx * wy0 + wx0 * wy0) * r
+        ≤∎)
+
 -- The n-th centre of the absolute product is within the budget times the dyadic tail.
 --
 -- 绝对乘积的第 n 层中心由预算乘二进尾界住。
@@ -477,19 +580,12 @@ abs-mul-h x y n =
       -- e2：A 与 |a'| 的比较。
       e2 : ∣ A - ∣ a' ∣ ∣ ≤ Wxy0 * r
       e2 =
-        let can : centre ∣ x *ℝ y ∣ℝ n ≡
-                  halveQ (absLo (l (x *ℝ y) nn) (u (x *ℝ y) nn) +
-                         absHi (l (x *ℝ y) nn) (u (x *ℝ y) nn))
-            can = centre-abs-node (x *ℝ y) n
-            e2raw : ∣ A - ∣ a' ∣ ∣ ≤ width (x *ℝ y) nn
-            e2raw =
-              subst (λ z → ∣ z - ∣ a' ∣ ∣ ≤ width (x *ℝ y) nn) (sym can)
-                (abs-centre-≤ (l (x *ℝ y) nn) (u (x *ℝ y) nn)
-                   (<⇒≤ (RealI.lo (node (x *ℝ y) nn))))
-        in
         begin≤
           ∣ A - ∣ a' ∣ ∣
-            ≤⟨ e2raw ⟩
+            ≤⟨ subst (λ z → ∣ z - ∣ a' ∣ ∣ ≤ width (x *ℝ y) nn)
+                 (sym (centre-abs-node (x *ℝ y) n))
+                 (abs-centre-≤ (l (x *ℝ y) nn) (u (x *ℝ y) nn)
+                    (<⇒≤ (RealI.lo (node (x *ℝ y) nn)))) ⟩
           width (x *ℝ y) nn
             ≤⟨ width-n (x *ℝ y) nn ⟩
           Wxy0 * r2
@@ -576,161 +672,7 @@ abs-mul-h x y n =
       --
       -- 交叉项：两乘积之差的绝对值不超过 Cross4*r。
       cross : ∣ (∣ cx4 ∣ * ∣ cy4 ∣) - bx * by ∣ ≤ Cross4 * r
-      cross =
-        let p = ∣ cx4 ∣
-            q = ∣ cy4 ∣
-            inv0 : neg bx * q + bx * q ≡ 0ℚ
-            inv0 =
-              begin neg bx * q + bx * q
-                ≡⟨ cong (_+ bx * q) (sym (neg-distribˡ-* bx q)) ⟩
-              neg (bx * q) + bx * q
-                ≡⟨ +-inverseˡ (bx * q) ⟩
-              0ℚ ∎
-            -- Identity: p*q - bx*by = (p-bx)*q + bx*(q-by).
-            --
-            -- 恒等式：将 p*q - bx*by 拆成两项。
-            ide : p * q + neg (bx * by) ≡
-                    (p - bx) * q + bx * (q - by)
-            ide =
-              sym (
-              begin (p - bx) * q + bx * (q - by)
-                ≡⟨ refl ⟩
-              (p + neg bx) * q + bx * (q + neg by)
-                ≡⟨ cong₂ _+_ (*-distribʳ-+ q p (neg bx))
-                            (*-distribˡ-+ bx q (neg by)) ⟩
-              (p * q + neg bx * q) + (bx * q + bx * neg by)
-                ≡⟨ cong (λ z → (p * q + neg bx * q) + (bx * q + z))
-                   (sym (neg-distribʳ-* bx by)) ⟩
-              (p * q + neg bx * q) + (bx * q + neg (bx * by))
-                ≡⟨ sym (+-assoc (p * q + neg bx * q) (bx * q) (neg (bx * by))) ⟩
-              ((p * q + neg bx * q) + bx * q) + neg (bx * by)
-                ≡⟨ cong (_+ neg (bx * by))
-                   (+-assoc (p * q) (neg bx * q) (bx * q)) ⟩
-              (p * q + (neg bx * q + bx * q)) + neg (bx * by)
-                ≡⟨ cong (λ z → (p * q + z) + neg (bx * by)) inv0 ⟩
-              (p * q + 0ℚ) + neg (bx * by)
-                ≡⟨ cong (λ z → z + neg (bx * by)) (+-identityʳ (p * q)) ⟩
-              p * q + neg (bx * by)
-                ∎)
-            t1 : ∣ (p - bx) * q ∣ ≤ (wx0 * r) * My
-            t1 =
-              let a1 : ∣ p - bx ∣ ≤ wx0 * r
-                  a1 =
-                    let s : p - bx ≡ neg (bx - p)
-                        s =
-                          begin p - bx
-                            ≡⟨ +-comm p (neg bx) ⟩
-                          neg bx + p
-                            ≡⟨ cong (neg bx +_) (sym (neg-involutive p)) ⟩
-                          neg bx + neg (neg p)
-                            ≡⟨ sym (neg-distrib-+ bx (neg p)) ⟩
-                          neg (bx - p) ∎
-                        e : ∣ p - bx ∣ ≡ ∣ bx - p ∣
-                        e =
-                          begin ∣ p - bx ∣
-                            ≡⟨ cong ∣_∣ s ⟩
-                          ∣ neg (bx - p) ∣
-                            ≡⟨ ∣-p∣≡∣p∣ (bx - p) ⟩
-                          ∣ bx - p ∣ ∎
-                    in subst (λ z → z ≤ wx0 * r) (sym e) e4
-                  a2raw : q ≤ My
-                  a2raw = My-bnd 4n
-                  a2 : ∣ q ∣ ≤ My
-                  a2 =
-                    subst (λ z → z ≤ My) (sym (∣∣p∣∣≡∣p∣ cy4)) a2raw
-                  eq : ∣ (p - bx) * q ∣ ≡ ∣ p - bx ∣ * ∣ q ∣
-                  eq = ∣p*q∣≡∣p∣*∣q∣ (p - bx) q
-              in subst (λ z → z ≤ (wx0 * r) * My) (sym eq)
-                   (*-mono-≤-nonNeg (0≤∣p∣ (p - bx)) a1
-                      (0≤∣p∣ q) a2)
-            t2 : ∣ bx * (q - by) ∣ ≤ (Mx + wx0) * (wy0 * r)
-            t2 =
-              let b1 : ∣ q - by ∣ ≤ wy0 * r
-                  b1 =
-                    let s : q - by ≡ neg (by - q)
-                        s =
-                          begin q - by
-                            ≡⟨ +-comm q (neg by) ⟩
-                          neg by + q
-                            ≡⟨ cong (neg by +_) (sym (neg-involutive q)) ⟩
-                          neg by + neg (neg q)
-                            ≡⟨ sym (neg-distrib-+ by (neg q)) ⟩
-                          neg (by - q) ∎
-                        e : ∣ q - by ∣ ≡ ∣ by - q ∣
-                        e =
-                          begin ∣ q - by ∣
-                            ≡⟨ cong ∣_∣ s ⟩
-                          ∣ neg (by - q) ∣
-                            ≡⟨ ∣-p∣≡∣p∣ (by - q) ⟩
-                          ∣ by - q ∣ ∎
-                    in subst (λ z → z ≤ wy0 * r) (sym e) e5
-                  b2 : ∣ bx ∣ ≤ Mx + wx0
-                  b2 = bxB
-                  eq : ∣ bx * (q - by) ∣ ≡ ∣ bx ∣ * ∣ q - by ∣
-                  eq = ∣p*q∣≡∣p∣*∣q∣ bx (q - by)
-              in subst (λ z → z ≤ (Mx + wx0) * (wy0 * r)) (sym eq)
-                   (*-mono-≤-nonNeg (0≤∣p∣ bx) b2
-                      (0≤∣p∣ (q - by)) b1)
-        in
-        let inner : My * wx0 + wy0 * (Mx + wx0) ≡ Cross4
-            inner =
-              begin My * wx0 + wy0 * (Mx + wx0)
-                ≡⟨ cong (My * wx0 +_) (*-distribˡ-+ wy0 Mx wx0) ⟩
-              My * wx0 + (wy0 * Mx + wy0 * wx0)
-                ≡⟨ cong (λ z → My * wx0 + z)
-                    (cong₂ _+_ (*-comm wy0 Mx) (*-comm wy0 wx0)) ⟩
-              My * wx0 + (Mx * wy0 + wx0 * wy0)
-                ≡⟨ sym (+-assoc (My * wx0) (Mx * wy0) (wx0 * wy0)) ⟩
-              Cross4 ∎
-            tri :
-              ∣ (p - bx) * q + bx * (q - by) ∣ ≤
-              ∣ (p - bx) * q ∣ + ∣ bx * (q - by) ∣
-            tri = ∣p+q∣≤∣p∣+∣q∣ ((p - bx) * q) (bx * (q - by))
-            sumEq :
-              (wx0 * r) * My + (Mx + wx0) * (wy0 * r)
-              ≡ Cross4 * r
-            sumEq =
-              begin (wx0 * r) * My + (Mx + wx0) * (wy0 * r)
-                ≡⟨ cong₂ _+_
-                    (*-comm (wx0 * r) My)
-                    (*-comm (Mx + wx0) (wy0 * r)) ⟩
-              My * (wx0 * r) +
-                (wy0 * r) * (Mx + wx0)
-                ≡⟨ cong₂ _+_
-                    (begin My * (wx0 * r)
-                      ≡⟨ cong (My *_) (*-comm wx0 r) ⟩
-                    My * (r * wx0)
-                      ≡⟨ sym (*-assoc My r wx0) ⟩
-                    (My * r) * wx0
-                      ≡⟨ cong (_* wx0) (*-comm My r) ⟩
-                    (r * My) * wx0
-                      ≡⟨ *-assoc r My wx0 ⟩
-                    r * (My * wx0) ∎)
-                    (begin (wy0 * r) * (Mx + wx0)
-                      ≡⟨ cong (_* (Mx + wx0)) (*-comm wy0 r) ⟩
-                    (r * wy0) * (Mx + wx0)
-                      ≡⟨ *-assoc r wy0 (Mx + wx0) ⟩
-                    r * (wy0 * (Mx + wx0)) ∎) ⟩
-              r * (My * wx0) + r * (wy0 * (Mx + wx0))
-                ≡⟨ sym (*-distribˡ-+ r (My * wx0)
-                        (wy0 * (Mx + wx0))) ⟩
-              r * (My * wx0 + wy0 * (Mx + wx0))
-                ≡⟨ *-comm r (My * wx0 + wy0 * (Mx + wx0)) ⟩
-              (My * wx0 + wy0 * (Mx + wx0)) * r
-                ≡⟨ cong (λ z → z * r) inner ⟩
-              Cross4 * r ∎
-            pp : ∣ (p - bx) * q + bx * (q - by) ∣ ≤ Cross4 * r
-            pp =
-              begin≤
-                ∣ (p - bx) * q + bx * (q - by) ∣
-                  ≤⟨ tri ⟩
-                ∣ (p - bx) * q ∣ + ∣ bx * (q - by) ∣
-                  ≤⟨ subst (λ z →
-                         ∣ (p - bx) * q ∣ + ∣ bx * (q - by) ∣ ≤ z)
-                       sumEq (+-mono-≤ t1 t2) ⟩
-                Cross4 * r
-                  ≤∎
-        in subst (λ z → ∣ z ∣ ≤ Cross4 * r) (sym ide) pp
+      cross = abs-mul-cross cx4 cy4 bx by wx0 wy0 r Mx My e4 e5 (My-bnd 4n) bxB
 
       d1 : ∣ A - ∣ a' ∣ ∣ ≤ Wxy0 * r
       d1 = e2
@@ -744,34 +686,23 @@ abs-mul-h x y n =
           T1 * r
             ≤∎
       d3 : ∣ ∣ cx4 * cy4 ∣ - ∣ cx4 ∣ * ∣ cy4 ∣ ∣ ≤ 0ℚ
-      d3 =
-        let e : ∣ cx4 * cy4 ∣ ≡ ∣ cx4 ∣ * ∣ cy4 ∣
-            e = mulabs
-            zz : ∣ (∣ cx4 ∣ * ∣ cy4 ∣) - (∣ cx4 ∣ * ∣ cy4 ∣) ∣ ≡ 0ℚ
-            zz = cong ∣_∣ (+-inverseʳ (∣ cx4 ∣ * ∣ cy4 ∣))
-        in subst (λ z → ∣ z - (∣ cx4 ∣ * ∣ cy4 ∣) ∣ ≤ 0ℚ) (sym e)
-             (≤-reflexive zz)
+      d3 = subst (λ z → ∣ z - (∣ cx4 ∣ * ∣ cy4 ∣) ∣ ≤ 0ℚ) (sym mulabs)
+             (≤-reflexive (cong ∣_∣ (+-inverseʳ (∣ cx4 ∣ * ∣ cy4 ∣))))
       d4 : ∣ (∣ cx4 ∣ * ∣ cy4 ∣) - bx * by ∣ ≤ Cross4 * r
       d4 = cross
       d5 : ∣ bx * by - B ∣ ≤ T1abs * r
-      d5 =
-        let s : B - bx * by ≡ neg (bx * by - B)
-            s =
-              begin B + neg (bx * by)
-                ≡⟨ +-comm B (neg (bx * by)) ⟩
-              neg (bx * by) + B
-                ≡⟨ cong (neg (bx * by) +_) (sym (neg-involutive B)) ⟩
-              neg (bx * by) + neg (neg B)
-                ≡⟨ sym (neg-distrib-+ (bx * by) (neg B)) ⟩
-              neg (bx * by + neg B) ∎
-            e : ∣ B - bx * by ∣ ≡ ∣ bx * by - B ∣
-            e =
-              begin ∣ B - bx * by ∣
-                ≡⟨ cong ∣_∣ s ⟩
-              ∣ neg (bx * by - B) ∣
-                ≡⟨ ∣-p∣≡∣p∣ (bx * by - B) ⟩
-              ∣ bx * by - B ∣ ∎
-        in subst (λ z → z ≤ T1abs * r) e e3
+      d5 = subst (λ z → z ≤ T1abs * r)
+             (begin ∣ B - bx * by ∣
+               ≡⟨ cong ∣_∣ (begin B + neg (bx * by)
+                 ≡⟨ +-comm B (neg (bx * by)) ⟩
+               neg (bx * by) + B
+                 ≡⟨ cong (neg (bx * by) +_) (sym (neg-involutive B)) ⟩
+               neg (bx * by) + neg (neg B)
+                 ≡⟨ sym (neg-distrib-+ (bx * by) (neg B)) ⟩
+               neg (bx * by + neg B) ∎) ⟩
+             ∣ neg (bx * by - B) ∣
+               ≡⟨ ∣-p∣≡∣p∣ (bx * by - B) ⟩
+             ∣ bx * by - B ∣ ∎) e3
       S = Wxy0 * r + (T1 * r + (0ℚ + (Cross4 * r + T1abs * r)))
       c5 : ∣ A - B ∣ ≤ S
       c5 = chain5 A (∣ a' ∣) (∣ cx4 * cy4 ∣)

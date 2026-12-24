@@ -34,8 +34,7 @@ open import Real.Interval.Equiv using (_≈ℝ_; ≈ℝ-sym; ≈ℝ-refl)
 open import Real.Interval.Mul.Order using (≈-<-respʳ)
 open import Real.Interval.Node using (l-dyadic; u-dyadic)
 open import Real.Interval.Order as Ord using (_<ℝ_; <-cotrans)
-open import Real.Interval.OrderLe using
-  (<-≤ℝ-trans; ≤ℝ-<trans; ≈⇒≤ℝ∧)
+open import Real.Interval.OrderLe using (<-≤ℝ-trans; ≤ℝ-<trans; ≈⇒≤ℝ∧)
 open import Real.Interval.OrderLaws using (≈-<-resp)
 open import Real.Interval.OrderComplete.Base using
   (Subset; Upper; Occupied; Located; _≤ℝ_)
@@ -158,11 +157,8 @@ module _ (y : RealI) (1<y : 1ℝ <ℝ y) where
     let
       not-q≤r : ¬ (q ≤ r)
       not-q≤r q≤r =
-        let mono : expq q 0≤q ≤ℝ expq r 0≤r
-            mono = expq-mono-any q r 0≤q 0≤r q≤r
-            eq<y : expq q 0≤q <ℝ y
-            eq<y = ≤ℝ-<trans mono er<y
-        in Ord.<-irrefl (expq q 0≤q) (Ord.<-trans eq<y y<eq)
+        Ord.<-irrefl (expq q 0≤q)
+          (Ord.<-trans (≤ℝ-<trans (expq-mono-any q r 0≤q 0≤r q≤r) er<y) y<eq)
 
       r<q : r < q
       r<q = not-≤⇒< r q not-q≤r

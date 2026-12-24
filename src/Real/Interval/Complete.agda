@@ -56,26 +56,26 @@ open import Real.Interval.RegularRep using (reg)
 -- This is not the standard Cauchy condition on points, since at level 0 it
 -- demands widths below `half`, which the constant `0ℝ` sequence fails with
 -- `width 0ℝ 0 = 1`; the failure is proved as
--- `Real.Interval.DensityArch.not-CauchyI-zero`, so `complete` is a statement
+-- `Real.Interval.DensityArch.not-RegularIntervalCauchy-zero`, so `complete` is a statement
 -- about sequences meeting this hypothesis, not about every Cauchy sequence.
 -- The definition is kept as an archive. The regular layer states completeness
 -- without a width premise, at the cost of a single `width-i` theorem, so
--- `CauchyI` preserves the earlier shape of this construction the way the
+-- `RegularIntervalCauchy` preserves the earlier shape of this construction the way the
 -- `SecondPass` and `SketchPass` trees preserve earlier Cosmos designs.
--- `Real.Interval.WeakCompleteFromCauchyI` still consumes it, so it is neither
+-- `Real.Interval.WeakCompleteFromRegularIntervalCauchy` still consumes it, so it is neither
 -- dead code nor a candidate for removal.
 --
 -- 区间代表上的带模条件：超过 μ k 的项宽度小于 ε k / 2，中心彼此在 ε k / 2 内。
 -- 这不是点上的标准柯西条件，因为第 0 层要求宽度小于 `half`，而常值 `0ℝ`
 -- 序列因 `width 0ℝ 0 = 1` 不满足（否定性证明见
--- `Real.Interval.DensityArch.not-CauchyI-zero`）；`complete` 是关于满足此假设
+-- `Real.Interval.DensityArch.not-RegularIntervalCauchy-zero`）；`complete` 是关于满足此假设
 -- 的序列的陈述，而非关于每个柯西序列。
 -- 该定义作为存档保留。正则层用一条 `width-i` 定理代替宽度前提来陈述完备性，
--- 因此 `CauchyI` 保存的是这一构造的早期形态，正如 `SecondPass` 与
--- `SketchPass` 两棵树保存早期 Cosmos 设计。`Real.Interval.WeakCompleteFromCauchyI`
+-- 因此 `RegularIntervalCauchy` 保存的是这一构造的早期形态，正如 `SecondPass` 与
+-- `SketchPass` 两棵树保存早期 Cosmos 设计。`Real.Interval.WeakCompleteFromRegularIntervalCauchy`
 -- 仍在消费它，故它既非死代码，也不在待删之列。
-CauchyI : (ℕ → RealI) → Set
-CauchyI f = Σ (ℕ → ℕ) (λ μ →
+RegularIntervalCauchy : (ℕ → RealI) → Set
+RegularIntervalCauchy f = Σ (ℕ → ℕ) (λ μ →
               (∀ k → μ k ≥ k) ×
               (∀ k j → k ≤ℕ j → μ k ≤ℕ μ j) ×
               (∀ k → (∀ n → n ≥ μ k → width (f n) k < ε k * half) ×
@@ -93,7 +93,7 @@ CauchyI f = Σ (ℕ → ℕ) (λ μ →
 --
 -- 从柯西区间序列中提取中心值，构成标准的有理数柯西序列；ε-half< 提供完整
 -- ε 容差下的柯西条件。
-toCauchy : (f : ℕ → RealI) → CauchyI f → CauchySeq
+toCauchy : (f : ℕ → RealI) → RegularIntervalCauchy f → CauchySeq
 toCauchy f cf = record
   { f      = λ n → centre (f n) n
   ; μ      = proj₁ cf
@@ -111,7 +111,7 @@ toCauchy f cf = record
 -- applies the cauchy→realI construction.
 --
 -- 极限先化为柯西序列，再应用 cauchy→realI 构造。
-lim : (f : ℕ → RealI) → CauchyI f → RealI
+lim : (f : ℕ → RealI) → RegularIntervalCauchy f → RealI
 lim f cf = cauchy→realI (toCauchy f cf)
 
 ------------------------------------------------------------------------
@@ -140,8 +140,8 @@ lim f cf = cauchy→realI (toCauchy f cf)
 -- `LimitLaws` 只登记常序列、取负与唯一性三条。
 -- 公开的收敛概念在 `Real.Interval.Tendsto.Tendsto`；本关系保留为遗留的
 -- 逐层形态，因为上述定律与反模型都陈述在它上面。不再在其上新增生产者。
-_⟶_ : (ℕ → RealI) → RealI → Set
-f ⟶ L = ∀ k → Σ ℕ (λ N → ∀ n → n ≥ N →
+LevelwiseConvergence : (ℕ → RealI) → RealI → Set
+LevelwiseConvergence f L = ∀ k → Σ ℕ (λ N → ∀ n → n ≥ N →
               ∣ centre (f n) k - centre L k ∣ < ε k)
 
 ------------------------------------------------------------------------
@@ -155,7 +155,8 @@ f ⟶ L = ∀ k → Σ ℕ (λ N → ∀ n → n ≥ N →
 --
 -- 三角不等式把距离拆成 f n 内部的逼近误差，以及 f n 同极限代表元 f j 之间的
 -- 柯西接近程度。
-complete : (f : ℕ → RealI) (cf : CauchyI f) → f ⟶ lim f cf
+complete : (f : ℕ → RealI) (cf : RegularIntervalCauchy f) →
+  LevelwiseConvergence f (lim f cf)
 complete f cf k = N , proof
   where
     μ : ℕ → ℕ
@@ -249,13 +250,13 @@ complete f cf k = N , proof
 -- every pair of regular values at that level lies within it.
 -- The level travels with the tolerance, so the regular width is paid
 -- inside the budget and no hypothesis is placed on the representatives.
--- The width premise of `CauchyI` is not repeated here: at the regular
+-- The width premise of `RegularIntervalCauchy` is not repeated here: at the regular
 -- level it is a theorem, not an assumption (`width-i`).
 --
 -- 族柯西，指：对每个正容差，存在一个自身容差低于它的正则层，且自某指标
 -- 起，该层上任意两项的正则值都落在容差之内。层随容差一同给出，故正则宽度
 -- 在预算之内被花掉，且不对代表施加任何假设。
--- 这里不重复 `CauchyI` 的宽度前提：在正则层上它是定理而非假设（`width-i`）。
+-- 这里不重复 `RegularIntervalCauchy` 的宽度前提：在正则层上它是定理而非假设（`width-i`）。
 CauchyR : (ℕ → RealI) → Set
 CauchyR f =
   ∀ (d : ℚ) (0<d : 0ℚ < d) →

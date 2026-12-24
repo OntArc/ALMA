@@ -36,7 +36,8 @@ open import Real.Interval.Trig.CosDiagCong using (cosAbs-point; cosDiaPointCentr
 open import Real.Interval.Trig.CosDiagTail using (cosDiaTerm)
 open import Real.Interval.Trig.CosRead using (cosAbs-partial-lt)
 open import Real.Interval.Trig.CosSeqCore using (cosMod)
-open import Real.Interval.Trig.CosTotal using (cosBoundN; cosℝ; cosℝ-point≈cosqW)
+open import Real.Interval.Trig.CosTotal using
+  (cosBoundN; cosRep; cosRep-point≈cosqW)
 open import Real.Interval.Trig.Limit using (centre-altLimit)
 open import Real.Interval.Trig.Order using
   (cosPairW; cosW-mod; cosq; cosq-nonzero; cosq-pos; cosqW)
@@ -316,13 +317,6 @@ cosDiaPointTail-wide r 0≤r r≤2 k n h =
       X = (3 +ℕ cosBoundN (point r)) +ℕ M (cosDiaSeq (point r)) n
       Y = cosqW-idx r 0≤r r≤2 n
       N≤n = NP.≤-trans (NP.m≤n⇒m≤1+n {suc N} (NP.≤-refl)) h
-      N≤M = NP.≤-trans (s≤s N≤n) (M-dia-lb r n)
-      N≤M0 = NP.≤-trans
-               (NP.m≤n⇒m≤1+n {N} (NP.m≤n⇒m≤1+n {N} NP.≤-refl))
-               N≤M
-      N≤BM = NP.≤-trans (NP.≤-reflexive (sym (NP.+-identityˡ N)))
-               (NP.+-mono-≤ {0} {cosBoundN (point r)} {N} {M (cosDiaSeq (point r)) n}
-                 z≤n N≤M0)
       sN≤M = NP.≤-trans (NP.m≤n⇒m≤1+n {suc N} NP.≤-refl)
                (NP.≤-trans h
                  (NP.≤-trans (NP.m≤n⇒m≤1+n {n} NP.≤-refl) (M-dia-lb r n)))
@@ -375,12 +369,12 @@ cosDiaPoint≈cosqW r 0≤r r≤2 k =
 -- The congruent diagonal cosine and the representative cosine agree at an
 -- embedded rational below two. This is the transfer bridge for the point
 -- theorems of the representative cosine, which stays as the witness of
--- CosRepGap.cosℝ-rep-dependent.
+-- CosRepGap.cosRep-rep-dependent.
 --
 -- 同余的对角余弦与代表元余弦在二以下的嵌入有理点上一致。这是代表元余弦
--- 各点值定理的搬运桥；后者保留为 CosRepGap.cosℝ-rep-dependent 的见证。
-cosDia-point≈cosℝ : (q : ℚ) (0≤q : 0ℚ ≤ q) (q≤2 : q ≤ 2ℚ)
-  → cosDia (point q) ≈ℝ cosℝ (point q)
-cosDia-point≈cosℝ q 0≤q q≤2 =
+-- 各点值定理的搬运桥；后者保留为 CosRepGap.cosRep-rep-dependent 的见证。
+cosDia-point≈cosRep : (q : ℚ) (0≤q : 0ℚ ≤ q) (q≤2 : q ≤ 2ℚ)
+  → cosDia (point q) ≈ℝ cosRep (point q)
+cosDia-point≈cosRep q 0≤q q≤2 =
   ≈ℝ-trans (cosDiaPoint≈cosqW q 0≤q q≤2)
-            (≈ℝ-sym (cosℝ-point≈cosqW q 0≤q q≤2))
+            (≈ℝ-sym (cosRep-point≈cosqW q 0≤q q≤2))

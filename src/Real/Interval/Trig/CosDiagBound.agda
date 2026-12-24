@@ -284,6 +284,7 @@ cosDiaBound q r 0≤q q≤r B 1≤B r≤B d =
     embed (4 +ℕ B) * (embed (2 *ℕ (3 +ℕ B)) * cosGeo-const B * (r - q))
       + 2ℚ * cosGeo-const B * (2ℚ * recipPow2 0)
   ≤∎
+
 ------------------------------------------------------------------------
 -- Coefficient sum bound
 --
@@ -973,7 +974,6 @@ cosDiaGap : (x : RealI) (N n m : ℕ) (N≤n : N ≤ℕ n) (N≤m : N ≤ℕ m)
 cosDiaGap x N n m N≤n N≤m =
   let B = cosBoundN x
       T = 3 +ℕ B +ℕ n +ℕ m
-      c₁ = cosDiaTailConst x
       S = cosDiaSumConst B
       W = width-nV x N
       An = altSum (cosAbs ∣ centre x n ∣)

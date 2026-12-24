@@ -8,7 +8,8 @@
 
 module Real.Interval.Elementary.Exp where
 
-open import Data.Nat using (ℕ; zero; suc; _∸_) renaming (_≤_ to _≤ℕ_; _+_ to _+ℕ_)
+open import Data.Nat using (ℕ; zero; suc; _∸_)
+  renaming (_≤_ to _≤ℕ_; _+_ to _+ℕ_)
 open import Data.Nat.Properties as ℕP using (+-comm; m∸n+n≡m)
 open import Data.Product using (Σ; _×_; _,_; proj₁; proj₂)
 open import Data.Rational using (ℚ; 0ℚ; 1ℚ; 1/_; _+_; _-_; _*_; _≤_; _<_)
@@ -361,6 +362,29 @@ module _ (x : RealI) (0≤x : 0ℝ ≤ℝ x) where
                        (le-self-add {p = expPartial m N} {q = d} 0≤d))
     , (λ N≤n → tail n N≤n) ]′ (ℕP.≤-total n N)
 
+  -- The member's rational representative is bounded by the shifted upper endpoint.
+  --
+  -- 成员的有理代表被位移后的上端点界住。
+  exp-upp-mid : (q₀ p d W m : ℚ) (N n : ℕ) (x : RealI)
+    (q₀≤n : embedℚ q₀ ≤ℝ expPartialℝ x n)
+    (upWin : (n : ℕ) → expPartialℝ x n ≤ℝ embedℚ (expPartial m n + W))
+    (part≤ : (n : ℕ) → expPartial m n ≤ expPartial m N + d)
+    (mN≤p : expPartial m N ≤ p) →
+    embedℚ q₀ ≤ℝ embedℚ (p + (d + W))
+  exp-upp-mid q₀ p d W m N n x q₀≤n upWin part≤ mN≤p =
+    let mn≤pd = ≤-trans (part≤ n) (+-mono-≤ mN≤p (≤-refl {d}))
+        sum≤ = ≤-trans (+-mono-≤ mn≤pd (≤-refl {W}))
+                        (≤-reflexive (+-assoc p d W))
+    in
+    beginℝ≤ (embedℚ q₀)
+      ≤ℝ⟨ q₀≤n ⟩
+    expPartialℝ x n
+      ≤ℝ⟨ upWin n ⟩
+    embedℚ (expPartial m n + W)
+      ≤ℝ⟨ embedℚ-≤ (expPartial m n + W) (p + (d + W)) sum≤ ⟩
+    embedℚ (p + (d + W))
+    ≤ℝ∎
+
   located-aux : (p q : ℚ) (k : ℕ) (d : ℚ) (0<d : 0ℚ < d)
               → ((hh : ℚ) → 0ℚ ≤ hh → hh ≤ width x k → hh * (1ℚ + B₀) < d)
               → d + d < q - p
@@ -413,33 +437,12 @@ module _ (x : RealI) (0≤x : 0ℝ ≤ℝ x) where
 
       upp : expPartial m N ≤ p → Upper Pℝ q
       upp mN≤p r (q₀ , (r≈ , n , q₀≤n)) =
-        let
-          mn≤pd : expPartial m n ≤ p + d
-          mn≤pd = ≤-trans (part≤ n) (+-mono-≤ mN≤p (≤-refl {d}))
-
-          sum≤ : expPartial m n + W ≤ p + (d + W)
-          sum≤ = ≤-trans (+-mono-≤ mn≤pd (≤-refl {W}))
-                          (≤-reflexive (+-assoc p d W))
-
-          pdW<q : p + (d + W) < q
-          pdW<q = subst (λ z → p + (d + W) < z) (plus-diff p q)
-                    (+-monoʳ-< p dW<A)
-
-          mid : embedℚ q₀ ≤ℝ embedℚ (p + (d + W))
-          mid =
-            beginℝ≤ (embedℚ q₀)
-              ≤ℝ⟨ q₀≤n ⟩
-              expPartialℝ x n
-              ≤ℝ⟨ upWin n ⟩
-              embedℚ (expPartial m n + W)
-              ≤ℝ⟨ embedℚ-≤ (expPartial m n + W) (p + (d + W)) sum≤ ⟩
-              embedℚ (p + (d + W))
-            ≤ℝ∎
-        in
-          beginℝ< r
-            ≤ℝ⟨ ≈⇒≤ℝ r≈ ⟩<
-            embedℚ q₀
-            ≤ℝ⟨ mid ⟩<[ embedℚ-mono (p + (d + W)) q pdW<q ]
+        beginℝ< r
+          ≤ℝ⟨ ≈⇒≤ℝ r≈ ⟩<
+          embedℚ q₀
+          ≤ℝ⟨ exp-upp-mid q₀ p d W m N n x q₀≤n upWin part≤ mN≤p ⟩<[
+            embedℚ-mono (p + (d + W)) q
+              (subst (λ z → p + (d + W) < z) (plus-diff p q) (+-monoʳ-< p dW<A)) ]
 
       order : (p < expPartial m N) ⊎ (expPartial m N ≤ p)
       order = lt-split p (expPartial m N) (<-cmp p (expPartial m N))
@@ -547,17 +550,9 @@ module _ (x : RealI) (0≤x : 0ℝ ≤ℝ x) where
 
       Wbd : (hh : ℚ) → 0ℚ ≤ hh → hh ≤ width x k → hh * C < d
       Wbd hh 0≤hh hh≤w =
-        let
-          s1 : hh * C ≤ width x k * dv
-          s1 = *-mono-≤-nonNeg 0≤hh hh≤w 0≤C C≤dv
-
-          s2 : width x k * dv < β * dv
-          s2 = *-<-mono-right (width x k) β dv width<β 0<dv
-
-          s3 : width x k * dv < d
-          s3 = subst (λ z → width x k * dv < z) βdv≡d s2
-        in
-          ≤-<-trans s1 s3
+        ≤-<-trans (*-mono-≤-nonNeg 0≤hh hh≤w 0≤C C≤dv)
+          (subst (λ z → width x k * dv < z) βdv≡d
+             (*-<-mono-right (width x k) β dv width<β 0<dv))
     in
       located-aux p q k d 0<d Wbd d+d<A (bracketAt k)
 

@@ -35,8 +35,7 @@ open import Real.Interval.Elementary.ExpLaws using
   (expℝ-close-window; expℝ-nonNeg; expℝ-bound-nat)
 open import Real.Interval.Elementary.ExpRat using (embed-nonNeg)
 open import Real.Interval.Exp.Core using (expPartial; expPartial-zero)
-open import Real.Interval.Exp.Lipschitz using
-  (expPartial-bound; prod-nonNeg)
+open import Real.Interval.Exp.Lipschitz using (expPartial-bound; prod-nonNeg)
 open import Real.Archimedean using (le-add-right)
 open import Real.Interval.Exp.Order using (expPartial-le-param)
 open import Real.Interval.Exp.AddRat using (expℝ-add-rat)
@@ -97,24 +96,12 @@ rat-window-at x 0≤x hh 0<hh p xhh<p p<x =
            → Σ ℚ (λ p' → (0ℚ ≤ p')
                 × (embedℚ p' ≤ℝ x × x ≤ℝ embedℚ (p' + hh)))
     atZero p≤0 =
-      let
-        xh<0 : x -ℝ embedℚ hh <ℝ 0ℝ
-        xh<0 = <-≤ℝ-trans xhh<p (embedℚ-≤ p 0ℚ p≤0)
-
-        x<hh₀ : (x -ℝ embedℚ hh) +ℝ embedℚ hh <ℝ 0ℝ +ℝ embedℚ hh
-        x<hh₀ = <-+mono (x -ℝ embedℚ hh) 0ℝ (embedℚ hh) xh<0
-
-        x<hh : x <ℝ embedℚ hh
-        x<hh = ≈-<-resp (sub-add-cancelℝ x (embedℚ hh))
-                 (≈-<-respʳ (+ℝ-identityˡ (embedℚ hh)) x<hh₀)
-
-        rename : embedℚ hh ≈ℝ embedℚ (0ℚ + hh)
-        rename = embedℚ-cong (sym (+-identityˡ hh))
-
-        x≤0hh : x ≤ℝ embedℚ (0ℚ + hh)
-        x≤0hh = ≤ℝ-resp-≈ (≈ℝ-refl {x}) rename (<⇒≤ℝ x<hh)
-      in
-        0ℚ , (≤-refl {0ℚ} , (0≤x , x≤0hh))
+      0ℚ , (≤-refl {0ℚ} , (0≤x ,
+        ≤ℝ-resp-≈ (≈ℝ-refl {x}) (embedℚ-cong (sym (+-identityˡ hh)))
+          (<⇒≤ℝ (≈-<-resp (sub-add-cancelℝ x (embedℚ hh))
+            (≈-<-respʳ (+ℝ-identityˡ (embedℚ hh))
+              (<-+mono (x -ℝ embedℚ hh) 0ℝ (embedℚ hh)
+                (<-≤ℝ-trans xhh<p (embedℚ-≤ p 0ℚ p≤0))))))))
   in
     [ atZero , atP ] (≤-total p 0ℚ)
 

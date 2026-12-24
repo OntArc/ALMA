@@ -214,6 +214,23 @@ min<max a b a≠b = tri-elim a b
 --
 -- 绝对值与量级界
 
+-- The negative branch of the elementary absolute-value bound.
+--
+-- 基本绝对值界的负分支。
+r≤|r|-neg : (r : ℚ) → ∣ r ∣ ≡ neg r → r ≤ ∣ r ∣
+r≤|r|-neg r |r|≡-r =
+  let
+    0≤-r : 0ℚ ≤ neg r
+    0≤-r = subst (λ z → 0ℚ ≤ z) |r|≡-r (0≤∣p∣ r)
+
+    r≤0 : r ≤ 0ℚ
+    r≤0 = subst (λ z → z ≤ 0ℚ) (neg-involutive r) (neg-antimono-≤ 0≤-r)
+  in begin≤
+    r      ≤⟨ r≤0 ⟩
+    0ℚ     ≤⟨ 0≤-r ⟩
+    neg r  ≈⟨ sym |r|≡-r ⟩
+    ∣ r ∣  ≤∎
+
 -- The two elementary absolute-value bounds state that both r and -r
 -- are at most |r|. The magnitude combines the endpoint absolute values
 -- into their maximum, and mag-≤ shows that any point inside an interval
@@ -229,18 +246,7 @@ r≤|r| r =
       (inj₁ |r|≡r) → begin≤
         r      ≈⟨ sym |r|≡r ⟩
         ∣ r ∣  ≤∎
-      (inj₂ |r|≡-r) →
-        let
-          0≤-r : 0ℚ ≤ neg r
-          0≤-r = subst (λ z → 0ℚ ≤ z) |r|≡-r (0≤∣p∣ r)
-
-          r≤0 : r ≤ 0ℚ
-          r≤0 = subst (λ z → z ≤ 0ℚ) (neg-involutive r) (neg-antimono-≤ 0≤-r)
-        in begin≤
-          r      ≤⟨ r≤0 ⟩
-          0ℚ     ≤⟨ 0≤-r ⟩
-          neg r  ≈⟨ sym |r|≡-r ⟩
-          ∣ r ∣  ≤∎
+      (inj₂ |r|≡-r) → r≤|r|-neg r |r|≡-r
   in helper (∣p∣≡p∨∣p∣≡-p r)
 
 -r≤|r| : ∀ r → neg r ≤ ∣ r ∣
@@ -253,6 +259,34 @@ r≤|r| r =
 mag : ℚ → ℚ → ℚ
 mag l u = ∣ l ∣ ⊔ ∣ u ∣
 
+-- The negative branch of the magnitude bound.
+--
+-- 幅度界的负分支。
+mag-≤-neg : (l u x : ℚ) → l ≤ x → x ≤ u → ∣ x ∣ ≡ neg x → ∣ x ∣ ≤ mag l u
+mag-≤-neg l u x l≤x x≤u |x|≡-x =
+  let
+    0≤-x : 0ℚ ≤ neg x
+    0≤-x = subst (λ z → 0ℚ ≤ z) |x|≡-x (0≤∣p∣ x)
+
+    x≤0 : x ≤ 0ℚ
+    x≤0 = subst (λ z → z ≤ 0ℚ) (neg-involutive x) (neg-antimono-≤ 0≤-x)
+
+    l≤0 : l ≤ 0ℚ
+    l≤0 = ≤-trans l≤x x≤0
+
+    0≤-l : 0ℚ ≤ neg l
+    0≤-l = neg-antimono-≤ l≤0
+
+    |l|≡-l : ∣ l ∣ ≡ neg l
+    |l|≡-l = subst (λ z → z ≡ neg l) (∣-p∣≡∣p∣ l)
+                (0≤p⇒∣p∣≡p {neg l} 0≤-l)
+  in begin≤
+    ∣ x ∣          ≈⟨ |x|≡-x ⟩
+    neg x          ≤⟨ neg-antimono-≤ l≤x ⟩
+    neg l          ≈⟨ sym |l|≡-l ⟩
+    ∣ l ∣          ≤⟨ p≤p⊔q ∣ l ∣ ∣ u ∣ ⟩
+    ∣ l ∣ ⊔ ∣ u ∣  ≤∎
+
 mag-≤ : ∀ {l u x : ℚ} → l ≤ x → x ≤ u → ∣ x ∣ ≤ mag l u
 mag-≤ {l} {u} {x} l≤x x≤u =
   let
@@ -264,29 +298,7 @@ mag-≤ {l} {u} {x} l≤x x≤u =
         u              ≤⟨ r≤|r| u ⟩
         ∣ u ∣          ≤⟨ p≤q⊔p ∣ l ∣ ∣ u ∣ ⟩
         ∣ l ∣ ⊔ ∣ u ∣  ≤∎
-      (inj₂ |x|≡-x) →
-        let
-          0≤-x : 0ℚ ≤ neg x
-          0≤-x = subst (λ z → 0ℚ ≤ z) |x|≡-x (0≤∣p∣ x)
-
-          x≤0 : x ≤ 0ℚ
-          x≤0 = subst (λ z → z ≤ 0ℚ) (neg-involutive x) (neg-antimono-≤ 0≤-x)
-
-          l≤0 : l ≤ 0ℚ
-          l≤0 = ≤-trans l≤x x≤0
-
-          0≤-l : 0ℚ ≤ neg l
-          0≤-l = neg-antimono-≤ l≤0
-
-          |l|≡-l : ∣ l ∣ ≡ neg l
-          |l|≡-l = subst (λ z → z ≡ neg l) (∣-p∣≡∣p∣ l)
-                      (0≤p⇒∣p∣≡p {neg l} 0≤-l)
-        in begin≤
-          ∣ x ∣          ≈⟨ |x|≡-x ⟩
-          neg x          ≤⟨ neg-antimono-≤ l≤x ⟩
-          neg l          ≈⟨ sym |l|≡-l ⟩
-          ∣ l ∣          ≤⟨ p≤p⊔q ∣ l ∣ ∣ u ∣ ⟩
-          ∣ l ∣ ⊔ ∣ u ∣  ≤∎
+      (inj₂ |x|≡-x) → mag-≤-neg l u x l≤x x≤u |x|≡-x
   in helper (∣p∣≡p∨∣p∣≡-p x)
 
 ------------------------------------------------------------------------

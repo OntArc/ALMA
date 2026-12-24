@@ -24,7 +24,7 @@ open ≡-Reasoning
 
 open import Base.RationalRing using (0<1; neg-0; neg-involutive)
 open import Real.Interval using (embedℚ)
-open import Real.Interval.Arith using (0ℝ; 1ℝ)
+open import Real.Interval.Arith using (0ℝ)
 open import Real.Interval.Continuity using (embedℚ-mono; 0<embedℚ)
 open import Real.Interval.Embed using (0ℝ<ℝ1ℝ)
 open import Real.Interval.Equiv using (_≈ℝ_; ≈ℝ-sym)
@@ -58,6 +58,41 @@ open import Real.Interval.Sqrt.Bounds using (embedℚ-≤)
 succ-gt : (p : ℚ) → p < p + 1ℚ
 succ-gt p = subst (λ z → z < p + 1ℚ) (+-identityʳ p) (+-monoʳ-< p 0<1)
 
+-- The positive branch of unboundedness, taking q = B + 1.
+--
+-- 无界性的正分支，取 q = B + 1。
+expq-unbounded-pos : (B : ℚ) → 0ℚ < B → Σ ℚ (λ q → embedℚ B <ℝ expq-total q)
+expq-unbounded-pos B 0<B =
+  let
+    q : ℚ
+    q = B + 1ℚ
+
+    0<q : 0ℚ < q
+    0<q = <-trans 0<1
+            (subst (λ z → z < q) (+-identityˡ 1ℚ) (+-monoˡ-< 1ℚ 0<B))
+
+    B<q+1 : B < q + 1ℚ
+    B<q+1 = <-trans (succ-gt B) (succ-gt q)
+
+    B<1q : B < 1ℚ + q
+    B<1q = subst (λ z → B < z) (+-comm q 1ℚ) B<q+1
+
+    eb<e1q : embedℚ B <ℝ embedℚ (1ℚ + q)
+    eb<e1q = embedℚ-mono B (1ℚ + q) B<1q
+
+    0≤q : 0ℚ ≤ q
+    0≤q = <⇒≤ 0<q
+
+    h₂ : embedℚ (1ℚ + q) ≤ℝ expq q 0≤q
+    h₂ = subst (λ z → z ≤ℝ expq q 0≤q)
+           (cong embedℚ (expPartial-two q))
+           (expPartial-le-expq q 0≤q (suc (suc zero)))
+
+    h₃ : expq q 0≤q ≤ℝ expq-total q
+    h₃ = ≈⇒≤ℝ (≈ℝ-sym (expq-total-nonNeg q 0≤q))
+  in
+    q , _<ℝ⟨_⟩≤ℝ⟨_⟩≤[_] (embedℚ B) eb<e1q h₂ h₃
+
 ------------------------------------------------------------------------
 -- Every rational height is reached
 --
@@ -72,50 +107,12 @@ expq-unbounded B =
     order : (0ℚ < B) ⊎ (B ≤ 0ℚ)
     order = lt-split 0ℚ B (<-cmp 0ℚ B)
 
-    pos : 0ℚ < B → Σ ℚ (λ q → embedℚ B <ℝ expq-total q)
-    pos 0<B =
-      let
-        q : ℚ
-        q = B + 1ℚ
-
-        0<q : 0ℚ < q
-        0<q = <-trans 0<1
-                (subst (λ z → z < q) (+-identityˡ 1ℚ) (+-monoˡ-< 1ℚ 0<B))
-
-        B<q+1 : B < q + 1ℚ
-        B<q+1 = <-trans (succ-gt B) (succ-gt q)
-
-        B<1q : B < 1ℚ + q
-        B<1q = subst (λ z → B < z) (+-comm q 1ℚ) B<q+1
-
-        eb<e1q : embedℚ B <ℝ embedℚ (1ℚ + q)
-        eb<e1q = embedℚ-mono B (1ℚ + q) B<1q
-
-        0≤q : 0ℚ ≤ q
-        0≤q = <⇒≤ 0<q
-
-        h₂ : embedℚ (1ℚ + q) ≤ℝ expq q 0≤q
-        h₂ = subst (λ z → z ≤ℝ expq q 0≤q)
-               (cong embedℚ (expPartial-two q))
-               (expPartial-le-expq q 0≤q (suc (suc zero)))
-
-        h₃ : expq q 0≤q ≤ℝ expq-total q
-        h₃ = ≈⇒≤ℝ (≈ℝ-sym (expq-total-nonNeg q 0≤q))
-      in
-        q , _<ℝ⟨_⟩≤ℝ⟨_⟩≤[_] (embedℚ B) eb<e1q h₂ h₃
-
     nonpos : B ≤ 0ℚ → Σ ℚ (λ q → embedℚ B <ℝ expq-total q)
     nonpos B≤0 =
-      let
-        h₁ : embedℚ B ≤ℝ 0ℝ
-        h₁ = embedℚ-≤ B 0ℚ B≤0
-
-        h₂ : 1ℝ ≤ℝ expq-total 1ℚ
-        h₂ = expq-total-ge-one 1ℚ (<⇒≤ 0<1)
-      in
-        1ℚ , _≤ℝ⟨_⟩<ℝ⟨_⟩≤ℝ[_] (embedℚ B) h₁ 0ℝ<ℝ1ℝ h₂
+      1ℚ , _≤ℝ⟨_⟩<ℝ⟨_⟩≤ℝ[_] (embedℚ B)
+        (embedℚ-≤ B 0ℚ B≤0) 0ℝ<ℝ1ℝ (expq-total-ge-one 1ℚ (<⇒≤ 0<1))
   in
-    [ pos , nonpos ]′ order
+    [ expq-unbounded-pos B , nonpos ]′ order
 
 ------------------------------------------------------------------------
 -- Small values: the rational exponential drops below any positive bound

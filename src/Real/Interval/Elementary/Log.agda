@@ -246,45 +246,14 @@ expℝ-log-member y 0<y 1<y p z z<p r₁ r₂ p<r₁ 1<r₁ r₁<r₂ er₂<y =
   in
     embedℚ (expPartial q₀ n) , (mem , z<part)
 
-------------------------------------------------------------------------
--- The cut is above `y`
+-- A cut member exceeding any real below the intermediate rational.
 --
--- 割在 y 之上
-
--- The branch `y ≈ 1` is not a value-level gap and is not derived here:
--- `log 1 ≈ 0` and `exp 0 ≈ 1` settle it below, through congruence.
---
--- `y ≈ 1` 一支不是取值层面的缺口，也不在此处推导：它由 `log 1 ≈ 0` 与
--- `exp 0 ≈ 1` 在下文经同余直接收拾。
-y-le-expℝ-log : (y : RealI) (0<y : 0ℝ <ℝ y) (1<y : 1ℝ <ℝ y)
-              → y ≤ℝ expℝ (logℝ-total y 0<y)
-                              (log-total-nonNeg y 0<y (<⇒≤ℝ 1<y))
-y-le-expℝ-log y 0<y 1<y E<y =
-  let
-    x : RealI
-    x = logℝ-total y 0<y
-
-    0≤x : 0ℝ ≤ℝ x
-    0≤x = log-total-nonNeg y 0<y (<⇒≤ℝ 1<y)
-
-    E : RealI
-    E = expℝ x 0≤x
-
-    win : Σ ℚ (λ q → (E <ℝ embedℚ q) × (embedℚ q <ℝ y))
-    win = dense E<y
-
-    q : ℚ
-    q = proj₁ win
-
-    E<q : E <ℝ embedℚ q
-    E<q = proj₁ (proj₂ win)
-
-    q<y : embedℚ q <ℝ y
-    q<y = proj₂ (proj₂ win)
-
-    hyp : (z : RealI) → z <ℝ embedℚ q
-        → Σ RealI (λ z' → Pℝ x 0≤x z' × (z <ℝ z'))
-    hyp z z<q =
+-- 超过中间有理点之下任何实数的割成员。
+y-le-expℝ-log-hyp : (y : RealI) (0<y : 0ℝ <ℝ y) (1<y : 1ℝ <ℝ y)
+  (q : ℚ) (q<y : embedℚ q <ℝ y) (z : RealI) (z<q : z <ℝ embedℚ q) →
+  Σ RealI (λ z' → Pℝ (logℝ-total y 0<y)
+                     (log-total-nonNeg y 0<y (<⇒≤ℝ 1<y)) z' × (z <ℝ z'))
+y-le-expℝ-log-hyp y 0<y 1<y q q<y z z<q =
       let
         wz : Σ ℚ (λ p → (z <ℝ embedℚ p) × (embedℚ p <ℝ embedℚ q))
         wz = dense z<q
@@ -337,6 +306,46 @@ y-le-expℝ-log y 0<y 1<y E<y =
       in
         expℝ-log-member y 0<y 1<y p z z<p r₁ r₂ p<r₁ 1<r₁ r₁<r₂ er₂<y
 
+------------------------------------------------------------------------
+-- The cut is above `y`
+--
+-- 割在 y 之上
+
+-- The branch `y ≈ 1` is not a value-level gap and is not derived here:
+-- `log 1 ≈ 0` and `exp 0 ≈ 1` settle it below, through congruence.
+--
+-- `y ≈ 1` 一支不是取值层面的缺口，也不在此处推导：它由 `log 1 ≈ 0` 与
+-- `exp 0 ≈ 1` 在下文经同余直接收拾。
+y-le-expℝ-log : (y : RealI) (0<y : 0ℝ <ℝ y) (1<y : 1ℝ <ℝ y)
+              → y ≤ℝ expℝ (logℝ-total y 0<y)
+                              (log-total-nonNeg y 0<y (<⇒≤ℝ 1<y))
+y-le-expℝ-log y 0<y 1<y E<y =
+  let
+    x : RealI
+    x = logℝ-total y 0<y
+
+    0≤x : 0ℝ ≤ℝ x
+    0≤x = log-total-nonNeg y 0<y (<⇒≤ℝ 1<y)
+
+    E : RealI
+    E = expℝ x 0≤x
+
+    win : Σ ℚ (λ q → (E <ℝ embedℚ q) × (embedℚ q <ℝ y))
+    win = dense E<y
+
+    q : ℚ
+    q = proj₁ win
+
+    E<q : E <ℝ embedℚ q
+    E<q = proj₁ (proj₂ win)
+
+    q<y : embedℚ q <ℝ y
+    q<y = proj₂ (proj₂ win)
+
+    hyp : (z : RealI) → z <ℝ embedℚ q
+        → Σ RealI (λ z' → Pℝ x 0≤x z' × (z <ℝ z'))
+    hyp = y-le-expℝ-log-hyp y 0<y 1<y q q<y
+
     q≤E : embedℚ q ≤ℝ E
     q≤E = sup-≤-of-limit {P = Pℝ x 0≤x} (located x 0≤x) (Pℝ-zero x 0≤x)
              (Pℝ-isUpper x 0≤x) q hyp
@@ -364,6 +373,45 @@ y-le-expℝ-log y 0<y 1<y E<y =
 -- `q`，其部分和仍超过 `r`。在有理点处部分和就是嵌入的有理部分和，它不超过
 -- 该点的总指数；而 `q < log y` 由伴随律 `expq-le-of-lt-log` 使该总指数不超过
 -- `y`。于是 `r` 不超过 `y`，可 `y` 又严格低于 `r`——这正是反驳。
+-- The refutation: a partial sum above y forces a rational r with r ≤ y and y < r.
+--
+-- 反驳：部分和窜到 y 之上逼出有理点 r 满足 r ≤ y 且 y < r。
+expℝ-log-part≤y : (y : RealI) (0<y : 0ℝ <ℝ y) (1<y : 1ℝ <ℝ y) (n : ℕ) →
+  y <ℝ expPartialℝ (logℝ-total y 0<y) n → ⊥
+expℝ-log-part≤y y 0<y 1<y n y<P =
+  let x = logℝ-total y 0<y
+      0<x = log-total-pos y 0<y 1<y
+      win = dense y<P
+      r = proj₁ win
+      y<er = proj₁ (proj₂ win)
+      er<P = proj₂ (proj₂ win)
+      blw = expPartialℝ-below-rat x 0<x n r er<P
+      q = proj₁ blw
+      0≤q = proj₁ (proj₂ blw)
+      eq<x = proj₁ (proj₂ (proj₂ blw))
+      er<partq = proj₂ (proj₂ (proj₂ blw))
+      q<log = eq<x
+      er≤partq = <⇒≤ℝ er<partq
+      partq≈ = expPartialℝ-at-rat q 0≤q n
+      partq≤rat = ≈⇒≤ℝ partq≈
+      rat≤expq = expPartial-le-expq q 0≤q n
+      expq≈ = ≈ℝ-sym (expq-total-nonNeg q 0≤q)
+      expq≤total = ≈⇒≤ℝ expq≈
+      total≤y = expq-le-of-lt-log y 0<y q q<log
+      er≤y = beginℝ≤ (embedℚ r)
+        ≤ℝ⟨ er≤partq ⟩
+        expPartialℝ (embedℚ q) n
+        ≤ℝ⟨ partq≤rat ⟩
+        embedℚ (expPartial q n)
+        ≤ℝ⟨ rat≤expq ⟩
+        expq q 0≤q
+        ≤ℝ⟨ expq≤total ⟩
+        expq-total q
+        ≤ℝ⟨ total≤y ⟩
+        y
+        ≤ℝ∎
+  in er≤y y<er
+
 expℝ-log-le : (y : RealI) (0<y : 0ℝ <ℝ y) (1<y : 1ℝ <ℝ y)
             → expℝ (logℝ-total y 0<y)
                     (log-total-nonNeg y 0<y (<⇒≤ℝ 1<y)) ≤ℝ y
@@ -375,79 +423,8 @@ expℝ-log-le y 0<y 1<y =
     0≤x : 0ℝ ≤ℝ x
     0≤x = log-total-nonNeg y 0<y (<⇒≤ℝ 1<y)
 
-    0<x : 0ℝ <ℝ x
-    0<x = log-total-pos y 0<y 1<y
-
     part≤y : (n : ℕ) → expPartialℝ x n ≤ℝ y
-    part≤y n y<P =
-      let
-        win : Σ ℚ (λ r → (y <ℝ embedℚ r) × (embedℚ r <ℝ expPartialℝ x n))
-        win = dense y<P
-
-        r : ℚ
-        r = proj₁ win
-
-        y<er : y <ℝ embedℚ r
-        y<er = proj₁ (proj₂ win)
-
-        er<P : embedℚ r <ℝ expPartialℝ x n
-        er<P = proj₂ (proj₂ win)
-
-        blw : Σ ℚ (λ q → (0ℚ ≤ q) × (embedℚ q <ℝ x) ×
-                     (embedℚ r <ℝ expPartialℝ (embedℚ q) n))
-        blw = expPartialℝ-below-rat x 0<x n r er<P
-
-        q : ℚ
-        q = proj₁ blw
-
-        0≤q : 0ℚ ≤ q
-        0≤q = proj₁ (proj₂ blw)
-
-        eq<x : embedℚ q <ℝ x
-        eq<x = proj₁ (proj₂ (proj₂ blw))
-
-        er<partq : embedℚ r <ℝ expPartialℝ (embedℚ q) n
-        er<partq = proj₂ (proj₂ (proj₂ blw))
-
-        q<log : embedℚ q <ℝ logℝ-total y 0<y
-        q<log = eq<x
-
-        er≤partq : embedℚ r ≤ℝ expPartialℝ (embedℚ q) n
-        er≤partq = <⇒≤ℝ er<partq
-
-        partq≈ : expPartialℝ (embedℚ q) n ≈ℝ embedℚ (expPartial q n)
-        partq≈ = expPartialℝ-at-rat q 0≤q n
-
-        partq≤rat : expPartialℝ (embedℚ q) n ≤ℝ embedℚ (expPartial q n)
-        partq≤rat = ≈⇒≤ℝ partq≈
-
-        rat≤expq : embedℚ (expPartial q n) ≤ℝ expq q 0≤q
-        rat≤expq = expPartial-le-expq q 0≤q n
-
-        expq≈ : expq q 0≤q ≈ℝ expq-total q
-        expq≈ = ≈ℝ-sym (expq-total-nonNeg q 0≤q)
-
-        expq≤total : expq q 0≤q ≤ℝ expq-total q
-        expq≤total = ≈⇒≤ℝ expq≈
-
-        total≤y : expq-total q ≤ℝ y
-        total≤y = expq-le-of-lt-log y 0<y q q<log
-
-        er≤y : embedℚ r ≤ℝ y
-        er≤y = beginℝ≤ (embedℚ r)
-          ≤ℝ⟨ er≤partq ⟩
-          expPartialℝ (embedℚ q) n
-          ≤ℝ⟨ partq≤rat ⟩
-          embedℚ (expPartial q n)
-          ≤ℝ⟨ rat≤expq ⟩
-          expq q 0≤q
-          ≤ℝ⟨ expq≤total ⟩
-          expq-total q
-          ≤ℝ⟨ total≤y ⟩
-          y
-          ≤ℝ∎
-      in
-        er≤y y<er
+    part≤y n = expℝ-log-part≤y y 0<y 1<y n
   in
     expℝ-le-of-partials x 0≤x y part≤y
 

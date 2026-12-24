@@ -13,8 +13,6 @@ open import Data.Nat using (suc; s≤s; zero; ℕ)
 open import Data.Nat.Properties using (m≤m⊔n; m≤n⊔m)
   renaming (≤-refl to ≤ℕ-refl; ≤-total to ≤ℕ-total; ≤-trans to ≤ℕ-trans)
 open import Data.Product using (_,_; _×_; proj₁; proj₂; Σ)
-open import Data.Rational using
-  (-_; 0ℚ; 1ℚ; _*_; _+_; _-_; _<_; _≤_; _⊔_; ℚ; ∣_∣)
 open import Data.Rational.Base
 open import Data.Rational.Properties
 open import Data.Sum using (inj₁; inj₂)

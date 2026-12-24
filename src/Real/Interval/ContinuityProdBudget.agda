@@ -278,6 +278,32 @@ gap-budget x y Mx My d N k j₁ j₂ T n
 --
 -- 把两份宽度搬回之后的间隙项
 
+-- Reassociate the four summands into reference pair plus correction pair.
+--
+-- 把四个加项重结合为参照对加修正对。
+perm-rearrange : (Ax P Q R S : ℚ) →
+  Ax + ((P + R) + (Q + S)) ≡ (Ax + (P + Q)) + (R + S)
+perm-rearrange Ax P Q R S =
+  begin
+    Ax + ((P + R) + (Q + S))
+      ≡⟨ cong (Ax +_) (+-assoc P R (Q + S)) ⟩
+    Ax + (P + (R + (Q + S)))
+      ≡⟨ cong (Ax +_) (cong (P +_)
+           (begin
+              R + (Q + S) ≡⟨ sym (+-assoc R Q S) ⟩
+              (R + Q) + S ≡⟨ cong (_+ S) (+-comm R Q) ⟩
+              (Q + R) + S ≡⟨ +-assoc Q R S ⟩
+              Q + (R + S)
+            ∎)) ⟩
+    Ax + (P + (Q + (R + S)))
+      ≡⟨ sym (+-assoc Ax P (Q + (R + S))) ⟩
+    (Ax + P) + (Q + (R + S))
+      ≡⟨ sym (+-assoc (Ax + P) Q (R + S)) ⟩
+    ((Ax + P) + Q) + (R + S)
+      ≡⟨ cong (_+ (R + S)) (+-assoc Ax P Q) ⟩
+    (Ax + (P + Q)) + (R + S)
+  ∎
+
 -- If the widths of the perturbed pair exceed the reference widths by at
 -- most (d + d), the gap term grows by at most Mx * (d + d) + My * (d + d)
 -- on top of the reference gap term.
@@ -317,33 +343,7 @@ term-width-le Mx My d wx wy wx' wy' 0≤Mx 0≤My hx' hy' =
           (≤-reflexive (cong₂ _+_ ey ex))
 
       perm : Ax + ((P + R) + (Q + S)) ≡ (Ax + (P + Q)) + (R + S)
-      perm =
-        let l1 : Ax + ((P + R) + (Q + S)) ≡ Ax + (P + (R + (Q + S)))
-            l1 = cong (Ax +_) (+-assoc P R (Q + S))
-
-            l2 : Ax + (P + (R + (Q + S))) ≡ Ax + (P + (Q + (R + S)))
-            l2 = cong (Ax +_) (cong (P +_)
-                   (begin
-                      R + (Q + S) ≡⟨ sym (+-assoc R Q S) ⟩
-                      (R + Q) + S ≡⟨ cong (_+ S) (+-comm R Q) ⟩
-                      (Q + R) + S ≡⟨ +-assoc Q R S ⟩
-                      Q + (R + S)
-                    ∎))
-
-            l3 : Ax + (P + (Q + (R + S))) ≡ (Ax + (P + Q)) + (R + S)
-            l3 =
-              begin
-                Ax + (P + (Q + (R + S))) ≡⟨ sym (+-assoc Ax P (Q + (R + S))) ⟩
-                (Ax + P) + (Q + (R + S)) ≡⟨ sym (+-assoc (Ax + P) Q (R + S)) ⟩
-                ((Ax + P) + Q) + (R + S) ≡⟨ cong (_+ (R + S)) (+-assoc Ax P Q) ⟩
-                (Ax + (P + Q)) + (R + S)
-              ∎
-        in begin
-             Ax + ((P + R) + (Q + S)) ≡⟨ l1 ⟩
-             Ax + (P + (R + (Q + S))) ≡⟨ l2 ⟩
-             Ax + (P + (Q + (R + S))) ≡⟨ l3 ⟩
-             (Ax + (P + Q)) + (R + S)
-           ∎
+      perm = perm-rearrange Ax P Q R S
 
       step2 : Ax + ((P + R) + (Q + S)) ≤ (Ax + (P + Q)) + (R + S)
       step2 = ≤-reflexive perm
@@ -394,14 +394,9 @@ gap-budget-rev x y Mx My d N k j₀ j₁ j₂ T n
       K = prod-budget Mx My d N j₂ T 0≤d d≤r M≤e hT
 
       K2 : Gd < ε j₁
-      K2 =
-        let e : Gd ≡ Kd + Kd
-            e = *-distribˡ-+ (Mx + My) d d
-
-            s : Kd + Kd < ε j₂ + ε j₂
-            s = <-trans (+-monoˡ-< Kd K) (+-monoʳ-< (ε j₂) K)
-        in subst (λ z → z < ε j₁) (sym e)
-             (subst (λ z → Kd + Kd < z) h₂₁ s)
+      K2 = subst (λ z → z < ε j₁) (sym (*-distribˡ-+ (Mx + My) d d))
+             (subst (λ z → Kd + Kd < z) h₂₁
+               (<-trans (+-monoˡ-< Kd K) (+-monoʳ-< (ε j₂) K)))
 
       A : ℚ
       A = Mx * d + d * My

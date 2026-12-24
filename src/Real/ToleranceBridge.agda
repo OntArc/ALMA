@@ -19,7 +19,7 @@ open import Real.Archimedean using (ε-archimedean)
 open import Real.CauchyConvergence using (half-index)
 open import Real.IntervalEquiv using (centre)
 open import Real.Interval using (RealI)
-open import Real.Interval.Complete using (_⟶_)
+open import Real.Interval.Complete using (LevelwiseConvergence)
 
 -- The halved tolerance is strictly below the full tolerance.
 --
@@ -34,14 +34,15 @@ half<full k =
 
 -- Layer-wise convergence reflects to a strict full-tolerance bound at
 -- the finer centres: reading the sequence at the finer precision and
--- demanding the full bound is guaranteed by f ⟶ L.
+-- demanding the full bound is guaranteed by LevelwiseConvergence f L.
 --
 -- 逐层收敛反映为更细中心处的严格完整容差界：在更细精度处读取序列
 -- 并要求完整容差界，由逐层收敛假设保证。
-⟶-half-shift : (f : ℕ → RealI) {L : RealI} → f ⟶ L → ∀ k →
+levelwise-half-shift : (f : ℕ → RealI) {L : RealI} →
+  LevelwiseConvergence f L → ∀ k →
   Σ ℕ (λ N → ∀ n → n ≥ N →
     ∣ centre (f n) (half-index k) - centre L (half-index k) ∣ < ε k)
-⟶-half-shift f conv k =
+levelwise-half-shift f conv k =
   let j = half-index k
       N , witness = conv j
   in N , λ n n≥N → <-trans (witness n n≥N) (half<full k)
@@ -60,11 +61,12 @@ half<full k =
 -- 所选精度直接由 e 给出，比较又落在 `centre` 而非 `reg` 上，故该陈述
 -- 仍对代表敏感；`Real.Interval.RegTendsto.RegTendsto` 保留同一容差骨架，
 -- 但把层与容差配对并读 `reg`，敏感性正是这样去掉的。
-⟶-tolerance : (f : ℕ → RealI) {L : RealI} → f ⟶ L →
+levelwise-tolerance : (f : ℕ → RealI) {L : RealI} →
+  LevelwiseConvergence f L →
   (e : ℚ) → 0ℚ < e →
   Σ ℕ (λ k → Σ ℕ (λ N → ∀ n → n ≥ N →
     ∣ centre (f n) k - centre L k ∣ < e))
-⟶-tolerance f conv e pos =
+levelwise-tolerance f conv e pos =
   let k , ε<e = ε-archimedean e pos
       N , witness = conv k
   in k , N , λ n n≥N → <-trans (witness n n≥N) ε<e

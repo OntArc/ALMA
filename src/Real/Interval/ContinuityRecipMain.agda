@@ -177,6 +177,22 @@ u-move-of-close' d x x' h =
         ≤⟨ u₀ ⟩ u x m + d
         ≤∎ )
 
+-- One absolute-value gap yields the two ordered endpoint bounds.
+--
+-- 一个绝对值差界给出两个有序的端点界。
+u-gap-pair : (d a b : ℚ) → ∣ a - b ∣ ≤ d → (a ≤ b + d) × (b ≤ a + d)
+u-gap-pair d a b p =
+  let w = within (a - b) d p
+      up : a ≤ b + d
+      up = sub-left-≤ a b d (proj₂ w)
+      dn₀ : b - d ≤ a
+      dn₀ = sub-neg-trans a b d (proj₁ w)
+      dn₁ : (b - d) + d ≤ a + d
+      dn₁ = +-mono-≤ {x = b - d} {y = a} {u = d} {v = d} dn₀ ≤-refl
+      dn : b ≤ a + d
+      dn = subst (λ z → z ≤ a + d) (sub-shift-cancel b d) dn₁
+  in up , dn
+
 ------------------------------------------------------------------------
 -- Upper endpoints are within d at every level past the witness
 --
@@ -193,18 +209,7 @@ u-gap-deep d x x' h =
   let m , g = close-endpoint-bounds d x x' h
       b : ∀ k → m ≤ℕ k →
           (u x k ≤ u x' k + d) × (u x' k ≤ u x k + d)
-      b k hk =
-        let p = proj₂ (g k hk)
-            w = within (u x k - u x' k) d p
-            up : u x k ≤ u x' k + d
-            up = sub-left-≤ (u x k) (u x' k) d (proj₂ w)
-            dn₀ : u x' k - d ≤ u x k
-            dn₀ = sub-neg-trans (u x k) (u x' k) d (proj₁ w)
-            dn₁ : (u x' k - d) + d ≤ u x k + d
-            dn₁ = +-mono-≤ {x = u x' k - d} {y = u x k} {u = d} {v = d} dn₀ ≤-refl
-            dn : u x' k ≤ u x k + d
-            dn = subst (λ z → z ≤ u x k + d) (sub-shift-cancel (u x' k) d) dn₁
-        in up , dn
+      b k hk = u-gap-pair d (u x k) (u x' k) (proj₂ (g k hk))
   in m , b
 
 ------------------------------------------------------------------------

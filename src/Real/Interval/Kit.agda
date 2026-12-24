@@ -872,6 +872,31 @@ frac-< d e 0<d {e-pos} C h =
 -- reciprocal power stays below d.
 --
 -- 对界 C 与容差 d，存在一层之后 C 乘倒数幂低于 d。
+-- The tail estimate: once K ≤ n, C times the reciprocal power stays below d.
+--
+-- 尾部估计：一旦 K ≤ n，C 乘倒数幂低于 d。
+tail-bound-proof : (C d : ℚ) (0<d : 0ℚ < d) (K : ℕ) →
+  C * ((1/_) d ⦃ pos⇒nonZero d {{positive 0<d}} ⦄) ≤ embed K →
+  ∀ n → K ≤ℕ n → C * recipPow2 n < d
+tail-bound-proof C d 0<d K q≤K n K≤n =
+  let d-nz = pos⇒nonZero d {{positive 0<d}}
+      id = (1/_) d ⦃ d-nz ⦄
+      K<2n = ℕP.<-≤-trans (n<2^n K) (^-monoʳ-≤ 2 K≤n)
+      e = embed (2 ^ n)
+      e-pos = positive (embed-mono-< (ℕP.≤-<-trans z≤n K<2n))
+      dq≡C =
+        begin d * (C * id) ≡⟨ sym (*-assoc d C id) ⟩ (d * C) * id
+          ≡⟨ cong (_* id) (*-comm d C) ⟩ (C * d) * id
+          ≡⟨ *-assoc C d id ⟩ C * (d * id)
+          ≡⟨ cong (C *_) (*-inverseʳ d {{d-nz}}) ⟩ C * 1ℚ
+          ≡⟨ *-identityʳ C ⟩ C ∎
+      d·e>C =
+        subst (λ z → z < d * e) dq≡C
+          (≤-<-trans (*-monoˡ-≤-nonNeg d {{pos⇒nonNeg d {{positive 0<d}}}} q≤K)
+                     (*-monoʳ-<-pos d {{positive 0<d}} (embed-mono-< K<2n)))
+  in subst (λ z → C * z < d) (sym (recipPow2≡ n))
+       (frac-< d e 0<d {e-pos} C d·e>C)
+
 tail-bound : (C : ℚ) → 0ℚ ≤ C → (d : ℚ) → 0ℚ < d →
   Σ ℕ (λ N → ∀ n → N ≤ℕ n → C * recipPow2 n < d)
 tail-bound C 0≤C d 0<d =
@@ -886,29 +911,7 @@ tail-bound C 0≤C d 0<d =
       K = proj₁ (bound-w q 0≤q)
       q≤K = proj₂ (bound-w q 0≤q)
       proof : ∀ n → K ≤ℕ n → C * recipPow2 n < d
-      proof n K≤n =
-        let K<2n : K Data.Nat.< 2 ^ n
-            K<2n = ℕP.<-≤-trans (n<2^n K) (^-monoʳ-≤ 2 K≤n)
-            e = embed (2 ^ n)
-            e-pos : Positive e
-            e-pos = positive (embed-mono-< (ℕP.≤-<-trans z≤n K<2n))
-            dq≡C : d * q ≡ C
-            dq≡C =
-              begin d * (C * id) ≡⟨ sym (*-assoc d C id) ⟩ (d * C) * id
-                ≡⟨ cong (_* id) (*-comm d C) ⟩ (C * d) * id
-                ≡⟨ *-assoc C d id ⟩ C * (d * id)
-                ≡⟨ cong (C *_) (*-inverseʳ d {{d-nz}}) ⟩ C * 1ℚ
-                ≡⟨ *-identityʳ C ⟩ C ∎
-            d·e>C : C < d * e
-            d·e>C =
-              let d-nn : NonNegative d
-                  d-nn = pos⇒nonNeg d {{positive 0<d}}
-              in subst (λ z → z < d * e) dq≡C
-                   (≤-<-trans (*-monoˡ-≤-nonNeg d {{d-nn}} q≤K)
-                              (*-monoʳ-<-pos d {{positive 0<d}}
-                                (embed-mono-< K<2n)))
-        in subst (λ z → C * z < d) (sym (recipPow2≡ n))
-             (frac-< d e 0<d {e-pos} C d·e>C)
+      proof n K≤n = tail-bound-proof C d 0<d K q≤K n K≤n
   in K , proof
 
 -- Absolute values add up: bounds on the summands bound the sum.

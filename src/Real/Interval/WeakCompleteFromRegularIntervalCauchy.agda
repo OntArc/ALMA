@@ -1,18 +1,19 @@
 ------------------------------------------------------------------------
--- CauchyI is a special case of WeakCauchy
+-- RegularIntervalCauchy is a special case of WeakCauchy
 --
--- CauchyI 是 WeakCauchy 的特例
+-- RegularIntervalCauchy 是 WeakCauchy 的特例
 ------------------------------------------------------------------------
 
 {-# OPTIONS --safe --cubical-compatible --guardedness --exact-split --double-check #-}
 
-module Real.Interval.WeakCompleteFromCauchyI where
+module Real.Interval.WeakCompleteFromRegularIntervalCauchy where
 
 open import Data.Nat using (suc; _∸_; _^_; s≤s; z≤n)
   renaming (_≤_ to _≤N_; _≥_ to _≥N_; _+_ to _+ℕ_; _*_ to _*ℕ_; _<_ to _<N_)
 open import Data.Nat.Properties using (m+[n∸m]≡n; +-suc; ^-monoʳ-≤)
   renaming (≤-trans to ≤N-trans; ≤-refl to ≤N-refl; +-comm to +-commℕ
-  ; *-identityˡ to *-identityˡℕ; +-identityʳ to +-identityʳℕ; +-mono-≤ to +-mono-≤N)
+  ; *-identityˡ to *-identityˡℕ; +-identityʳ to +-identityʳℕ
+  ; +-mono-≤ to +-mono-≤N)
 open import Data.Product using (proj₁; proj₂; _,_)
 open import Data.Rational using
   (0ℚ; _+_; _-_; _*_; _<_; _≤_; ∣_∣; positive; Positive; NonZero)
@@ -28,7 +29,7 @@ open import Real using
   (ε; embed; half; 2ℚ; 2*embed; halve; reciprocal-cong; 0<embed; embed-mono-<)
 open import Real.IntervalEquiv using
   (centre; width; width-n; recipPow2; centre-diff)
-open import Real.Interval.Complete using (CauchyI)
+open import Real.Interval.Complete using (RegularIntervalCauchy)
 open import Real.Interval.Kit using (0<recipPow2; strict-recip; tri-diff)
 open import Real.Interval.RegularRep using (i; reg; fold≥k+4)
 open import Real.Interval.Reasoning using (_≤⟨_⟩≤⟨_⟩<[_])
@@ -50,8 +51,8 @@ open import Real.Interval.WeakComplete using (WeakCauchy)
 -- 证明将两个正则代表之差经各自中心拆分，对每段以公共阈值 t = k+4
 -- 作界。
 
-CauchyI→WeakCauchy : ∀ {f} → CauchyI f → WeakCauchy f
-CauchyI→WeakCauchy {f} cf k = N , step
+RegularIntervalCauchy→WeakCauchy : ∀ {f} → RegularIntervalCauchy f → WeakCauchy f
+RegularIntervalCauchy→WeakCauchy {f} cf k = N , step
   where
   μI = proj₁ cf
   μI≥ = proj₁ (proj₂ cf)

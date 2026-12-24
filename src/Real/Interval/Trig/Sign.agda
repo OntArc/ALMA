@@ -103,21 +103,15 @@ cosW-two-neg-cauchy = level-below-zero cosSeqW 2 cosW-two-lt
 cosW-two-neg : cosqW 2ℚ 0≤2ℚ two≤two <ℝ 0ℝ
 cosW-two-neg = cosW-two-neg-cauchy
 
--- One is at most one.
---
--- 一不超过一。
-one≤one : 1ℚ ≤ 1ℚ
-one≤one = ≤-refl
-
 -- The wide cosine at one is positive.
 --
 -- 一处的宽域余弦为正。
-cosW-one-pos : 0ℝ <ℝ cosqW 1ℚ zero≤one (unit≤2 1ℚ one≤one)
-cosW-one-pos = cosqW-pos 1ℚ zero≤one one≤one
+cosW-one-pos : 0ℝ <ℝ cosqW 1ℚ zero≤one (unit≤2 1ℚ ≤-refl)
+cosW-one-pos = cosqW-pos 1ℚ zero≤one ≤-refl
 
 -- The bracket of the sign change: positive at one, negative at two.
 --
 -- 变号的夹逼：一处为正、二处为负。
-cosW-bracket : (0ℝ <ℝ cosqW 1ℚ zero≤one (unit≤2 1ℚ one≤one))
+cosW-bracket : (0ℝ <ℝ cosqW 1ℚ zero≤one (unit≤2 1ℚ ≤-refl))
              × (cosqW 2ℚ 0≤2ℚ two≤two <ℝ 0ℝ)
 cosW-bracket = cosW-one-pos , cosW-two-neg

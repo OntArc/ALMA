@@ -117,17 +117,12 @@ bounded-converges {g} {l} cv =
       -- 越过模数后，三角不等式给出统一上界。
       tail-≤ : ∀ n → n ≥ N → ∣ g n ∣ ≤ B
       tail-≤ n n≥N =
-        let h : ∣ g n - l ∣ < 1ℚ
-            h = w n n≥N
-            id : g n ≡ l + (g n - l)
-            id = trans (sym (cancelʳ (g n) l))
-                       (+-comm (g n - l) l)
-            tri : ∣ g n ∣ ≤ ∣ l ∣ + ∣ g n - l ∣
-            tri = subst (λ z → ∣ z ∣ ≤ ∣ l ∣ + ∣ g n - l ∣) (sym id)
-                    (∣p+q∣≤∣p∣+∣q∣ l (g n - l))
-            step : ∣ l ∣ + ∣ g n - l ∣ < tailB
-            step = +-mono-≤-< (≤-refl {x = ∣ l ∣}) h
-        in ≤-trans (<⇒≤ (≤-<-trans tri step)) (p≤p⊔q tailB pre)
+        ≤-trans (<⇒≤ (≤-<-trans
+          (subst (λ z → ∣ z ∣ ≤ ∣ l ∣ + ∣ g n - l ∣)
+            (sym (trans (sym (cancelʳ (g n) l)) (+-comm (g n - l) l)))
+            (∣p+q∣≤∣p∣+∣q∣ l (g n - l)))
+          (+-mono-≤-< (≤-refl {x = ∣ l ∣}) (w n n≥N))))
+          (p≤p⊔q tailB pre)
 
       -- Before the modulus, the prefix maximum applies.
       --

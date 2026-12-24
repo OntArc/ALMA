@@ -39,8 +39,7 @@ open import Real.Interval.Trig.SinDiag using
   (sinAbs≤cos-bound; sinAbs-suc; sinDiaTerm; sinDiaTail; sinDiaTailConst)
 open import Real.Interval.Trig.Term using
   (sinAbs; sinAbs-nonNeg; cosAbs; cosAbs-nonNeg; cosIdx)
-open import Real.IntervalEquiv using
-  (centre; recipPow2; width-nV; centre-diff≤)
+open import Real.IntervalEquiv using (centre; recipPow2; width-nV; centre-diff≤)
 
 ------------------------------------------------------------------------
 -- Factoring the sine coefficient difference
@@ -218,7 +217,6 @@ sinDiaGap : (x : RealI) (N n m : ℕ) (N≤n : N ≤ℕ n) (N≤m : N ≤ℕ m)
 sinDiaGap x N n m N≤n N≤m =
   let B = cosBoundN x
       T = 3 +ℕ B +ℕ n +ℕ m
-      c₁ = sinDiaTailConst x
       S = sinDiaSumConst B
       W = width-nV x N
       An = altSum (sinAbs ∣ centre x n ∣)

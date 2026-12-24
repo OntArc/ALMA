@@ -14,7 +14,7 @@ open import Relation.Nullary using (¬_)
 
 open import Real using (ε; 0<ε)
 open import Real.Interval using (RealI)
-open import Real.Interval.Complete using (_⟶_)
+open import Real.Interval.Complete using (LevelwiseConvergence)
 open import Real.Interval.Countermodel using (shifted)
 open import Real.Interval.Equiv using (_≈ℝ_)
 open import Real.Interval.OrderComplete.Base using (_≤ℝ_)
@@ -53,14 +53,15 @@ seq-bounded _ _ = ≤ℝ-refl
 
 -- A sequence in that class converges to one representative of a real and
 -- fails to converge to the real it represents; uniqueness survives because
--- two limits of one sequence are still equivalent (`LimitLaws.⟶-unique`).
+-- two limits of one sequence are still equivalent (`LimitLaws.levelwise-unique`).
 --
 -- 该类中的一个序列收敛到某实数的一个代表，却不收敛到它所代表的那个
 -- 实数；唯一性不受影响，因为同一序列的两个极限仍彼此等价
--- （`LimitLaws.⟶-unique`）。
+-- （`LimitLaws.levelwise-unique`）。
 convergence-not-resp-≈ :
   (L : RealI) →
-  ¬ ((f : ℕ → RealI) (x y : RealI) → x ≈ℝ y → f ⟶ x → f ⟶ y)
+  ¬ ((f : ℕ → RealI) (x y : RealI) → x ≈ℝ y →
+     LevelwiseConvergence f x → LevelwiseConvergence f y)
 convergence-not-resp-≈ L resp =
   proj₂ (proj₂ (rep-invariance-fails L))
     (resp (seq L) (seq L 0) L

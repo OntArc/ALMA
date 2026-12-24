@@ -57,7 +57,7 @@ open import Real.Interval.OrderLe using
 open import Real.Interval.Rational using (plus-diff)
 open import Real.Interval.RegularRep using (reg; i; width-i; fold≥k+4)
 open import Real.Interval.Reasoning using
-  (begin<_; _≤⟨_⟩<_; _<⟨_⟩<_; _<⟨_⟩≈[_]; _≤⟨_⟩≤⟨_⟩<[_])
+  (begin<_; _≤⟨_⟩<_; _<⟨_⟩<_; _<⟨_⟩≈[_]; _≤⟨_⟩≤⟨_⟩<[_]; _<⟨_⟩<[_])
 open import Real.Interval.Reasoning.Nat using (beginℕ≤_; _≤ℕ⟨_⟩_; _≤ℕ∎)
 open import Real.Interval.WeakArith using (recip-antitone-≤)
 
@@ -94,7 +94,7 @@ range f x = Σ ℕ λ n → x ≈ℝ f n
 -- A construction that dropped the hypothesis would have to name a limit
 -- where only a class of representatives is determined.
 -- The route through `Complete.complete` exchanges the hypothesis rather
--- than removing it: it asks for `CauchyI f`, and a modulus for a monotone
+-- than removing it: it asks for `RegularIntervalCauchy f`, and a modulus for a monotone
 -- sequence comes from squeezing its tail into one tolerance, which again
 -- decides where the sequence settles.
 --
@@ -108,7 +108,7 @@ range f x = Σ ℕ λ n → x ≈ℝ f n
 -- 陈述；`MonotoneGap` 把它读作"没有定律能把极限换成等价实数"。凡去掉该
 -- 假设的构造，都要在一个只确定到代表类的值上给出极限。
 -- 经 `Complete.complete` 的一条路只是替换而非去掉该假设：它要求
--- `CauchyI f`，而单调序列的模数来自把其尾部压进一个容差，这同样要判定
+-- `RegularIntervalCauchy f`，而单调序列的模数来自把其尾部压进一个容差，这同样要判定
 -- 序列在哪里稳定下来。
 module Mono {f : ℕ → RealI}
          (mono : ∀ n → f n ≤ℝ f (suc n))
@@ -373,23 +373,18 @@ module Mono {f : ℕ → RealI}
         step1 : suc (suc t) ≤N suc (2 ^ t)
         step1 = s≤s ih
         step2 : suc (2 ^ t) ≤N 2 ^ t +ℕ 2 ^ t
-        step2 =
-          let e1 : suc (2 ^ t) ≡ 2 ^ t +ℕ 1
-              e1 = +ℕ-comm 1 (2 ^ t)
-              e2 : 2 ^ t +ℕ 1 ≤N 2 ^ t +ℕ 2 ^ t
-              e2 = +-monoʳ-≤ (2 ^ t) 1≤2^t
-          in ≤N-trans (≤N-reflexive e1) e2
+        step2 = ≤N-trans (≤N-reflexive (+ℕ-comm 1 (2 ^ t)))
+                  (+-monoʳ-≤ (2 ^ t) 1≤2^t)
         exp : 2 ^ suc t ≡ 2 ^ t +ℕ 2 ^ t
         exp =
-          let n = 2 ^ t
-          in begin
+          begin
             2 ^ suc t
               ≡⟨ refl ⟩
-            2 *ℕ n
+            2 *ℕ (2 ^ t)
               ≡⟨ refl ⟩
-            n +ℕ (n +ℕ 0)
-              ≡⟨ cong (n +ℕ_) (+ℕ-identityʳ n) ⟩
-            n +ℕ n
+            (2 ^ t) +ℕ ((2 ^ t) +ℕ 0)
+              ≡⟨ cong ((2 ^ t) +ℕ_) (+ℕ-identityʳ (2 ^ t)) ⟩
+            (2 ^ t) +ℕ (2 ^ t)
             ∎
     in subst (λ n → suc (suc t) ≤N n) (sym exp)
          (≤N-trans step1 step2)
@@ -413,6 +408,79 @@ module Mono {f : ℕ → RealI}
     in ≤-trans (+-mono-≤ (≤-refl {x = δ (suc t)}) d3≤d1)
                (≤-reflexive d1+d1≡dt)
 
+  -- The product of the successor-level reciprocal and one half equals the reciprocal at twice the level.
+  --
+  -- 后继层倒数与二分之一之积等于两倍层级的倒数。
+  ε-half-recip-eq : ∀ t → (1/ (embed (suc t))) * (1/ 2ℚ) ≡ 1/ (embed (2 *ℕ suc t))
+  ε-half-recip-eq t =
+    let p = embed (suc t)
+        nzST : NonZero p
+        nzST = pos⇒nonZero p {{positive (0<embed t)}}
+        z = 2ℚ * p
+        a = 2 *ℕ suc t
+        ap = t +ℕ suc t
+        a≡ : a ≡ suc ap
+        a≡ =
+          begin
+            a
+              ≡⟨ refl ⟩
+            2 *ℕ suc t
+              ≡⟨ refl ⟩
+            suc t +ℕ (suc t +ℕ 0)
+              ≡⟨ cong (suc t +ℕ_) (+ℕ-identityʳ (suc t)) ⟩
+            suc t +ℕ suc t
+              ≡⟨ refl ⟩
+            suc (t +ℕ suc t)
+            ∎
+        0<a : 0ℚ < embed a
+        0<a = subst (λ n → 0ℚ < embed n) (sym a≡) (0<embed ap)
+        nzA : NonZero (embed a)
+        nzA = pos⇒nonZero (embed a) {{positive 0<a}}
+        e2m : z ≡ embed a
+        e2m = 2*embed (suc t)
+        nzZ : NonZero z
+        nzZ = subst NonZero (sym e2m) nzA
+        nz2 : NonZero 2ℚ
+        nz2 = embed2-nonZero
+        prod : (1/ p) * (1/ 2ℚ) ≡ 1/_ z ⦃ nzZ ⦄
+        prod =
+          begin
+            (1/ p) * (1/ 2ℚ)
+              ≡⟨ sym (*-identityʳ ((1/ p) * (1/ 2ℚ))) ⟩
+            ((1/ p) * (1/ 2ℚ)) * 1ℚ
+              ≡⟨ cong (((1/ p) * (1/ 2ℚ)) *_) (sym (*-inverseʳ z ⦃ nzZ ⦄)) ⟩
+            ((1/ p) * (1/ 2ℚ)) * (z * (1/_ z ⦃ nzZ ⦄))
+              ≡⟨ sym (*-assoc ((1/ p) * (1/ 2ℚ)) z (1/_ z ⦃ nzZ ⦄)) ⟩
+            (((1/ p) * (1/ 2ℚ)) * z) * (1/_ z ⦃ nzZ ⦄)
+              ≡⟨ cong (_* (1/_ z ⦃ nzZ ⦄))
+                (begin
+                  ((1/ p) * (1/ 2ℚ)) * z
+                    ≡⟨ *-assoc (1/ p) (1/ 2ℚ) z ⟩
+                  (1/ p) * ((1/ 2ℚ) * z)
+                    ≡⟨ refl ⟩
+                  (1/ p) * ((1/ 2ℚ) * (2ℚ * p))
+                    ≡⟨ cong ((1/ p) *_) (sym (*-assoc (1/ 2ℚ) 2ℚ p)) ⟩
+                  (1/ p) * (((1/ 2ℚ) * 2ℚ) * p)
+                    ≡⟨ cong ((1/ p) *_) (cong (_* p) (*-inverseʳ 2ℚ ⦃ nz2 ⦄)) ⟩
+                  (1/ p) * (1ℚ * p)
+                    ≡⟨ cong ((1/ p) *_) (*-identityˡ p) ⟩
+                  (1/ p) * p
+                    ≡⟨ *-inverseˡ p ⦃ nzST ⦄ ⟩
+                  1ℚ
+                  ∎) ⟩
+            1ℚ * (1/_ z ⦃ nzZ ⦄)
+              ≡⟨ *-identityˡ (1/_ z ⦃ nzZ ⦄) ⟩
+            1/_ z ⦃ nzZ ⦄
+            ∎
+    in
+    begin
+      (1/ p) * (1/ 2ℚ)
+        ≡⟨ prod ⟩
+      1/_ z ⦃ nzZ ⦄
+        ≡⟨ reciprocal-cong z (embed a) ⦃ nzZ ⦄ ⦃ nzA ⦄ e2m ⟩
+      1/ (embed a)
+      ∎
+
   -- The current tolerance is at most half of ε.
   --
   -- 当前层的二进容差不超过 ε 的一半。
@@ -421,10 +489,7 @@ module Mono {f : ℕ → RealI}
     let a = 2 *ℕ suc t
         b = 2 ^ suc t
         a≤b : a ≤N b
-        a≤b =
-          let t+1≤2^t : suc t ≤N 2 ^ t
-              t+1≤2^t = 2^t≥t+1 t
-          in *-monoʳ-≤ 2 t+1≤2^t
+        a≤b = *-monoʳ-≤ 2 (2^t≥t+1 t)
         ap = t +ℕ suc t
         a≡ : a ≡ suc ap
         a≡ =
@@ -447,71 +512,7 @@ module Mono {f : ℕ → RealI}
         nzB = pos⇒nonZero (embed b) {{pos-2^t (suc t)}}
         inv = recip-antitone-≤ a b 0<a a≤b {{nzA}} {{nzB}}
         rhs : 1/ (embed a) ≤ ε t * half
-        rhs =
-          let p = embed (suc t)
-              nzST : NonZero p
-              nzST = pos⇒nonZero p {{positive (0<embed t)}}
-              z = 2ℚ * p
-              b = embed a
-              e2m : z ≡ b
-              e2m = 2*embed (suc t)
-              nzZ : NonZero z
-              nzZ = subst NonZero (sym e2m) (pos⇒nonZero b)
-              z≡a : z ≡ embed a
-              z≡a = e2m
-              nz2 : NonZero 2ℚ
-              nz2 = embed2-nonZero
-              prod : (1/ p) * (1/ 2ℚ) ≡ 1/_ z ⦃ nzZ ⦄
-              prod =
-                let step : ((1/ p) * (1/ 2ℚ)) * z ≡ 1ℚ
-                    step =
-                      begin
-                        ((1/ p) * (1/ 2ℚ)) * z
-                          ≡⟨ *-assoc (1/ p) (1/ 2ℚ) z ⟩
-                        (1/ p) * ((1/ 2ℚ) * z)
-                          ≡⟨ refl ⟩
-                        (1/ p) * ((1/ 2ℚ) * (2ℚ * p))
-                          ≡⟨ cong ((1/ p) *_) (sym (*-assoc (1/ 2ℚ) 2ℚ p)) ⟩
-                        (1/ p) * (((1/ 2ℚ) * 2ℚ) * p)
-                          ≡⟨ cong ((1/ p) *_) (cong (_* p) (*-inverseʳ 2ℚ ⦃ nz2 ⦄)) ⟩
-                        (1/ p) * (1ℚ * p)
-                          ≡⟨ cong ((1/ p) *_) (*-identityˡ p) ⟩
-                        (1/ p) * p
-                          ≡⟨ *-inverseˡ p ⦃ nzST ⦄ ⟩
-                        1ℚ
-                        ∎
-                    main : (1/ p) * (1/ 2ℚ) ≡ 1/_ z ⦃ nzZ ⦄
-                    main =
-                      begin
-                        (1/ p) * (1/ 2ℚ)
-                          ≡⟨ sym (*-identityʳ ((1/ p) * (1/ 2ℚ))) ⟩
-                        ((1/ p) * (1/ 2ℚ)) * 1ℚ
-                          ≡⟨ cong (((1/ p) * (1/ 2ℚ)) *_) (sym (*-inverseʳ z ⦃ nzZ ⦄)) ⟩
-                        ((1/ p) * (1/ 2ℚ)) * (z * (1/_ z ⦃ nzZ ⦄))
-                          ≡⟨ sym (*-assoc ((1/ p) * (1/ 2ℚ)) z (1/_ z ⦃ nzZ ⦄)) ⟩
-                        (((1/ p) * (1/ 2ℚ)) * z) * (1/_ z ⦃ nzZ ⦄)
-                          ≡⟨ cong (_* (1/_ z ⦃ nzZ ⦄)) step ⟩
-                        1ℚ * (1/_ z ⦃ nzZ ⦄)
-                          ≡⟨ *-identityˡ (1/_ z ⦃ nzZ ⦄) ⟩
-                        1/_ z ⦃ nzZ ⦄
-                        ∎
-                in main
-              e1 : ε t ≡ 1/ p
-              e1 = refl
-              e2 : half ≡ 1/ 2ℚ
-              e2 = refl
-              full : ε t * half ≡ 1/ (embed a)
-              full =
-                begin
-                  ε t * half
-                    ≡⟨ cong₂ _*_ e1 e2 ⟩
-                  (1/ p) * (1/ 2ℚ)
-                    ≡⟨ prod ⟩
-                  1/_ z ⦃ nzZ ⦄
-                    ≡⟨ reciprocal-cong z (embed a) ⦃ nzZ ⦄ ⦃ nzA ⦄ z≡a ⟩
-                  1/ (embed a)
-                  ∎
-          in ≤-reflexive (sym full)
+        rhs = ≤-reflexive (sym (ε-half-recip-eq t))
     in ≤-trans inv rhs
 
   -- A point in a closed interval around a centre with a given
@@ -522,60 +523,49 @@ module Mono {f : ℕ → RealI}
     ∣ x - c ∣ ≤ d
   abs-two-sided x c d lo hi =
     let p : x - c ≤ d
-        p =
-          let e1 : x + neg c ≤ (c + d) + neg c
-              e1 = +-mono-≤ hi (≤-refl {neg c})
-              e2 : (c + d) + neg c ≡ d
-              e2 =
-                begin
-                  (c + d) + neg c
-                ≡⟨ +-assoc c d (neg c) ⟩
-                  c + (d + neg c)
-                ≡⟨ cong (c +_) (+-comm d (neg c)) ⟩
-                  c + (neg c + d)
-                ≡⟨ sym (+-assoc c (neg c) d) ⟩
-                  (c + neg c) + d
-                ≡⟨ cong (_+ d) (+-inverseʳ c) ⟩
-                  0ℚ + d
-                ≡⟨ +-identityˡ d ⟩
-                  d
-                ∎
-          in subst (λ z → x + neg c ≤ z) e2 e1
+        p = subst (λ z → x + neg c ≤ z)
+              (begin
+                 (c + d) + neg c
+               ≡⟨ +-assoc c d (neg c) ⟩
+                 c + (d + neg c)
+               ≡⟨ cong (c +_) (+-comm d (neg c)) ⟩
+                 c + (neg c + d)
+               ≡⟨ sym (+-assoc c (neg c) d) ⟩
+                 (c + neg c) + d
+               ≡⟨ cong (_+ d) (+-inverseʳ c) ⟩
+                 0ℚ + d
+               ≡⟨ +-identityˡ d ⟩
+                 d
+               ∎)
+              (+-mono-≤ hi (≤-refl {neg c}))
         q : c - x ≤ d
-        q =
-          let e0 : (c + neg d) + d ≤ x + d
-              e0 = +-mono-≤ lo (≤-refl {d})
-              e0eq : (c + neg d) + d ≡ c
-              e0eq =
-                begin
-                  (c + neg d) + d
-                ≡⟨ +-assoc c (neg d) d ⟩
-                  c + (neg d + d)
-                ≡⟨ cong (c +_) (+-inverseˡ d) ⟩
-                  c + 0ℚ
-                ≡⟨ +-identityʳ c ⟩
-                  c
-                ∎
-              e1 : c ≤ x + d
-              e1 = subst (λ z → z ≤ x + d) e0eq e0
-              e2 : c + neg x ≤ (x + d) + neg x
-              e2 = +-mono-≤ e1 (≤-refl {neg x})
-              e3 : (x + d) + neg x ≡ d
-              e3 =
-                begin
-                  (x + d) + neg x
-                ≡⟨ +-assoc x d (neg x) ⟩
-                  x + (d + neg x)
-                ≡⟨ cong (x +_) (+-comm d (neg x)) ⟩
-                  x + (neg x + d)
-                ≡⟨ sym (+-assoc x (neg x) d) ⟩
-                  (x + neg x) + d
-                ≡⟨ cong (_+ d) (+-inverseʳ x) ⟩
-                  0ℚ + d
-                ≡⟨ +-identityˡ d ⟩
-                  d
-                ∎
-          in subst (λ z → c + neg x ≤ z) e3 e2
+        q = subst (λ z → c + neg x ≤ z)
+              (begin
+                 (x + d) + neg x
+               ≡⟨ +-assoc x d (neg x) ⟩
+                 x + (d + neg x)
+               ≡⟨ cong (x +_) (+-comm d (neg x)) ⟩
+                 x + (neg x + d)
+               ≡⟨ sym (+-assoc x (neg x) d) ⟩
+                 (x + neg x) + d
+               ≡⟨ cong (_+ d) (+-inverseʳ x) ⟩
+                 0ℚ + d
+               ≡⟨ +-identityˡ d ⟩
+                 d
+               ∎)
+              (+-mono-≤
+                (subst (λ z → z ≤ x + d)
+                  (begin
+                     (c + neg d) + d
+                   ≡⟨ +-assoc c (neg d) d ⟩
+                     c + (neg d + d)
+                   ≡⟨ cong (c +_) (+-inverseˡ d) ⟩
+                     c + 0ℚ
+                   ≡⟨ +-identityʳ c ⟩
+                     c
+                   ∎)
+                  (+-mono-≤ lo (≤-refl {d})))
+                (≤-refl {neg x}))
         z = x - c
         nid : neg z ≡ c + neg x
         nid =
@@ -835,13 +825,8 @@ module Mono {f : ℕ → RealI}
         at≤aj : a t ≤ a j
         at≤aj = a-in t j j≥t
         bt≤ : b t ≤ a j + bw (br-seq t)
-        bt≤ =
-          let w = bw (br-seq t)
-              at+bw≤aj+bw : a t + w ≤ a j + w
-              at+bw≤aj+bw = +-mono-≤ at≤aj (≤-refl {x = w})
-              eq : a t + w ≡ b t
-              eq = sym (b≡a+bw t)
-          in subst (λ q → q ≤ a j + w) eq at+bw≤aj+bw
+        bt≤ = subst (λ q → q ≤ a j + bw (br-seq t)) (sym (b≡a+bw t))
+                (+-mono-≤ at≤aj (≤-refl {x = bw (br-seq t)}))
         aj≤bj : a j ≤ b j
         aj≤bj = a≤b j
         bt≤2 : b t ≤ b j + bw (br-seq t)
@@ -857,10 +842,7 @@ module Mono {f : ℕ → RealI}
         at≤c = cs-lo t
         w = bw (br-seq t)
         aj≤bt : a j ≤ b t
-        aj≤bt =
-          let bj≤bt : b j ≤ b t
-              bj≤bt = b-in t j j≥t
-          in ≤-trans (a≤b j) bj≤bt
+        aj≤bt = ≤-trans (a≤b j) (b-in t j j≥t)
         bt≡ : b t ≡ a t + w
         bt≡ = b≡a+bw t
         aj≤at+w : a j ≤ a t + w
@@ -1260,23 +1242,18 @@ module Mono {f : ℕ → RealI}
         -- 下界 `a j - a t ≤ wt - wj`。
         aj-at≤ : a j - a t ≤ wt - wj
         aj-at≤ =
-          let lhs≡ : (a j + wj) - (a t + wj) ≡ a j - a t
-              lhs≡ = sub-cancel (a j) (a t) wj
-              rhs≡ : (a t + wt) - (a t + wj) ≡ wt - wj
-              rhs≡ =
-                ≡-Reasoning.begin
-                  (a t + wt) - (a t + wj)
-                    ≡-Reasoning.≡⟨ cong (λ q → (a t + wt) - q) (+-comm (a t) wj) ⟩
-                  (a t + wt) - (wj + a t)
-                    ≡-Reasoning.≡⟨ cong (λ q → q - (wj + a t)) (+-comm (a t) wt) ⟩
-                  (wt + a t) - (wj + a t)
-                    ≡-Reasoning.≡⟨ sub-cancel wt wj (a t) ⟩
-                  wt - wj
-                    ≡-Reasoning.∎
-              mono : (a j + wj) - (a t + wj) ≤ (a t + wt) - (a t + wj)
-              mono = +-mono-≤ aj+wj≤at+wt (≤-refl {x = neg (a t + wj)})
-          in subst (λ q → q ≤ wt - wj) lhs≡
-               (subst (λ q → (a j + wj) - (a t + wj) ≤ q) rhs≡ mono)
+          subst (λ q → q ≤ wt - wj) (sub-cancel (a j) (a t) wj)
+            (subst (λ q → (a j + wj) - (a t + wj) ≤ q)
+              (≡-Reasoning.begin
+                (a t + wt) - (a t + wj)
+                  ≡-Reasoning.≡⟨ cong (λ q → (a t + wt) - q) (+-comm (a t) wj) ⟩
+                (a t + wt) - (wj + a t)
+                  ≡-Reasoning.≡⟨ cong (λ q → q - (wj + a t)) (+-comm (a t) wt) ⟩
+                (wt + a t) - (wj + a t)
+                  ≡-Reasoning.≡⟨ sub-cancel wt wj (a t) ⟩
+                wt - wj
+                  ≡-Reasoning.∎)
+              (+-mono-≤ aj+wj≤at+wt (≤-refl {x = neg (a t + wj)})))
         -- Negating the half-difference.
         --
         -- 半差之取负。
@@ -1354,38 +1331,28 @@ module Mono {f : ℕ → RealI}
         -- 中间一步的重排。
         mid-step : a j + (wj - wt) * half ≤ a t + (wt - wj) * half
         mid-step =
-          let d = wt - wj
-              aj-at≤d : a j - a t ≤ d
-              aj-at≤d = aj-at≤
-              bound : (a j - a t) + neg (d * half) ≤ d * half
-              bound =
-                begin≤
-                  (a j - a t) + neg (d * half)
-                    ≤⟨ +-mono-≤ aj-at≤d (≤-refl {x = neg (d * half)}) ⟩
-                  d + neg (d * half)
-                    ≤-Reasoning.≡⟨ d+neg-d/2≡d/2 d ⟩
-                  d * half
-                    ∎≤
-              rearrange1 : a j + (wj - wt) * half
-                             ≡ a t + ((a j - a t) + neg (d * half))
-              rearrange1 =
-                ≡-Reasoning.begin
-                  a j + (wj - wt) * half
-                    ≡-Reasoning.≡⟨ cong (a j +_) (sym neg-diff/2) ⟩
-                  a j + neg (d * half)
-                    ≡-Reasoning.≡⟨ cong (λ q → q + neg (d * half))
-                            (sym (plus-diff (a t) (a j))) ⟩
-                  (a t + (a j - a t)) + neg (d * half)
-                    ≡-Reasoning.≡⟨ +-assoc (a t) (a j - a t) (neg (d * half)) ⟩
-                  a t + ((a j - a t) + neg (d * half))
-                    ≡-Reasoning.∎
-          in
           begin≤
             a j + (wj - wt) * half
-              ≤-Reasoning.≡⟨ rearrange1 ⟩
-            a t + ((a j - a t) + neg (d * half))
-              ≤⟨ +-mono-≤ (≤-refl {x = a t}) bound ⟩
-            a t + d * half
+              ≤-Reasoning.≡⟨ (≡-Reasoning.begin
+                a j + (wj - wt) * half
+                  ≡-Reasoning.≡⟨ cong (a j +_) (sym neg-diff/2) ⟩
+                a j + neg ((wt - wj) * half)
+                  ≡-Reasoning.≡⟨ cong (λ q → q + neg ((wt - wj) * half))
+                          (sym (plus-diff (a t) (a j))) ⟩
+                (a t + (a j - a t)) + neg ((wt - wj) * half)
+                  ≡-Reasoning.≡⟨ +-assoc (a t) (a j - a t) (neg ((wt - wj) * half)) ⟩
+                a t + ((a j - a t) + neg ((wt - wj) * half))
+                  ≡-Reasoning.∎) ⟩
+            a t + ((a j - a t) + neg ((wt - wj) * half))
+              ≤⟨ +-mono-≤ (≤-refl {x = a t})
+                (begin≤
+                  (a j - a t) + neg ((wt - wj) * half)
+                    ≤⟨ +-mono-≤ aj-at≤ (≤-refl {x = neg ((wt - wj) * half)}) ⟩
+                  (wt - wj) + neg ((wt - wj) * half)
+                    ≤-Reasoning.≡⟨ d+neg-d/2≡d/2 (wt - wj) ⟩
+                  (wt - wj) * half
+                    ∎≤) ⟩
+            a t + (wt - wj) * half
               ∎≤
     in
     begin≤
@@ -1407,6 +1374,174 @@ module Mono {f : ℕ → RealI}
   --
   -- 序列在正则代表度量下收敛到柯西极限；配合极限与上确界等价，即得
   -- 序列收敛到上确界。
+  -- The regularised value is within ε t of the lower endpoint a M.
+  --
+  -- 正则化值与下端点 a M 之差不超过 ε t。
+  total-bound : ∀ (x aM bM δm wh δt εt εsuc bwv : ℚ) →
+    x ≤ bM + δm + wh → aM - δm - wh ≤ x → aM < bM →
+    bM ≡ aM + bwv → bwv + δm ≤ δt → wh < εsuc * half →
+    δt ≤ εt * half → εsuc * half < εt * half →
+    ∣ x - aM ∣ < εt
+  total-bound x aM bM δm wh δt εt εsuc bwv hi lo a<b bM≡ bwδ≤δt w/2< δ≤εt εsuc< =
+    let open ≤-Reasoning renaming (begin_ to begin≤_; _∎ to _∎≤)
+        bwM = bM - aM
+        bwM≥0 : 0ℚ ≤ bwM
+        bwM≥0 = <⇒≤ (subst (λ z → z < bM + neg aM)
+                  (+-inverseʳ aM)
+                  (+-mono-<-≤ a<b (≤-refl {neg aM})))
+        bM≡raw : bM ≡ aM + bwM
+        bM≡raw =
+          ≡-Reasoning.begin
+            bM
+          ≡-Reasoning.≡⟨ sym (+-identityʳ bM) ⟩
+            bM + 0ℚ
+          ≡-Reasoning.≡⟨ cong (bM +_) (sym (+-inverseʳ aM)) ⟩
+            bM + (aM + neg aM)
+          ≡-Reasoning.≡⟨ sym (+-assoc bM aM (neg aM)) ⟩
+            (bM + aM) + neg aM
+          ≡-Reasoning.≡⟨ cong (_+ neg aM) (+-comm bM aM) ⟩
+            (aM + bM) + neg aM
+          ≡-Reasoning.≡⟨ +-assoc aM bM (neg aM) ⟩
+            aM + (bM + neg aM)
+          ≡-Reasoning.∎
+        bwM≡bw : bwM ≡ bwv
+        bwM≡bw =
+          ≡-Reasoning.begin
+            bwM
+          ≡-Reasoning.≡⟨ sym (+-identityˡ bwM) ⟩
+            0ℚ + bwM
+          ≡-Reasoning.≡⟨ cong (λ q → q + bwM) (sym (+-inverseˡ aM)) ⟩
+            (neg aM + aM) + bwM
+          ≡-Reasoning.≡⟨ +-assoc (neg aM) aM bwM ⟩
+            neg aM + (aM + bwM)
+          ≡-Reasoning.≡⟨ cong (neg aM +_) (trans (sym bM≡raw) bM≡) ⟩
+            neg aM + (aM + bwv)
+          ≡-Reasoning.≡⟨ sym (+-assoc (neg aM) aM bwv) ⟩
+            (neg aM + aM) + bwv
+          ≡-Reasoning.≡⟨ cong (_+ bwv) (+-inverseˡ aM) ⟩
+            0ℚ + bwv
+          ≡-Reasoning.≡⟨ +-identityˡ bwv ⟩
+            bwv
+          ≡-Reasoning.∎
+        hi' : x ≤ aM + (bwM + δm) + wh
+        hi' =
+          begin≤
+            x
+          ≤⟨ hi ⟩
+            bM + δm + wh
+          ≤-Reasoning.≡⟨ cong (λ z → z + δm + wh) bM≡raw ⟩
+            (aM + bwM) + δm + wh
+          ≤-Reasoning.≡⟨ cong (_+ wh) (+-assoc aM bwM δm) ⟩
+            aM + (bwM + δm) + wh
+          ∎≤
+        lo' : aM - (δm + wh) ≤ x
+        lo' = subst (λ z → z ≤ x)
+                (≡-Reasoning.begin
+                  (aM - δm) - wh
+                ≡-Reasoning.≡⟨ +-assoc aM (neg δm) (neg wh) ⟩
+                  aM + (neg δm + neg wh)
+                ≡-Reasoning.≡⟨ cong (aM +_) (sym (neg-distrib-+ δm wh)) ⟩
+                  aM + neg (δm + wh)
+                ≡-Reasoning.∎)
+                lo
+        d = bwM + δm + wh
+        abs≤ : ∣ x - aM ∣ ≤ d
+        abs≤ =
+          abs-two-sided x aM d
+            (≤-trans
+              (begin≤
+                (aM - d)
+                  ≤⟨ +-mono-≤ (≤-refl {x = aM})
+                              (neg-antimono-≤
+                                (begin≤
+                                  (δm + wh)
+                                    ≤-Reasoning.≡⟨ sym (+-identityˡ (δm + wh)) ⟩
+                                  0ℚ + (δm + wh)
+                                    ≤⟨ +-mono-≤ bwM≥0 ≤-refl ⟩
+                                  bwM + (δm + wh)
+                                    ≤-Reasoning.≡⟨ sym (+-assoc bwM δm wh) ⟩
+                                  (bwM + δm) + wh
+                                    ≤-Reasoning.≡⟨⟩
+                                  d
+                                  ∎≤)) ⟩
+                aM - (δm + wh)
+                ∎≤)
+              lo')
+            (subst (λ z → x ≤ z) (+-assoc aM (bwM + δm) wh) hi')
+        d<εt : d < εt
+        d<εt =
+          begin< ((bwM + δm) + wh)
+            ≤⟨ +-mono-≤
+                 (subst (λ z → z + δm ≤ δt) (sym bwM≡bw) bwδ≤δt)
+                 (≤-refl {x = wh}) ⟩<
+            δt + wh
+            <⟨ +-mono-≤-< (≤-refl {x = δt}) w/2< ⟩<
+            δt + εsuc * half
+            ≤⟨ +-mono-≤ δ≤εt (≤-refl {x = εsuc * half}) ⟩<
+            εt * half + εsuc * half
+            <⟨ +-mono-≤-< (≤-refl {x = εt * half}) εsuc< ⟩≈[ two-half εt ]
+    in ≤-<-trans abs≤ d<εt
+
+  -- The per-index convergence body at level t.
+  --
+  -- 层级 t 的逐指标收敛主体。
+  converges-body : ∀ k n → n ≥N proj₁ (occ-pack (M a-seq (suc k))) →
+    ∣ reg (f n) (suc k) - centre L (suc k) ∣ < ε (suc k)
+  converges-body k n n≥N =
+    let t = suc k
+        M = M a-seq t
+        m = i (f n) t
+        w = width (f n) m
+        fn≤bM : f n ≤ℝ embedℚ (b M)
+        fn≤bM = fn-upper M n
+        aM≤fn : embedℚ (a M) ≤ℝ f n
+        aM≤fn = fn-lower M n n≥N
+        hi : reg (f n) t ≤ b M + δ m + w * half
+        hi = reg-hi-half M n m fn≤bM
+        lo : a M - δ m - w * half ≤ reg (f n) t
+        lo = reg-lo-half M n m aM≤fn
+        cL : centre L t ≡ a M
+        cL = cL≡ t
+        bwM : bw (br-seq M) ≤ bw br0 * recipPow2 M
+        bwM = bw≤ M
+        m≥t+3 : m ≥N suc (suc (suc t))
+        m≥t+3 = fold≥k+4 (f n) (t ∸ 1)
+        δm≤ : δ m ≤ δ (suc (suc (suc t)))
+        δm≤ = subst (λ k → δ k ≤ δ (suc (suc (suc t))))
+                (add-diff (suc (suc (suc t))) m m≥t+3)
+                (δ-dec (suc (suc (suc t)))
+                  ((suc (suc (suc t))) +ℕ (m ∸ (suc (suc (suc t)))))
+                  (m≤m+n (suc (suc (suc t))) (m ∸ (suc (suc (suc t))))))
+        bwδ≤δt : bw (br-seq M) + δ m ≤ δ t
+        bwδ≤δt =
+          ≤-trans
+            (+-mono-≤
+              (<⇒≤ (begin< bw (br-seq M)
+                ≤⟨ bwM ⟩< bw br0 * recipPow2 M
+                ≤⟨ *-monoˡ-≤-nonNeg (bw br0)
+                     {{pos⇒nonNeg (bw br0)
+                        {{positive (bw-pos br0)}}}}
+                     (recipPow2-mono (M≥a-mod-K t)) ⟩<
+                bw br0 * recipPow2 (a-mod (K t))
+                <⟨ a-mod< (K t) ⟩<[ ε-K<δ-suc t ]))
+              δm≤)
+            (δ-sum≤δ t)
+        w< : w < ε (suc t)
+        w< = width-i (f n) t
+        w/2< : w * half < ε (suc t) * half
+        w/2< = *-monoˡ-<-pos half w<
+        total : ∣ reg (f n) t - a M ∣ < ε t
+        total =
+          total-bound (reg (f n) t) (a M) (b M) (δ m) (w * half)
+            (δ t) (ε t) (ε (suc t)) (bw (br-seq M))
+            hi lo (Bracket.a<b (br-seq M)) (b≡a+bw M) bwδ≤δt w/2<
+            (δ≤ε-half t)
+            (*-monoˡ-<-pos half
+              (strict-recip (embed (suc t)) (embed (suc (suc t)))
+                (0<embed t)
+                (embed-mono-< {suc t} {suc (suc t)} (≤N-refl {suc (suc t)}))))
+    in subst (λ c → ∣ reg (f n) t - c ∣ < ε t) (sym cL) total
+
   converges : ∀ k → Σ ℕ (λ N → ∀ n → n ≥N N →
     ∣ reg (f n) (suc k) - centre L (suc k) ∣ < ε (suc k))
   converges k =
@@ -1415,228 +1550,7 @@ module Mono {f : ℕ → RealI}
         N = proj₁ (occ-pack M)
         body : ∀ n → n ≥N N →
           ∣ reg (f n) t - centre L t ∣ < ε t
-        body n n≥N =
-          let open ≤-Reasoning renaming (begin_ to begin≤_; _∎ to _∎≤)
-              m = i (f n) t
-              w = width (f n) m
-              fn≤bM : f n ≤ℝ embedℚ (b M)
-              fn≤bM = fn-upper M n
-              aM≤fn : embedℚ (a M) ≤ℝ f n
-              aM≤fn = fn-lower M n n≥N
-              hi : reg (f n) t ≤ b M + δ m + w * half
-              hi = reg-hi-half M n m fn≤bM
-              lo : a M - δ m - w * half ≤ reg (f n) t
-              lo = reg-lo-half M n m aM≤fn
-              -- The centre at level `t`: `centre L t ≡ a M`.
-              --
-              -- 层级 `t` 的中心：`centre L t ≡ a M`。
-              cL : centre L t ≡ a M
-              cL = cL≡ t
-              -- The width-plus-tolerance bound `bw (br-seq M) + δ m ≤ δ t`.
-              --
-              -- 宽度加容差界 `bw (br-seq M) + δ m ≤ δ t`。
-              bwM : bw (br-seq M) ≤ bw br0 * recipPow2 M
-              bwM = bw≤ M
-              m≥t+3 : m ≥N suc (suc (suc t))
-              m≥t+3 = fold≥k+4 (f n) (t ∸ 1)
-              δm≤ : δ m ≤ δ (suc (suc (suc t)))
-              δm≤ =
-                let d = m ∸ (suc (suc (suc t)))
-                    e : (suc (suc (suc t))) +ℕ d ≡ m
-                    e = add-diff (suc (suc (suc t))) m m≥t+3
-                in subst (λ k → δ k ≤ δ (suc (suc (suc t)))) e
-                      (δ-dec (suc (suc (suc t)))
-                                  ((suc (suc (suc t))) +ℕ d)
-                                  (m≤m+n (suc (suc (suc t))) d))
-              bwδ≤δt : bw (br-seq M) + δ m ≤ δ t
-              bwδ≤δt =
-                let M≥mod : a-mod (K t) ≤N M
-                    M≥mod = M≥a-mod-K t
-                    hpM≤ : recipPow2 M ≤ recipPow2 (a-mod (K t))
-                    hpM≤ = recipPow2-mono M≥mod
-                    bwM' : bw (br-seq M) ≤ bw br0 * recipPow2 (a-mod (K t))
-                    bwM' =
-                      ≤-trans bwM
-                        (*-monoˡ-≤-nonNeg (bw br0)
-                           {{pos⇒nonNeg (bw br0)
-                              {{positive (bw-pos br0)}}}}
-                           hpM≤)
-                    bw<εK : bw (br-seq M) < ε (K t)
-                    bw<εK = ≤-<-trans bwM' (a-mod< (K t))
-                    bw<δ : bw (br-seq M) < δ (suc t)
-                    bw<δ = ≤-<-trans (<⇒≤ bw<εK) (ε-K<δ-suc t)
-                    sum : bw (br-seq M) + δ m
-                            ≤ δ (suc t) + δ (suc (suc (suc t)))
-                    sum = +-mono-≤ (<⇒≤ bw<δ) δm≤
-                in ≤-trans sum (δ-sum≤δ t)
-              -- The halved width `w * half < ε (suc t) * half`.
-              --
-              -- 折半后的宽度 `w * half < ε (suc t) * half`。
-              w< : w < ε (suc t)
-              w< = width-i (f n) t
-              w/2< : w * half < ε (suc t) * half
-              w/2< = *-monoˡ-<-pos half w<
-              -- The total error bound `total < ε t`.
-              --
-              -- 总误差界 `total < ε t`。
-              total : ∣ reg (f n) t - a M ∣ < ε t
-              total =
-                let bwM = b M - a M
-                    bwM≥0 : 0ℚ ≤ bwM
-                    bwM≥0 =
-                      let a<b : a M < b M
-                          a<b = Bracket.a<b (br-seq M)
-                          e : a M + neg (a M) < b M + neg (a M)
-                          e = +-mono-<-≤ a<b (≤-refl {neg (a M)})
-                          e0 : a M + neg (a M) ≡ 0ℚ
-                          e0 = +-inverseʳ (a M)
-                      in <⇒≤ (subst (λ z → z < b M + neg (a M)) e0 e)
-                    bM≡raw : b M ≡ a M + bwM
-                    bM≡raw =
-                      ≡-Reasoning.begin
-                        b M
-                      ≡-Reasoning.≡⟨ sym (+-identityʳ (b M)) ⟩
-                        b M + 0ℚ
-                      ≡-Reasoning.≡⟨ cong (b M +_) (sym (+-inverseʳ (a M))) ⟩
-                        b M + (a M + neg (a M))
-                      ≡-Reasoning.≡⟨ sym (+-assoc (b M) (a M) (neg (a M))) ⟩
-                        (b M + a M) + neg (a M)
-                      ≡-Reasoning.≡⟨ cong (_+ neg (a M)) (+-comm (b M) (a M)) ⟩
-                        (a M + b M) + neg (a M)
-                      ≡-Reasoning.≡⟨ +-assoc (a M) (b M) (neg (a M)) ⟩
-                        a M + (b M + neg (a M))
-                      ≡-Reasoning.∎
-                    bwM≡bw : bwM ≡ bw (br-seq M)
-                    bwM≡bw =
-                      let e3 : a M + bwM ≡ a M + bw (br-seq M)
-                          e3 = trans (sym bM≡raw) (b≡a+bw M)
-                          cancel : ∀ {x y z} → x + y ≡ x + z → y ≡ z
-                          cancel {x} {y} {z} e =
-                            ≡-Reasoning.begin
-                              y
-                            ≡-Reasoning.≡⟨ sym (+-identityˡ y) ⟩
-                              0ℚ + y
-                            ≡-Reasoning.≡⟨ cong (λ q → q + y) (sym (+-inverseˡ x)) ⟩
-                              (neg x + x) + y
-                            ≡-Reasoning.≡⟨ +-assoc (neg x) x y ⟩
-                              neg x + (x + y)
-                            ≡-Reasoning.≡⟨ cong (neg x +_) e ⟩
-                              neg x + (x + z)
-                            ≡-Reasoning.≡⟨ sym (+-assoc (neg x) x z) ⟩
-                              (neg x + x) + z
-                            ≡-Reasoning.≡⟨ cong (_+ z) (+-inverseˡ x) ⟩
-                              0ℚ + z
-                            ≡-Reasoning.≡⟨ +-identityˡ z ⟩
-                              z
-                            ≡-Reasoning.∎
-                      in cancel {x = a M} {y = bwM}
-                                {z = bw (br-seq M)} e3
-                    hi' : reg (f n) t
-                            ≤ a M + (bwM + δ m) + w * half
-                    hi' =
-                      begin≤
-                        reg (f n) t
-                      ≤⟨ hi ⟩
-                        b M + δ m + w * half
-                      ≤-Reasoning.≡⟨ cong (λ z → z + δ m + w * half) bM≡raw ⟩
-                        (a M + bwM) + δ m + w * half
-                      ≤-Reasoning.≡⟨ cong (_+ w * half)
-                                            (+-assoc (a M) bwM (δ m)) ⟩
-                        a M + (bwM + δ m) + w * half
-                      ∎≤
-                    lo' : a M - (δ m + w * half) ≤ reg (f n) t
-                    lo' =
-                      let e : (a M - δ m) - w * half
-                              ≡ a M - (δ m + w * half)
-                          e =
-                            ≡-Reasoning.begin
-                              (a M - δ m) - w * half
-                            ≡-Reasoning.≡⟨ +-assoc (a M) (neg (δ m))
-                                                          (neg (w * half)) ⟩
-                              a M + (neg (δ m) + neg (w * half))
-                            ≡-Reasoning.≡⟨ cong (a M +_)
-                                 (sym (neg-distrib-+ (δ m) (w * half))) ⟩
-                              a M + neg (δ m + w * half)
-                            ≡-Reasoning.∎
-                      in subst (λ z → z ≤ reg (f n) t) e lo
-                    d = bwM + δ m + w * half
-                    abs≤ : ∣ reg (f n) t - a M ∣ ≤ d
-                    abs≤ =
-                      let hi'' : reg (f n) t ≤ a M + d
-                          hi'' =
-                            let e : a M + (bwM + δ m) + w * half
-                                    ≡ a M + d
-                                e = +-assoc (a M) (bwM + δ m)
-                                             (w * half)
-                            in subst (λ z → reg (f n) t ≤ z) e hi'
-                          lo'' : a M - d ≤ reg (f n) t
-                          lo'' =
-                            let d≥ : δ m + w * half ≤ d
-                                d≥ =
-                                  begin≤
-                                    (δ m + w * half)
-                                      ≤-Reasoning.≡⟨ sym (+-identityˡ
-                                                (δ m + w * half)) ⟩
-                                    0ℚ + (δ m + w * half)
-                                      ≤⟨ +-mono-≤ bwM≥0 ≤-refl ⟩
-                                    bwM + (δ m + w * half)
-                                      ≤-Reasoning.≡⟨ sym (+-assoc bwM (δ m)
-                                                  (w * half)) ⟩
-                                    (bwM + δ m) + w * half
-                                      ≤-Reasoning.≡⟨⟩
-                                    d
-                                    ∎≤
-                            in ≤-trans
-                                 (begin≤
-                                   (a M - d)
-                                     ≤⟨ +-mono-≤ (≤-refl {x = a M})
-                                                 (neg-antimono-≤ d≥) ⟩
-                                   a M - (δ m + w * half)
-                                   ∎≤)
-                                 lo'
-                      in abs-two-sided (reg (f n) t) (a M) d lo'' hi''
-                    d<εt : d < ε t
-                    d<εt =
-                      let bwMδ≤δt : bwM + δ m ≤ δ t
-                          bwMδ≤δt =
-                            subst (λ z → z + δ m ≤ δ t)
-                                  (sym bwM≡bw) bwδ≤δt
-                          step1 : (bwM + δ m) + w * half
-                                   ≤ δ t + w * half
-                          step1 = +-mono-≤ bwMδ≤δt
-                                      (≤-refl {x = w * half})
-                          step2 : δ t + w * half
-                                    < δ t + ε (suc t) * half
-                          step2 = +-mono-≤-<
-                                     (≤-refl {x = δ t}) w/2<
-                          step3 : δ t + ε (suc t) * half
-                                    ≤ ε t * half + ε (suc t) * half
-                          step3 = +-mono-≤ (δ≤ε-half t)
-                                      (≤-refl {x = ε (suc t) * half})
-                          step4 : ε t * half + ε (suc t) * half
-                                    < ε t * half + ε t * half
-                          step4 =
-                            let εsuc< : ε (suc t) * half < ε t * half
-                                εsuc< =
-                                  let e1 : ε (suc t) < ε t
-                                      e1 = strict-recip (embed (suc t)) (embed (suc (suc t)))
-                                            (0<embed t)
-                                            (embed-mono-< {suc t} {suc (suc t)} (≤N-refl {suc (suc t)}))
-                                  in *-monoˡ-<-pos half e1
-                            in +-mono-≤-<
-                                 (≤-refl {x = ε t * half}) εsuc<
-                          step5 : ε t * half + ε t * half ≡ ε t
-                          step5 = two-half (ε t)
-                      in begin< ((bwM + δ m) + w * half)
-                           ≤⟨ step1 ⟩<
-                           δ t + w * half
-                           <⟨ step2 ⟩<
-                           δ t + ε (suc t) * half
-                           ≤⟨ step3 ⟩<
-                           ε t * half + ε (suc t) * half
-                           <⟨ step4 ⟩≈[ step5 ]
-                in ≤-<-trans abs≤ d<εt
-          in subst (λ c → ∣ reg (f n) t - c ∣ < ε t) (sym cL) total
+        body = converges-body k
     in N , body
 
 ------------------------------------------------------------------------

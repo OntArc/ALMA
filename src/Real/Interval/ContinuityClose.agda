@@ -50,6 +50,30 @@ abs-from a C lo hi with ∣p∣≡p∨∣p∣≡-p a
 ... | inj₂ eq = subst (λ z → z ≤ C) (sym eq)
                 (subst (λ z → neg a ≤ z) (neg-involutive C) (neg-antimono-≤ lo))
 
+-- The endpoint bound at a fixed window constant, lifted from the shallow bounds.
+--
+-- 固定窗口常数处的端点界，由最浅层界提出。
+bounded-window-inside : (x : RealI) (M : ℚ)
+  (L≥ : neg M ≤ l x 0) (U≤ : u x 0 ≤ M) →
+  ∀ m a → l x m ≤ a → a ≤ u x m → ∣ a ∣ ≤ M
+bounded-window-inside x M L≥ U≤ m a la au =
+  let lo : neg M ≤ a
+      lo =
+        begin≤ neg M
+          ≤⟨ L≥ ⟩ l x 0
+          ≤⟨ l-mono x {n = zero} {m = m} z≤n ⟩ l x m
+          ≤⟨ la ⟩ a
+        ≤∎
+
+      hi : a ≤ M
+      hi =
+        begin≤ a
+          ≤⟨ au ⟩ u x m
+          ≤⟨ u-mono x {n = zero} {m = m} z≤n ⟩ u x 0
+          ≤⟨ U≤ ⟩ M
+        ≤∎
+  in abs-from a M lo hi
+
 ------------------------------------------------------------------------
 -- The shallowest interval bounds every deeper endpoint
 --
@@ -80,23 +104,7 @@ bounded-window x =
       U≤ = ≤-trans (r≤|r| U) (p≤q⊔p ∣ L ∣ ∣ U ∣)
 
       inside : ∀ m a → l x m ≤ a → a ≤ u x m → ∣ a ∣ ≤ M
-      inside m a la au =
-        let lo : neg M ≤ a
-            lo =
-              begin≤ neg M
-                ≤⟨ L≥ ⟩ l x 0
-                ≤⟨ l-mono x {n = zero} {m = m} z≤n ⟩ l x m
-                ≤⟨ la ⟩ a
-              ≤∎
-
-            hi : a ≤ M
-            hi =
-              begin≤ a
-                ≤⟨ au ⟩ u x m
-                ≤⟨ u-mono x {n = zero} {m = m} z≤n ⟩ u x 0
-                ≤⟨ U≤ ⟩ M
-              ≤∎
-        in abs-from a M lo hi
+      inside = bounded-window-inside x M L≥ U≤
   in M , 0≤M , inside
 
 ------------------------------------------------------------------------
@@ -308,6 +316,52 @@ close-endpoint-gaps d x x' h =
 --
 -- 端点差的绝对值界
 
+-- Absolute endpoint bounds at a single level, from the strict gap pair.
+--
+-- 由严格间隙对给出单层端点差的绝对值界。
+close-endpoint-bound : (d : ℚ) (x x' : RealI) (m : ℕ)
+  (g : ∀ k → m ≤ℕ k → (u x k - l x' k < d) × (u x' k - l x k < d))
+  (k : ℕ) (hk : m ≤ℕ k) →
+  ∣ l x k - l x' k ∣ ≤ d × ∣ u x k - u x' k ∣ ≤ d
+close-endpoint-bound d x x' m g k hk =
+  let p = proj₁ (g k hk)
+      q = proj₂ (g k hk)
+      lx≤ux = <⇒≤ (RealI.lo (node x k))
+      lx'≤ux' = <⇒≤ (RealI.lo (node x' k))
+      u1 : u x k - u x' k ≤ u x k - l x' k
+      u1 = sub-mono {a = u x k} {a' = u x k} {b = u x' k} {b' = l x' k}
+             (≤-refl {u x k}) lx'≤ux'
+      u2 : u x k - u x' k ≤ d
+      u2 = ≤-trans u1 (<⇒≤ p)
+      v1 : u x' k - u x k ≤ u x' k - l x k
+      v1 = sub-mono {a = u x' k} {a' = u x' k} {b = u x k} {b' = l x k}
+             (≤-refl {u x' k}) lx≤ux
+      v2 : u x' k - u x k ≤ d
+      v2 = ≤-trans v1 (<⇒≤ q)
+      v3 : neg d ≤ neg (u x' k - u x k)
+      v3 = neg-antimono-≤ v2
+      v4 : neg d ≤ u x k - u x' k
+      v4 = subst (λ z → neg d ≤ z) (negsub (u x' k) (u x k)) v3
+      uAbs : ∣ u x k - u x' k ∣ ≤ d
+      uAbs = abs-≤ v4 u2
+      l1 : l x k - l x' k ≤ u x k - l x' k
+      l1 = sub-mono {a = l x k} {a' = u x k} {b = l x' k} {b' = l x' k}
+             lx≤ux (≤-refl {l x' k})
+      l2 : l x k - l x' k ≤ d
+      l2 = ≤-trans l1 (<⇒≤ p)
+      m1 : l x' k - l x k ≤ u x' k - l x k
+      m1 = sub-mono {a = l x' k} {a' = u x' k} {b = l x k} {b' = l x k}
+             lx'≤ux' (≤-refl {l x k})
+      m2 : l x' k - l x k ≤ d
+      m2 = ≤-trans m1 (<⇒≤ q)
+      m3 : neg d ≤ neg (l x' k - l x k)
+      m3 = neg-antimono-≤ m2
+      m4 : neg d ≤ l x k - l x' k
+      m4 = subst (λ z → neg d ≤ z) (negsub (l x' k) (l x k)) m3
+      lAbs : ∣ l x k - l x' k ∣ ≤ d
+      lAbs = abs-≤ m4 l2
+  in lAbs , uAbs
+
 -- The same information as absolute values, which is the form the
 -- product estimate consumes.
 --
@@ -318,60 +372,4 @@ close-endpoint-bounds :
     ∣ l x k - l x' k ∣ ≤ d × ∣ u x k - u x' k ∣ ≤ d)
 close-endpoint-bounds d x x' h =
   let (m , g) = close-endpoint-gaps d x x' h
-
-      bound : (k : ℕ) → m ≤ℕ k →
-        ∣ l x k - l x' k ∣ ≤ d × ∣ u x k - u x' k ∣ ≤ d
-      bound k hk =
-        let p = proj₁ (g k hk)
-            q = proj₂ (g k hk)
-
-            lx≤ux = <⇒≤ (RealI.lo (node x k))
-            lx'≤ux' = <⇒≤ (RealI.lo (node x' k))
-
-            u1 : u x k - u x' k ≤ u x k - l x' k
-            u1 = sub-mono {a = u x k} {a' = u x k} {b = u x' k} {b' = l x' k}
-                   (≤-refl {u x k}) lx'≤ux'
-
-            u2 : u x k - u x' k ≤ d
-            u2 = ≤-trans u1 (<⇒≤ p)
-
-            v1 : u x' k - u x k ≤ u x' k - l x k
-            v1 = sub-mono {a = u x' k} {a' = u x' k} {b = u x k} {b' = l x k}
-                   (≤-refl {u x' k}) lx≤ux
-
-            v2 : u x' k - u x k ≤ d
-            v2 = ≤-trans v1 (<⇒≤ q)
-
-            v3 : neg d ≤ neg (u x' k - u x k)
-            v3 = neg-antimono-≤ v2
-
-            v4 : neg d ≤ u x k - u x' k
-            v4 = subst (λ z → neg d ≤ z) (negsub (u x' k) (u x k)) v3
-
-            uAbs : ∣ u x k - u x' k ∣ ≤ d
-            uAbs = abs-≤ v4 u2
-
-            l1 : l x k - l x' k ≤ u x k - l x' k
-            l1 = sub-mono {a = l x k} {a' = u x k} {b = l x' k} {b' = l x' k}
-                   lx≤ux (≤-refl {l x' k})
-
-            l2 : l x k - l x' k ≤ d
-            l2 = ≤-trans l1 (<⇒≤ p)
-
-            m1 : l x' k - l x k ≤ u x' k - l x k
-            m1 = sub-mono {a = l x' k} {a' = u x' k} {b = l x k} {b' = l x k}
-                   lx'≤ux' (≤-refl {l x k})
-
-            m2 : l x' k - l x k ≤ d
-            m2 = ≤-trans m1 (<⇒≤ q)
-
-            m3 : neg d ≤ neg (l x' k - l x k)
-            m3 = neg-antimono-≤ m2
-
-            m4 : neg d ≤ l x k - l x' k
-            m4 = subst (λ z → neg d ≤ z) (negsub (l x' k) (l x k)) m3
-
-            lAbs : ∣ l x k - l x' k ∣ ≤ d
-            lAbs = abs-≤ m4 l2
-        in lAbs , uAbs
-  in m , bound
+  in m , close-endpoint-bound d x x' m g

@@ -25,10 +25,12 @@ open import Real.Interval.Exp.Series using
 open import Real.Interval.Elementary.Exp using
   (Pℝ; Pℝ-member; Pℝ-zero; Pℝ-isUpper; located; expℝ; expℝ-upper; expℝ-least)
 open import Real.Interval.Equiv using (_≈ℝ_; ≈ℝ-refl; ≈ℝ-sym; ≈ℝ-trans)
-open import Real.Interval.OrderComplete.Base using (_≤ℝ_; ≤ℝ-trans)
+open import Real.Interval.OrderComplete.Base using (_≤ℝ_)
 open import Real.Interval.OrderLe using (≤ℝ-refl; ≈⇒≤ℝ; ≤ℝ-antisym; <-≤ℝ-trans)
 open import Real.Interval.Order using (_<ℝ_)
 open import Real.Interval.OrderComplete.Limit using (sup-≤-of-limit)
+open import Real.Interval.Reasoning.Order using
+  (beginℝ≤_; _≈ℝ⟨_⟩≤_; _≤ℝ⟨_⟩_; _≤ℝ∎)
 open import Real.Interval.Sqrt.Bounds using (embedℚ-≤)
 
 ------------------------------------------------------------------------
@@ -144,23 +146,39 @@ expℝ-at-rat-le q 0≤q =
 
     le : (z : RealI) → Pℝ x 0≤x z → z ≤ℝ expq q 0≤q
     le z (r , (z≈r , (n , r≤part))) =
-      let
-        step₁ : embedℚ r ≤ℝ embedℚ (expPartial q n)
-        step₁ = ≤ℝ-trans {x = embedℚ r} {y = expPartialℝ x n}
-                  {z = embedℚ (expPartial q n)}
-                  r≤part (≈⇒≤ℝ (expPartialℝ-at-rat q 0≤q n))
-
-        step₂ : embedℚ (expPartial q n) ≤ℝ expq q 0≤q
-        step₂ = expPartial-le-expq q 0≤q n
-
-        total : embedℚ r ≤ℝ expq q 0≤q
-        total = ≤ℝ-trans {x = embedℚ r} {y = embedℚ (expPartial q n)}
-                  {z = expq q 0≤q} step₁ step₂
-      in
-        ≤ℝ-trans {x = z} {y = embedℚ r} {z = expq q 0≤q}
-          (≈⇒≤ℝ z≈r) total
+      beginℝ≤
+        z                        ≈ℝ⟨ z≈r ⟩≤
+        embedℚ r                 ≤ℝ⟨ r≤part ⟩
+        expPartialℝ x n          ≈ℝ⟨ expPartialℝ-at-rat q 0≤q n ⟩≤
+        embedℚ (expPartial q n)  ≤ℝ⟨ expPartial-le-expq q 0≤q n ⟩
+        expq q 0≤q               ≤ℝ∎
   in
     expℝ-least x 0≤x (expq q 0≤q) le
+
+-- A member of the cut exceeding any real below the intermediate rational.
+--
+-- 超过中间有理点之下任何实数的割成员。
+expq-le-expℝ-hyp : (q : ℚ) (0≤q : 0ℚ ≤ q) (p : ℚ)
+  (p<expq : embedℚ p <ℝ expq q 0≤q) (z : RealI) (z<p : z <ℝ embedℚ p) →
+  Σ RealI (λ y → Pℝ (embedℚ q) (embed-nonNeg q 0≤q) y × (z <ℝ y))
+expq-le-expℝ-hyp q 0≤q p p<expq z z<p =
+  let
+    n , p≤part = expq-above q 0≤q p p<expq
+
+    y : RealI
+    y = embedℚ (expPartial q n)
+
+    member : Pℝ (embedℚ q) (embed-nonNeg q 0≤q) y
+    member = Pℝ-member (embedℚ q) (embed-nonNeg q 0≤q) (expPartial q n)
+      (n , ≈⇒≤ℝ (≈ℝ-sym (expPartialℝ-at-rat q 0≤q n)))
+
+    p≤y : embedℚ p ≤ℝ y
+    p≤y = embedℚ-≤ p (expPartial q n) p≤part
+
+    z<y : z <ℝ y
+    z<y = <-≤ℝ-trans {x = z} {y = embedℚ p} {z = y} z<p p≤y
+  in
+    y , (member , z<y)
 
 ------------------------------------------------------------------------
 -- The cut at a rational point lies above `expq`
@@ -195,24 +213,7 @@ expq-le-expℝ-at-rat q 0≤q lt =
 
     hyp : (z : RealI) → z <ℝ embedℚ p
         → Σ RealI (λ y → Pℝ x 0≤x y × (z <ℝ y))
-    hyp z z<p =
-      let
-        n , p≤part = expq-above q 0≤q p p<expq
-
-        y : RealI
-        y = embedℚ (expPartial q n)
-
-        member : Pℝ x 0≤x y
-        member = Pℝ-member x 0≤x (expPartial q n)
-          (n , ≈⇒≤ℝ (≈ℝ-sym (expPartialℝ-at-rat q 0≤q n)))
-
-        p≤y : embedℚ p ≤ℝ y
-        p≤y = embedℚ-≤ p (expPartial q n) p≤part
-
-        z<y : z <ℝ y
-        z<y = <-≤ℝ-trans {x = z} {y = embedℚ p} {z = y} z<p p≤y
-      in
-        y , (member , z<y)
+    hyp = expq-le-expℝ-hyp q 0≤q p p<expq
   in
     (sup-≤-of-limit {P = Pℝ x 0≤x} (located x 0≤x) (Pℝ-zero x 0≤x)
       (Pℝ-isUpper x 0≤x) p hyp) cut<p

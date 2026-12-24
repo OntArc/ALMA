@@ -23,11 +23,11 @@ open import Relation.Nullary using (¬_)
 open import Real using (ε; 0<ε; embed)
 open import Real.IntervalEquiv using (centre; node)
 open import Real.Interval using (module RealI)
-open import Real.Interval.Complete using (_⟶_)
+open import Real.Interval.Complete using (LevelwiseConvergence)
 open import Real.Interval.Countermodel using
   (shifted; shifted-centre0; shifted-tail)
 open import Real.Interval.Equiv using (_≈ℝ_)
-open import Real.Interval.LimitLaws using (⟶-const)
+open import Real.Interval.LimitLaws using (levelwise-const)
 open import Real.Interval.Mul using (cancel-z)
 open import Real.Interval.RegTendsto using (RegTendsto; RegTendsto-≈)
 open import Real.Interval.RegLimitLaws using (RegTendsto-const)
@@ -106,7 +106,8 @@ at-zero-fails L N h =
 -- original real.
 --
 -- 偏移实数的常序列不收敛到原实数。
-not-converges : ∀ L → ¬ ((λ _ → shifted L (ε 0) 0<ε0) ⟶ L)
+not-converges : ∀ L →
+  ¬ (LevelwiseConvergence (λ _ → shifted L (ε 0) 0<ε0) L)
 not-converges L conv = at-zero-fails L (proj₁ (conv 0)) (proj₂ (conv 0))
 
 -- The same sequence converges to its own value but not to an equivalent
@@ -116,11 +117,11 @@ not-converges L conv = at-zero-fails L (proj₁ (conv 0)) (proj₂ (conv 0))
 -- 同一序列收敛到自身，却不收敛到等价实数，因此收敛性在极限的代表
 -- 之下并不不变。
 rep-invariance-fails : ∀ L →
-  ((λ _ → shifted L (ε 0) 0<ε0) ⟶ shifted L (ε 0) 0<ε0)
+  LevelwiseConvergence (λ _ → shifted L (ε 0) 0<ε0) (shifted L (ε 0) 0<ε0)
   × (shifted L (ε 0) 0<ε0 ≈ℝ L)
-  × ¬ ((λ _ → shifted L (ε 0) 0<ε0) ⟶ L)
+  × ¬ (LevelwiseConvergence (λ _ → shifted L (ε 0) 0<ε0) L)
 rep-invariance-fails L =
-  ⟶-const (shifted L (ε 0) 0<ε0)
+  levelwise-const (shifted L (ε 0) 0<ε0)
   , shifted-≈ L (ε 0) 0<ε0
   , not-converges L
 
@@ -154,6 +155,6 @@ shifted-reg-converges L d 0<d =
 -- 于是论证的两半并置在一条陈述里。
 reg-restores-invariance : ∀ L →
   RegTendsto (λ _ → shifted L (ε 0) 0<ε0) L
-  × ((λ _ → shifted L (ε 0) 0<ε0) ⟶ L → ⊥)
+  × (LevelwiseConvergence (λ _ → shifted L (ε 0) 0<ε0) L → ⊥)
 reg-restores-invariance L =
   shifted-reg-converges L (ε 0) 0<ε0 , not-converges L

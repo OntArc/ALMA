@@ -850,9 +850,9 @@ embed-prod< a b c ab<c =
             (embed-mono-< {m = a *ℕ b} {n = c} ab<c)
 
 ------------------------------------------------------------------------
--- More Nat arithmetic for CauchyI → WeakCauchy
+-- More Nat arithmetic for RegularIntervalCauchy → WeakCauchy
 --
--- CauchyI → WeakCauchy 所需的更多自然数算术
+-- RegularIntervalCauchy → WeakCauchy 所需的更多自然数算术
 
 -- Four times a count is twice the double.
 --

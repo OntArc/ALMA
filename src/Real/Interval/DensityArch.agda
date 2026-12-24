@@ -31,7 +31,7 @@ open import Real using (embed; half; ε; embed-+-hom)
 open import Real.IntervalEquiv using (l; u; width; bound-w; l-mono; u-mono)
 open import Real.Interval using (RealI; embedℚ; δ; δ-pos; sub-cancel)
 open import Real.Interval.Arith using (_+ℝ_)
-open import Real.Interval.Complete using (CauchyI)
+open import Real.Interval.Complete using (RegularIntervalCauchy)
 open import Real.Interval.Kit using
   (half<1; 0<half; half+half≡1; add-self; 2ℚ*half≡1; two-half; 1-half≡half)
 open import Real using (embed1≡1)
@@ -540,14 +540,14 @@ dense {x} {y} (k , uxk<lyk) = q , ((m , x<q) , (m , q<y))
 
 -- At level 0 the condition demands a width below `half`, while the constant
 -- sequence at `embedℚ 0ℚ` has width `1` there, so it does not satisfy
--- `CauchyI`. This is why `complete` speaks about sequences meeting the
+-- `RegularIntervalCauchy`. This is why `complete` speaks about sequences meeting the
 -- hypothesis instead of every Cauchy sequence.
 --
 -- 该条件在第 0 层要求宽度小于 `half`，而取常值 `embedℚ 0ℚ` 的序列在该层宽度为
--- `1`，故不满足 `CauchyI`。这正是 `complete` 只谈满足该假设的序列、而非每个
+-- `1`，故不满足 `RegularIntervalCauchy`。这正是 `complete` 只谈满足该假设的序列、而非每个
 -- 柯西序列的原因。
-not-CauchyI-zero : CauchyI (λ _ → embedℚ 0ℚ) → ⊥
-not-CauchyI-zero cf =
+not-RegularIntervalCauchy-zero : RegularIntervalCauchy (λ _ → embedℚ 0ℚ) → ⊥
+not-RegularIntervalCauchy-zero cf =
   <-asym
     (subst (λ z → 1ℚ < z)
       (*-identityˡ half)

@@ -163,18 +163,43 @@ width-nV r n = width r 0 * recipPow2 n
 -- The width at level `n` stays under the geometric model that starts from the width at zero and shrinks by a power of two.
 --
 -- 第 `n` 层的宽度不超过几何模型，该模型从零层宽度出发、按二的幂收缩。
+-- The reciprocal product step: hn times h1 is at most hs, scaled by w0.
+--
+-- 倒数积步骤：hn 乘 h1 不超过 hs，按 w0 缩放。
+width-n-step3 : (n : ℕ) (w0 : ℚ) (w0nn : NonNegative w0) →
+  w0 * (recipPow2 n * recipPow2 1) ≤ w0 * recipPow2 (suc n)
+width-n-step3 n w0 w0nn =
+  let A = embed (suc (2 ^ n ∸ 1))
+      B = embed (suc (2 ^ 1 ∸ 1))
+      S = embed (suc (2 ^ suc n ∸ 1))
+      prod = A * B
+      prodPos = pos*pos⇒pos A {{embed-suc-pos}} B {{embed-suc-pos}}
+      s41 = *-monoˡ-≤-nonNeg w0 {{w0nn}}
+              (recip-prod≤ A B embed-suc-pos embed-suc-pos)
+      A≡ = cong embed (suc∸1 (0<2^t n))
+      B≡ = cong embed (suc∸1 (0<2^t 1))
+      S≡ = cong embed (suc∸1 (0<2^t (suc n)))
+      prod≡S = begin
+        A * B             ≡⟨ cong (A *_) B≡ ⟩
+        A * pow2 1        ≡⟨ cong (_* pow2 1) A≡ ⟩
+        pow2 n * pow2 1   ≡⟨ denom-eq n ⟩
+        pow2 (suc n)      ≡⟨ sym S≡ ⟩
+        S                 ∎
+      inv-eq = reciprocal-cong prod S
+                {{pos⇒nonZero prod {{prodPos}}}}
+                {{pos⇒nonZero S {{embed-suc-pos}}}}
+                prod≡S
+      s42 = cong (λ z → w0 * z) inv-eq
+  in ≤-trans s41 (≤-reflexive s42)
+
 width-n : (r : RealI) (n : ℕ) →
   width r n ≤ width-nV r n
 width-n r zero =
   ≤-reflexive (sym (*-identityʳ (width r 0)))
 width-n r (suc n) =
   let w0 = width r 0
-      an = 2 ^ n ∸ 1
       a1 = 2 ^ 1 ∸ 1
-      as = 2 ^ suc n ∸ 1
-      A = embed (suc an)
       B = embed (suc a1)
-      S = embed (suc as)
       hn = recipPow2 n
       h1 = recipPow2 1
       hs = recipPow2 (suc n)
@@ -189,35 +214,7 @@ width-n r (suc n) =
       step2 : width r n * h1 ≤ (w0 * hn) * h1
       step2 = *-monoʳ-≤-nonNeg h1 {{h1nn}} (width-n r n)
       step3 : w0 * (hn * h1) ≤ w0 * hs
-      step3 =
-        let prod = A * B
-            prodPos : Positive prod
-            prodPos = pos*pos⇒pos A {{embed-suc-pos}} B {{embed-suc-pos}}
-            invprod = 1/_ prod {{pos⇒nonZero prod {{prodPos}}}}
-            s41 : w0 * (hn * h1) ≤ w0 * invprod
-            s41 = *-monoˡ-≤-nonNeg w0 {{w0nn}}
-                    (recip-prod≤ A B embed-suc-pos embed-suc-pos)
-            A≡ : A ≡ pow2 n
-            A≡ = cong embed (suc∸1 (0<2^t n))
-            B≡ : B ≡ pow2 1
-            B≡ = cong embed (suc∸1 (0<2^t 1))
-            S≡ : S ≡ pow2 (suc n)
-            S≡ = cong embed (suc∸1 (0<2^t (suc n)))
-            prod≡S : prod ≡ S
-            prod≡S = begin
-              A * B             ≡⟨ cong (A *_) B≡ ⟩
-              A * pow2 1        ≡⟨ cong (_* pow2 1) A≡ ⟩
-              pow2 n * pow2 1   ≡⟨ denom-eq n ⟩
-              pow2 (suc n)      ≡⟨ sym S≡ ⟩
-              S                 ∎
-            inv-eq : invprod ≡ hs
-            inv-eq = reciprocal-cong prod S
-                      {{pos⇒nonZero prod {{prodPos}}}}
-                      {{pos⇒nonZero S {{embed-suc-pos}}}}
-                      prod≡S
-            s42 : w0 * invprod ≡ w0 * hs
-            s42 = cong (λ z → w0 * z) inv-eq
-        in ≤-trans s41 (≤-reflexive s42)
+      step3 = width-n-step3 n w0 w0nn
   in
     width r (suc n)
       ≤⟨ step1 ⟩ width r n * h1

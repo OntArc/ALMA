@@ -244,29 +244,13 @@ point-zero b N e 0<e =
 
     lower : (n : ℕ) (M≤n : M ≤ℕ n) → 0ℝ -ℝ embedℚ e <ℝ point (b n)
     lower n M≤n =
-      let
-        hneg : - b n < ε k
-        hneg = abs-lt-right (- b n) (ε k)
-          (<-respˡ-≡ (sym (∣-p∣≡∣p∣ (b n))) (bound n M≤n))
-
-        hlow : - ε k < b n
-        hlow = <-respʳ-≡ (neg-involutive (b n))
-          (neg-antimono-< hneg)
-
-        hlow' : embedℚ (- ε k) <ℝ embedℚ (b n)
-        hlow' = embedℚ-mono (- ε k) (b n) hlow
-
-        houter : embedℚ (- e) <ℝ embedℚ (b n)
-        houter = <-trans
-          (embedℚ-mono (- e) (- ε k) (neg-antimono-< εk<e)) hlow'
-
-        bridge : 0ℝ -ℝ embedℚ e ≈ℝ embedℚ (- e)
-        bridge = ≈ℝ-trans
-          (+ℝ-identityˡ (negℝ (embedℚ e)))
-          (≈ℝ-sym (embedℚ-neg e))
-      in
-        ≈-<-resp (≈ℝ-sym bridge)
-          (≈-<-respʳ (≈ℝ-sym (point≈dyadic (b n))) houter)
+      ≈-<-resp (≈ℝ-sym (≈ℝ-trans (+ℝ-identityˡ (negℝ (embedℚ e))) (≈ℝ-sym (embedℚ-neg e))))
+        (≈-<-respʳ (≈ℝ-sym (point≈dyadic (b n)))
+          (<-trans (embedℚ-mono (- e) (- ε k) (neg-antimono-< εk<e))
+            (embedℚ-mono (- ε k) (b n)
+              (<-respʳ-≡ (neg-involutive (b n))
+                (neg-antimono-< (abs-lt-right (- b n) (ε k)
+                  (<-respˡ-≡ (sym (∣-p∣≡∣p∣ (b n))) (bound n M≤n))))))))
   in
     M , (λ n M≤n → (lower n M≤n , upper n M≤n))
 

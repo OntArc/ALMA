@@ -191,13 +191,7 @@ module _ {P : Subset} (locb : LocatedBelow P)
   inf-greatest y lb =
     let upper-negy : (z : RealI) → Q z → z ≤ℝ negℝ y
         upper-negy z (x , px , z≈negx) =
-          let y≤x : y ≤ℝ x
-              y≤x = lb x px
-              negx≤negy : negℝ x ≤ℝ negℝ y
-              negx≤negy = ≤ℝ-neg y≤x
-              z≤negx : z ≤ℝ negℝ x
-              z≤negx = ≈⇒≤ℝ z≈negx
-          in ≤ℝ-trans z≤negx negx≤negy
+          ≤ℝ-trans (≈⇒≤ℝ z≈negx) (≤ℝ-neg (lb x px))
         s≤negy : s ≤ℝ negℝ y
         s≤negy = s-least (negℝ y) upper-negy
         negnegy≤negs : negℝ (negℝ y) ≤ℝ negℝ s

@@ -683,8 +683,8 @@ cosPairG x k n m N≤n N≤m =
 -- The total cosine of a representative.
 --
 -- 代表元上的全域余弦。
-cosℝ : RealI → RealI
-cosℝ x = altLimit (cosTermG x) (cosModG x) (cosPairG x)
+cosRep : RealI → RealI
+cosRep x = altLimit (cosTermG x) (cosModG x) (cosPairG x)
 
 -- The total cosine series as a Cauchy sequence.
 --
@@ -695,8 +695,8 @@ cosSeqG x = altSeq (cosTermG x) (cosModG x) (cosPairG x)
 -- The total cosine is the real number of its own series.
 --
 -- 全域余弦就是其自身级数对应的实数。
-cosℝ-alt : (x : RealI) → cosℝ x ≡ cauchy→realI (cosSeqG x)
-cosℝ-alt x = refl
+cosRep-alt : (x : RealI) → cosRep x ≡ cauchy→realI (cosSeqG x)
+cosRep-alt x = refl
 
 ------------------------------------------------------------------------
 -- Coefficients of the point cosine
@@ -725,9 +725,9 @@ cosTermG-point r 0≤r j =
 --
 -- 在单位区间的嵌入有理点上，全域余弦就是点余弦。两个级数只差模数与
 -- 中心处的绝对值，故系数相等即定极限。
-cosℝ-point≈cosq : (r : ℚ) (0≤r : 0ℚ ≤ r) (r≤1 : r ≤ 1ℚ)
-  → cosℝ (point r) ≈ℝ cosq r 0≤r r≤1
-cosℝ-point≈cosq r 0≤r r≤1 =
+cosRep-point≈cosq : (r : ℚ) (0≤r : 0ℚ ≤ r) (r≤1 : r ≤ 1ℚ)
+  → cosRep (point r) ≈ℝ cosq r 0≤r r≤1
+cosRep-point≈cosq r 0≤r r≤1 =
   altLimit-cong-eq (cosTermG (point r)) (cosAbs r)
     (cosModG (point r)) (λ k → suc (suc k))
     (cosPairG (point r)) (cosPair r 0≤r r≤1)
@@ -742,11 +742,11 @@ cosℝ-point≈cosq r 0≤r r≤1 =
 -- zero, because the point cosine is positive there.
 --
 -- 在单位区间的嵌入点上，全域余弦不为零，因为点余弦在该处为正。
-cosℝ-point-nonzero : (r : ℚ) (0≤r : 0ℚ ≤ r) (r≤1 : r ≤ 1ℚ)
-  → ¬_ (cosℝ (point r) ≈ℝ 0ℝ)
-cosℝ-point-nonzero r 0≤r r≤1 c≈0 =
+cosRep-point-nonzero : (r : ℚ) (0≤r : 0ℚ ≤ r) (r≤1 : r ≤ 1ℚ)
+  → ¬_ (cosRep (point r) ≈ℝ 0ℝ)
+cosRep-point-nonzero r 0≤r r≤1 c≈0 =
   cosq-nonzero r 0≤r r≤1
-    (≈ℝ-trans (≈ℝ-sym (cosℝ-point≈cosq r 0≤r r≤1)) c≈0)
+    (≈ℝ-trans (≈ℝ-sym (cosRep-point≈cosq r 0≤r r≤1)) c≈0)
 
 ------------------------------------------------------------------------
 -- Agreement with the wide cosine at embedded rationals
@@ -757,9 +757,9 @@ cosℝ-point-nonzero r 0≤r r≤1 c≈0 =
 -- total cosine agrees with the wide cosine as well.
 --
 -- 二以下的嵌入有理点中心非负，故全域余弦也与宽域余弦一致。
-cosℝ-point≈cosqW : (q : ℚ) (0≤q : 0ℚ ≤ q) (q≤2 : q ≤ 2ℚ)
-  → cosℝ (point q) ≈ℝ cosqW q 0≤q q≤2
-cosℝ-point≈cosqW q 0≤q q≤2 =
+cosRep-point≈cosqW : (q : ℚ) (0≤q : 0ℚ ≤ q) (q≤2 : q ≤ 2ℚ)
+  → cosRep (point q) ≈ℝ cosqW q 0≤q q≤2
+cosRep-point≈cosqW q 0≤q q≤2 =
   altLimit-cong-eq (cosTermG (point q)) (cosAbs q)
     (cosModG (point q)) (λ k → suc (cosW-mod k))
     (cosPairG (point q)) (cosPairW q 0≤q q≤2)
@@ -774,9 +774,9 @@ cosℝ-point≈cosqW q 0≤q q≤2 =
 -- total cosine at embedded rationals.
 --
 -- 约束宽域余弦零点的细带转移到嵌入有理点上的全域余弦。
-cosℝ-point-no-zero-outside : (q : ℚ) (0≤q : 0ℚ ≤ q) (q≤2 : q ≤ 2ℚ)
+cosRep-point-no-zero-outside : (q : ℚ) (0≤q : 0ℚ ≤ q) (q≤2 : q ≤ 2ℚ)
   → (q ≤ q-lo2) ⊎ (q-hi2 ≤ q)
-  → ¬_ (cosℝ (point q) ≈ℝ 0ℝ)
-cosℝ-point-no-zero-outside q 0≤q q≤2 outside c≈0 =
+  → ¬_ (cosRep (point q) ≈ℝ 0ℝ)
+cosRep-point-no-zero-outside q 0≤q q≤2 outside c≈0 =
   cosqW-no-zero-outside q 0≤q q≤2 outside
-    (≈ℝ-trans (≈ℝ-sym (cosℝ-point≈cosqW q 0≤q q≤2)) c≈0)
+    (≈ℝ-trans (≈ℝ-sym (cosRep-point≈cosqW q 0≤q q≤2)) c≈0)

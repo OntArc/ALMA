@@ -29,8 +29,8 @@ open import Real.Interval.Mul using (_*ℝ_)
 open import Real.Interval.Mul.Laws using (*ℝ-comm; *ℝ-assoc)
 open import Real.Interval.Mul.Cong using (*ℝ-cong)
 open import Real.Interval.Mul.Order using
-  (<-*mono; ≈-<-respʳ; u-prod-corner; ≤-resp-≈ʳ; l-prod-pos
-  ; *ℝ-≤-mono; ≤-resp-≈ˡ; *ℝ-nonNeg; pos*pos)
+  (<-*mono; ≈-<-respʳ; u-prod-corner; ≤-resp-≈ʳ; l-prod-pos; *ℝ-≤-mono
+  ; ≤-resp-≈ˡ; *ℝ-nonNeg; pos*pos)
 open import Real.Interval.Node using (node-*ℝ; u-zero)
 open import Real.Interval.Order using (_<ℝ_; <-trans; <-irrefl)
 open import Real.Interval.OrderLe using
@@ -408,6 +408,57 @@ sqrt-square : (y : RealI) (0y : 0ℝ <ℝ y)
 sqrt-square y 0y =
   ≤ℝ-antisym (sqrt-square-upper y 0y) (sqrt-square-lower y 0y)
 
+-- Excluding the strict case s < t by the square identity.
+--
+-- 用平方恒等式排除严格情形 s < t。
+sqrt-unique-not-s<t : (y s t : RealI) (0≤s : 0ℝ ≤ℝ s) (0<t : 0ℝ <ℝ t)
+  (tt≈y : t *ℝ t ≈ℝ y) (ss≈y : s *ℝ s ≈ℝ y) → ¬ (s <ℝ t)
+sqrt-unique-not-s<t y s t 0≤s 0<t tt≈y ss≈y s<t =
+      let
+        ss≤st : s *ℝ s ≤ℝ s *ℝ t
+        ss≤st = ≤-resp-≈ʳ
+                  (*ℝ-≤-mono s t s (<⇒≤ℝ s<t) 0≤s)
+                  (*ℝ-comm t s)
+
+        st<tt : s *ℝ t <ℝ t *ℝ t
+        st<tt = <-*mono s t t s<t 0<t
+
+        ss<tt : s *ℝ s <ℝ t *ℝ t
+        ss<tt = ≤ℝ-<trans ss≤st st<tt
+
+        ss<y : s *ℝ s <ℝ y
+        ss<y = ≈-<-respʳ tt≈y ss<tt
+
+        y<y : y <ℝ y
+        y<y = ≈-<-resp ss≈y ss<y
+      in
+        <-irrefl y y<y
+
+-- Excluding the strict case t < s by the square identity.
+--
+-- 用平方恒等式排除严格情形 t < s。
+sqrt-unique-not-t<s : (y s t : RealI) (0≤s : 0ℝ ≤ℝ s) (0<t : 0ℝ <ℝ t)
+  (tt≈y : t *ℝ t ≈ℝ y) (ss≈y : s *ℝ s ≈ℝ y) → ¬ (t <ℝ s)
+sqrt-unique-not-t<s y s t 0≤s 0<t tt≈y ss≈y t<s =
+      let
+        tt<st : t *ℝ t <ℝ s *ℝ t
+        tt<st = <-*mono t s t t<s 0<t
+
+        st≤ss : s *ℝ t ≤ℝ s *ℝ s
+        st≤ss = ≤-resp-≈ˡ (*ℝ-comm t s)
+                  (*ℝ-≤-mono t s s (<⇒≤ℝ t<s) 0≤s)
+
+        tt<ss : t *ℝ t <ℝ s *ℝ s
+        tt<ss = <-≤ℝ-trans tt<st st≤ss
+
+        tt<y : t *ℝ t <ℝ y
+        tt<y = ≈-<-respʳ ss≈y tt<ss
+
+        y<y : y <ℝ y
+        y<y = ≈-<-resp tt≈y tt<y
+      in
+        <-irrefl y y<y
+
 ------------------------------------------------------------------------
 -- Uniqueness of the root
 --
@@ -434,47 +485,10 @@ sqrt-unique y 0y s 0≤s ss≈y =
     tt≈y = sqrt-square y 0y
 
     ¬s<t : ¬ (s <ℝ t)
-    ¬s<t s<t =
-      let
-        ss≤st : s *ℝ s ≤ℝ s *ℝ t
-        ss≤st = ≤-resp-≈ʳ
-                  (*ℝ-≤-mono s t s (<⇒≤ℝ s<t) 0≤s)
-                  (*ℝ-comm t s)
-
-        st<tt : s *ℝ t <ℝ t *ℝ t
-        st<tt = <-*mono s t t s<t 0<t
-
-        ss<tt : s *ℝ s <ℝ t *ℝ t
-        ss<tt = ≤ℝ-<trans ss≤st st<tt
-
-        ss<y : s *ℝ s <ℝ y
-        ss<y = ≈-<-respʳ tt≈y ss<tt
-
-        y<y : y <ℝ y
-        y<y = ≈-<-resp ss≈y ss<y
-      in
-        <-irrefl y y<y
+    ¬s<t = sqrt-unique-not-s<t y s t 0≤s 0<t tt≈y ss≈y
 
     ¬t<s : ¬ (t <ℝ s)
-    ¬t<s t<s =
-      let
-        tt<st : t *ℝ t <ℝ s *ℝ t
-        tt<st = <-*mono t s t t<s 0<t
-
-        st≤ss : s *ℝ t ≤ℝ s *ℝ s
-        st≤ss = ≤-resp-≈ˡ (*ℝ-comm t s)
-                  (*ℝ-≤-mono t s s (<⇒≤ℝ t<s) 0≤s)
-
-        tt<ss : t *ℝ t <ℝ s *ℝ s
-        tt<ss = <-≤ℝ-trans tt<st st≤ss
-
-        tt<y : t *ℝ t <ℝ y
-        tt<y = ≈-<-respʳ ss≈y tt<ss
-
-        y<y : y <ℝ y
-        y<y = ≈-<-resp tt≈y tt<y
-      in
-        <-irrefl y y<y
+    ¬t<s = sqrt-unique-not-t<s y s t 0≤s 0<t tt≈y ss≈y
 
     s≤t : s ≤ℝ t
     s≤t = ¬t<s

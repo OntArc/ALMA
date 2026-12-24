@@ -12,10 +12,9 @@ open import Data.Nat using (ℕ; suc; _∸_) renaming (_+_ to _+ℕ_)
 import Data.Nat.Properties as NP
 open import Data.Rational using (ℚ; 0ℚ; 1ℚ; _*_; _≤_; ∣_∣)
 open import Data.Rational.Properties using
-  (≤-reflexive; ≤-refl; ≤-trans; *-zeroˡ; *-identityˡ; ∣p*q∣≡∣p∣*∣q∣
-  ; 0≤∣p∣)
+  (≤-reflexive; ≤-refl; ≤-trans; *-identityˡ; ∣p*q∣≡∣p∣*∣q∣; 0≤∣p∣)
 open import Relation.Binary.PropositionalEquality using
-  (_≡_; sym; cong; module ≡-Reasoning)
+  (_≡_; cong; module ≡-Reasoning)
 open ≡-Reasoning
 
 open import Real using (embed; 0≤embed; embed-mono-≤)
@@ -100,10 +99,6 @@ up-term-term : (a b : ℕ → ℚ) (A B : ℚ) (0≤B : 0ℚ ≤ B)
 up-term-term a b A B 0≤B a≤A b≤B n i =
   let
     G = nsumQ (λ j → altCoef b (suc (n ∸ i) +ℕ j)) (n ∸ (n ∸ i))
-    prod-nonNeg : 0ℚ ≤ embed n * B
-    prod-nonNeg = ≤-trans (≤-reflexive (sym (*-zeroˡ B)))
-                    (*-mono-≤-nonNeg {a = 0ℚ} {a' = embed n} {b = B} {b' = B}
-                      (≤-refl {0ℚ}) (0≤embed n) 0≤B (≤-refl {B}))
   in ≤-trans (≤-reflexive (∣p*q∣≡∣p∣*∣q∣ (altCoef a i) G))
        (*-mono-≤-nonNeg (0≤∣p∣ (altCoef a i))
            (≤-trans (≤-reflexive (altCoef-abs' a i)) (a≤A i))

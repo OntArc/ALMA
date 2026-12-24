@@ -34,13 +34,13 @@ open import Real.Interval.Rational using (sub-add)
 ------------------------------------------------------------------------
 -- Convergence of a raw rational sequence
 --
--- Unlike the layer-wise _⟶_ on RealI, convergence here quantifies over
+-- Unlike the layer-wise LevelwiseConvergence on RealI, convergence here quantifies over
 -- every positive rational tolerance. This is the standard notion and
 -- supports all algebraic limit laws.
 --
 -- 原始有理序列的收敛
 --
--- 与 RealI 上逐层的 _⟶_ 不同，这里对每个正有理容差量化，是标准收敛
+-- 与 RealI 上逐层的 LevelwiseConvergence 不同，这里对每个正有理容差量化，是标准收敛
 -- 概念，可支撑全部极限运算律。
 
 -- A rational sequence converges to a limit at every positive tolerance.
@@ -107,15 +107,12 @@ unique {g} {l} {m} cl cm =
       0≤gap = 0≤∣p∣ (l - m)
       no-pos : ¬ (0ℚ < gap)
       no-pos 0<gap =
-        let e = gap * half
-            0<e : 0ℚ < e
-            0<e = positive⁻¹ e
-                    ⦃ pos*pos⇒pos gap ⦃ positive 0<gap ⦄
-                                  half ⦃ positive 0<half ⦄ ⦄
-            h = gap-bound {g} {l} {m} cl cm e 0<e
-            ee≡gap : e + e ≡ gap
-            ee≡gap = two-half gap
-        in <-irrefl refl (subst (λ z → gap < z) ee≡gap h)
+        <-irrefl refl
+          (subst (λ z → gap < z) (two-half gap)
+            (gap-bound {g} {l} {m} cl cm (gap * half)
+              (positive⁻¹ (gap * half)
+                ⦃ pos*pos⇒pos gap ⦃ positive 0<gap ⦄
+                              half ⦃ positive 0<half ⦄ ⦄)))
       gap≡0 : gap ≡ 0ℚ
       gap≡0 = nonneg-no-pos 0≤gap no-pos
       l-m≡0 : l - m ≡ 0ℚ
@@ -210,10 +207,9 @@ add-converges {g} {h} {l} {m} cg ch e 0<e =
         ∣ (g n + h n) - (l + m) ∣ ≤
           ∣ g n - l ∣ + ∣ h n - m ∣
       tri n =
-        let path : (g n - l) + (h n - m) ≡ (g n + h n) - (l + m)
-            path = sym (sub-add (g n) (h n) l m)
-        in subst (λ z → ∣ z ∣ ≤ ∣ g n - l ∣ + ∣ h n - m ∣) path
-             (∣p+q∣≤∣p∣+∣q∣ (g n - l) (h n - m))
+        subst (λ z → ∣ z ∣ ≤ ∣ g n - l ∣ + ∣ h n - m ∣)
+          (sym (sub-add (g n) (h n) l m))
+          (∣p+q∣≤∣p∣+∣q∣ (g n - l) (h n - m))
   in N , λ n n≥N →
        let a< : ∣ g n - l ∣ < t
            a< = pg n (≤-trans (m≤m⊔n Ng Nh) n≥N)

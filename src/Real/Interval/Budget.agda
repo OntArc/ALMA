@@ -8,8 +8,7 @@
 
 module Real.Interval.Budget where
 
-open import Data.Nat renaming
-  (_*_ to _*ℕ_; _≤_ to _≤ℕ_; _+_ to _+ℕ_; _<_ to _<ℕ_)
+open import Data.Nat using (ℕ; suc) renaming (_*_ to _*ℕ_; _≤_ to _≤ℕ_)
 open import Data.Product using (Σ; _×_; _,_)
 open import Data.Rational using (ℚ; 0ℚ; _+_; _*_; _<_; _≤_)
 open import Data.Rational.Base using (positive)

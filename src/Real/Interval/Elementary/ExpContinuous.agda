@@ -194,6 +194,54 @@ expℝ-close-zero r 0≤r B bnd e 0<e x y 0≤x 0≤y xr yr =
 --
 -- 指数在实轴非负部分上的连续性
 
+-- A neighbour within the radius stays below the window's upper end.
+--
+-- 半径内的邻点留在窗口上端之下。
+exp-cont-y<top : (x : RealI) (r δt d : ℚ) (d<δt : d < δt)
+  (δt<gap : embedℚ δt <ℝ embedℚ r -ℝ x) →
+  (y : RealI) → Close d x y → y <ℝ embedℚ r
+exp-cont-y<top x r δt d d<δt δt<gap y (lft , rgt) =
+  let
+    xt<r : x +ℝ embedℚ δt <ℝ embedℚ r
+    xt<r = ≈-<-respʳ (sub-add-cancelℝ (embedℚ r) x)
+             (≈-<-resp (+ℝ-comm (embedℚ δt) x)
+               (<-+mono (embedℚ δt) (embedℚ r -ℝ x) x δt<gap))
+
+    xd≤xt : x +ℝ embedℚ d ≤ℝ x +ℝ embedℚ δt
+    xd≤xt = ≤ℝ-+-monoˡ {embedℚ d} {embedℚ δt} {x}
+               (<⇒≤ℝ (embedℚ-mono d δt d<δt))
+
+    xd<r : x +ℝ embedℚ d <ℝ embedℚ r
+    xd<r = ≤ℝ-<trans xd≤xt xt<r
+  in
+    <-transR rgt xd<r
+
+-- A neighbour within the radius stays above the window's lower end.
+--
+-- 半径内的邻点留在窗口下端之上。
+exp-cont-p<y : (x : RealI) (p δb d : ℚ) (d<δb : d < δb)
+  (δb<gap : embedℚ δb <ℝ x -ℝ embedℚ p) →
+  (y : RealI) → Close d x y → embedℚ p <ℝ y
+exp-cont-p<y x p δb d d<δb δb<gap y (lft , rgt) =
+  let
+    ed<gap : embedℚ d <ℝ x -ℝ embedℚ p
+    ed<gap = <-transR (embedℚ-mono d δb d<δb) δb<gap
+
+    low : embedℚ d +ℝ embedℚ p <ℝ x
+    low = ≈-<-respʳ (sub-add-cancelℝ x (embedℚ p))
+            (<-+mono (embedℚ d) (x -ℝ embedℚ p) (embedℚ p) ed<gap)
+
+    low' : embedℚ p +ℝ embedℚ d <ℝ x
+    low' = ≈-<-resp (+ℝ-comm (embedℚ d) (embedℚ p)) low
+
+    hyp : embedℚ p +ℝ embedℚ d <ℝ (x -ℝ embedℚ d) +ℝ embedℚ d
+    hyp = ≈-<-respʳ (≈ℝ-sym (sub-add-cancelℝ x (embedℚ d))) low'
+
+    p<x-d : embedℚ p <ℝ x -ℝ embedℚ d
+    p<x-d = <-+mono-reflect {x = x -ℝ embedℚ d} {y = embedℚ p} {z = embedℚ d} hyp
+  in
+    <-transR p<x-d lft
+
 -- A fixed rational `U` above the whole neighbourhood supplies one bound
 -- `B` for all partial sums there. The budget `rat-shrink` picks a depth
 -- `h₀` with `ε h₀ * ((1 + 1) + B) < ε k`; that depth is the window width
@@ -400,66 +448,22 @@ expℝ-continuous-at x 0≤x k =
     d<δt = <-trans d<d₁ d₁<δt
 
     y<top : (y : RealI) → Close d x y → y <ℝ embedℚ r
-    y<top y (lft , rgt) =
-      let
-        xt<r : x +ℝ embedℚ δt <ℝ embedℚ r
-        xt<r = ≈-<-respʳ (sub-add-cancelℝ (embedℚ r) x)
-                 (≈-<-resp (+ℝ-comm (embedℚ δt) x)
-                   (<-+mono (embedℚ δt) (embedℚ r -ℝ x) x δt<gap))
-
-        xd≤xt : x +ℝ embedℚ d ≤ℝ x +ℝ embedℚ δt
-        xd≤xt = ≤ℝ-+-monoˡ {embedℚ d} {embedℚ δt} {x}
-                   (<⇒≤ℝ (embedℚ-mono d δt d<δt))
-
-        xd<r : x +ℝ embedℚ d <ℝ embedℚ r
-        xd<r = ≤ℝ-<trans xd≤xt xt<r
-      in
-        <-transR rgt xd<r
+    y<top = exp-cont-y<top x r δt d d<δt δt<gap
 
     p<y : (y : RealI) → Close d x y → embedℚ p <ℝ y
-    p<y y (lft , rgt) =
-      let
-        ed<gap : embedℚ d <ℝ x -ℝ embedℚ p
-        ed<gap = <-transR (embedℚ-mono d δb d<δb) δb<gap
-
-        low : embedℚ d +ℝ embedℚ p <ℝ x
-        low = ≈-<-respʳ (sub-add-cancelℝ x (embedℚ p))
-                (<-+mono (embedℚ d) (x -ℝ embedℚ p) (embedℚ p) ed<gap)
-
-        low' : embedℚ p +ℝ embedℚ d <ℝ x
-        low' = ≈-<-resp (+ℝ-comm (embedℚ d) (embedℚ p)) low
-
-        hyp : embedℚ p +ℝ embedℚ d <ℝ (x -ℝ embedℚ d) +ℝ embedℚ d
-        hyp = ≈-<-respʳ (≈ℝ-sym (sub-add-cancelℝ x (embedℚ d))) low'
-
-        p<x-d : embedℚ p <ℝ x -ℝ embedℚ d
-        p<x-d = <-+mono-reflect {x = x -ℝ embedℚ d} {y = embedℚ p} {z = embedℚ d} hyp
-      in
-        <-transR p<x-d lft
+    p<y = exp-cont-p<y x p δb d d<δb δb<gap
 
     at : (y : RealI) (0≤y : 0ℝ ≤ℝ y) → Close d x y
        → Close (ε k) (expℝ x 0≤x) (expℝ y 0≤y)
     at y 0≤y cl =
-      let
-        x≤r : x ≤ℝ embedℚ r
-        x≤r = <⇒≤ℝ x<p+h
-
-        y≤r : y ≤ℝ embedℚ r
-        y≤r = <⇒≤ℝ (y<top y cl)
-
-        case-low : p ≤ 0ℚ → Close (ε k) (expℝ x 0≤x) (expℝ y 0≤y)
-        case-low p≤0 =
-          close-mono (r * (1ℚ + B) + e) (ε k) (expℝ x 0≤x) (expℝ y 0≤y)
-            (exp-budget r h₀ e B 0≤r 0≤B (≤-trans (r≤h p≤0) h≤h₀) e≤h₀ k budget)
-            (expℝ-close-zero r 0≤r B bnd e 0<e x y 0≤x 0≤y x≤r y≤r)
-
-        case-high : 0ℚ ≤ p → Close (ε k) (expℝ x 0≤x) (expℝ y 0≤y)
-        case-high 0≤p =
-          close-mono (h * (1ℚ + B) + e) (ε k) (expℝ x 0≤x) (expℝ y 0≤y)
-            (exp-budget h h₀ e B 0≤h 0≤B h≤h₀ e≤h₀ k budget)
-            (expℝ-close-window p h 0≤p 0≤h B bnd e 0<e x y 0≤x 0≤y
-               (<⇒≤ℝ p<x) x≤r (<⇒≤ℝ (p<y y cl)) y≤r)
-      in
-        [ case-low , case-high ]′ (≤-total p 0ℚ)
+      [ (λ p≤0 → close-mono (r * (1ℚ + B) + e) (ε k) (expℝ x 0≤x) (expℝ y 0≤y)
+          (exp-budget r h₀ e B 0≤r 0≤B (≤-trans (r≤h p≤0) h≤h₀) e≤h₀ k budget)
+          (expℝ-close-zero r 0≤r B bnd e 0<e x y 0≤x 0≤y
+             (<⇒≤ℝ x<p+h) (<⇒≤ℝ (y<top y cl))))
+      , (λ 0≤p → close-mono (h * (1ℚ + B) + e) (ε k) (expℝ x 0≤x) (expℝ y 0≤y)
+          (exp-budget h h₀ e B 0≤h 0≤B h≤h₀ e≤h₀ k budget)
+          (expℝ-close-window p h 0≤p 0≤h B bnd e 0<e x y 0≤x 0≤y
+             (<⇒≤ℝ p<x) (<⇒≤ℝ x<p+h) (<⇒≤ℝ (p<y y cl)) (<⇒≤ℝ (y<top y cl)))) ]′
+        (≤-total p 0ℚ)
   in
     d , (0<d , at)

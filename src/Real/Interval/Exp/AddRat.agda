@@ -63,8 +63,84 @@ open import Real.Interval.Sqrt.Bounds using (embedℚ-≤)
 
 -- The cut at the doubled point is dominated by the product, where both
 -- points are non-negative rationals.
+-- Each partial sum at the doubled point is dominated by the product plus the full tolerance.
 --
 -- 当两个点都是非负有理数时，倍长点处的割被两割之积支配。
+-- 倍长点处的每个部分和都被两割之积加全容差支配。
+add-rat-partial-le : (ep eq epq : RealI) (0≤ep : 0ℝ ≤ℝ ep) (0≤eq : 0ℝ ≤ℝ eq)
+  (0≤epq : 0ℝ ≤ℝ epq) (d e : ℚ) (d≤e : embedℚ d ≤ℝ embedℚ e) (N₀ k : ℕ)
+  (close : ∀ n → N₀ ≤ℕ n
+    → (expPartialℝ ep n *ℝ expPartialℝ eq n -ℝ embedℚ d
+        <ℝ expPartialℝ epq (n +ℕ n))
+    × (expPartialℝ epq (n +ℕ n)
+        <ℝ expPartialℝ ep n *ℝ expPartialℝ eq n +ℝ embedℚ d)) →
+  expPartialℝ epq k ≤ℝ (expℝ ep 0≤ep *ℝ expℝ eq 0≤eq) +ℝ embedℚ e
+add-rat-partial-le ep eq epq 0≤ep 0≤eq 0≤epq d e d≤e N₀ k close =
+  let A = expℝ ep 0≤ep
+      B = expℝ eq 0≤eq
+      L = A *ℝ B
+      0≤A = expℝ-nonNeg ep 0≤ep
+      n = k +ℕ N₀
+      nn = n +ℕ n
+      le₁ = expPartialℝ-index-mono epq 0≤epq k n (m≤m+n k N₀)
+      le₂ = expPartialℝ-index-mono epq 0≤epq n nn (m≤m+n n n)
+      N₀≤n = m≤n+m N₀ k
+      ub = proj₂ (close n N₀≤n)
+      P = expPartialℝ ep n
+      Q = expPartialℝ eq n
+      P≤A = expPartialℝ-le-expℝ ep 0≤ep n
+      Q≤B = expPartialℝ-le-expℝ eq 0≤eq n
+      0≤Q = expPartialℝ-nonNeg eq 0≤eq n
+      prod≤ = ≤ℝ-trans
+                (*ℝ-≤-mono P A Q P≤A 0≤Q)
+                (≤ℝ-resp-≈ (*ℝ-comm Q A) (*ℝ-comm B A)
+                           (*ℝ-≤-mono Q B A Q≤B 0≤A))
+      shift = ≤ℝ-resp-≈ (≈ℝ-sym (+ℝ-comm L (embedℚ d)))
+                         (≈ℝ-sym (+ℝ-comm L (embedℚ e)))
+                         (≤ℝ-+-mono {x = embedℚ d} {y = embedℚ e} {z = L} d≤e)
+  in
+  beginℝ≤ expPartialℝ epq k
+    ≤ℝ⟨ le₁ ⟩
+  expPartialℝ epq n
+    ≤ℝ⟨ le₂ ⟩
+  expPartialℝ epq nn
+    ≤ℝ⟨ <⇒≤ℝ ub ⟩
+  expPartialℝ ep n *ℝ expPartialℝ eq n +ℝ embedℚ d
+    ≤ℝ⟨ ≤ℝ-+-mono {z = embedℚ d} prod≤ ⟩
+  L +ℝ embedℚ d
+    ≤ℝ⟨ shift ⟩
+  L +ℝ embedℚ e
+    ≤ℝ∎
+
+-- The cut at the sum is within any positive tolerance of the product of the two cuts.
+--
+-- 和点处的割与两割之积相差不超过任意正容差。
+expℝ-add-rat-hyp : (p q : ℚ) (0≤p : 0ℚ ≤ p) (0≤q : 0ℚ ≤ q) (e : ℚ) (0<e : 0ℚ < e) →
+  expℝ (embedℚ (p + q)) (embed-nonNeg (p + q) (≤-trans 0≤p (le-add-right p q 0≤q)))
+    ≤ℝ (expℝ (embedℚ p) (embed-nonNeg p 0≤p)
+        *ℝ expℝ (embedℚ q) (embed-nonNeg q 0≤q)) +ℝ embedℚ e
+expℝ-add-rat-hyp p q 0≤p 0≤q e 0<e =
+  let ep = embedℚ p
+      eq = embedℚ q
+      epq = embedℚ (p + q)
+      0≤ep = embed-nonNeg p 0≤p
+      0≤eq = embed-nonNeg q 0≤q
+      0≤pq = ≤-trans 0≤p (le-add-right p q 0≤q)
+      0≤epq = embed-nonNeg (p + q) 0≤pq
+      A = expℝ ep 0≤ep
+      B = expℝ eq 0≤eq
+      L = A *ℝ B
+      d = e * half
+      0<d = halved-tolerance-pos e 0<e
+      d<e = halved-tolerance-below e 0<e
+      d≤e = <⇒≤ℝ (embedℚ-mono d e d<e)
+      cl = expPartial-add-close-rat p q 0≤p 0≤q d 0<d
+      N₀ = proj₁ cl
+      close = proj₂ cl
+  in
+  expℝ-le-of-partials epq 0≤epq (L +ℝ embedℚ e)
+    (λ k → add-rat-partial-le ep eq epq 0≤ep 0≤eq 0≤epq d e d≤e N₀ k close)
+
 expℝ-add-rat-le : (p q : ℚ) (0≤p : 0ℚ ≤ p) (0≤q : 0ℚ ≤ q)
                 → expℝ (embedℚ (p + q)) (embed-nonNeg (p + q) (≤-trans 0≤p (le-add-right p q 0≤q)))
                   ≤ℝ expℝ (embedℚ p) (embed-nonNeg p 0≤p)
@@ -101,107 +177,11 @@ expℝ-add-rat-le p q 0≤p 0≤q =
     L : RealI
     L = A *ℝ B
 
-    0≤A : 0ℝ ≤ℝ A
-    0≤A = expℝ-nonNeg ep 0≤ep
-
     C : RealI
     C = expℝ epq 0≤epq
 
     hyp : (e : ℚ) → 0ℚ < e → C ≤ℝ L +ℝ embedℚ e
-    hyp e 0<e =
-      let
-        d : ℚ
-        d = e * half
-
-        0<d : 0ℚ < d
-        0<d = halved-tolerance-pos e 0<e
-
-        d<e : d < e
-        d<e = halved-tolerance-below e 0<e
-
-        d≤e : embedℚ d ≤ℝ embedℚ e
-        d≤e = <⇒≤ℝ (embedℚ-mono d e d<e)
-
-        cl : Σ ℕ (λ N → ∀ n → N ≤ℕ n
-               → (expPartialℝ ep n *ℝ expPartialℝ eq n
-                    -ℝ embedℚ d
-                  <ℝ expPartialℝ epq (n +ℕ n))
-                 × (expPartialℝ epq (n +ℕ n)
-                  <ℝ expPartialℝ ep n *ℝ expPartialℝ eq n +ℝ embedℚ d))
-        cl = expPartial-add-close-rat p q 0≤p 0≤q d 0<d
-
-        N₀ : ℕ
-        N₀ = proj₁ cl
-
-        close : ∀ n → N₀ ≤ℕ n
-              → (expPartialℝ ep n *ℝ expPartialℝ eq n -ℝ embedℚ d
-                <ℝ expPartialℝ epq (n +ℕ n))
-               × (expPartialℝ epq (n +ℕ n)
-                <ℝ expPartialℝ ep n *ℝ expPartialℝ eq n +ℝ embedℚ d)
-        close = proj₂ cl
-      in
-        expℝ-le-of-partials epq 0≤epq (L +ℝ embedℚ e) (λ k →
-          let
-            n : ℕ
-            n = k +ℕ N₀
-
-            nn : ℕ
-            nn = n +ℕ n
-
-            le₁ : expPartialℝ epq k ≤ℝ expPartialℝ epq n
-            le₁ = expPartialℝ-index-mono epq 0≤epq k n (m≤m+n k N₀)
-
-            le₂ : expPartialℝ epq n ≤ℝ expPartialℝ epq nn
-            le₂ = expPartialℝ-index-mono epq 0≤epq n nn (m≤m+n n n)
-
-            N₀≤n : N₀ ≤ℕ n
-            N₀≤n = m≤n+m N₀ k
-
-            ub : expPartialℝ epq nn
-               <ℝ expPartialℝ ep n *ℝ expPartialℝ eq n +ℝ embedℚ d
-            ub = proj₂ (close n N₀≤n)
-
-            P : RealI
-            P = expPartialℝ ep n
-
-            Q : RealI
-            Q = expPartialℝ eq n
-
-            P≤A : P ≤ℝ A
-            P≤A = expPartialℝ-le-expℝ ep 0≤ep n
-
-            Q≤B : Q ≤ℝ B
-            Q≤B = expPartialℝ-le-expℝ eq 0≤eq n
-
-            0≤Q : 0ℝ ≤ℝ Q
-            0≤Q = expPartialℝ-nonNeg eq 0≤eq n
-
-            prod≤ : P *ℝ Q ≤ℝ L
-            prod≤ = ≤ℝ-trans
-                      (*ℝ-≤-mono P A Q P≤A 0≤Q)
-                      (≤ℝ-resp-≈ (*ℝ-comm Q A) (*ℝ-comm B A)
-                                 (*ℝ-≤-mono Q B A Q≤B 0≤A))
-
-            shift : L +ℝ embedℚ d ≤ℝ L +ℝ embedℚ e
-            shift = ≤ℝ-resp-≈ (≈ℝ-sym (+ℝ-comm L (embedℚ d)))
-                               (≈ℝ-sym (+ℝ-comm L (embedℚ e)))
-                               (≤ℝ-+-mono {x = embedℚ d} {y = embedℚ e} {z = L} d≤e)
-
-            final : expPartialℝ epq k ≤ℝ L +ℝ embedℚ e
-            final =
-              beginℝ≤ expPartialℝ epq k
-                ≤ℝ⟨ le₁ ⟩
-              expPartialℝ epq n
-                ≤ℝ⟨ le₂ ⟩
-              expPartialℝ epq nn
-                ≤ℝ⟨ <⇒≤ℝ ub ⟩
-              expPartialℝ ep n *ℝ expPartialℝ eq n +ℝ embedℚ d
-                ≤ℝ⟨ ≤ℝ-+-mono {z = embedℚ d} prod≤ ⟩
-              L +ℝ embedℚ d
-                ≤ℝ⟨ shift ⟩
-              L +ℝ embedℚ e
-                ≤ℝ∎
-          in final)
+    hyp = expℝ-add-rat-hyp p q 0≤p 0≤q
   in
     ≤ℝ-of-slack C L hyp
 
@@ -466,9 +446,77 @@ add-rat-tail C d e Kp Kq e₁ 0≤Kp 0≤Kq 0≤e₁ e₁≤1 shr q =
 -- halves: one half pays for the rational closeness of the product to the
 -- doubled partial sum, the other for the four-term expansion of the
 -- widened product.
+-- The product is within any positive tolerance of the cut at the sum.
 --
 -- 当两个点都是非负有理数时，两割之积被倍长点处的割支配。预算把容差一分为二：
 -- 一半支付乘积与倍长部分和的有理接近性，另一半支付展宽后乘积的四项展开。
+-- 两割之积与和点处的割相差不超过任意正容差。
+expℝ-add-rat-ge-hyp : (p q : ℚ) (0≤p : 0ℚ ≤ p) (0≤q : 0ℚ ≤ q) (e : ℚ) (0<e : 0ℚ < e) →
+  (expℝ (embedℚ p) (embed-nonNeg p 0≤p) *ℝ expℝ (embedℚ q) (embed-nonNeg q 0≤q))
+    ≤ℝ expℝ (embedℚ (p + q)) (embed-nonNeg (p + q) (≤-trans 0≤p (le-add-right p q 0≤q)))
+       +ℝ embedℚ e
+expℝ-add-rat-ge-hyp p q 0≤p 0≤q e 0<e =
+  let ep = embedℚ p
+      eq = embedℚ q
+      epq = embedℚ (p + q)
+      0≤ep = embed-nonNeg p 0≤p
+      0≤eq = embed-nonNeg q 0≤q
+      0≤pq = ≤-trans 0≤p (le-add-right p q 0≤q)
+      0≤epq = embed-nonNeg (p + q) 0≤pq
+      A = expℝ ep 0≤ep
+      B = expℝ eq 0≤eq
+      L = A *ℝ B
+      0≤B = expℝ-nonNeg eq 0≤eq
+      C = expℝ epq 0≤epq
+      d = e * half
+      0<d = halved-tolerance-pos e 0<e
+      cl = expPartial-add-close-rat p q 0≤p 0≤q d 0<d
+      N₀ = proj₁ cl
+      close = proj₂ cl
+      bp = expPartial-bound p 0≤p d 0<d
+      Kp = proj₁ bp
+      bndp : (n : ℕ) → expPartialℝ ep n ≤ℝ embedℚ Kp
+      bndp n = ≤ℝ-trans (≈⇒≤ℝ (expPartialℝ-at-rat p 0≤p n))
+                 (embedℚ-≤ (expPartial p n) Kp (proj₂ bp n))
+      0≤Kp = ≤-trans (expPartial-nonNeg p 0≤p 0) (proj₂ bp 0)
+      bq = expPartial-bound q 0≤q d 0<d
+      Kq = proj₁ bq
+      bndq : (n : ℕ) → expPartialℝ eq n ≤ℝ embedℚ Kq
+      bndq n = ≤ℝ-trans (≈⇒≤ℝ (expPartialℝ-at-rat q 0≤q n))
+                 (embedℚ-≤ (expPartial q n) Kq (proj₂ bq n))
+      0≤Kq = ≤-trans (expPartial-nonNeg q 0≤q 0) (proj₂ bq 0)
+      eb = add-rat-shrink d 0<d Kp Kq 0≤Kp 0≤Kq
+      e₁ = proj₁ eb
+      0<e₁ = proj₁ (proj₂ eb)
+      0≤e₁ = <⇒≤ 0<e₁
+      e₁≤1 = proj₁ (proj₂ (proj₂ eb))
+      shr = proj₂ (proj₂ (proj₂ eb))
+      0≤E₁ = embed-nonNeg e₁ 0≤e₁
+      appp = expPartialℝ-approx ep 0≤ep e₁ 0<e₁
+      Np = proj₁ appp
+      ap = proj₂ appp
+      appq = expPartialℝ-approx eq 0≤eq e₁ 0<e₁
+      Nq = proj₁ appq
+      aq = proj₂ appq
+      mk : (a b c : ℕ) → Σ ℕ (λ n → (a ≤ℕ n) × (b ≤ℕ n) × (c ≤ℕ n))
+      mk = λ a b c →
+        ((a +ℕ b) +ℕ c)
+        , ( (beginℕ≤ a ≤ℕ⟨ m≤m+n a b ⟩ a +ℕ b ≤ℕ⟨ m≤m+n (a +ℕ b) c ⟩ (a +ℕ b) +ℕ c ≤ℕ∎)
+          , ( (beginℕ≤ b ≤ℕ⟨ m≤n+m b a ⟩ a +ℕ b ≤ℕ⟨ m≤m+n (a +ℕ b) c ⟩ (a +ℕ b) +ℕ c ≤ℕ∎)
+            , m≤n+m c (a +ℕ b) ) )
+      idx = mk N₀ Np Nq
+      step : (n : ℕ) → N₀ ≤ℕ n → Np ≤ℕ n → Nq ≤ℕ n → L ≤ℝ C +ℝ embedℚ e
+      step = λ n N₀≤n Np≤n Nq≤n →
+        ≤ℝ-trans
+          (add-rat-upper d e₁ n N₀ Np Nq ep eq epq 0≤ep 0≤eq 0≤epq
+            0≤E₁ 0≤B ap Np≤n aq Nq≤n close N₀≤n Kp bndp Kq bndq)
+          (add-rat-tail C d e Kp Kq e₁ 0≤Kp 0≤Kq 0≤e₁ e₁≤1 shr (two-half e))
+  in
+  step (proj₁ idx)
+       (proj₁ (proj₂ idx))
+       (proj₁ (proj₂ (proj₂ idx)))
+       (proj₂ (proj₂ (proj₂ idx)))
+
 expℝ-add-rat-ge : (p q : ℚ) (0≤p : 0ℚ ≤ p) (0≤q : 0ℚ ≤ q)
                 → expℝ (embedℚ p) (embed-nonNeg p 0≤p)
                    *ℝ expℝ (embedℚ q) (embed-nonNeg q 0≤q)
@@ -505,136 +553,11 @@ expℝ-add-rat-ge p q 0≤p 0≤q =
     L : RealI
     L = A *ℝ B
 
-    0≤B : 0ℝ ≤ℝ B
-    0≤B = expℝ-nonNeg eq 0≤eq
-
     C : RealI
     C = expℝ epq 0≤epq
 
     hyp : (e : ℚ) → 0ℚ < e → L ≤ℝ C +ℝ embedℚ e
-    hyp e 0<e =
-      let
-        d : ℚ
-        d = e * half
-
-        0<d : 0ℚ < d
-        0<d = halved-tolerance-pos e 0<e
-
-        cl : Σ ℕ (λ N → ∀ n → N ≤ℕ n
-               → (expPartialℝ ep n *ℝ expPartialℝ eq n
-                    -ℝ embedℚ d
-                  <ℝ expPartialℝ epq (n +ℕ n))
-                 × (expPartialℝ epq (n +ℕ n)
-                  <ℝ expPartialℝ ep n *ℝ expPartialℝ eq n +ℝ embedℚ d))
-        cl = expPartial-add-close-rat p q 0≤p 0≤q d 0<d
-
-        N₀ : ℕ
-        N₀ = proj₁ cl
-
-        close : ∀ n → N₀ ≤ℕ n
-              → (expPartialℝ ep n *ℝ expPartialℝ eq n -ℝ embedℚ d
-                <ℝ expPartialℝ epq (n +ℕ n))
-               × (expPartialℝ epq (n +ℕ n)
-                <ℝ expPartialℝ ep n *ℝ expPartialℝ eq n +ℝ embedℚ d)
-        close = proj₂ cl
-
-        bp : Σ ℚ (λ K → (n : ℕ) → expPartial p n ≤ K)
-        bp = expPartial-bound p 0≤p d 0<d
-
-        Kp : ℚ
-        Kp = proj₁ bp
-
-        bndp : (n : ℕ) → expPartialℝ ep n ≤ℝ embedℚ Kp
-        bndp n = ≤ℝ-trans (≈⇒≤ℝ (expPartialℝ-at-rat p 0≤p n))
-                   (embedℚ-≤ (expPartial p n) Kp (proj₂ bp n))
-
-        0≤Kp : 0ℚ ≤ Kp
-        0≤Kp = ≤-trans (expPartial-nonNeg p 0≤p 0) (proj₂ bp 0)
-
-        bq : Σ ℚ (λ K → (n : ℕ) → expPartial q n ≤ K)
-        bq = expPartial-bound q 0≤q d 0<d
-
-        Kq : ℚ
-        Kq = proj₁ bq
-
-        bndq : (n : ℕ) → expPartialℝ eq n ≤ℝ embedℚ Kq
-        bndq n = ≤ℝ-trans (≈⇒≤ℝ (expPartialℝ-at-rat q 0≤q n))
-                   (embedℚ-≤ (expPartial q n) Kq (proj₂ bq n))
-
-        0≤Kq : 0ℚ ≤ Kq
-        0≤Kq = ≤-trans (expPartial-nonNeg q 0≤q 0) (proj₂ bq 0)
-
-        eb : Σ ℚ (λ e → 0ℚ < e × e ≤ 1ℚ × e * ((Kp + Kq) + 1ℚ) < d)
-        eb = add-rat-shrink d 0<d Kp Kq 0≤Kp 0≤Kq
-
-        e₁ : ℚ
-        e₁ = proj₁ eb
-
-        0<e₁ : 0ℚ < e₁
-        0<e₁ = proj₁ (proj₂ eb)
-
-        0≤e₁ : 0ℚ ≤ e₁
-        0≤e₁ = <⇒≤ 0<e₁
-
-        e₁≤1 : e₁ ≤ 1ℚ
-        e₁≤1 = proj₁ (proj₂ (proj₂ eb))
-
-        shr : e₁ * ((Kp + Kq) + 1ℚ) < d
-        shr = proj₂ (proj₂ (proj₂ eb))
-
-        E₁ : RealI
-        E₁ = embedℚ e₁
-
-        0≤E₁ : 0ℝ ≤ℝ E₁
-        0≤E₁ = embed-nonNeg e₁ 0≤e₁
-
-        appp : Σ ℕ (λ N → A ≤ℝ expPartialℝ ep N +ℝ E₁)
-        appp = expPartialℝ-approx ep 0≤ep e₁ 0<e₁
-
-        Np : ℕ
-        Np = proj₁ appp
-
-        ap : A ≤ℝ expPartialℝ ep Np +ℝ E₁
-        ap = proj₂ appp
-
-        appq : Σ ℕ (λ N → B ≤ℝ expPartialℝ eq N +ℝ E₁)
-        appq = expPartialℝ-approx eq 0≤eq e₁ 0<e₁
-
-        Nq : ℕ
-        Nq = proj₁ appq
-
-        aq : B ≤ℝ expPartialℝ eq Nq +ℝ E₁
-        aq = proj₂ appq
-
-        mk : (a b c : ℕ)
-           → Σ ℕ (λ n → (a ≤ℕ n) × (b ≤ℕ n) × (c ≤ℕ n))
-        mk = λ a b c →
-          ((a +ℕ b) +ℕ c)
-          , ( (beginℕ≤ a ≤ℕ⟨ m≤m+n a b ⟩ a +ℕ b ≤ℕ⟨ m≤m+n (a +ℕ b) c ⟩ (a +ℕ b) +ℕ c ≤ℕ∎)
-            , ( (beginℕ≤ b ≤ℕ⟨ m≤n+m b a ⟩ a +ℕ b ≤ℕ⟨ m≤m+n (a +ℕ b) c ⟩ (a +ℕ b) +ℕ c ≤ℕ∎)
-              , m≤n+m c (a +ℕ b) ) )
-
-        idx : Σ ℕ (λ n → (N₀ ≤ℕ n) × (Np ≤ℕ n) × (Nq ≤ℕ n))
-        idx = mk N₀ Np Nq
-
-        step
-          : (n : ℕ) → N₀ ≤ℕ n → Np ≤ℕ n → Nq ≤ℕ n
-          → L ≤ℝ C +ℝ embedℚ e
-        step = λ n N₀≤n Np≤n Nq≤n →
-          let
-            upper : L ≤ℝ (C +ℝ embedℚ d)
-                      +ℝ (embedℚ (Kp * e₁) +ℝ (embedℚ (Kq * e₁) +ℝ embedℚ (e₁ * e₁)))
-            upper = add-rat-upper d e₁ n N₀ Np Nq ep eq epq 0≤ep 0≤eq 0≤epq
-                      0≤E₁ 0≤B ap Np≤n aq Nq≤n close N₀≤n Kp bndp Kq bndq
-
-            final : L ≤ℝ C +ℝ embedℚ e
-            final = ≤ℝ-trans upper
-                      (add-rat-tail C d e Kp Kq e₁ 0≤Kp 0≤Kq 0≤e₁ e₁≤1 shr (two-half e))
-          in final
-      in step (proj₁ idx)
-             (proj₁ (proj₂ idx))
-             (proj₁ (proj₂ (proj₂ idx)))
-             (proj₂ (proj₂ (proj₂ idx)))
+    hyp = expℝ-add-rat-ge-hyp p q 0≤p 0≤q
   in
     ≤ℝ-of-slack L C hyp
 

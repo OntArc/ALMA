@@ -16,8 +16,7 @@ open import Data.Rational.Properties using
   (≤-refl; ≤-reflexive; ≤-trans; ≤-<-trans; <-≤-trans; <-trans; <⇒≤; +-mono-≤
   ; +-monoʳ-<; +-comm; +-assoc; *-assoc; *-identityʳ; *-distribˡ-+; +-identityˡ
   ; +-identityʳ; *-monoˡ-<-pos; neg-distrib-+; *-monoʳ-≤-nonNeg; *-monoˡ-≤-nonNeg
-  ; +-monoˡ-≤; +-monoʳ-≤; ≮⇒≥)
-  renaming (+-inverseʳ to +-invʳ)
+  ; +-monoˡ-≤; +-monoʳ-≤; ≮⇒≥) renaming (+-inverseʳ to +-invʳ)
 open import Data.Sum using (_⊎_; inj₁; inj₂)
 open import Function using (_∘_)
 open import Relation.Binary.PropositionalEquality using
@@ -400,6 +399,51 @@ module _ {P : Subset} (loc : Located P) where
 
 module _ {P : Subset} where
 
+  -- Every member has a dyadic upper value below the widened right endpoint.
+  --
+  -- 每个成员都有一个低于加宽右端点的二进上值。
+  bisect-upper : (x : RealI) (px : P x) (u₀ : RealI)
+    (isUpper : (x : RealI) → P x → x ≤ℝ u₀) →
+    x Real.Interval.Order.<ℝ Real.Interval.embedℚ (u u₀ 0 + 1ℚ)
+  bisect-upper x px u₀ isUpper =
+    let uu = u u₀ 0
+        b = uu + 1ℚ
+        sel = width-below-strict x half 1 (0<half)
+        n = proj₁ sel
+        n≥1 = proj₁ (proj₂ sel)
+        w<half = proj₂ (proj₂ sel)
+        δ1≤half = subst (δ 1 ≤_) (δ-half 0)
+                    (<⇒≤ (x<x+ (δ 1) (δ-pos 1)))
+        δn≤half = ≤-trans (δ-dec 1 n n≥1) δ1≤half
+        lxn = l x n
+        ¬uun<lxn = λ uun<lxn → isUpper x px (n , uun<lxn)
+        lxn≤uun = ≮⇒≥ ¬uun<lxn
+        uun≤uu = u-mono u₀ {0} {n} z≤n
+        ux≡ = sym (plus-diff lxn (u x n))
+        half+δn≤1 = subst (λ z → half + δ n ≤ z) half+half≡1
+                      (+-monoʳ-≤ half δn≤half)
+        simpl = begin
+          (half + δ n) + (- δ n)
+            ≡⟨ +-assoc half (δ n) (- δ n) ⟩
+          half + (δ n + (- δ n))
+            ≡⟨ cong (half +_) (+-invʳ (δ n)) ⟩
+          half + 0ℚ
+            ≡⟨ +-identityʳ half ⟩
+          half
+            ∎
+        half≤1-δn = subst (λ z → z ≤ 1ℚ - δ n) simpl
+                      (+-mono-≤ half+δn≤1 (≤-refl {(- δ n)}))
+        ux≤ = subst (λ z → z ≤ uu + width x n) (sym ux≡)
+                (≤-trans (+-monoˡ-≤ (width x n) lxn≤uun)
+                   (+-monoˡ-≤ (width x n) uun≤uu))
+        w-strict = +-monoʳ-< uu (<-≤-trans w<half half≤1-δn)
+        lEb≡ = trans (l-dyadic b n) (+-comm (- δ n) b)
+        b-δ≡ = +-assoc uu 1ℚ (- δ n)
+        final = subst (λ z → u x n < z) (sym lEb≡)
+                  (≤-<-trans ux≤
+                    (subst (λ z → uu + width x n < z) (sym b-δ≡) w-strict))
+    in n , final
+
   initBracket : (x₀ : RealI) → P x₀
               → (u₀ : RealI) → ((x : RealI) → P x → x ≤ℝ u₀)
               → Bracket P
@@ -446,56 +490,7 @@ module _ {P : Subset} where
 
       occ = x₀ , px₀ , (0 , subst (λ z → z < lx) (sym uEa≡) a+half<lx)
 
-      upper = λ x px →
-        let
-          sel = width-below-strict x half 1 (0<half)
-          n      = proj₁ sel
-          n≥1    = proj₁ (proj₂ sel)
-          w<half = proj₂ (proj₂ sel)
-
-          δ1≤half = subst (δ 1 ≤_) (δ-half 0)
-                      (<⇒≤ (x<x+ (δ 1) (δ-pos 1)))
-          δn≤half = ≤-trans (δ-dec 1 n n≥1) δ1≤half
-
-          lxn = l x n
-
-          ¬uun<lxn = λ uun<lxn → isUpper x px (n , uun<lxn)
-          lxn≤uun  = ≮⇒≥ ¬uun<lxn
-          uun≤uu   = u-mono u₀ {0} {n} z≤n
-
-          ux≡ = sym (plus-diff lxn (u x n))
-
-          half+δn≤1 = subst (λ z → half + δ n ≤ z) half+half≡1
-                        (+-monoʳ-≤ half δn≤half)
-
-          simpl = begin
-            (half + δ n) + (- δ n)
-              ≡⟨ +-assoc half (δ n) (- δ n) ⟩
-            half + (δ n + (- δ n))
-              ≡⟨ cong (half +_) (+-invʳ (δ n)) ⟩
-            half + 0ℚ
-              ≡⟨ +-identityʳ half ⟩
-            half
-              ∎
-
-          half≤1-δn = subst (λ z → z ≤ 1ℚ - δ n) simpl
-                        (+-mono-≤ half+δn≤1 (≤-refl {(- δ n)}))
-
-          ux≤ = subst (λ z → z ≤ uu + width x n) (sym ux≡)
-                  (≤-trans (+-monoˡ-≤ (width x n) lxn≤uun)
-                     (+-monoˡ-≤ (width x n) uun≤uu))
-
-          w-strict = +-monoʳ-< uu (<-≤-trans w<half half≤1-δn)
-
-          lEb≡ = trans (l-dyadic b n) (+-comm (- δ n) b)
-
-          b-δ≡ = +-assoc uu 1ℚ (- δ n)
-
-          final = subst (λ z → u x n < z) (sym lEb≡)
-                    (≤-<-trans ux≤
-                      (subst (λ z → uu + width x n < z) (sym b-δ≡) w-strict))
-        in
-          n , final
+      upper = λ x px → bisect-upper x px u₀ isUpper
     in
       mkB a b a<b occ upper
 

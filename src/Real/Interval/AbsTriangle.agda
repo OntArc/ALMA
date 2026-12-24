@@ -74,14 +74,8 @@ abs-centre-≤ l u l≤u with ≤-total l 0ℚ | ≤-total u 0ℚ
           A≡ : halveQ (absLo l u + absHi l u) ≡ halveQ (l + u)
           A≡ = trans (cong halveQ (cong₂ _+_ lp hp)) refl
           0≤c : 0ℚ ≤ halveQ (l + u)
-          0≤c =
-            let 0≤sum : 0ℚ ≤ l + u
-                0≤sum = +-mono-≤ 0≤l 0≤u
-                h : halveQ 0ℚ ≤ halveQ (l + u)
-                h = halveQ-mono 0≤sum
-                h0 : halveQ 0ℚ ≡ 0ℚ
-                h0 = *-zeroˡ half
-            in subst (λ z → z ≤ halveQ (l + u)) (sym h0) h
+          0≤c = subst (λ z → z ≤ halveQ (l + u)) (sym (*-zeroˡ half))
+                    (halveQ-mono (+-mono-≤ 0≤l 0≤u))
           B≡ : ∣ halveQ (l + u) ∣ ≡ halveQ (l + u)
           B≡ = 0≤p⇒∣p∣≡p 0≤c
           eq : halveQ (absLo l u + absHi l u) ≡ ∣ halveQ (l + u) ∣
@@ -112,12 +106,8 @@ abs-centre-≤ l u l≤u with ≤-total l 0ℚ | ≤-total u 0ℚ
             ≤⟨ +-mono-≤ l≤0 u≤0 ⟩ 0ℚ + 0ℚ
             ≤⟨ ≤-reflexive (+-identityˡ 0ℚ) ⟩ 0ℚ ≤∎
           c≤0 : halveQ (l + u) ≤ 0ℚ
-          c≤0 =
-            let h : halveQ (l + u) ≤ halveQ 0ℚ
-                h = halveQ-mono su≤0
-                h0 : halveQ 0ℚ ≡ 0ℚ
-                h0 = *-zeroˡ half
-            in subst (λ z → halveQ (l + u) ≤ z) h0 h
+          c≤0 = subst (λ z → halveQ (l + u) ≤ z) (*-zeroˡ half)
+                    (halveQ-mono su≤0)
           B≡ : ∣ halveQ (l + u) ∣ ≡ neg (halveQ (l + u))
           B≡ = npos⇒∣p∣≡neg c≤0
           eq : halveQ (absLo l u + absHi l u) ≡ ∣ halveQ (l + u) ∣
@@ -172,31 +162,21 @@ abs-centre-≤ l u l≤u with ≤-total l 0ℚ | ≤-total u 0ℚ
             ≤⟨ p≤q⊔p p q ⟩ p ⊔ q ≤∎
           bound : ∣ halveQ (p ⊔ q) - halveQ ∣ p - q ∣ ∣ ≤ p + q
           bound =
-            let a = halveQ (p ⊔ q)
-                b = halveQ ∣ p - q ∣
-                s1 : ∣ a ∣ + ∣ b ∣ ≤ a + b
-                s1 = ≤-reflexive
-                       (cong₂ _+_ (0≤p⇒∣p∣≡p (0≤halveQ 0≤max))
-                                 (0≤p⇒∣p∣≡p (0≤halveQ (0≤∣p∣ (p - q)))))
-                s2 : a + b ≤ halveQ (p + q) + halveQ (p + q)
-                s2 = +-mono-≤ (halveQ-mono max≤pq) (halveQ-mono diff≤pq)
-                s3 : halveQ (p + q) + halveQ (p + q) ≤ p + q
-                s3 = ≤-reflexive
-                  let x = p + q
-                  in begin x * half + x * half
-                       ≡⟨ sym (*-distribˡ-+ x half half) ⟩ x * (half + half)
-                       ≡⟨ cong (x *_) half+half≡1 ⟩ x * 1ℚ
-                       ≡⟨ *-identityʳ x ⟩ x ∎
-            in
             begin≤
-              ∣ a - b ∣
-                ≤⟨ ∣p-q∣≤∣p∣+∣q∣ a b ⟩
-              ∣ a ∣ + ∣ b ∣
-                ≤⟨ s1 ⟩
-              a + b
-                ≤⟨ s2 ⟩
+              ∣ halveQ (p ⊔ q) - halveQ ∣ p - q ∣ ∣
+                ≤⟨ ∣p-q∣≤∣p∣+∣q∣ (halveQ (p ⊔ q)) (halveQ ∣ p - q ∣) ⟩
+              ∣ halveQ (p ⊔ q) ∣ + ∣ halveQ ∣ p - q ∣ ∣
+                ≤⟨ ≤-reflexive
+                     (cong₂ _+_ (0≤p⇒∣p∣≡p (0≤halveQ 0≤max))
+                               (0≤p⇒∣p∣≡p (0≤halveQ (0≤∣p∣ (p - q))))) ⟩
+              halveQ (p ⊔ q) + halveQ ∣ p - q ∣
+                ≤⟨ +-mono-≤ (halveQ-mono max≤pq) (halveQ-mono diff≤pq) ⟩
               halveQ (p + q) + halveQ (p + q)
-                ≤⟨ s3 ⟩
+                ≤⟨ ≤-reflexive
+                  (begin (p + q) * half + (p + q) * half
+                     ≡⟨ sym (*-distribˡ-+ (p + q) half half) ⟩ (p + q) * (half + half)
+                     ≡⟨ cong ((p + q) *_) half+half≡1 ⟩ (p + q) * 1ℚ
+                     ≡⟨ *-identityʳ (p + q) ⟩ (p + q) ∎) ⟩
               p + q
                 ≤∎
           eq : halveQ (absLo l u + absHi l u) ≡ halveQ (p ⊔ q)
@@ -221,8 +201,40 @@ abs-centre-≤ l u l≤u with ≤-total l 0ℚ | ≤-total u 0ℚ
 -- 和区间绝对值的中心，被各加子绝对值中心之和加上两倍宽度和界住。
 
 -- The centre of the absolute value obeys the triangle inequality at the level of widths.
+-- The centre of a sum splits into the sum of centres.
 --
 -- 绝对值的中心在宽度层满足三角不等式。
+-- 和的中心等于中心的和。
+abs-centre-sum : (l1 u1 l2 u2 : ℚ) →
+  halveQ ((l1 + l2) + (u1 + u2)) ≡ halveQ (l1 + u1) + halveQ (l2 + u2)
+abs-centre-sum l1 u1 l2 u2 =
+  let a = halveQ l1
+      b = halveQ l2
+      c = halveQ u1
+      d = halveQ u2
+      regroup =
+        begin (a + b) + (c + d)
+          ≡⟨ sym (+-assoc (a + b) c d) ⟩
+        ((a + b) + c) + d
+          ≡⟨ cong (_+ d) (+-assoc a b c) ⟩
+        (a + (b + c)) + d
+          ≡⟨ cong (λ z → (a + z) + d) (+-comm b c) ⟩
+        (a + (c + b)) + d
+          ≡⟨ cong (_+ d) (sym (+-assoc a c b)) ⟩
+        ((a + c) + b) + d
+          ≡⟨ +-assoc (a + c) b d ⟩
+        (a + c) + (b + d) ∎
+  in
+  begin halveQ ((l1 + l2) + (u1 + u2))
+    ≡⟨ halveQ-distrib (l1 + l2) (u1 + u2) ⟩
+  halveQ (l1 + l2) + halveQ (u1 + u2)
+    ≡⟨ cong₂ _+_ (halveQ-distrib l1 l2) (halveQ-distrib u1 u2) ⟩
+  (a + b) + (c + d)
+    ≡⟨ regroup ⟩
+  (a + c) + (b + d)
+    ≡⟨ cong₂ _+_ (sym (halveQ-distrib l1 u1)) (sym (halveQ-distrib l2 u2)) ⟩
+  halveQ (l1 + u1) + halveQ (l2 + u2) ∎
+
 abs-centre-triangle :
   (l1 u1 l2 u2 : ℚ) (l1≤u1 : l1 ≤ u1) (l2≤u2 : l2 ≤ u2) →
   let w1 = u1 - l1
@@ -242,34 +254,7 @@ abs-centre-triangle l1 u1 l2 u2 l1≤u1 l2≤u2 =
       p = halveQ (l1 + u1)
       q = halveQ (l2 + u2)
       centreSum : halveQ ((l1 + l2) + (u1 + u2)) ≡ p + q
-      centreSum =
-        let a = halveQ l1
-            b = halveQ l2
-            c = halveQ u1
-            d = halveQ u2
-            regroup : (a + b) + (c + d) ≡ (a + c) + (b + d)
-            regroup =
-              begin (a + b) + (c + d)
-                ≡⟨ sym (+-assoc (a + b) c d) ⟩
-              ((a + b) + c) + d
-                ≡⟨ cong (_+ d) (+-assoc a b c) ⟩
-              (a + (b + c)) + d
-                ≡⟨ cong (λ z → (a + z) + d) (+-comm b c) ⟩
-              (a + (c + b)) + d
-                ≡⟨ cong (_+ d) (sym (+-assoc a c b)) ⟩
-              ((a + c) + b) + d
-                ≡⟨ +-assoc (a + c) b d ⟩
-              (a + c) + (b + d) ∎
-        in
-        begin halveQ ((l1 + l2) + (u1 + u2))
-          ≡⟨ halveQ-distrib (l1 + l2) (u1 + u2) ⟩
-        halveQ (l1 + l2) + halveQ (u1 + u2)
-          ≡⟨ cong₂ _+_ (halveQ-distrib l1 l2) (halveQ-distrib u1 u2) ⟩
-        (a + b) + (c + d)
-          ≡⟨ regroup ⟩
-        (a + c) + (b + d)
-          ≡⟨ cong₂ _+_ (sym (halveQ-distrib l1 u1)) (sym (halveQ-distrib l2 u2)) ⟩
-        p + q ∎
+      centreSum = abs-centre-sum l1 u1 l2 u2
       h1raw = abs-centre-≤ (l1 + l2) (u1 + u2) sum≤
       boundEq : (u1 + u2) - (l1 + l2) ≡ w1 + w2
       boundEq =
@@ -289,16 +274,11 @@ abs-centre-triangle l1 u1 l2 u2 l1≤u1 l2≤u2 =
       h3 = abs-centre-≤ l2 u2 l2≤u2
       abs-neg : {X w : ℚ} → ∣ X ∣ ≤ w → neg X ≤ w
       abs-neg {X} {w} h =
-        let k : neg X ≤ ∣ neg X ∣
-            k = r≤|r| (neg X)
-            e : ∣ neg X ∣ ≡ ∣ X ∣
-            e = ∣-p∣≡∣p∣ X
-        in
         begin≤
           neg X
-            ≤⟨ k ⟩
+            ≤⟨ r≤|r| (neg X) ⟩
           ∣ neg X ∣
-            ≤⟨ ≤-reflexive e ⟩
+            ≤⟨ ≤-reflexive (∣-p∣≡∣p∣ X) ⟩
           ∣ X ∣
             ≤⟨ h ⟩
           w
@@ -315,10 +295,8 @@ abs-centre-triangle l1 u1 l2 u2 l1≤u1 l2≤u2 =
       s2 : ∣ p + q ∣ ≤ ∣ p ∣ + ∣ q ∣
       s2 = ∣p+q∣≤∣p∣+∣q∣ p q
       s3 : ∣ p ∣ - B ≤ w1
-      s3 =
-        let e : neg (B - ∣ p ∣) ≡ ∣ p ∣ - B
-            e =
-              begin neg (B - ∣ p ∣)
+      s3 = subst (λ z → z ≤ w1)
+             (begin neg (B - ∣ p ∣)
                 ≡⟨ neg-distrib-+ B (neg ∣ p ∣) ⟩
               neg B + neg (neg ∣ p ∣)
                 ≡⟨ cong (neg B +_) (neg-involutive ∣ p ∣) ⟩
@@ -326,13 +304,11 @@ abs-centre-triangle l1 u1 l2 u2 l1≤u1 l2≤u2 =
                 ≡⟨ +-comm (neg B) ∣ p ∣ ⟩
               ∣ p ∣ + neg B
                 ≡⟨ refl ⟩
-              ∣ p ∣ - B ∎
-        in subst (λ z → z ≤ w1) e (abs-neg h2)
+              ∣ p ∣ - B ∎)
+             (abs-neg h2)
       s4 : ∣ q ∣ - C ≤ w2
-      s4 =
-        let e : neg (C - ∣ q ∣) ≡ ∣ q ∣ - C
-            e =
-              begin neg (C - ∣ q ∣)
+      s4 = subst (λ z → z ≤ w2)
+             (begin neg (C - ∣ q ∣)
                 ≡⟨ neg-distrib-+ C (neg ∣ q ∣) ⟩
               neg C + neg (neg ∣ q ∣)
                 ≡⟨ cong (neg C +_) (neg-involutive ∣ q ∣) ⟩
@@ -340,8 +316,8 @@ abs-centre-triangle l1 u1 l2 u2 l1≤u1 l2≤u2 =
                 ≡⟨ +-comm (neg C) ∣ q ∣ ⟩
               ∣ q ∣ + neg C
                 ≡⟨ refl ⟩
-              ∣ q ∣ - C ∎
-        in subst (λ z → z ≤ w2) e (abs-neg h3)
+              ∣ q ∣ - C ∎)
+             (abs-neg h3)
       t1 : A ≤ ∣ p + q ∣ + (w1 + w2)
       t1 = move-≤ s1
       t3 : ∣ p ∣ ≤ B + w1
@@ -375,47 +351,29 @@ abs-centre-triangle l1 u1 l2 u2 l1≤u1 l2≤u2 =
       t2 = +-mono-≤ s2 (≤-refl {w1 + w2})
       t6 : A ≤ B + C + embed 2 * (w1 + w2)
       t6 =
-        let up : (∣ p ∣ + ∣ q ∣) + (w1 + w2) ≤
-                   (B + C + (w1 + w2)) + (w1 + w2)
-            up = +-mono-≤ t5 (≤-refl {w1 + w2})
-            chain : A ≤ (B + C + (w1 + w2)) + (w1 + w2)
-            chain =
-              begin≤
-                A
-                  ≤⟨ t1 ⟩
-                ∣ p + q ∣ + (w1 + w2)
-                  ≤⟨ t2 ⟩
-                (∣ p ∣ + ∣ q ∣) + (w1 + w2)
-                  ≤⟨ up ⟩
-                (B + C + (w1 + w2)) + (w1 + w2)
-                  ≤∎
-            double : embed 2 * (w1 + w2) ≡ (w1 + w2) + (w1 + w2)
-            double =
-              begin embed 2 * (w1 + w2)
-                ≡⟨ cong (λ z → z * (w1 + w2)) 2ℚ≡1+1 ⟩
-              (1ℚ + 1ℚ) * (w1 + w2)
-                ≡⟨ *-distribʳ-+ (w1 + w2) 1ℚ 1ℚ ⟩
-              (1ℚ * (w1 + w2)) + (1ℚ * (w1 + w2))
-                ≡⟨ cong₂ _+_ (*-identityˡ (w1 + w2)) (*-identityˡ (w1 + w2)) ⟩
-              (w1 + w2) + (w1 + w2) ∎
-            merge :
-              (B + C + (w1 + w2)) + (w1 + w2) ≡
-              B + C + embed 2 * (w1 + w2)
-            merge =
-              let w = w1 + w2
-              in
-              begin (B + C + w) + w
-                ≡⟨ +-assoc (B + C) w w ⟩
-              (B + C) + (w + w)
-                ≡⟨ cong ((B + C) +_) (sym double) ⟩
-              (B + C) + embed 2 * w ∎
-        in subst (λ z → A ≤ z) merge chain
+        subst (λ z → A ≤ z)
+          (begin (B + C + (w1 + w2)) + (w1 + w2)
+             ≡⟨ +-assoc (B + C) (w1 + w2) (w1 + w2) ⟩
+           (B + C) + ((w1 + w2) + (w1 + w2))
+             ≡⟨ cong ((B + C) +_) (sym
+               (begin embed 2 * (w1 + w2)
+                  ≡⟨ cong (λ z → z * (w1 + w2)) 2ℚ≡1+1 ⟩
+                (1ℚ + 1ℚ) * (w1 + w2)
+                  ≡⟨ *-distribʳ-+ (w1 + w2) 1ℚ 1ℚ ⟩
+                (1ℚ * (w1 + w2)) + (1ℚ * (w1 + w2))
+                  ≡⟨ cong₂ _+_ (*-identityˡ (w1 + w2)) (*-identityˡ (w1 + w2)) ⟩
+                (w1 + w2) + (w1 + w2) ∎)) ⟩
+           (B + C) + embed 2 * (w1 + w2) ∎)
+          (begin≤ A
+             ≤⟨ t1 ⟩
+           ∣ p + q ∣ + (w1 + w2)
+             ≤⟨ t2 ⟩
+           (∣ p ∣ + ∣ q ∣) + (w1 + w2)
+             ≤⟨ +-mono-≤ t5 (≤-refl {w1 + w2}) ⟩
+           (B + C + (w1 + w2)) + (w1 + w2)
+             ≤∎)
   in let t6' : A ≤ (B + C) + embed 2 * (w1 + w2)
-         t6' =
-           let t6right : B + C + embed 2 * (w1 + w2) ≡
-                          (B + C) + embed 2 * (w1 + w2)
-               t6right = refl
-           in subst (λ z → A ≤ z) (sym t6right) t6
+         t6' = t6
      in move-≤-back t6'
 
 ------------------------------------------------------------------------
@@ -437,12 +395,8 @@ abs-centre-triangle l1 u1 l2 u2 l1≤u1 l2≤u2 =
 ≤ℝ-of-rec A B C 0≤C h (n0 , gap) =
   let d = l A n0 - u B n0
       0<d : 0ℚ < d
-      0<d =
-        let raw : u B n0 + neg (u B n0) < l A n0 + neg (u B n0)
-            raw = +-mono-<-≤ gap (≤-refl {neg (u B n0)})
-            zeroeq : u B n0 + neg (u B n0) ≡ 0ℚ
-            zeroeq = +-inverseʳ (u B n0)
-        in subst (λ z → z < l A n0 + neg (u B n0)) zeroeq raw
+      0<d = subst (λ z → z < l A n0 + neg (u B n0)) (+-inverseʳ (u B n0))
+              (+-mono-<-≤ gap (≤-refl {neg (u B n0)}))
       tb = tail-bound C 0≤C d 0<d
       m0 = proj₁ tb
       h2 = proj₂ tb
@@ -453,30 +407,20 @@ abs-centre-triangle l1 u1 l2 u2 l1≤u1 l2≤u2 =
       m≥n0 = m≤m⊔n n0 m0
       cA≥l0 : centre A m ≥ l A n0
       cA≥l0 =
-        let p : l A n0 ≤ l A m
-            p = l-mono A m≥n0
-            q : l A m ≤ centre A m
-            q = centre-l A m
-        in
         begin≤
           l A n0
-            ≤⟨ p ⟩
+            ≤⟨ l-mono A m≥n0 ⟩
           l A m
-            ≤⟨ q ⟩
+            ≤⟨ centre-l A m ⟩
           centre A m
             ≤∎
       cB≤u0 : centre B m ≤ u B n0
       cB≤u0 =
-        let p : centre B m ≤ u B m
-            p = centre-u B m
-            q : u B m ≤ u B n0
-            q = u-mono B m≥n0
-        in
         begin≤
           centre B m
-            ≤⟨ p ⟩
+            ≤⟨ centre-u B m ⟩
           u B m
-            ≤⟨ q ⟩
+            ≤⟨ u-mono B m≥n0 ⟩
           u B n0
             ≤∎
       diff≥d : centre A m - centre B m ≥ d
@@ -670,8 +614,99 @@ centre-abs-node x n =
 -- ≤ℝ-of-rec。
 
 -- The absolute value obeys the triangle inequality.
+-- The per-level centre bound feeding the geometric recursion.
 --
 -- 绝对值满足三角不等式。
+-- 喂给几何递归的逐层中心界。
+abs-triangle-h : (x y : RealI) → ∀ n →
+  centre ∣ x +ℝ y ∣ℝ n - centre (∣ x ∣ℝ +ℝ ∣ y ∣ℝ) n ≤ (embed 2 * (width x 0 + width y 0)) * recipPow2 n
+abs-triangle-h x y n =
+  let s0 = width x 0 + width y 0
+      C = embed 2 * s0
+      nn = n +N n
+      l1d = l x nn
+      u1d = u x nn
+      l2d = l y nn
+      u2d = u y nn
+      l1d≤u1d = <⇒≤ (RealI.lo (node x nn))
+      l2d≤u2d = <⇒≤ (RealI.lo (node y nn))
+      main = abs-centre-triangle l1d u1d l2d u2d l1d≤u1d l2d≤u2d
+      A = halveQ (absLo (l1d + l2d) (u1d + u2d) +
+                 absHi (l1d + l2d) (u1d + u2d))
+      Bd = halveQ (absLo l1d u1d + absHi l1d u1d)
+      Cd = halveQ (absLo l2d u2d + absHi l2d u2d)
+      Bn = centre ∣ x ∣ℝ n
+      Cn = centre ∣ y ∣ℝ n
+      Aeq =
+        begin centre ∣ x +ℝ y ∣ℝ n
+          ≡⟨ refl ⟩
+        halveQ (RealI.l (node ∣ x +ℝ y ∣ℝ n) +
+               RealI.u (node ∣ x +ℝ y ∣ℝ n))
+          ≡⟨ cong₂ (λ a b → halveQ (a + b))
+                 (l-abs-node (x +ℝ y) n) (u-abs-node (x +ℝ y) n) ⟩
+        halveQ (absLo (l (x +ℝ y) nn) (u (x +ℝ y) nn) +
+               absHi (l (x +ℝ y) nn) (u (x +ℝ y) nn))
+          ≡⟨ cong₂ (λ a b → halveQ (absLo a b + absHi a b))
+                 (l-hom x y nn) (u-hom x y nn) ⟩
+        A ∎
+      Beq = centre-add ∣ x ∣ℝ ∣ y ∣ℝ n
+      s1 = main
+      eq =
+        begin Bn + Cn
+          ≡⟨ cong₂ _+_ (centre-abs-node x n) (centre-abs-node y n) ⟩
+        Bd + Cd ∎
+      s2 = subst (λ z → A - z ≤ embed 2 * ((u1d - l1d) + (u2d - l2d)))
+             (sym eq) s1
+      w1d≤ =
+        begin≤
+          width x nn
+            ≤⟨ width-n x nn ⟩
+          width x 0 * recipPow2 nn
+            ≤⟨ *-monoˡ-≤-nonNeg (width x 0)
+                 {{nonNegative (0≤width-n x 0)}} (recipPow2-≤ n) ⟩
+          width x 0 * recipPow2 n
+            ≤∎
+      w2d≤ =
+        begin≤
+          width y nn
+            ≤⟨ width-n y nn ⟩
+          width y 0 * recipPow2 nn
+            ≤⟨ *-monoˡ-≤-nonNeg (width y 0)
+                 {{nonNegative (0≤width-n y 0)}} (recipPow2-≤ n) ⟩
+          width y 0 * recipPow2 n
+            ≤∎
+      wsum≤ = subst (λ z → width x nn + width y nn ≤ z)
+                (sym (*-distribʳ-+ (recipPow2 n) (width x 0) (width y 0)))
+                (+-mono-≤ w1d≤ w2d≤)
+      double≤ = *-monoˡ-≤-nonNeg (embed 2)
+                  {{pos⇒nonNeg (embed 2) {{positive 0<embed2}}}} wsum≤
+      last =
+        begin embed 2 * (s0 * recipPow2 n)
+          ≡⟨ sym (*-assoc (embed 2) s0 (recipPow2 n)) ⟩
+        (embed 2 * s0) * recipPow2 n
+          ≡⟨ refl ⟩
+        C * recipPow2 n ∎
+  in
+  begin≤
+    centre ∣ x +ℝ y ∣ℝ n - centre (∣ x ∣ℝ +ℝ ∣ y ∣ℝ) n
+      ≤⟨ subst (λ z → centre ∣ x +ℝ y ∣ℝ n - z ≤
+                      embed 2 * (s0 * recipPow2 n))
+           (sym Beq)
+           (subst (λ z → z - (Bn + Cn) ≤
+                         embed 2 * (s0 * recipPow2 n))
+             (sym Aeq)
+             (begin≤
+               A - (Bn + Cn)
+                 ≤⟨ s2 ⟩
+               embed 2 * ((u1d - l1d) + (u2d - l2d))
+                 ≤⟨ double≤ ⟩
+               embed 2 * (s0 * recipPow2 n)
+                 ≤∎)) ⟩
+    embed 2 * (s0 * recipPow2 n)
+      ≤⟨ ≤-reflexive last ⟩
+    C * recipPow2 n
+      ≤∎
+
 abs-triangle : (x y : RealI) →
   ∣ x +ℝ y ∣ℝ ≤ℝ ∣ x ∣ℝ +ℝ ∣ y ∣ℝ
 abs-triangle x y =
@@ -680,123 +715,13 @@ abs-triangle x y =
       s0≥0 : 0ℚ ≤ s0
       s0≥0 = +-mono-≤ (0≤width-n x 0) (0≤width-n y 0)
       0≤C : 0ℚ ≤ C
-      0≤C =
-        let p : embed 2 * 0ℚ ≤ embed 2 * s0
-            p = *-monoˡ-≤-nonNeg (embed 2)
-                  {{pos⇒nonNeg (embed 2) {{positive 0<embed2}}}} s0≥0
-            z : embed 2 * 0ℚ ≡ 0ℚ
-            z = *-zeroʳ (embed 2)
-        in subst (λ z → z ≤ C) z p
+      0≤C = subst (λ z → z ≤ C) (*-zeroʳ (embed 2))
+              (*-monoˡ-≤-nonNeg (embed 2)
+                {{pos⇒nonNeg (embed 2) {{positive 0<embed2}}}} s0≥0)
       h : ∀ n →
         centre ∣ x +ℝ y ∣ℝ n - centre (∣ x ∣ℝ +ℝ ∣ y ∣ℝ) n
         ≤ C * recipPow2 n
-      h n =
-        let nn = n +N n
-            l1d = l x nn
-            u1d = u x nn
-            l2d = l y nn
-            u2d = u y nn
-            l1d≤u1d : l1d ≤ u1d
-            l1d≤u1d = <⇒≤ (RealI.lo (node x nn))
-            l2d≤u2d : l2d ≤ u2d
-            l2d≤u2d = <⇒≤ (RealI.lo (node y nn))
-            main = abs-centre-triangle l1d u1d l2d u2d l1d≤u1d l2d≤u2d
-            A = halveQ (absLo (l1d + l2d) (u1d + u2d) +
-                       absHi (l1d + l2d) (u1d + u2d))
-            Bd = halveQ (absLo l1d u1d + absHi l1d u1d)
-            Cd = halveQ (absLo l2d u2d + absHi l2d u2d)
-            Bn = centre ∣ x ∣ℝ n
-            Cn = centre ∣ y ∣ℝ n
-            Aeq : centre ∣ x +ℝ y ∣ℝ n ≡ A
-            Aeq =
-              let pl : l (x +ℝ y) nn ≡ l1d + l2d
-                  pl = l-hom x y nn
-                  pu : u (x +ℝ y) nn ≡ u1d + u2d
-                  pu = u-hom x y nn
-              in
-              begin centre ∣ x +ℝ y ∣ℝ n
-                ≡⟨ refl ⟩
-              halveQ (RealI.l (node ∣ x +ℝ y ∣ℝ n) +
-                     RealI.u (node ∣ x +ℝ y ∣ℝ n))
-                ≡⟨ cong₂ (λ a b → halveQ (a + b))
-                       (l-abs-node (x +ℝ y) n) (u-abs-node (x +ℝ y) n) ⟩
-              halveQ (absLo (l (x +ℝ y) nn) (u (x +ℝ y) nn) +
-                     absHi (l (x +ℝ y) nn) (u (x +ℝ y) nn))
-                ≡⟨ cong₂ (λ a b → halveQ (absLo a b + absHi a b)) pl pu ⟩
-              A ∎
-            Beq : centre (∣ x ∣ℝ +ℝ ∣ y ∣ℝ) n ≡ Bn + Cn
-            Beq = centre-add ∣ x ∣ℝ ∣ y ∣ℝ n
-            s1 : A - (Bd + Cd) ≤ embed 2 * ((u1d - l1d) + (u2d - l2d))
-            s1 = main
-            eq : Bn + Cn ≡ Bd + Cd
-            eq =
-              begin Bn + Cn
-                ≡⟨ cong₂ _+_ (centre-abs-node x n) (centre-abs-node y n) ⟩
-              Bd + Cd ∎
-            s2 : A - (Bn + Cn) ≤ embed 2 * ((u1d - l1d) + (u2d - l2d))
-            s2 = subst (λ z → A - z ≤ embed 2 * ((u1d - l1d) + (u2d - l2d)))
-                   (sym eq) s1
-            w1d≤ : width x nn ≤ width x 0 * recipPow2 n
-            w1d≤ =
-              begin≤
-                width x nn
-                  ≤⟨ width-n x nn ⟩
-                width x 0 * recipPow2 nn
-                  ≤⟨ *-monoˡ-≤-nonNeg (width x 0)
-                       {{nonNegative (0≤width-n x 0)}} (recipPow2-≤ n) ⟩
-                width x 0 * recipPow2 n
-                  ≤∎
-            w2d≤ : width y nn ≤ width y 0 * recipPow2 n
-            w2d≤ =
-              begin≤
-                width y nn
-                  ≤⟨ width-n y nn ⟩
-                width y 0 * recipPow2 nn
-                  ≤⟨ *-monoˡ-≤-nonNeg (width y 0)
-                       {{nonNegative (0≤width-n y 0)}} (recipPow2-≤ n) ⟩
-                width y 0 * recipPow2 n
-                  ≤∎
-            wsum≤ : (u1d - l1d) + (u2d - l2d) ≤ s0 * recipPow2 n
-            wsum≤ =
-              let p : width x nn + width y nn ≤
-                        (width x 0 * recipPow2 n) + (width y 0 * recipPow2 n)
-                  p = +-mono-≤ w1d≤ w2d≤
-                  dist :
-                    (width x 0 * recipPow2 n) + (width y 0 * recipPow2 n)
-                    ≡ s0 * recipPow2 n
-                  dist = sym (*-distribʳ-+ (recipPow2 n) (width x 0) (width y 0))
-              in subst (λ z → width x nn + width y nn ≤ z) dist p
-            double≤ : embed 2 * ((u1d - l1d) + (u2d - l2d)) ≤
-                      embed 2 * (s0 * recipPow2 n)
-            double≤ = *-monoˡ-≤-nonNeg (embed 2)
-                        {{pos⇒nonNeg (embed 2) {{positive 0<embed2}}}} wsum≤
-            last : embed 2 * (s0 * recipPow2 n) ≡ C * recipPow2 n
-            last =
-              begin embed 2 * (s0 * recipPow2 n)
-                ≡⟨ sym (*-assoc (embed 2) s0 (recipPow2 n)) ⟩
-              (embed 2 * s0) * recipPow2 n
-                ≡⟨ refl ⟩
-              C * recipPow2 n ∎
-        in
-        begin≤
-          centre ∣ x +ℝ y ∣ℝ n - centre (∣ x ∣ℝ +ℝ ∣ y ∣ℝ) n
-            ≤⟨ subst (λ z → centre ∣ x +ℝ y ∣ℝ n - z ≤
-                            embed 2 * (s0 * recipPow2 n))
-                 (sym Beq)
-                 (subst (λ z → z - (Bn + Cn) ≤
-                               embed 2 * (s0 * recipPow2 n))
-                   (sym Aeq)
-                   (begin≤
-                     A - (Bn + Cn)
-                       ≤⟨ s2 ⟩
-                     embed 2 * ((u1d - l1d) + (u2d - l2d))
-                       ≤⟨ double≤ ⟩
-                     embed 2 * (s0 * recipPow2 n)
-                       ≤∎)) ⟩
-          embed 2 * (s0 * recipPow2 n)
-            ≤⟨ ≤-reflexive last ⟩
-          C * recipPow2 n
-            ≤∎
+      h n = abs-triangle-h x y n
   in ≤ℝ-of-rec ∣ x +ℝ y ∣ℝ (∣ x ∣ℝ +ℝ ∣ y ∣ℝ) C 0≤C h
 
 -- Algebraic identity: A - B = (A - C) + (C - B).
@@ -831,8 +756,70 @@ abs-centre-even-helper A B C =
 -- 取负区间绝对值的中心与原区间绝对值的中心之差至多为宽度的两倍。
 
 -- The absolute value centres of a negated interval and of the interval differ by at most two.
+-- The two-sided centre bound assembled from the one-sided estimates.
 --
 -- 取负区间的绝对值中心与原区间中心相差不超过二。
+-- 由单边估计拼出双边中心界。
+abs-centre-even-main : (A B c w : ℚ) →
+  ∣ A - ∣ c ∣ ∣ ≤ w → ∣ B - ∣ c ∣ ∣ ≤ w → ∣ A - B ∣ ≤ embed 2 * w
+abs-centre-even-main A B c w e1 h2' =
+  let t1 =
+        begin≤ A - ∣ c ∣
+          ≤⟨ r≤|r| (A - ∣ c ∣) ⟩ ∣ A - ∣ c ∣ ∣
+          ≤⟨ e1 ⟩ w ≤∎
+      a-aux = begin
+        ∣ c ∣ - B
+          ≡⟨⟩ ∣ c ∣ + neg B
+          ≡⟨ +-comm ∣ c ∣ (neg B) ⟩ neg B + ∣ c ∣
+          ≡⟨ cong (neg B +_) (sym (neg-involutive ∣ c ∣)) ⟩ neg B + neg (neg ∣ c ∣)
+          ≡⟨ sym (neg-distrib-+ B (neg ∣ c ∣)) ⟩ neg (B + neg ∣ c ∣)
+          ≡⟨⟩ neg (B - ∣ c ∣) ∎
+      t2 =
+        begin≤ ∣ c ∣ - B
+          ≤⟨ ≤-reflexive a-aux ⟩ neg (B - ∣ c ∣)
+          ≤⟨ r≤|r| (neg (B - ∣ c ∣)) ⟩ ∣ neg (B - ∣ c ∣) ∣
+          ≤⟨ ≤-reflexive (∣-p∣≡∣p∣ (B - ∣ c ∣)) ⟩ ∣ B - ∣ c ∣ ∣
+          ≤⟨ h2' ⟩ w ≤∎
+      s =
+        begin≤ A - B
+          ≤⟨ abs-centre-even-helper A B ∣ c ∣ ⟩ (A - ∣ c ∣) + (∣ c ∣ - B)
+          ≤⟨ +-mono-≤ t1 t2 ⟩ w + w ≤∎
+      t1' =
+        begin≤ B - ∣ c ∣
+          ≤⟨ r≤|r| (B - ∣ c ∣) ⟩ ∣ B - ∣ c ∣ ∣
+          ≤⟨ h2' ⟩ w ≤∎
+      a-aux' = begin
+        ∣ c ∣ - A
+          ≡⟨⟩ ∣ c ∣ + neg A
+          ≡⟨ +-comm ∣ c ∣ (neg A) ⟩ neg A + ∣ c ∣
+          ≡⟨ cong (neg A +_) (sym (neg-involutive ∣ c ∣)) ⟩ neg A + neg (neg ∣ c ∣)
+          ≡⟨ sym (neg-distrib-+ A (neg ∣ c ∣)) ⟩ neg (A + neg ∣ c ∣)
+          ≡⟨⟩ neg (A - ∣ c ∣) ∎
+      t2' =
+        begin≤ ∣ c ∣ - A
+          ≤⟨ ≤-reflexive a-aux' ⟩ neg (A - ∣ c ∣)
+          ≤⟨ r≤|r| (neg (A - ∣ c ∣)) ⟩ ∣ neg (A - ∣ c ∣) ∣
+          ≤⟨ ≤-reflexive (∣-p∣≡∣p∣ (A - ∣ c ∣)) ⟩ ∣ A - ∣ c ∣ ∣
+          ≤⟨ e1 ⟩ w ≤∎
+      s' =
+        begin≤ B - A
+          ≤⟨ abs-centre-even-helper B A ∣ c ∣ ⟩ (B - ∣ c ∣) + (∣ c ∣ - A)
+          ≤⟨ +-mono-≤ t1' t2' ⟩ w + w ≤∎
+      sAbs = case_of_ {B = ∣ A - B ∣ ≤ w + w}
+               (∣p∣≡p∨∣p∣≡-p (A - B))
+               λ { (inj₁ abs≡') →
+                     subst (λ z → z ≤ w + w) (sym abs≡') s
+                 ; (inj₂ abs≡') →
+                     subst (λ z → z ≤ w + w)
+                            (sym (trans abs≡' (neg-sub A B))) s'
+                 }
+      double =
+        begin w + w
+          ≡⟨ cong₂ _+_ (sym (*-identityˡ w)) (sym (*-identityˡ w)) ⟩ 1ℚ * w + 1ℚ * w
+          ≡⟨ sym (*-distribʳ-+ w 1ℚ 1ℚ) ⟩ (1ℚ + 1ℚ) * w
+          ≡⟨ cong (_* w) (sym 2ℚ≡1+1) ⟩ embed 2 * w ∎
+  in subst (λ z → ∣ A - B ∣ ≤ z) double sAbs
+
 abs-centre-even : (l u : ℚ) (l≤u : l ≤ u) →
   let A = halveQ (absLo (neg u) (neg l) + absHi (neg u) (neg l))
       B = halveQ (absLo l u + absHi l u)
@@ -840,10 +827,7 @@ abs-centre-even : (l u : ℚ) (l≤u : l ≤ u) →
 abs-centre-even l u l≤u =
   let w = u - l
       neg≤ : neg u ≤ neg l
-      neg≤ =
-        let p : l ≤ u
-            p = l≤u
-        in neg-antimono-≤ p
+      neg≤ = neg-antimono-≤ l≤u
       A = halveQ (absLo (neg u) (neg l) + absHi (neg u) (neg l))
       B = halveQ (absLo l u + absHi l u)
       c = halveQ (l + u)
@@ -889,131 +873,8 @@ abs-centre-even l u l≤u =
           ≡⟨ ∣-p∣≡∣p∣ c ⟩
         ∣ c ∣ ∎
       main : ∣ A - B ∣ ≤ embed 2 * w
-      main =
-        let e1 : ∣ A - ∣ c ∣ ∣ ≤ w
-            e1 = subst (λ z → ∣ A - z ∣ ≤ w) abs≡ h1'
-            t1 : A - ∣ c ∣ ≤ w
-            t1 =
-              begin≤
-                A - ∣ c ∣
-                  ≤⟨ r≤|r| (A - ∣ c ∣) ⟩
-                ∣ A - ∣ c ∣ ∣
-                  ≤⟨ e1 ⟩
-                w
-                  ≤∎
-            a-aux : ∣ c ∣ - B ≡ neg (B - ∣ c ∣)
-            a-aux = begin
-              ∣ c ∣ - B
-                ≡⟨⟩
-              ∣ c ∣ + neg B
-                ≡⟨ +-comm ∣ c ∣ (neg B) ⟩
-              neg B + ∣ c ∣
-                ≡⟨ cong (neg B +_) (sym (neg-involutive ∣ c ∣)) ⟩
-              neg B + neg (neg ∣ c ∣)
-                ≡⟨ sym (neg-distrib-+ B (neg ∣ c ∣)) ⟩
-              neg (B + neg ∣ c ∣)
-                ≡⟨⟩
-              neg (B - ∣ c ∣) ∎
-
-            t2 : ∣ c ∣ - B ≤ w
-            t2 =
-              begin≤
-                ∣ c ∣ - B
-                  ≤⟨ ≤-reflexive a-aux ⟩
-                neg (B - ∣ c ∣)
-                  ≤⟨ r≤|r| (neg (B - ∣ c ∣)) ⟩
-                ∣ neg (B - ∣ c ∣) ∣
-                  ≤⟨ ≤-reflexive (∣-p∣≡∣p∣ (B - ∣ c ∣)) ⟩
-                ∣ B - ∣ c ∣ ∣
-                  ≤⟨ h2' ⟩
-                w
-                  ≤∎
-            s : A - B ≤ w + w
-            s =
-              let k : A - B ≤ (A - ∣ c ∣) + (∣ c ∣ - B)
-                  k = abs-centre-even-helper A B ∣ c ∣
-                  d : (A - ∣ c ∣) + (∣ c ∣ - B) ≤ w + w
-                  d = +-mono-≤ t1 t2
-              in
-              begin≤
-                A - B
-                  ≤⟨ k ⟩
-                (A - ∣ c ∣) + (∣ c ∣ - B)
-                  ≤⟨ d ⟩
-                w + w
-                  ≤∎
-            t1' : B - ∣ c ∣ ≤ w
-            t1' =
-              begin≤
-                B - ∣ c ∣
-                  ≤⟨ r≤|r| (B - ∣ c ∣) ⟩
-                ∣ B - ∣ c ∣ ∣
-                  ≤⟨ h2' ⟩
-                w
-                  ≤∎
-
-            a-aux' : ∣ c ∣ - A ≡ neg (A - ∣ c ∣)
-            a-aux' = begin
-              ∣ c ∣ - A
-                ≡⟨⟩
-              ∣ c ∣ + neg A
-                ≡⟨ +-comm ∣ c ∣ (neg A) ⟩
-              neg A + ∣ c ∣
-                ≡⟨ cong (neg A +_) (sym (neg-involutive ∣ c ∣)) ⟩
-              neg A + neg (neg ∣ c ∣)
-                ≡⟨ sym (neg-distrib-+ A (neg ∣ c ∣)) ⟩
-              neg (A + neg ∣ c ∣)
-                ≡⟨⟩
-              neg (A - ∣ c ∣) ∎
-
-            t2' : ∣ c ∣ - A ≤ w
-            t2' =
-              begin≤
-                ∣ c ∣ - A
-                  ≤⟨ ≤-reflexive a-aux' ⟩
-                neg (A - ∣ c ∣)
-                  ≤⟨ r≤|r| (neg (A - ∣ c ∣)) ⟩
-                ∣ neg (A - ∣ c ∣) ∣
-                  ≤⟨ ≤-reflexive (∣-p∣≡∣p∣ (A - ∣ c ∣)) ⟩
-                ∣ A - ∣ c ∣ ∣
-                  ≤⟨ e1 ⟩
-                w
-                  ≤∎
-
-            s' : B - A ≤ w + w
-            s' =
-              let k' : B - A ≤ (B - ∣ c ∣) + (∣ c ∣ - A)
-                  k' = abs-centre-even-helper B A ∣ c ∣
-                  d' : (B - ∣ c ∣) + (∣ c ∣ - A) ≤ w + w
-                  d' = +-mono-≤ t1' t2'
-              in
-              begin≤
-                B - A
-                  ≤⟨ k' ⟩
-                (B - ∣ c ∣) + (∣ c ∣ - A)
-                  ≤⟨ d' ⟩
-                w + w
-                  ≤∎
-
-            sAbs : ∣ A - B ∣ ≤ w + w
-            sAbs = case_of_ {B = ∣ A - B ∣ ≤ w + w}
-                     (∣p∣≡p∨∣p∣≡-p (A - B))
-                     λ { (inj₁ abs≡') →
-                           subst (λ z → z ≤ w + w) (sym abs≡') s
-                       ; (inj₂ abs≡') →
-                           subst (λ z → z ≤ w + w)
-                                  (sym (trans abs≡' (neg-sub A B))) s'
-                       }
-            double : w + w ≡ embed 2 * w
-            double =
-              begin w + w
-                ≡⟨ cong₂ _+_ (sym (*-identityˡ w)) (sym (*-identityˡ w)) ⟩
-              1ℚ * w + 1ℚ * w
-                ≡⟨ sym (*-distribʳ-+ w 1ℚ 1ℚ) ⟩
-              (1ℚ + 1ℚ) * w
-                ≡⟨ cong (_* w) (sym 2ℚ≡1+1) ⟩
-              embed 2 * w ∎
-        in subst (λ z → ∣ A - B ∣ ≤ z) double sAbs
+      main = abs-centre-even-main A B c w
+               (subst (λ z → ∣ A - z ∣ ≤ w) abs≡ h1') h2'
   in main
 
 ------------------------------------------------------------------------
@@ -1022,80 +883,60 @@ abs-centre-even l u l≤u =
 -- 偶性
 
 -- The absolute value is even under negation.
+-- The per-level evenness bound feeding the geometric recursion.
 --
 -- 绝对值在取负下为偶。
+-- 喂给几何递归的逐层偶性界。
+abs-even-h : (x : RealI) → ∀ n →
+  ∣ centre ∣ negℝ x ∣ℝ n - centre ∣ x ∣ℝ n ∣ ≤ (embed 2 * width x 0) * recipPow2 n
+abs-even-h x n =
+  let C = embed 2 * width x 0
+      l0 = l x (n +N n)
+      u0 = u x (n +N n)
+      l0≤u0 = <⇒≤ (RealI.lo (node x (n +N n)))
+      main = abs-centre-even l0 u0 l0≤u0
+      Aeq = trans (centre-abs-node (negℝ x) n)
+              (cong₂ (λ a b → halveQ (absLo a b + absHi a b))
+                (l-neg x (n +N n)) (u-neg x (n +N n)))
+      main' = subst (λ z → ∣ z ∣ ≤ embed 2 * (u0 - l0))
+                (sym (cong₂ _-_ Aeq (centre-abs-node x n))) main
+      w≤ =
+        begin≤
+          width x (n +N n)
+            ≤⟨ width-n x (n +N n) ⟩
+          width x 0 * recipPow2 (n +N n)
+            ≤⟨ *-monoˡ-≤-nonNeg (width x 0)
+                 {{nonNegative (0≤width-n x 0)}} (recipPow2-≤ n) ⟩
+          width x 0 * recipPow2 n
+            ≤∎
+      double≤ = *-monoˡ-≤-nonNeg (embed 2)
+                  {{pos⇒nonNeg (embed 2) {{positive 0<embed2}}}} w≤
+      last =
+        begin
+          embed 2 * (width x 0 * recipPow2 n)
+            ≡⟨ sym (*-assoc (embed 2) (width x 0) (recipPow2 n)) ⟩
+          (embed 2 * width x 0) * recipPow2 n
+            ≡⟨ refl ⟩
+          C * recipPow2 n ∎
+  in
+  begin≤
+    ∣ centre ∣ negℝ x ∣ℝ n - centre ∣ x ∣ℝ n ∣
+      ≤⟨ main' ⟩
+    embed 2 * (u0 - l0)
+      ≤⟨ double≤ ⟩
+    embed 2 * (width x 0 * recipPow2 n)
+      ≤⟨ ≤-reflexive last ⟩
+    C * recipPow2 n
+      ≤∎
+
 abs-even : (x : RealI) → ∣ negℝ x ∣ℝ ≈ℝ ∣ x ∣ℝ
 abs-even x =
   let C = embed 2 * width x 0
       C≥0 : 0ℚ ≤ C
-      C≥0 =
-        let w≥0 : 0ℚ ≤ width x 0
-            w≥0 = 0≤width-n x 0
-            p : embed 2 * 0ℚ ≤ embed 2 * width x 0
-            p = *-monoˡ-≤-nonNeg (embed 2)
-                  {{pos⇒nonNeg (embed 2) {{positive 0<embed2}}}} w≥0
-            z : embed 2 * 0ℚ ≡ 0ℚ
-            z = *-zeroʳ (embed 2)
-        in subst (λ z → z ≤ C) z p
+      C≥0 = subst (λ z → z ≤ C) (*-zeroʳ (embed 2))
+              (*-monoˡ-≤-nonNeg (embed 2)
+                {{pos⇒nonNeg (embed 2) {{positive 0<embed2}}}} (0≤width-n x 0))
       h : ∀ n →
         ∣ centre ∣ negℝ x ∣ℝ n - centre ∣ x ∣ℝ n ∣ ≤ C * recipPow2 n
-      h n =
-        let l0 = l x (n +N n)
-            u0 = u x (n +N n)
-            l0≤u0 : l0 ≤ u0
-            l0≤u0 = <⇒≤ (RealI.lo (node x (n +N n)))
-            main = abs-centre-even l0 u0 l0≤u0
-            Aeq : centre ∣ negℝ x ∣ℝ n ≡
-                  halveQ (absLo (neg u0) (neg l0) + absHi (neg u0) (neg l0))
-            Aeq =
-              let e = centre-abs-node (negℝ x) n
-                  pl : l (negℝ x) (n +N n) ≡ neg u0
-                  pl = l-neg x (n +N n)
-                  pu : u (negℝ x) (n +N n) ≡ neg l0
-                  pu = u-neg x (n +N n)
-              in trans e
-                   (cong₂ (λ a b → halveQ (absLo a b + absHi a b)) pl pu)
-            main' :
-              ∣ centre ∣ negℝ x ∣ℝ n - centre ∣ x ∣ℝ n ∣ ≤
-              embed 2 * (u0 - l0)
-            main' =
-              let A = halveQ (absLo (neg u0) (neg l0) + absHi (neg u0) (neg l0))
-                  B = halveQ (absLo l0 u0 + absHi l0 u0)
-                  Beq : centre ∣ x ∣ℝ n ≡ B
-                  Beq = centre-abs-node x n
-                  eq : centre ∣ negℝ x ∣ℝ n - centre ∣ x ∣ℝ n ≡ A - B
-                  eq = cong₂ _-_ Aeq Beq
-              in subst (λ z → ∣ z ∣ ≤ embed 2 * (u0 - l0)) (sym eq) main
-            w≤ : width x (n +N n) ≤ width x 0 * recipPow2 n
-            w≤ =
-              begin≤
-                width x (n +N n)
-                  ≤⟨ width-n x (n +N n) ⟩
-                width x 0 * recipPow2 (n +N n)
-                  ≤⟨ *-monoˡ-≤-nonNeg (width x 0)
-                       {{nonNegative (0≤width-n x 0)}} (recipPow2-≤ n) ⟩
-                width x 0 * recipPow2 n
-                  ≤∎
-            double≤ : embed 2 * (u0 - l0) ≤
-                      embed 2 * (width x 0 * recipPow2 n)
-            double≤ = *-monoˡ-≤-nonNeg (embed 2)
-                        {{pos⇒nonNeg (embed 2) {{positive 0<embed2}}}} w≤
-            last : embed 2 * (width x 0 * recipPow2 n) ≡ C * recipPow2 n
-            last =
-              begin
-                embed 2 * (width x 0 * recipPow2 n)
-                  ≡⟨ sym (*-assoc (embed 2) (width x 0) (recipPow2 n)) ⟩
-                (embed 2 * width x 0) * recipPow2 n
-                  ≡⟨ refl ⟩
-                C * recipPow2 n ∎
-        in
-        begin≤
-          ∣ centre ∣ negℝ x ∣ℝ n - centre ∣ x ∣ℝ n ∣
-            ≤⟨ main' ⟩
-          embed 2 * (u0 - l0)
-            ≤⟨ double≤ ⟩
-          embed 2 * (width x 0 * recipPow2 n)
-            ≤⟨ ≤-reflexive last ⟩
-          C * recipPow2 n
-            ≤∎
+      h n = abs-even-h x n
   in ≈ℝ-of-rec ∣ negℝ x ∣ℝ ∣ x ∣ℝ C C≥0 h

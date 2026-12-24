@@ -1,7 +1,7 @@
 ------------------------------------------------------------------------
--- Countermodel to the `_⟶_` sum law; the regular form restores it
+-- Countermodel to the `LevelwiseConvergence` sum law; the regular form restores it
 --
--- 逐层 `_⟶_` 加法律的反模型，正则形式下该律恢复
+-- 逐层 `LevelwiseConvergence` 加法律的反模型，正则形式下该律恢复
 ------------------------------------------------------------------------
 
 {-# OPTIONS --safe --cubical-compatible --guardedness --exact-split --double-check #-}
@@ -30,7 +30,7 @@ open import Real.IntervalEquiv using
   ; width-step)
 open import Real.Interval using (RealI; Nest; pos-pow)
 open import Real.Interval.Arith using (_+ℝ_)
-open import Real.Interval.Complete using (_⟶_)
+open import Real.Interval.Complete using (LevelwiseConvergence)
 open import Real.Interval.Kit using (two-half; 0≤half; add-self; *-mono-≤-nonNeg)
 open import Real.Interval.Mul using (cancelʳ; cancel-z)
 open import Real.Interval.Node using (centre-add)
@@ -289,7 +289,7 @@ shifted-tail L d 0<d = refl
 -- 只要偏移小于第 0 层容差，偏移 RealI 的常序列收敛到 L。
 shifted-converges :
   ∀ L d (0<d : 0ℚ < d) (d<ε0 : d < ε 0) →
-  (λ (_ : ℕ) → shifted L d 0<d) ⟶ L
+  LevelwiseConvergence (λ (_ : ℕ) → shifted L d 0<d) L
 shifted-converges L d 0<d d<ε0 k = 0 , λ n _ → goal k
   where
   s = shifted L d 0<d

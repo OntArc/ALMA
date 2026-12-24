@@ -21,22 +21,22 @@ open import Real.Interval.OrderLaws using (≈-<-resp)
 
 -- Convergence is stated by two strict neighbourhood bounds instead of a
 -- distance, so no absolute value is needed. This is the public notion of
--- convergence, stated on points; `Real.Interval.Complete._⟶_` stays as the
+-- convergence, stated on points; `Real.Interval.Complete.LevelwiseConvergence` stays as the
 -- legacy layer-wise relation behind `LimitLaws` and `Countermodel`, whose
 -- conclusions are the representative-free ones. `RegTendsto` and this
 -- notion are equivalent: `Real.Interval.TendstoReg` carries the regular
 -- form to points, and `Real.Interval.RegTendstoFromTendsto` carries
 -- points back to the regular form. Each keeps its own consumers, so
--- neither replaces the other. This notion does not imply `_⟶_`: the
+-- neither replaces the other. This notion does not imply `LevelwiseConvergence`: the
 -- widened representative of zero converges here but fails the layer
 -- relation at layer zero, a counterexample in `Real.Interval.TendstoGap`.
 --
 -- 收敛用两条严格邻域界陈述，不使用距离，因而无需绝对值。这是公开的收敛
--- 概念，陈述在点上；`Real.Interval.Complete._⟶_` 保留为遗留的逐层关系，
+-- 概念，陈述在点上；`Real.Interval.Complete.LevelwiseConvergence` 保留为遗留的逐层关系，
 -- 支撑 `LimitLaws` 与 `Countermodel`，其结论都是与代表无关的那些。
 -- `RegTendsto` 与本概念等价：`Real.Interval.TendstoReg` 把正则形式搬到
 -- 点上，`Real.Interval.RegTendstoFromTendsto` 把点搬回正则形式。两者各有
--- 自己的消费者，互不替代。本概念不蕴涵 `_⟶_`：零的加宽代表在这里收敛，
+-- 自己的消费者，互不替代。本概念不蕴涵 `LevelwiseConvergence`：零的加宽代表在这里收敛，
 -- 却在第零层上不满足逐层关系，反例见 `Real.Interval.TendstoGap`。
 Tendsto : (ℕ → RealI) → RealI → Set
 Tendsto f L = ∀ (e : ℚ) → 0ℚ < e →

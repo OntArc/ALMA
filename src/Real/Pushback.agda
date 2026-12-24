@@ -30,7 +30,7 @@ open import Real.CauchyToInterval using
 open import Real.IntervalEquiv using (node; centre; n<2^n; width; centre-diff)
 open import Real.Interval using (RealI)
 open import Real.Interval.Budget using (0<halveQ)
-open import Real.Interval.Complete using (_⟶_)
+open import Real.Interval.Complete using (LevelwiseConvergence)
 open import Real.Interval.Equiv using (_≈ℝ_)
 open import Real.Interval.Kit using (tri-diff; strict-recip; two-half; halveQ)
 open import Real.Interval.LimitLaws using (ε-mono)
@@ -167,25 +167,30 @@ tail-seq x n = node (cauchy→realI x) n
 --
 -- 底层柯西序列的有理收敛蕴含其尾序列逐层收敛于常点 l。同一条陈述的
 -- 正则版本是下方的 `pushback-reg`。
-pushback : (x : CauchySeq) (l : ℚ) →
-  Converges (seq-f x) l → tail-seq x ⟶ point l
-pushback x l cv k =
+-- The per-layer estimate behind `pushback`, lifted to top level so its
+-- inner bindings form a single let layer.
+--
+-- `pushback` 背后的逐层估计，提为顶层定义使其内层绑定构成单层 let。
+pushback-proof : (x : CauchySeq) (l : ℚ) →
+  Converges (seq-f x) l → (k n : ℕ) → n ≥ suc (2 * k) →
+  ∣ centre (tail-seq x n) k - centre (point l) k ∣ < ε k
+pushback-proof x l cv k n n≥h =
   let h = suc (2 * k)
       N0 , w0 = cv (ε h) (0<ε h)
-      proof : (n : ℕ) → n ≥ h →
-        ∣ centre (tail-seq x n) k - centre (point l) k ∣ < ε k
-      proof n n≥h =
-        let j = n +N k
-            j≥h : j ≥ h
-            j≥h = ℕP.≤-trans n≥h (m≤m+n n k)
-            cs = centre-shift (cauchy→realI x) n k
-            cp = centre-point l k
-            eq : centre (tail-seq x n) k ≡ seq-f x (M x j)
-            eq = trans cs (centre-cauchy→realI x j)
-            b = push-tail x l k N0 w0 j j≥h
-        in subst (λ z → ∣ z - centre (point l) k ∣ < ε k) (sym eq)
-             (subst (λ z → ∣ seq-f x (M x j) - z ∣ < ε k) (sym cp) b)
-  in h , proof
+      j = n +N k
+      j≥h : j ≥ h
+      j≥h = ℕP.≤-trans n≥h (m≤m+n n k)
+      cs = centre-shift (cauchy→realI x) n k
+      cp = centre-point l k
+      eq : centre (tail-seq x n) k ≡ seq-f x (M x j)
+      eq = trans cs (centre-cauchy→realI x j)
+      b = push-tail x l k N0 w0 j j≥h
+  in subst (λ z → ∣ z - centre (point l) k ∣ < ε k) (sym eq)
+       (subst (λ z → ∣ seq-f x (M x j) - z ∣ < ε k) (sym cp) b)
+
+pushback : (x : CauchySeq) (l : ℚ) →
+  Converges (seq-f x) l → LevelwiseConvergence (tail-seq x) (point l)
+pushback x l cv k = suc (2 * k) , pushback-proof x l cv k
 
 ------------------------------------------------------------------------
 -- The same statement under the regular notion
@@ -251,7 +256,8 @@ pushback-reg x l cv d 0<d =
 -- 若构造出的实数的尾序列逐层收敛到某个实数，则该构造出的实数与之等价。
 -- 假设所在的层被挪到一个层，其自身容差与极限的宽度都落在目标的一半之下；
 -- 中心差于是劈成平移后的差与极限内部宽度两项。
-push-≈ : (x : CauchySeq) (L : RealI) → tail-seq x ⟶ L → cauchy→realI x ≈ℝ L
+push-≈ : (x : CauchySeq) (L : RealI) →
+  LevelwiseConvergence (tail-seq x) L → cauchy→realI x ≈ℝ L
 push-≈ x L H k = N , bound
   where
     -- Half of the target tolerance, spent once on each of the two terms.

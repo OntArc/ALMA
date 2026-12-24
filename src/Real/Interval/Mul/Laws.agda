@@ -26,7 +26,9 @@ open import Real.IntervalEquiv using
   (centre; width; width-n; centre-diff; recipPow2)
 open import Real.Interval using (RealI)
 open import Real.Interval.Arith using (0ℝ; 1ℝ; _+ℝ_)
-open import Real.Interval.Equiv using (_≈ℝ_; ≈ℝ-trans)
+open import Real.Interval.Reasoning.Equiv using (beginℝ_; _≈ℝ⟨_⟩_; _∎ℝ)
+open import Real.Interval.Equiv using (_≈ℝ_; ≈ℝ-refl; ≈ℝ-sym; ≈ℝ-trans)
+open import Real.Interval.Mul.Cong using (*ℝ-cong)
 open import Real.Interval.Kit using
   (≈ℝ-of-rec; half-drop; tri-diff; abs-swap; 2*2n≡4n; recipPow2-n≤1; n≤2n
   ; 2n≤4n; 0≤recipPow2; two-half; *-mono-≤-nonNeg)
@@ -35,8 +37,7 @@ open import Real.Interval.Mul.Core using
   (centre-*ℝ≤; centre-mag; tri-add; add3-eq; mul-shift; sub-distribˡ; telesc2)
 open import Real.Interval.Node using
   (centre-add; centre-0ℝ; centre-1ℝ; width-rec; width-rec4; width-prod
-  ; width-sum-rec; width-x-sum; prod-rec; mul-nonNeg
-  ; 0≤width-n)
+  ; width-sum-rec; width-x-sum; prod-rec; mul-nonNeg; 0≤width-n)
 open import Real.Interval.Rational using (0≤sum)
 open import Real.Interval.Reasoning using (begin≤_; _≈⟨_⟩_; _≤⟨_⟩_; _≤∎)
 
@@ -932,3 +933,28 @@ module AssocCore (x y z : RealI) where
 
 *ℝ-assoc : (x y z : RealI) → (x *ℝ y) *ℝ z ≈ℝ x *ℝ (y *ℝ z)
 *ℝ-assoc x y z = AssocCore.proof x y z
+
+------------------------------------------------------------------------
+-- Shuffling two products
+--
+-- 两个乘积的重排
+
+-- The two inner factors of a product of products may be interchanged.
+--
+-- 两个乘积之积的内层因子可以互换。
+mul-shuffle : (a b c d : RealI) →
+  (a *ℝ b) *ℝ (c *ℝ d) ≈ℝ (a *ℝ c) *ℝ (b *ℝ d)
+mul-shuffle a b c d =
+  beginℝ
+    (a *ℝ b) *ℝ (c *ℝ d)
+      ≈ℝ⟨ *ℝ-assoc a b (c *ℝ d) ⟩
+    a *ℝ (b *ℝ (c *ℝ d))
+      ≈ℝ⟨ *ℝ-cong ≈ℝ-refl (≈ℝ-sym (*ℝ-assoc b c d)) ⟩
+    a *ℝ ((b *ℝ c) *ℝ d)
+      ≈ℝ⟨ *ℝ-cong ≈ℝ-refl (*ℝ-cong (*ℝ-comm b c) ≈ℝ-refl) ⟩
+    a *ℝ ((c *ℝ b) *ℝ d)
+      ≈ℝ⟨ *ℝ-cong ≈ℝ-refl (*ℝ-assoc c b d) ⟩
+    a *ℝ (c *ℝ (b *ℝ d))
+      ≈ℝ⟨ ≈ℝ-sym (*ℝ-assoc a c (b *ℝ d)) ⟩
+    (a *ℝ c) *ℝ (b *ℝ d)
+  ∎ℝ

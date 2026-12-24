@@ -753,6 +753,76 @@ d<0⇒x<y x y (n , wn) =
   e2 : neg (ε 4) + c ≡ c - ε 4
   e2 = +-comm (neg (ε 4)) c
 
+-- Positive lower endpoint gives apartness on the right.
+--
+-- 正的下端点给出右侧分离。
+inv-pos-case : (d : RealI) (n₀ : ℕ) → 0ℚ < l d (2 ℕ* n₀) → d #ℝ 0ℝ
+inv-pos-case d n₀ ld>0 =
+  let (m , δm<ld) = δ-small (l d (2 ℕ* n₀)) ld>0
+      n = Data.Nat._⊔_ (2 ℕ* n₀) m
+      n≥2n : 2 ℕ* n₀ ℕ≤ n
+      n≥2n = m≤m⊔n (2 ℕ* n₀) m
+      m≤n : m ℕ≤ n
+      m≤n = m≤n⊔m (2 ℕ* n₀) m
+      δn≤δm : δ n ≤ δ m
+      δn≤δm = δ-mono {m} {n} m≤n
+      δn<ld : δ n < l d (2 ℕ* n₀)
+      δn<ld = ≤-<-trans δn≤δm δm<ld
+      ldn : l d (2 ℕ* n₀) ≤ l d n
+      ldn = l-mono' d {2 ℕ* n₀} {n} n≥2n
+      δn<ldn : δ n < l d n
+      δn<ldn = <-≤-trans δn<ld ldn
+  in inj₂ (n , subst₂ _<_ (sym (u-zero n)) refl δn<ldn)
+
+-- Negative upper endpoint gives apartness on the left.
+--
+-- 负的上端点给出左侧分离。
+inv-neg-case : (d : RealI) (n₀ : ℕ) → u d (2 ℕ* n₀) < 0ℚ → d #ℝ 0ℝ
+inv-neg-case d n₀ ud<0 =
+  let nd = neg (u d (2 ℕ* n₀))
+      0<nd : 0ℚ < nd
+      0<nd = neg-antimono-< ud<0
+      (m , δm<nd) = δ-small nd 0<nd
+      n = Data.Nat._⊔_ (2 ℕ* n₀) m
+      n≥2n : 2 ℕ* n₀ ℕ≤ n
+      n≥2n = m≤m⊔n (2 ℕ* n₀) m
+      m≤n : m ℕ≤ n
+      m≤n = m≤n⊔m (2 ℕ* n₀) m
+      δn≤δm : δ n ≤ δ m
+      δn≤δm = δ-mono {m} {n} m≤n
+      δn<nd : δ n < neg (u d (2 ℕ* n₀))
+      δn<nd = ≤-<-trans δn≤δm δm<nd
+      udn≤ : u d n ≤ u d (2 ℕ* n₀)
+      udn≤ = u-mono' d {2 ℕ* n₀} {n} n≥2n
+      u2n<-δn : u d (2 ℕ* n₀) < neg (δ n)
+      u2n<-δn = subst₂ _<_
+        (begin
+           δ n + (u d (2 ℕ* n₀) + neg (δ n))
+         ≡⟨ sym (+-assoc (δ n) (u d (2 ℕ* n₀)) (neg (δ n))) ⟩
+           (δ n + u d (2 ℕ* n₀)) + neg (δ n)
+         ≡⟨ cong (_+ neg (δ n)) (+-comm (δ n) (u d (2 ℕ* n₀))) ⟩
+           (u d (2 ℕ* n₀) + δ n) + neg (δ n)
+         ≡⟨ +-assoc (u d (2 ℕ* n₀)) (δ n) (neg (δ n)) ⟩
+           u d (2 ℕ* n₀) + (δ n + neg (δ n))
+         ≡⟨ cong (u d (2 ℕ* n₀) +_) (+-inverseʳ (δ n)) ⟩
+           u d (2 ℕ* n₀) + 0ℚ
+         ≡⟨ +-identityʳ (u d (2 ℕ* n₀)) ⟩
+           u d (2 ℕ* n₀)
+         ∎)
+        (begin
+           neg (u d (2 ℕ* n₀)) + (u d (2 ℕ* n₀) + neg (δ n))
+         ≡⟨ sym (+-assoc (neg (u d (2 ℕ* n₀))) (u d (2 ℕ* n₀)) (neg (δ n))) ⟩
+           (neg (u d (2 ℕ* n₀)) + u d (2 ℕ* n₀)) + neg (δ n)
+         ≡⟨ cong (_+ neg (δ n)) (+-inverseˡ (u d (2 ℕ* n₀))) ⟩
+           0ℚ + neg (δ n)
+         ≡⟨ +-identityˡ (neg (δ n)) ⟩
+           neg (δ n)
+         ∎)
+        (+-monoˡ-< (u d (2 ℕ* n₀) + neg (δ n)) δn<nd)
+      udn<-δn : u d n < neg (δ n)
+      udn<-δn = ≤-<-trans udn≤ u2n<-δn
+  in inj₁ (n , subst₂ _<_ refl (sym (l0ℝ n)) udn<-δn)
+
 -- A product equivalent to 1ℝ is separated from 0ℝ.
 --
 -- 与 1ℝ 等价的乘积与 0ℝ 分离。
@@ -797,70 +867,7 @@ inv⇒d#0 d (z , dz≈1) =
       signs : (0ℚ < l d (2 ℕ* n₀)) ⊎ (u d (2 ℕ* n₀) < 0ℚ)
       signs = same-sign {l d (2 ℕ* n₀)} {u d (2 ℕ* n₀)} {l z (2 ℕ* n₀)} {u z (2 ℕ* n₀)}
                 ac ad bc bd
-      pos-case : 0ℚ < l d (2 ℕ* n₀) → d #ℝ 0ℝ
-      pos-case ld>0 =
-        let (m , δm<ld) = δ-small (l d (2 ℕ* n₀)) ld>0
-            n = Data.Nat._⊔_ (2 ℕ* n₀) m
-            n≥2n : 2 ℕ* n₀ ℕ≤ n
-            n≥2n = m≤m⊔n (2 ℕ* n₀) m
-            m≤n : m ℕ≤ n
-            m≤n = m≤n⊔m (2 ℕ* n₀) m
-            δn≤δm : δ n ≤ δ m
-            δn≤δm = δ-mono {m} {n} m≤n
-            δn<ld : δ n < l d (2 ℕ* n₀)
-            δn<ld = ≤-<-trans δn≤δm δm<ld
-            ldn : l d (2 ℕ* n₀) ≤ l d n
-            ldn = l-mono' d {2 ℕ* n₀} {n} n≥2n
-            δn<ldn : δ n < l d n
-            δn<ldn = <-≤-trans δn<ld ldn
-        in inj₂ (n , subst₂ _<_ (sym (u-zero n)) refl δn<ldn)
-
-      neg-case : u d (2 ℕ* n₀) < 0ℚ → d #ℝ 0ℝ
-      neg-case ud<0 =
-        let nd = neg (u d (2 ℕ* n₀))
-            0<nd : 0ℚ < nd
-            0<nd = neg-antimono-< ud<0
-            (m , δm<nd) = δ-small nd 0<nd
-            n = Data.Nat._⊔_ (2 ℕ* n₀) m
-            n≥2n : 2 ℕ* n₀ ℕ≤ n
-            n≥2n = m≤m⊔n (2 ℕ* n₀) m
-            m≤n : m ℕ≤ n
-            m≤n = m≤n⊔m (2 ℕ* n₀) m
-            δn≤δm : δ n ≤ δ m
-            δn≤δm = δ-mono {m} {n} m≤n
-            δn<nd : δ n < neg (u d (2 ℕ* n₀))
-            δn<nd = ≤-<-trans δn≤δm δm<nd
-            udn≤ : u d n ≤ u d (2 ℕ* n₀)
-            udn≤ = u-mono' d {2 ℕ* n₀} {n} n≥2n
-            u2n<-δn : u d (2 ℕ* n₀) < neg (δ n)
-            u2n<-δn = subst₂ _<_
-              (begin
-                 δ n + (u d (2 ℕ* n₀) + neg (δ n))
-               ≡⟨ sym (+-assoc (δ n) (u d (2 ℕ* n₀)) (neg (δ n))) ⟩
-                 (δ n + u d (2 ℕ* n₀)) + neg (δ n)
-               ≡⟨ cong (_+ neg (δ n)) (+-comm (δ n) (u d (2 ℕ* n₀))) ⟩
-                 (u d (2 ℕ* n₀) + δ n) + neg (δ n)
-               ≡⟨ +-assoc (u d (2 ℕ* n₀)) (δ n) (neg (δ n)) ⟩
-                 u d (2 ℕ* n₀) + (δ n + neg (δ n))
-               ≡⟨ cong (u d (2 ℕ* n₀) +_) (+-inverseʳ (δ n)) ⟩
-                 u d (2 ℕ* n₀) + 0ℚ
-               ≡⟨ +-identityʳ (u d (2 ℕ* n₀)) ⟩
-                 u d (2 ℕ* n₀)
-               ∎)
-              (begin
-                 neg (u d (2 ℕ* n₀)) + (u d (2 ℕ* n₀) + neg (δ n))
-               ≡⟨ sym (+-assoc (neg (u d (2 ℕ* n₀))) (u d (2 ℕ* n₀)) (neg (δ n))) ⟩
-                 (neg (u d (2 ℕ* n₀)) + u d (2 ℕ* n₀)) + neg (δ n)
-               ≡⟨ cong (_+ neg (δ n)) (+-inverseˡ (u d (2 ℕ* n₀))) ⟩
-                 0ℚ + neg (δ n)
-               ≡⟨ +-identityˡ (neg (δ n)) ⟩
-                 neg (δ n)
-               ∎)
-              (+-monoˡ-< (u d (2 ℕ* n₀) + neg (δ n)) δn<nd)
-            udn<-δn : u d n < neg (δ n)
-            udn<-δn = ≤-<-trans udn≤ u2n<-δn
-        in inj₁ (n , subst₂ _<_ refl (sym (l0ℝ n)) udn<-δn)
-  in [ pos-case , neg-case ]′ signs
+  in [ inv-pos-case d n₀ , inv-neg-case d n₀ ]′ signs
 
 -- Invertibility entails apartness.
 --

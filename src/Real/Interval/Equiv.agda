@@ -18,6 +18,7 @@ open import Data.Rational.Properties using
   ; ≤-<-trans; module ≤-Reasoning)
 open ≤-Reasoning
 open import Relation.Binary.PropositionalEquality using (_≡_; cong; sym)
+open import Relation.Binary.Bundles using (Setoid)
 open import Relation.Binary.Structures using (IsEquivalence)
 
 open import Base.RationalRing using (telescope)
@@ -128,4 +129,21 @@ x ≈ℝ y = ∀ k → Σ ℕ (λ N → ∀ n → n ≥ N →
   { refl  = λ {x} → ≈ℝ-refl {x}
   ; sym   = λ {x y} → ≈ℝ-sym {x} {y}
   ; trans = λ {x y z} → ≈ℝ-trans {x} {y} {z}
+  }
+
+------------------------------------------------------------------------
+-- The setoid of real numbers
+--
+-- 实数的 setoid
+
+-- The carrier is the nested-interval type and equality is _≈ℝ_; all
+-- operations on reals must be morphisms of this setoid.
+--
+-- 载体是嵌套区间类型，相等为 _≈ℝ_；实数上的所有运算都必须是这个
+-- setoid 的态射。
+RealSetoid : Setoid _ _
+RealSetoid = record
+  { Carrier       = RealI
+  ; _≈_           = _≈ℝ_
+  ; isEquivalence = ≈ℝ-isEquivalence
   }

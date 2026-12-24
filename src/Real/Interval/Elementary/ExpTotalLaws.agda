@@ -29,7 +29,7 @@ open import Real.Interval.Inverse using (*ℝ-inverse-pos)
 open import Real.Interval.Mul using (_*ℝ_)
 open import Real.Interval.Mul.Cong using (*ℝ-cong)
 open import Real.Interval.Mul.Laws using
-  (*ℝ-assoc; *ℝ-comm; *ℝ-identityˡ; *ℝ-identityʳ)
+  (*ℝ-assoc; *ℝ-comm; *ℝ-identityˡ; *ℝ-identityʳ; mul-shuffle)
 open import Real.Interval.Mul.Order using (+ℝ-cong; pos*pos; ≈-<-respʳ)
 open import Real.Interval.Order using (_<ℝ_)
 open import Real.Interval.OrderComplete.Base using (_≤ℝ_)
@@ -107,32 +107,6 @@ rearrange x y =
              (embedℚ (embed (proj₁ (arch-shift-nonNeg x))) +ℝ embedℚ (embed (proj₁ (arch-shift-nonNeg y))))) ⟩
     ((x +ℝ y) +ℝ embedℚ (embed (proj₁ (arch-shift-nonNeg (x +ℝ y))))) +ℝ (embedℚ (embed (proj₁ (arch-shift-nonNeg x)))
       +ℝ embedℚ (embed (proj₁ (arch-shift-nonNeg y))))
-  ∎ℝ
-
-------------------------------------------------------------------------
--- Congruence and cancellations on the product
---
--- 乘积上的同余与消去
-
--- The two middle factors may be interchanged inside a product of two
--- products.
---
--- 两个内层因子可以在两个乘积之积中互换。
-mul-shuffle : (a b c d : RealI) →
-  (a *ℝ b) *ℝ (c *ℝ d) ≈ℝ (a *ℝ c) *ℝ (b *ℝ d)
-mul-shuffle a b c d =
-  beginℝ
-    (a *ℝ b) *ℝ (c *ℝ d)
-      ≈ℝ⟨ *ℝ-assoc a b (c *ℝ d) ⟩
-    a *ℝ (b *ℝ (c *ℝ d))
-      ≈ℝ⟨ *ℝ-cong ≈ℝ-refl (≈ℝ-sym (*ℝ-assoc b c d)) ⟩
-    a *ℝ ((b *ℝ c) *ℝ d)
-      ≈ℝ⟨ *ℝ-cong ≈ℝ-refl (*ℝ-cong (*ℝ-comm b c) ≈ℝ-refl) ⟩
-    a *ℝ ((c *ℝ b) *ℝ d)
-      ≈ℝ⟨ *ℝ-cong ≈ℝ-refl (*ℝ-assoc c b d) ⟩
-    a *ℝ (c *ℝ (b *ℝ d))
-      ≈ℝ⟨ ≈ℝ-sym (*ℝ-assoc a c (b *ℝ d)) ⟩
-    (a *ℝ c) *ℝ (b *ℝ d)
   ∎ℝ
 
 -- Cancelling the same factor on both sides of a product identity: a product

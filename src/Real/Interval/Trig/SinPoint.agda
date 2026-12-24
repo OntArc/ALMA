@@ -173,13 +173,6 @@ sinDiaPointTail-wide r 0≤r r≤2 k n h =
       X = (3 +ℕ cosBoundN (point r)) +ℕ M (sinDiaSeq (point r)) n
       Y = sinqW-idx r 0≤r r≤2 n
       N≤n = NP.≤-trans (NP.m≤n⇒m≤1+n {suc N} (NP.≤-refl)) h
-      N≤M = NP.≤-trans (s≤s N≤n) (sinM-dia-lb r n)
-      N≤M0 = NP.≤-trans
-               (NP.m≤n⇒m≤1+n {N} (NP.m≤n⇒m≤1+n {N} NP.≤-refl))
-               N≤M
-      N≤BM = NP.≤-trans (NP.≤-reflexive (sym (NP.+-identityˡ N)))
-               (NP.+-mono-≤ {0} {cosBoundN (point r)} {N} {M (sinDiaSeq (point r)) n}
-                 z≤n N≤M0)
       sN≤M = NP.≤-trans (NP.m≤n⇒m≤1+n {suc N} NP.≤-refl)
                (NP.≤-trans h
                  (NP.≤-trans (NP.m≤n⇒m≤1+n {n} NP.≤-refl) (sinM-dia-lb r n)))
@@ -214,8 +207,6 @@ sinDiaPoint≈sinqW r 0≤r r≤2 k =
   (λ n N≤n →
     let X = (3 +ℕ cosBoundN (point r)) +ℕ M (sinDiaSeq (point r)) n
         Y = sinqW-idx r 0≤r r≤2 n
-        same-left = sinAbs-abs-sum r 0≤r X
-        same-right = sinOdd-abs-sum r 0≤r Y
     in
     <-respˡ-≡
       (sym (cong (λ z → ∣ z ∣)

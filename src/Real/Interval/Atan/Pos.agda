@@ -19,28 +19,30 @@ open import Data.Rational.Base using (1/_; positive; *≡*; *<*)
 open import Data.Rational.Properties using
   (≤-refl; ≤-reflexive; ≤-trans; ≤-<-trans; <-≤-trans; <⇒≤; *-identityˡ
   ; *-identityʳ; *-monoʳ-<-pos; +-identityʳ; +-mono-≤; neg-distribˡ-*
-  ; pos⇒nonZero; 1/pos⇒pos; positive⁻¹; ≃⇒≡; <-irrefl)
+  ; neg-antimono-≤; pos⇒nonZero; 1/pos⇒pos; positive⁻¹; ≃⇒≡; <-irrefl
+  ; +-comm; +-monoˡ-<; +-monoʳ-<; neg-antimono-<; <-asym)
 open import Relation.Nullary.Negation using (¬_)
 open import Relation.Binary.PropositionalEquality using
   (_≡_; refl; sym; trans; cong; subst; subst₂; module ≡-Reasoning)
 open ≡-Reasoning
 
-open import Base.RationalRing using (neg-involutive; 0<1; lt-shift)
+open import Base.RationalRing using (neg-involutive; 0<1; lt-shift; neg-0)
 open import Real using (CauchySeq; embed; embed-mono-<)
-open CauchySeq renaming (f to seq-f)
+open CauchySeq using (f)
 open import Real.CauchyToInterval using (M; M-mono; μ≤M; node-go; cauchy→realI)
-open import Real.IntervalEquiv using (l)
-open import Real.Interval using (RealI; δ)
+open import Real.IntervalEquiv using (l; u)
+open import Real.Interval using (RealI; δ; δ-pos; embedℚ)
 open import Real.Interval.Arith using (0ℝ)
 open import Real.Interval.Atan.Core using
   (qpow; qpow-nonNeg; qpow-le-one; idx; atanInv; atanInv-nonNeg; atanTerm
   ; atanTerm-zero; atanTerm-nonNeg; atanTerm-dec; sign; altSum; altSum-bounds
-  ; shift; atanSeq; atanq; altSum-one)
+  ; shift; atanSeq; atanq; altSum-one; altSum-suc)
 open import Real.Interval.Kit using
   (*-mono-≤-nonNeg; strict-recip; recip-antitone; 0<embed2)
-open import Real.Interval.Node using (width-dyadic; u-zero)
+open import Real.Interval.Node using (width-dyadic; u-zero; u-dyadic; l-dyadic)
 open import Real.Interval.OrderLaws using (width-below)
 open import Real.Interval.Order using (_<ℝ_)
+open import Real.Interval.OrderComplete.Base using (_≤ℝ_)
 open import Real.Interval.Rational using (pos-diff)
 open import Real.Interval.Reasoning using (begin≤_; _≈⟨_⟩_; _≤⟨_⟩_; _≤∎)
 
@@ -203,6 +205,167 @@ atanSum-lower q 0≤q q≤1 d 2≤d =
        ≤∎
 
 ------------------------------------------------------------------------
+-- The lower bound at every level past four
+--
+-- 每个四层以上层级的下界
+
+-- The tail beyond four is non-negative and decreasing.
+--
+-- 四之后的尾部非负且递减。
+tail4-dec : (q : ℚ) (0≤q : 0ℚ ≤ q) (q≤1 : q ≤ 1ℚ) (j : ℕ)
+          → atanTerm q (4 +ℕ suc j) ≤ atanTerm q (4 +ℕ j)
+tail4-dec q 0≤q q≤1 j =
+  subst (λ z → atanTerm q z ≤ atanTerm q (4 +ℕ j))
+    (NP.+-suc 4 j) (atanTerm-dec q 0≤q q≤1 (4 +ℕ j))
+
+tail4-nonNeg : (q : ℚ) (0≤q : 0ℚ ≤ q) (j : ℕ)
+             → 0ℚ ≤ atanTerm q (4 +ℕ j)
+tail4-nonNeg q 0≤q j = atanTerm-nonNeg q 0≤q (4 +ℕ j)
+
+tail4-zero : (q : ℚ) (0≤q : 0ℚ ≤ q) (q≤1 : q ≤ 1ℚ) (d : ℕ)
+           → 0ℚ ≤ altSum (λ j → atanTerm q (4 +ℕ j)) d
+tail4-zero q 0≤q q≤1 d =
+  proj₁ (altSum-bounds (λ j → atanTerm q (4 +ℕ j))
+    (tail4-dec q 0≤q q≤1) (tail4-nonNeg q 0≤q) d)
+
+-- Beyond index four the sum never falls back below its four-term value.
+--
+-- 下标四以后和式不会落回四项值之下。
+atanSum-lower4 : (q : ℚ) (0≤q : 0ℚ ≤ q) (q≤1 : q ≤ 1ℚ)
+                 (d : ℕ) (4≤d : 4 ≤N d)
+               → altSum (atanTerm q) 4 ≤ altSum (atanTerm q) d
+atanSum-lower4 q 0≤q q≤1 d 4≤d =
+  let
+    a = atanTerm q
+    T = altSum (λ j → a (4 +ℕ j)) (d ∸ 4)
+    split : altSum a d ≡ altSum a (4 +ℕ (d ∸ 4))
+    split = cong (altSum a) (sym (NP.m+[n∸m]≡n 4≤d))
+    step : altSum a 4 ≤ altSum a 4 + T
+    step = subst (λ z → z ≤ altSum a 4 + T) (+-identityʳ (altSum a 4))
+             (+-mono-≤ (≤-refl {altSum a 4}) (tail4-zero q 0≤q q≤1 (d ∸ 4)))
+  in begin≤ altSum a 4
+       ≤⟨ step ⟩
+     altSum a 4 + T
+       ≈⟨ cong (altSum a 4 +_) (sym (*-identityˡ T)) ⟩
+     altSum a 4 + 1ℚ * T
+       ≈⟨ sym (shift a 4 (d ∸ 4)) ⟩
+     altSum a (4 +ℕ (d ∸ 4))
+       ≈⟨ sym split ⟩
+     altSum a d
+       ≤∎
+
+------------------------------------------------------------------------
+-- The lower bound at every level past six
+--
+-- 每个六层以上层级的下界
+
+tail6-dec : (q : ℚ) (0≤q : 0ℚ ≤ q) (q≤1 : q ≤ 1ℚ) (j : ℕ)
+          → atanTerm q (6 +ℕ suc j) ≤ atanTerm q (6 +ℕ j)
+tail6-dec q 0≤q q≤1 j =
+  subst (λ z → atanTerm q z ≤ atanTerm q (6 +ℕ j))
+    (NP.+-suc 6 j) (atanTerm-dec q 0≤q q≤1 (6 +ℕ j))
+
+tail6-nonNeg : (q : ℚ) (0≤q : 0ℚ ≤ q) (j : ℕ)
+             → 0ℚ ≤ atanTerm q (6 +ℕ j)
+tail6-nonNeg q 0≤q j = atanTerm-nonNeg q 0≤q (6 +ℕ j)
+
+tail6-zero : (q : ℚ) (0≤q : 0ℚ ≤ q) (q≤1 : q ≤ 1ℚ) (d : ℕ)
+           → 0ℚ ≤ altSum (λ j → atanTerm q (6 +ℕ j)) d
+tail6-zero q 0≤q q≤1 d =
+  proj₁ (altSum-bounds (λ j → atanTerm q (6 +ℕ j))
+    (tail6-dec q 0≤q q≤1) (tail6-nonNeg q 0≤q) d)
+
+-- Beyond index six the sum never falls back below its six-term value.
+--
+-- 下标六以后和式不会落回六项值之下。
+atanSum-lower6 : (q : ℚ) (0≤q : 0ℚ ≤ q) (q≤1 : q ≤ 1ℚ)
+                 (d : ℕ) (6≤d : 6 ≤N d)
+               → altSum (atanTerm q) 6 ≤ altSum (atanTerm q) d
+atanSum-lower6 q 0≤q q≤1 d 6≤d =
+  let
+    a = atanTerm q
+    T = altSum (λ j → a (6 +ℕ j)) (d ∸ 6)
+    split : altSum a d ≡ altSum a (6 +ℕ (d ∸ 6))
+    split = cong (altSum a) (sym (NP.m+[n∸m]≡n 6≤d))
+    step : altSum a 6 ≤ altSum a 6 + T
+    step = subst (λ z → z ≤ altSum a 6 + T) (+-identityʳ (altSum a 6))
+             (+-mono-≤ (≤-refl {altSum a 6}) (tail6-zero q 0≤q q≤1 (d ∸ 6)))
+  in begin≤ altSum a 6
+       ≤⟨ step ⟩
+     altSum a 6 + T
+       ≈⟨ cong (altSum a 6 +_) (sym (*-identityˡ T)) ⟩
+     altSum a 6 + 1ℚ * T
+       ≈⟨ sym (shift a 6 (d ∸ 6)) ⟩
+     altSum a (6 +ℕ (d ∸ 6))
+       ≈⟨ sym split ⟩
+     altSum a d
+       ≤∎
+
+------------------------------------------------------------------------
+-- The upper bound at every level past three
+--
+-- 每个三层以上层级的上界
+
+-- The tail beyond three is non-negative and decreasing.
+--
+-- 三之后的尾部非负且递减。
+tail3-dec : (q : ℚ) (0≤q : 0ℚ ≤ q) (q≤1 : q ≤ 1ℚ) (j : ℕ)
+          → atanTerm q (3 +ℕ suc j) ≤ atanTerm q (3 +ℕ j)
+tail3-dec q 0≤q q≤1 j =
+  subst (λ z → atanTerm q z ≤ atanTerm q (3 +ℕ j))
+    (NP.+-suc 3 j) (atanTerm-dec q 0≤q q≤1 (3 +ℕ j))
+
+tail3-nonNeg : (q : ℚ) (0≤q : 0ℚ ≤ q) (j : ℕ)
+             → 0ℚ ≤ atanTerm q (3 +ℕ j)
+tail3-nonNeg q 0≤q j = atanTerm-nonNeg q 0≤q (3 +ℕ j)
+
+tail3-zero : (q : ℚ) (0≤q : 0ℚ ≤ q) (q≤1 : q ≤ 1ℚ) (d : ℕ)
+           → 0ℚ ≤ altSum (λ j → atanTerm q (3 +ℕ j)) d
+tail3-zero q 0≤q q≤1 d =
+  proj₁ (altSum-bounds (λ j → atanTerm q (3 +ℕ j))
+    (tail3-dec q 0≤q q≤1) (tail3-nonNeg q 0≤q) d)
+
+-- The third sign is minus one, so the tail beyond three enters negatively.
+--
+-- 第三个符号为负一，故三之后的尾部以负号进入。
+sign-three : sign 3 ≡ neg 1ℚ
+sign-three = cong neg sign-two
+
+-- Beyond index three the sum never rises above its three-term value.
+--
+-- 下标三以后和式不会升回三项值之上。
+atanSum-upper3 : (q : ℚ) (0≤q : 0ℚ ≤ q) (q≤1 : q ≤ 1ℚ)
+                 (d : ℕ) (3≤d : 3 ≤N d)
+               → altSum (atanTerm q) d ≤ altSum (atanTerm q) 3
+atanSum-upper3 q 0≤q q≤1 d 3≤d =
+  let
+    a = atanTerm q
+    T = altSum (λ j → a (3 +ℕ j)) (d ∸ 3)
+    split : altSum a d ≡ altSum a (3 +ℕ (d ∸ 3))
+    split = cong (altSum a) (sym (NP.m+[n∸m]≡n 3≤d))
+    tail≥0 : 0ℚ ≤ T
+    tail≥0 = tail3-zero q 0≤q q≤1 (d ∸ 3)
+    negT≤0 : neg T ≤ 0ℚ
+    negT≤0 = subst (λ z → neg T ≤ z) (sym neg-0)
+               (neg-antimono-≤ {0ℚ} {T} tail≥0)
+    step : altSum a 3 + neg T ≤ altSum a 3 + 0ℚ
+    step = +-mono-≤ (≤-refl {altSum a 3}) negT≤0
+  in begin≤ altSum a d
+       ≈⟨ split ⟩
+     altSum a (3 +ℕ (d ∸ 3))
+       ≈⟨ shift a 3 (d ∸ 3) ⟩
+     altSum a 3 + sign 3 * T
+       ≈⟨ cong (altSum a 3 +_) (cong (λ z → z * T) sign-three) ⟩
+     altSum a 3 + (neg 1ℚ) * T
+       ≈⟨ cong (altSum a 3 +_) (neg-mul-left T) ⟩
+     altSum a 3 + neg T
+       ≤⟨ step ⟩
+     altSum a 3 + 0ℚ
+       ≈⟨ +-identityʳ (altSum a 3) ⟩
+     altSum a 3
+       ≤∎
+
+------------------------------------------------------------------------
 -- The sampling index is past two
 --
 -- 采样下标大于二
@@ -224,6 +387,57 @@ M-two : (q : ℚ) (0≤q : 0ℚ ≤ q) (q≤1 : q ≤ 1ℚ) (n : ℕ)
       → 2 ≤N M (atanSeq q 0≤q q≤1) n
 M-two q 0≤q q≤1 n =
   NP.≤-trans two≤five
+    (NP.≤-trans (μ≤M (atanSeq q 0≤q q≤1) 0)
+      (M-zero≤ (atanSeq q 0≤q q≤1) n))
+
+-- The modulus of the arctangent sequence is at least four.
+--
+-- 反正切序列的模数至少为四。
+four≤five : 4 ≤N 5
+four≤five = s≤s (s≤s (s≤s (s≤s z≤n)))
+
+M-four : (q : ℚ) (0≤q : 0ℚ ≤ q) (q≤1 : q ≤ 1ℚ) (n : ℕ)
+       → 4 ≤N M (atanSeq q 0≤q q≤1) n
+M-four q 0≤q q≤1 n =
+  NP.≤-trans four≤five
+    (NP.≤-trans (μ≤M (atanSeq q 0≤q q≤1) 0)
+      (M-zero≤ (atanSeq q 0≤q q≤1) n))
+
+M-zero-five : (q : ℚ) (0≤q : 0ℚ ≤ q) (q≤1 : q ≤ 1ℚ)
+            → M (atanSeq q 0≤q q≤1) 0 ≡ 5
+M-zero-five q 0≤q q≤1 = refl
+
+M-one-nine : (q : ℚ) (0≤q : 0ℚ ≤ q) (q≤1 : q ≤ 1ℚ)
+           → M (atanSeq q 0≤q q≤1) 1 ≡ 9
+M-one-nine q 0≤q q≤1 = refl
+
+six≤nine : 6 ≤N 9
+six≤nine = s≤s (s≤s (s≤s (s≤s (s≤s (s≤s z≤n)))))
+
+M-one≤ : (q : ℚ) (0≤q : 0ℚ ≤ q) (q≤1 : q ≤ 1ℚ) (m : ℕ)
+       → M (atanSeq q 0≤q q≤1) 1 ≤N M (atanSeq q 0≤q q≤1) (suc m)
+M-one≤ q 0≤q q≤1 zero = NP.≤-refl
+M-one≤ q 0≤q q≤1 (suc m) =
+  NP.≤-trans (M-one≤ q 0≤q q≤1 m)
+    (M-mono (atanSeq q 0≤q q≤1) (suc m))
+
+-- From level one on the modulus is at least six.
+--
+-- 从第一层起模数至少为六。
+M-six-suc : (q : ℚ) (0≤q : 0ℚ ≤ q) (q≤1 : q ≤ 1ℚ) (m : ℕ)
+          → 6 ≤N M (atanSeq q 0≤q q≤1) (suc m)
+M-six-suc q 0≤q q≤1 m =
+  NP.≤-trans
+    (subst (λ z → 6 ≤N z) (sym (M-one-nine q 0≤q q≤1)) six≤nine)
+    (M-one≤ q 0≤q q≤1 m)
+
+three≤five : 3 ≤N 5
+three≤five = s≤s (s≤s (s≤s z≤n))
+
+M-three : (q : ℚ) (0≤q : 0ℚ ≤ q) (q≤1 : q ≤ 1ℚ) (n : ℕ)
+        → 3 ≤N M (atanSeq q 0≤q q≤1) n
+M-three q 0≤q q≤1 n =
+  NP.≤-trans three≤five
     (NP.≤-trans (μ≤M (atanSeq q 0≤q q≤1) 0)
       (M-zero≤ (atanSeq q 0≤q q≤1) n))
 
@@ -257,7 +471,7 @@ level-below q 0<q q≤1 =
 --
 -- cauchy→realI 的下端点是采样部分和减去容差；最后一步只需这一处展开。
 l-cauchy : (x : CauchySeq) (n : ℕ)
-         → l (cauchy→realI x) n ≡ seq-f x (M x n) - δ n
+         → l (cauchy→realI x) n ≡ f x (M x n) - δ n
 l-cauchy x n = cong RealI.l (node-go x n)
 
 ------------------------------------------------------------------------
@@ -333,6 +547,7 @@ inv-arg-le-one q 1<q =
 atanq-inv : (q : ℚ) (1<q : 1ℚ < q) → RealI
 atanq-inv q 1<q =
   atanq (inv-arg q 1<q) (<⇒≤ (inv-arg-pos q 1<q)) (inv-arg-le-one q 1<q)
+
 ------------------------------------------------------------------------
 -- Decay fails outside the unit interval
 --
@@ -372,3 +587,199 @@ atanTerm-not-dec h =
         (subst (λ z → atanTerm (embed 2) 1 ≤ z)
           (atanTerm-zero (embed 2)) (h (embed 2) 0<embed2 zero)))
     two<eight-thirds)
+
+------------------------------------------------------------------------
+-- A rational lower bound from the two-term sum
+--
+-- 由二项和给出的有理下界
+
+-- Negating a positive dyadic radius puts it strictly below the radius.
+--
+-- 正二进半径取负后严格低于该半径。
+negδ<δ : (n : ℕ) → neg (δ n) < δ n
+negδ<δ n =
+  <-≤-trans
+    (subst (λ z → neg (δ n) < z) neg-0
+      (neg-antimono-< (δ-pos n)))
+    (<⇒≤ (δ-pos n))
+
+-- The upper endpoint of a completed Cauchy sequence is its sampled
+-- value plus the dyadic radius.
+--
+-- 完备化序列的上端点等于其采样值加上二进半径。
+u-cauchy : (x : CauchySeq) (n : ℕ)
+         → u (cauchy→realI x) n ≡ f x (M x n) + δ n
+u-cauchy x n = cong RealI.u (node-go x n)
+
+-- The arctangent stays above its two-term sum, at every base in the unit
+-- interval. The proof reads the lower endpoint of atanq and the upper
+-- endpoint of the embedded rational at the same level; the two-term
+-- lower bound for the partial sums then closes the gap.
+--
+-- 反正切在单位区间的每个底数上都高于其二项和。证明在同一层读取 atanq
+-- 的下端点与有理嵌入的上端点，再用部分和的二项下界闭合间隙。
+atanq-lower : (q : ℚ) (0≤q : 0ℚ ≤ q) (q≤1 : q ≤ 1ℚ)
+            → embedℚ (q - atanTerm q 1) ≤ℝ atanq q 0≤q q≤1
+atanq-lower q 0≤q q≤1 (n , h) =
+  let
+    a = atanTerm q
+    x = atanSeq q 0≤q q≤1
+    L = q - a 1
+    h' : altSum a (M x n) + δ n < neg (δ n) + L
+    h' = subst₂ _<_
+           (u-cauchy x n)
+           (l-dyadic L n)
+           h
+    h'' : δ n + altSum a (M x n) < neg (δ n) + L
+    h'' = subst (λ z → z < neg (δ n) + L)
+            (+-comm (altSum a (M x n)) (δ n)) h'
+    lower : L ≤ altSum a (M x n)
+    lower = atanSum-lower q 0≤q q≤1 (M x n) (M-two q 0≤q q≤1 n)
+    step₁ : neg (δ n) + L ≤ neg (δ n) + altSum a (M x n)
+    step₁ = +-mono-≤ (≤-refl {neg (δ n)}) lower
+    step₂ : neg (δ n) + altSum a (M x n) < δ n + altSum a (M x n)
+    step₂ = +-monoˡ-< (altSum a (M x n)) (negδ<δ n)
+  in <-asym h'' (≤-<-trans step₁ step₂)
+
+-- The arctangent stays above its four-term sum, at every base in the
+-- unit interval. The proof is the two-term argument with the four-term
+-- lower bound in place of the two-term one.
+--
+-- 反正切在单位区间的每个底数上都高于其四项和。证明与二项版本同构，只把
+-- 二项下界换成四项下界。
+atanq-lower4 : (q : ℚ) (0≤q : 0ℚ ≤ q) (q≤1 : q ≤ 1ℚ)
+             → embedℚ (altSum (atanTerm q) 4) ≤ℝ atanq q 0≤q q≤1
+atanq-lower4 q 0≤q q≤1 (n , h) =
+  let
+    a = atanTerm q
+    x = atanSeq q 0≤q q≤1
+    L = altSum a 4
+    h' : altSum a (M x n) + δ n < neg (δ n) + L
+    h' = subst₂ _<_
+           (u-cauchy x n)
+           (l-dyadic L n)
+           h
+    h'' : δ n + altSum a (M x n) < neg (δ n) + L
+    h'' = subst (λ z → z < neg (δ n) + L)
+            (+-comm (altSum a (M x n)) (δ n)) h'
+    lower : L ≤ altSum a (M x n)
+    lower = atanSum-lower4 q 0≤q q≤1 (M x n) (M-four q 0≤q q≤1 n)
+    step₁ : neg (δ n) + L ≤ neg (δ n) + altSum a (M x n)
+    step₁ = +-mono-≤ (≤-refl {neg (δ n)}) lower
+    step₂ : neg (δ n) + altSum a (M x n) < δ n + altSum a (M x n)
+    step₂ = +-monoˡ-< (altSum a (M x n)) (negδ<δ n)
+  in <-asym h'' (≤-<-trans step₁ step₂)
+
+-- The sixth partial sum is no larger than the fifth, because the sixth
+-- term enters with a negative sign.
+--
+-- 第六个部分和不大于第五个，因为第六项以负号进入。
+altSum-six≤five : (q : ℚ) (0≤q : 0ℚ ≤ q) (q≤1 : q ≤ 1ℚ)
+                → altSum (atanTerm q) 6 ≤ altSum (atanTerm q) 5
+altSum-six≤five q 0≤q q≤1 =
+  let
+    a = atanTerm q
+    sign-five : sign 5 ≡ neg 1ℚ
+    sign-five = refl
+    neg-a5≤0 : neg (a 5) ≤ 0ℚ
+    neg-a5≤0 = subst (λ z → neg (a 5) ≤ z) (sym neg-0)
+                 (neg-antimono-≤ {0ℚ} {a 5} (atanTerm-nonNeg q 0≤q 5))
+    term≤0 : sign 5 * a 5 ≤ 0ℚ
+    term≤0 = subst (λ z → z ≤ 0ℚ)
+               (sym (trans (cong (λ s → s * a 5) sign-five)
+                 (neg-mul-left (a 5))))
+               neg-a5≤0
+    step : altSum a 5 + sign 5 * a 5 ≤ altSum a 5 + 0ℚ
+    step = +-mono-≤ (≤-refl {altSum a 5}) term≤0
+    suffix : altSum a 6 ≡ altSum a 5 + sign 5 * a 5
+    suffix = altSum-suc a 5
+  in begin≤ altSum a 6
+       ≈⟨ suffix ⟩
+     altSum a 5 + sign 5 * a 5
+       ≤⟨ step ⟩
+     altSum a 5 + 0ℚ
+       ≈⟨ +-identityʳ (altSum a 5) ⟩
+     altSum a 5
+       ≤∎
+
+-- The arctangent stays above its six-term sum. Level zero is excluded
+-- from the six-term tail bound, and is closed directly because the
+-- six-term sum is below the five-term sum.
+--
+-- 反正切在单位区间的每个底数上都高于其六项和。零层不适用六项尾部界，
+-- 因六项和低于五项和而直接闭合。
+atanq-lower6 : (q : ℚ) (0≤q : 0ℚ ≤ q) (q≤1 : q ≤ 1ℚ)
+             → embedℚ (altSum (atanTerm q) 6) ≤ℝ atanq q 0≤q q≤1
+atanq-lower6 q 0≤q q≤1 (zero , h) =
+  let
+    a = atanTerm q
+    x = atanSeq q 0≤q q≤1
+    L = altSum a 6
+    h' : altSum a (M x 0) + δ 0 < neg (δ 0) + L
+    h' = subst₂ _<_
+           (u-cauchy x 0)
+           (l-dyadic L 0)
+           h
+    h'' : δ 0 + altSum a 5 < neg (δ 0) + L
+    h'' = subst (λ z → z < neg (δ 0) + L)
+            (+-comm (altSum a (M x 0)) (δ 0))
+            (subst (λ z → z + δ 0 < neg (δ 0) + L)
+              (cong (altSum a) (M-zero-five q 0≤q q≤1)) h')
+    L≤5 : L ≤ altSum a 5
+    L≤5 = altSum-six≤five q 0≤q q≤1
+    rhs≤ : neg (δ 0) + L ≤ neg (δ 0) + altSum a 5
+    rhs≤ = +-mono-≤ (≤-refl {neg (δ 0)}) L≤5
+    rhs< : neg (δ 0) + altSum a 5 < δ 0 + altSum a 5
+    rhs< = +-monoˡ-< (altSum a 5) (negδ<δ 0)
+  in <-asym h'' (≤-<-trans rhs≤ rhs<)
+atanq-lower6 q 0≤q q≤1 (suc m , h) =
+  let
+    a = atanTerm q
+    x = atanSeq q 0≤q q≤1
+    L = altSum a 6
+    h' : altSum a (M x (suc m)) + δ (suc m) < neg (δ (suc m)) + L
+    h' = subst₂ _<_
+           (u-cauchy x (suc m))
+           (l-dyadic L (suc m))
+           h
+    h'' : δ (suc m) + altSum a (M x (suc m)) < neg (δ (suc m)) + L
+    h'' = subst (λ z → z < neg (δ (suc m)) + L)
+            (+-comm (altSum a (M x (suc m))) (δ (suc m))) h'
+    lower : L ≤ altSum a (M x (suc m))
+    lower = atanSum-lower6 q 0≤q q≤1 (M x (suc m)) (M-six-suc q 0≤q q≤1 m)
+    step₁ : neg (δ (suc m)) + L ≤ neg (δ (suc m)) + altSum a (M x (suc m))
+    step₁ = +-mono-≤ (≤-refl {neg (δ (suc m))}) lower
+    step₂ : neg (δ (suc m)) + altSum a (M x (suc m))
+          < δ (suc m) + altSum a (M x (suc m))
+    step₂ = +-monoˡ-< (altSum a (M x (suc m))) (negδ<δ (suc m))
+  in <-asym h'' (≤-<-trans step₁ step₂)
+
+-- The arctangent stays below its three-term sum, at every base in the
+-- unit interval. The upper endpoint of the embedded bound and the lower
+-- endpoint of atanq meet at one level; the three-term upper bound for the
+-- partial sums closes the gap.
+--
+-- 反正切在单位区间的每个底数上都低于其三项和。有理上界的上端点与 atanq
+-- 的下端点在同一个层级相遇，再由部分和的三项上界闭合间隙。
+atanq-upper3 : (q : ℚ) (0≤q : 0ℚ ≤ q) (q≤1 : q ≤ 1ℚ)
+             → atanq q 0≤q q≤1 ≤ℝ embedℚ (altSum (atanTerm q) 3)
+atanq-upper3 q 0≤q q≤1 (n , h) =
+  let
+    a = atanTerm q
+    x = atanSeq q 0≤q q≤1
+    U = altSum a 3
+    h' : δ n + U < altSum a (M x n) + neg (δ n)
+    h' = subst₂ _<_
+           (u-dyadic U n)
+           (l-cauchy x n)
+           h
+    upper : altSum a (M x n) ≤ U
+    upper = atanSum-upper3 q 0≤q q≤1 (M x n) (M-three q 0≤q q≤1 n)
+    step : altSum a (M x n) + neg (δ n) ≤ U + neg (δ n)
+    step = +-mono-≤ upper (≤-refl {neg (δ n)})
+    h'' : δ n + U < U + neg (δ n)
+    h'' = <-≤-trans h' step
+    contra : U + neg (δ n) < δ n + U
+    contra = subst (λ z → U + neg (δ n) < z)
+               (+-comm U (δ n)) (+-monoʳ-< U (negδ<δ n))
+  in <-asym h'' contra

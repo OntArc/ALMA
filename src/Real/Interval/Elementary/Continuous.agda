@@ -247,29 +247,13 @@ term-close x (suc n) k =
     body : (x' : RealI) → Close d x x' →
            Close (ε k) (termℝ x (suc n)) (termℝ x' (suc n))
     body x' h =
-      let
-        x-close₁ : Close d₁ x x'
-        x-close₁ = close-mono d d₁ x x' d<d₁ h
-
-        x-close₂ : Close d₂ x x'
-        x-close₂ = close-mono d d₂ x x' d<d₂ h
-
-        t-close : Close (ε k₂) (termℝ x n) (termℝ x' n)
-        t-close = ih-step x' x-close₂
-
-        t-close₁ : Close d₁ (termℝ x n) (termℝ x' n)
-        t-close₁ = close-mono (ε k₂) d₁ (termℝ x n) (termℝ x' n) εk₂<d₁ t-close
-
-        p-close : Close (ε k₁) (termℝ x n *ℝ x) (termℝ x' n *ℝ x')
-        p-close = inner-step (termℝ x' n) x' t-close₁ x-close₁
-
-        p-close₀ : Close d₀ (termℝ x n *ℝ x) (termℝ x' n *ℝ x')
-        p-close₀ = close-mono (ε k₁) d₀ (termℝ x n *ℝ x) (termℝ x' n *ℝ x')
-                     εk₁<d₀ p-close
-
-        c-close : Close d₀ c c
-        c-close = Close-self d₀ 0<d₀ c
-      in outer-step (termℝ x' n *ℝ x') c p-close₀ c-close
+      outer-step (termℝ x' n *ℝ x') c
+        (close-mono (ε k₁) d₀ (termℝ x n *ℝ x) (termℝ x' n *ℝ x') εk₁<d₀
+          (inner-step (termℝ x' n) x'
+            (close-mono (ε k₂) d₁ (termℝ x n) (termℝ x' n) εk₂<d₁
+              (ih-step x' (close-mono d d₂ x x' d<d₂ h)))
+            (close-mono d d₁ x x' d<d₁ h)))
+        (Close-self d₀ 0<d₀ c)
   in d , (0<d , body)
 
 ------------------------------------------------------------------------
@@ -373,26 +357,11 @@ expPartialℝ-close x (suc n) k =
     body : (x' : RealI) → Close d x x' →
            Close (ε k) (expPartialℝ x (suc n)) (expPartialℝ x' (suc n))
     body x' h =
-      let
-        x-close₁ : Close d₁ x x'
-        x-close₁ = close-mono d d₁ x x' d<d₁ h
-
-        x-close₂ : Close d₂ x x'
-        x-close₂ = close-mono d d₂ x x' d<d₂ h
-
-        s-close : Close (ε k₁) (expPartialℝ x n) (expPartialℝ x' n)
-        s-close = sum-step x' x-close₁
-
-        s-close₀ : Close d₀ (expPartialℝ x n) (expPartialℝ x' n)
-        s-close₀ = close-mono (ε k₁) d₀ (expPartialℝ x n) (expPartialℝ x' n)
-                     εk₁<d₀ s-close
-
-        t-close : Close (ε k₁) (termℝ x n) (termℝ x' n)
-        t-close = term-step x' x-close₂
-
-        t-close₀ : Close d₀ (termℝ x n) (termℝ x' n)
-        t-close₀ = close-mono (ε k₁) d₀ (termℝ x n) (termℝ x' n) εk₁<d₀ t-close
-      in outer-step (expPartialℝ x' n) (termℝ x' n) s-close₀ t-close₀
+      outer-step (expPartialℝ x' n) (termℝ x' n)
+        (close-mono (ε k₁) d₀ (expPartialℝ x n) (expPartialℝ x' n) εk₁<d₀
+          (sum-step x' (close-mono d d₁ x x' d<d₁ h)))
+        (close-mono (ε k₁) d₀ (termℝ x n) (termℝ x' n) εk₁<d₀
+          (term-step x' (close-mono d d₂ x x' d<d₂ h)))
   in d , (0<d , body)
 
 ------------------------------------------------------------------------

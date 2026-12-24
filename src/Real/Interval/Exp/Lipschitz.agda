@@ -410,37 +410,18 @@ expPartial-param-bnd : (p h : ℚ) (0≤p : 0ℚ ≤ p) (0≤h : 0ℚ ≤ h)
 expPartial-param-bnd p h 0≤p 0≤h n C bnd =
   expPartial-param-lip p h 0≤p 0≤h n (1ℚ + C) (shift-sum-bnd (p + h) C bnd)
 
-------------------------------------------------------------------------
--- The Lipschitz bound lifted to the limit
+-- The slack-indexed increment bound, lifted from the partial-sum bracket.
 --
--- 把 Lipschitz 界抬到极限上
-
--- The partial sums obey the shift bound `P (p+h) ≤ P p + h * (1 + C)`
--- uniformly in the index, and `expq` is the limit of the partial sums. At
--- a fixed index the bracket of `expq-bracket` pins `expq (p+h)` above a
--- partial sum with any prescribed slack, and that partial sum is already
--- within the shift bound of the unshifted one — which in turn stays below
--- `expq p`. A bound valid under every positive slack is a bound, so the
--- tolerance disappears (`≤ℝ-of-slack`).
---
--- 部分和一致满足移位界 `P (p+h) ≤ P p + h * (1 + C)`，而 `expq` 是其极限
--- 在固定指标处 `expq-bracket` 把 `expq (p+h)` 夹在某个部分和加上任意给定
--- 的余量之内，而该部分和已落在未移位部分和的移位界内，后者又不超过
--- `expq p`。对任意正余量都成立的界就是界（`≤ℝ-of-slack`），故余量
--- 可以抹掉。
-expq-lip : (p h : ℚ) (0≤p : 0ℚ ≤ p) (0≤h : 0ℚ ≤ h)
-           (0≤p+h : 0ℚ ≤ p + h) (B : ℚ)
-           (bnd : (j : ℕ) → expPartial (p + h) j ≤ B)
-         → expq (p + h) 0≤p+h ≤ℝ expq p 0≤p +ℝ embedℚ (h * (1ℚ + B))
-expq-lip p h 0≤p 0≤h 0≤p+h B bnd =
-  let
-    H : ℚ
-    H = h * (1ℚ + B)
-
-    body : (d : ℚ) → 0ℚ < d
-         → expq (p + h) 0≤p+h ≤ℝ (expq p 0≤p +ℝ embedℚ H) +ℝ embedℚ d
-    body d 0<d =
+-- 带余量的增量界，由部分和夹逼提出。
+expq-lip-body : (p h : ℚ) (0≤p : 0ℚ ≤ p) (0≤h : 0ℚ ≤ h)
+  (0≤p+h : 0ℚ ≤ p + h) (B : ℚ) (bnd : (j : ℕ) → expPartial (p + h) j ≤ B)
+  (d : ℚ) (0<d : 0ℚ < d) →
+  expq (p + h) 0≤p+h ≤ℝ (expq p 0≤p +ℝ embedℚ (h * (1ℚ + B))) +ℝ embedℚ d
+expq-lip-body p h 0≤p 0≤h 0≤p+h B bnd d 0<d =
       let
+        H : ℚ
+        H = h * (1ℚ + B)
+
         N , (_ , high) = expq-bracket (p + h) 0≤p+h d 0<d
 
         P₁ : ℚ
@@ -482,6 +463,37 @@ expq-lip p h 0≤p 0≤h 0≤p+h B bnd =
             ≤ℝ⟨ step ⟩
           (expq p 0≤p +ℝ embedℚ H) +ℝ embedℚ d
         ≤ℝ∎
+
+------------------------------------------------------------------------
+-- The Lipschitz bound lifted to the limit
+--
+-- 把 Lipschitz 界抬到极限上
+
+-- The partial sums obey the shift bound `P (p+h) ≤ P p + h * (1 + C)`
+-- uniformly in the index, and `expq` is the limit of the partial sums. At
+-- a fixed index the bracket of `expq-bracket` pins `expq (p+h)` above a
+-- partial sum with any prescribed slack, and that partial sum is already
+-- within the shift bound of the unshifted one — which in turn stays below
+-- `expq p`. A bound valid under every positive slack is a bound, so the
+-- tolerance disappears (`≤ℝ-of-slack`).
+--
+-- 部分和一致满足移位界 `P (p+h) ≤ P p + h * (1 + C)`，而 `expq` 是其极限
+-- 在固定指标处 `expq-bracket` 把 `expq (p+h)` 夹在某个部分和加上任意给定
+-- 的余量之内，而该部分和已落在未移位部分和的移位界内，后者又不超过
+-- `expq p`。对任意正余量都成立的界就是界（`≤ℝ-of-slack`），故余量
+-- 可以抹掉。
+expq-lip : (p h : ℚ) (0≤p : 0ℚ ≤ p) (0≤h : 0ℚ ≤ h)
+           (0≤p+h : 0ℚ ≤ p + h) (B : ℚ)
+           (bnd : (j : ℕ) → expPartial (p + h) j ≤ B)
+         → expq (p + h) 0≤p+h ≤ℝ expq p 0≤p +ℝ embedℚ (h * (1ℚ + B))
+expq-lip p h 0≤p 0≤h 0≤p+h B bnd =
+  let
+    H : ℚ
+    H = h * (1ℚ + B)
+
+    body : (d : ℚ) → 0ℚ < d
+         → expq (p + h) 0≤p+h ≤ℝ (expq p 0≤p +ℝ embedℚ H) +ℝ embedℚ d
+    body = expq-lip-body p h 0≤p 0≤h 0≤p+h B bnd
   in
     ≤ℝ-of-slack (expq (p + h) 0≤p+h)
       (expq p 0≤p +ℝ embedℚ H) body

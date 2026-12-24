@@ -1,7 +1,7 @@
 ------------------------------------------------------------------------
--- Legacy `_⟶_` limit laws; representative-free form in `RegLimitLaws`
+-- Legacy `LevelwiseConvergence` limit laws; representative-free form in `RegLimitLaws`
 --
--- 逐层 `_⟶_` 的遗留极限运算律，代表无关形式见 `RegLimitLaws`
+-- 逐层 `LevelwiseConvergence` 的遗留极限运算律，代表无关形式见 `RegLimitLaws`
 ------------------------------------------------------------------------
 
 {-# OPTIONS --safe --cubical-compatible --guardedness --exact-split --double-check #-}
@@ -30,7 +30,7 @@ open import Real.IntervalEquiv using (centre; l; u; centre-l; centre-u)
 open import Real.Interval using (RealI)
 open import Real.Interval.Arith using (negℝ)
 open import Real.Interval.Apartness using (_#ℝ_)
-open import Real.Interval.Complete using (_⟶_)
+open import Real.Interval.Complete using (LevelwiseConvergence)
 open import Real.Interval.Equiv using (_≈ℝ_)
 open import Real.Interval.Kit using (recip-antitone; two-half; abs-swap; 0<half)
 open import Real.Interval.Mul using (cancelʳ; cancel-z)
@@ -57,8 +57,8 @@ open import Real.Interval.Reasoning using (_≤⟨_⟩<[_])
 --
 -- 常序列收敛到其自身
 
-⟶-const : (c : RealI) → (λ (_ : ℕ) → c) ⟶ c
-⟶-const c k = 0 , λ _ _ →
+levelwise-const : (c : RealI) → LevelwiseConvergence (λ (_ : ℕ) → c) c
+levelwise-const c k = 0 , λ _ _ →
   ∣ centre c k - centre c k ∣
     ≤⟨ (begin≤
        ∣ centre c k - centre c k ∣
@@ -73,8 +73,9 @@ open import Real.Interval.Reasoning using (_≤⟨_⟩<[_])
 --
 -- 取负与求极限交换
 
-⟶-neg : ∀ {f L} → f ⟶ L → (λ n → negℝ (f n)) ⟶ negℝ L
-⟶-neg {f} {L} conv k =
+levelwise-neg : ∀ {f L} → LevelwiseConvergence f L →
+  LevelwiseConvergence (λ n → negℝ (f n)) (negℝ L)
+levelwise-neg {f} {L} conv k =
   let N , h = conv k
   in N , λ n n≥N →
     let
@@ -184,7 +185,8 @@ gap-chain {a} {b} {c} {e} lo hi =
 -- 两个极限之间的有理间隙与收敛性矛盾。两条收敛性显式传入，
 -- 因而对称分支无需递归。
 gap-contradiction :
-  ∀ {A B f j} → f ⟶ A → f ⟶ B → u A j < l B j → ⊥
+  ∀ {A B f j} → LevelwiseConvergence f A → LevelwiseConvergence f B →
+  u A j < l B j → ⊥
 gap-contradiction {A} {B} {f} {j} convA convB gap =
   let
     g = l B j - u A j
@@ -247,8 +249,9 @@ gap-contradiction {A} {B} {f} {j} convA convB gap =
 --
 -- 同一序列的两个极限彼此等价。`Exp/Order` 改读 `RegTendsto-unique` 后已无
 -- 调用者；本条保留为该关系上的旧口径。
-⟶-unique : ∀ {f L M} → f ⟶ L → f ⟶ M → L ≈ℝ M
-⟶-unique {f} {L} {M} convL convM = tight ¬L#M
+levelwise-unique : ∀ {f L M} → LevelwiseConvergence f L →
+  LevelwiseConvergence f M → L ≈ℝ M
+levelwise-unique {f} {L} {M} convL convM = tight ¬L#M
   where
     ¬L#M : ¬ (L #ℝ M)
     ¬L#M (inj₁ (j , gap)) =

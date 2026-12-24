@@ -26,13 +26,12 @@ open import Real.IntervalEquiv using (l; u; node)
 open import Real.Interval using (RealI; embedℚ; δ; δs≤δ)
 open import Real.Interval.Arith using (0ℝ; _+ℝ_; _-ℝ_; negℝ)
 open import Real.Interval.Budget using (0<halveQ)
-open import Real.Interval.Complete using (_⟶_)
+open import Real.Interval.Complete using (LevelwiseConvergence)
 open import Real.Interval.Continuity using (Close)
 open import Real.Interval.Countermodel using (shifted)
 open import Real.Interval.Kit using (halveQ; two-half)
 open import Real.Interval.Mul.Order using (δ≤ε)
-open import Real.Interval.Node using
-  (l-dyadic; u-dyadic; l-hom; u-hom; u-neg)
+open import Real.Interval.Node using (l-dyadic; u-dyadic; l-hom; u-hom; u-neg)
 open import Real.Interval.Order using (_<ℝ_)
 open import Real.Interval.Separation using (0<ε0; not-converges; node-suc-shift)
 open import Real.Interval.Tendsto using (Tendsto)
@@ -318,12 +317,13 @@ tendsto-wide e 0<e = zero , (λ n _ → close-wide e 0<e)
 -- `Tendsto` does not imply convergence for interval-valued sequences; a wide interval is a counterexample.
 --
 -- `Tendsto` 对区间值序列不蕴含收敛；宽区间即反例。
-tendsto-not-layer : ¬ ((f : ℕ → RealI) (L : RealI) → Tendsto f L → f ⟶ L)
+tendsto-not-layer :
+  ¬ ((f : ℕ → RealI) (L : RealI) → Tendsto f L → LevelwiseConvergence f L)
 tendsto-not-layer impl = not-converges 0ℝ (impl (λ _ → wide) 0ℝ tendsto-wide)
 
 -- The counterexample pair, stated as one witness.
 --
 -- 反例对，写成一个见证。
 tendsto-without-layer :
-  Σ (ℕ → RealI) (λ f → Σ RealI (λ L → Tendsto f L × ¬ (f ⟶ L)))
+  Σ (ℕ → RealI) (λ f → Σ RealI (λ L → Tendsto f L × ¬ (LevelwiseConvergence f L)))
 tendsto-without-layer = (λ _ → wide) , 0ℝ , tendsto-wide , not-converges 0ℝ

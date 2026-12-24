@@ -212,6 +212,45 @@ lower-chain Δ res l C h 0≤h Δ≈ nC≤l ε0≤1 dnr =
       Δ
   ≤ℝ∎
 
+-- The increment bound at a fixed ceiling, lifted from the derivative witness.
+--
+-- 固定有理上界处的增量界，由导数见证提出。
+deriv-lip-lip : (f : (y : RealI) → 0ℝ ≤ℝ y → RealI) (x : RealI) (0≤x : 0ℝ ≤ℝ x)
+  (l : RealI) (df : DerivAtʳ-dom f x 0≤x l) (C : ℚ)
+  (l<C : l <ℝ embedℚ C) (nC≤l : negℝ (embedℚ C) ≤ℝ l)
+  (ε0≤1 : embedℚ (ε 0) ≤ℝ 1ℝ) →
+  LipAt f x 0≤x (embedℚ C +ℝ 1ℝ) (proj₁ (df 0))
+deriv-lip-lip f x 0≤x l df C l<C nC≤l ε0≤1 h 0<h h<d0 0≤x+h =
+      let
+        Δ : RealI
+        Δ = f (x +ℝ h) 0≤x+h -ℝ f x 0≤x
+
+        res : RealI
+        res = Δ -ℝ (l *ℝ h)
+
+        bp = proj₂ (proj₂ (df 0)) h 0<h h<d0 0≤x+h
+
+        upr : res ≤ℝ embedℚ (ε 0) *ℝ h
+        upr = proj₁ bp
+
+        dnr : 0ℝ -ℝ embedℚ (ε 0) *ℝ h ≤ℝ res
+        dnr = proj₂ bp
+
+        0≤h : 0ℝ ≤ℝ h
+        0≤h = <⇒≤ℝ 0<h
+
+        Δ≈ : Δ ≈ℝ res +ℝ (l *ℝ h)
+        Δ≈ = ≈ℝ-sym (sub-add-cancelℝ Δ (l *ℝ h))
+      in
+      ( ( beginℝ≤ Δ
+            ≈ℝ⟨ Δ≈ ⟩≤
+              res +ℝ (l *ℝ h)
+            ≤ℝ⟨ upper-chain res l C h 0≤h (<⇒≤ℝ l<C) ε0≤1 upr ⟩
+              (embedℚ C +ℝ 1ℝ) *ℝ h
+          ≤ℝ∎ )
+      , lower-chain Δ res l C h 0≤h Δ≈ nC≤l ε0≤1 dnr
+      )
+
 ------------------------------------------------------------------------
 -- The bound derived from the derivative
 --
@@ -259,38 +298,7 @@ deriv-lip f x 0≤x l df =
     0<d0 : 0ℚ < d0
     0<d0 = proj₁ (proj₂ (df 0))
 
-    bd = proj₂ (proj₂ (df 0))
-
     lip : LipAt f x 0≤x M d0
-    lip h 0<h h<d0 0≤x+h =
-      let
-        Δ : RealI
-        Δ = f (x +ℝ h) 0≤x+h -ℝ f x 0≤x
-
-        res : RealI
-        res = Δ -ℝ (l *ℝ h)
-
-        bp = bd h 0<h h<d0 0≤x+h
-
-        upr : res ≤ℝ embedℚ (ε 0) *ℝ h
-        upr = proj₁ bp
-
-        dnr : 0ℝ -ℝ embedℚ (ε 0) *ℝ h ≤ℝ res
-        dnr = proj₂ bp
-
-        0≤h : 0ℝ ≤ℝ h
-        0≤h = <⇒≤ℝ 0<h
-
-        Δ≈ : Δ ≈ℝ res +ℝ (l *ℝ h)
-        Δ≈ = ≈ℝ-sym (sub-add-cancelℝ Δ (l *ℝ h))
-      in
-      ( ( beginℝ≤ Δ
-            ≈ℝ⟨ Δ≈ ⟩≤
-              res +ℝ (l *ℝ h)
-            ≤ℝ⟨ upper-chain res l C h 0≤h (<⇒≤ℝ l<C) ε0≤1 upr ⟩
-              (embedℚ C +ℝ 1ℝ) *ℝ h
-          ≤ℝ∎ )
-      , lower-chain Δ res l C h 0≤h Δ≈ nC≤l ε0≤1 dnr
-      )
+    lip = deriv-lip-lip f x 0≤x l df C l<C nC≤l ε0≤1
   in
     M , d0 , 0<d0 , lip , l≤M , nl≤M

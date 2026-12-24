@@ -41,11 +41,10 @@ open import Real.Interval.Equiv using (_≈ℝ_)
 open import Real.Interval.Exp.Core using (term; term-zero-suc; sucNonZero)
 open import Real.Interval.Kit using (le-plus)
 open import Real.Interval.Node using (centre-0ℝ)
-open import Real.Interval.Reasoning.Nat
-  using (beginℕ≤_; _≤ℕ⟨_⟩_; _≤ℕ∎)
+open import Real.Interval.Reasoning.Nat using (beginℕ≤_; _≤ℕ⟨_⟩_; _≤ℕ∎)
 open import Real.Interval.Separation using (centre-suc-shift)
 open import Real.Interval.Trig.CosTotal using
-  (cosTermG; cosModG; cosPairG; cosℝ; cosBoundN; anchor≤modG)
+  (cosTermG; cosModG; cosPairG; cosRep; cosBoundN; anchor≤modG)
 open import Real.Interval.Trig.Limit using (centre-altLimit)
 open import Real.Interval.Trig.Order using (altSum-shift-one)
 open import Real.Interval.Trig.Series using (altSeq)
@@ -362,13 +361,13 @@ cosTermG-rep-dependent h = cosTermG-gap (h z 0ℝ z≈0 1)
 ------------------------------------------------------------------------
 -- The value-level failure of representative invariance
 --
--- 值层代表无关性的失败
-
 -- Since the centre of z vanishes from level two on, cosTermG z is
 -- finitely supported: (1, term (δ 2) 2, 0, 0, ...). Hence every
 -- alternating partial sum of z from index two onward is exactly
 -- 1 - term (δ 2) 2, while that of 0ℝ is 1, and ε becomes smaller than
 -- term (δ 2) 2 by Archimedean smallness.
+--
+-- 值层代表无关性的失败
 --
 -- 由于 z 的中心自第二层起为零，cosTermG z 是有限支撑的
 -- (1, term (δ 2) 2, 0, 0, ...)；故 z 自下标二起的交错部分和恒等于
@@ -518,18 +517,18 @@ cosSample≥2 x n =
 -- The constant centre gap between the two cosine values.
 --
 -- 两个余弦中心之间的恒定间隙。
-centre-cosℝ-gap : (n : ℕ) →
-  ∣ centre (cosℝ z) n - centre (cosℝ 0ℝ) n ∣ ≡ term (δ 2) 2
-centre-cosℝ-gap n =
+centre-cosRep-gap : (n : ℕ) →
+  ∣ centre (cosRep z) n - centre (cosRep 0ℝ) n ∣ ≡ term (δ 2) 2
+centre-cosRep-gap n =
   let (sz , ez) = lower-two
         (M (altSeq (cosTermG z) (cosModG z) (cosPairG z)) n)
         (cosSample≥2 z n)
       (s0 , e0) = lower-two
         (M (altSeq (cosTermG 0ℝ) (cosModG 0ℝ) (cosPairG 0ℝ)) n)
         (cosSample≥2 0ℝ n)
-      cz : centre (cosℝ z) n ≡ 1ℚ - term (δ 2) 2
+      cz : centre (cosRep z) n ≡ 1ℚ - term (δ 2) 2
       cz = begin
-        centre (cosℝ z) n
+        centre (cosRep z) n
           ≡⟨ centre-altLimit (cosTermG z) (cosModG z) (cosPairG z) n ⟩
         altSum (cosTermG z)
           (M (altSeq (cosTermG z) (cosModG z) (cosPairG z)) n)
@@ -538,9 +537,9 @@ centre-cosℝ-gap n =
           ≡⟨ altSum-z-suc-suc sz ⟩
         1ℚ - term (δ 2) 2
         ∎
-      c0 : centre (cosℝ 0ℝ) n ≡ 1ℚ
+      c0 : centre (cosRep 0ℝ) n ≡ 1ℚ
       c0 = begin
-        centre (cosℝ 0ℝ) n
+        centre (cosRep 0ℝ) n
           ≡⟨ centre-altLimit (cosTermG 0ℝ) (cosModG 0ℝ) (cosPairG 0ℝ) n ⟩
         altSum (cosTermG 0ℝ)
           (M (altSeq (cosTermG 0ℝ) (cosModG 0ℝ) (cosPairG 0ℝ)) n)
@@ -549,9 +548,9 @@ centre-cosℝ-gap n =
           ≡⟨ altSum-0-suc (suc s0) ⟩
         1ℚ
         ∎
-      diff : centre (cosℝ z) n - centre (cosℝ 0ℝ) n ≡ neg (term (δ 2) 2)
+      diff : centre (cosRep z) n - centre (cosRep 0ℝ) n ≡ neg (term (δ 2) 2)
       diff = begin
-        centre (cosℝ z) n - centre (cosℝ 0ℝ) n
+        centre (cosRep z) n - centre (cosRep 0ℝ) n
           ≡⟨ cong₂ _-_ cz c0 ⟩
         (1ℚ - term (δ 2) 2) - 1ℚ
           ≡⟨ solve 2
@@ -564,7 +563,7 @@ centre-cosℝ-gap n =
         neg (term (δ 2) 2)
         ∎
   in begin
-    ∣ centre (cosℝ z) n - centre (cosℝ 0ℝ) n ∣
+    ∣ centre (cosRep z) n - centre (cosRep 0ℝ) n ∣
       ≡⟨ cong ∣_∣ diff ⟩
     ∣ neg (term (δ 2) 2) ∣
       ≡⟨ ∣-p∣≡∣p∣ (term (δ 2) 2) ⟩
@@ -577,17 +576,17 @@ centre-cosℝ-gap n =
 -- The total cosine reads its representative at the value level.
 --
 -- 全域余弦在值层读取代表元。
-cosℝ-rep-dependent : ¬ (cosℝ z ≈ℝ cosℝ 0ℝ)
-cosℝ-rep-dependent h =
+cosRep-rep-dependent : ¬ (cosRep z ≈ℝ cosRep 0ℝ)
+cosRep-rep-dependent h =
   let k , εk<t' = rat-shrink 1ℚ (<⇒≤ 0<1)
                     (term (δ 2) 2) (term-pos (δ 2) (δ-pos 2) 2)
       εk<t : ε k < term (δ 2) 2
       εk<t = ≤-<-trans (≤-reflexive (sym (*-identityʳ (ε k)))) εk<t'
       N , w = h k
-      hlt : ∣ centre (cosℝ z) N - centre (cosℝ 0ℝ) N ∣ < ε k
+      hlt : ∣ centre (cosRep z) N - centre (cosRep 0ℝ) N ∣ < ε k
       hlt = w N ℕP.≤-refl
       t<εk : term (δ 2) 2 < ε k
-      t<εk = ≤-<-trans (≤-reflexive (sym (centre-cosℝ-gap N))) hlt
+      t<εk = ≤-<-trans (≤-reflexive (sym (centre-cosRep-gap N))) hlt
   in <-irrefl refl (<-trans εk<t t<εk)
 
 -- The total cosine is not a function of the real: two equivalent
@@ -596,5 +595,5 @@ cosℝ-rep-dependent h =
 --
 -- 全域余弦不是实数的函数：两个等价代表给出的余弦，在每一层都相隔一个
 -- 固定的正量。
-cosℝ-nonCong : ¬ ((x y : RealI) → x ≈ℝ y → cosℝ x ≈ℝ cosℝ y)
-cosℝ-nonCong H = cosℝ-rep-dependent (H z 0ℝ z≈0)
+cosRep-nonCong : ¬ ((x y : RealI) → x ≈ℝ y → cosRep x ≈ℝ cosRep y)
+cosRep-nonCong H = cosRep-rep-dependent (H z 0ℝ z≈0)
