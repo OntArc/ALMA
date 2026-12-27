@@ -18,9 +18,8 @@ open import Relation.Binary.PropositionalEquality using
   (_≡_; cong; cong₂; module ≡-Reasoning; refl; sym; trans)
 open ≡-Reasoning
 
-open import Real using (embed)
+open import Real using (embed; embed-succ)
 open import Real.Interval.Trig.Coeff using (nsumQ)
-open import Real.Interval.Trig.CosDiagBound using (embed-suc)
 
 ------------------------------------------------------------------------
 -- Shifting the count to the left factor
@@ -34,7 +33,7 @@ open import Real.Interval.Trig.CosDiagBound using (embed-suc)
 step-eq : (n : ℕ) (c : ℚ) → embed n * c + c ≡ embed (suc n) * c
 step-eq n c = sym (begin
   embed (suc n) * c
-    ≡⟨ cong (_* c) (embed-suc n) ⟩
+    ≡⟨ cong (_* c) (embed-succ n) ⟩
   (embed n + 1ℚ) * c
     ≡⟨ *-distribʳ-+ c (embed n) 1ℚ ⟩
   embed n * c + 1ℚ * c

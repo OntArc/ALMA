@@ -12,6 +12,7 @@ open import Data.Nat using (ℕ; _+_; _∸_; _≤_)
 open import Data.Nat.Properties using (≤-total; m+[n∸m]≡n)
 open import Data.Product using (Σ; _,_)
 open import Data.Sum.Base using (_⊎_; inj₁; inj₂)
+open import Relation.Binary.Morphism.Bundles using (SetoidHomomorphism)
 open import Relation.Binary.PropositionalEquality using (cong)
 
 open import Real using (embed; embed-+-hom)
@@ -19,7 +20,8 @@ open import Real.Interval using (RealI; embedℚ)
 open import Real.Interval.Arith using (0ℝ; 1ℝ; _+ℝ_)
 open import Real.Interval.ArithLaws using (+ℝ-assoc)
 open import Real.Interval.Embed using (embedℚ-+; embedℚ-cong)
-open import Real.Interval.Equiv using (_≈ℝ_; ≈ℝ-refl; ≈ℝ-sym; ≈ℝ-trans)
+open import Real.Interval.Equiv using
+  (_≈ℝ_; ≈ℝ-refl; ≈ℝ-sym; ≈ℝ-trans; RealSetoid)
 open import Real.Interval.Elementary.Exp using (expℝ)
 open import Real.Interval.Elementary.ExpLaws using (expℝ-cong; expℝ-pos)
 open import Real.Interval.Elementary.ExpNeg using (expInv)
@@ -278,3 +280,20 @@ shift-cong x y (n , wn) (m , wm) x≈y =
 expT-cong : (x y : RealI) → x ≈ℝ y → expT x ≈ℝ expT y
 expT-cong x y x≈y =
   shift-cong x y (arch-shift-nonNeg x) (arch-shift-nonNeg y) x≈y
+
+------------------------------------------------------------------------
+-- The total exponential as a setoid endomorphism
+--
+-- 全域指数作为 setoid 自同态
+
+-- The total exponential, packaged with its compatibility proof as a
+-- standard setoid homomorphism. The bare function is not a morphism of
+-- the real setoid.
+--
+-- 全域指数连同其相容性证明打包为标准 setoid 同态。
+-- 裸函数不是实数 setoid 的态射。
+expOp : SetoidHomomorphism RealSetoid RealSetoid
+expOp = record
+  { ⟦_⟧ = expT
+  ; isRelHomomorphism = record { cong = λ {x} {y} → expT-cong x y }
+  }

@@ -9,6 +9,7 @@
 module Real.Interval.Atan.DiffUpper where
 
 open import Data.Nat using (ℕ; zero; suc)
+open import Data.Product.Base using (_×_; _,_)
 open import Data.Rational using (ℚ; 0ℚ; 1ℚ; _≤_; _+_; _*_)
 open import Data.Rational.Properties using
   (≤-refl; ≤-trans; ≤-reflexive; +-identityˡ; +-mono-≤; *-identityˡ; *-zeroʳ
@@ -22,7 +23,7 @@ open ≡-Reasoning
 open import Real using (embed; embed1≡1)
 open import Real.Interval.Atan.Core using (qpow; qpow-zero)
 open import Real.Interval.Atan.DiffDec using
-  (geomDiff; geomDiff-nonNeg)
+  (geomDiff; geomDiff-lower; geomDiff-nonNeg)
 open import Real.Interval.Atan.Series using (qpow-mono)
 open import Real.Interval.Kit using (*-mono-≤-nonNeg; embed-suc-eq)
 open import Real.Interval.Reasoning using (begin≤_; _≤⟨_⟩_; _≤∎)
@@ -100,3 +101,21 @@ geomDiff-upper q q' 0≤q q≤q' zero =
 geomDiff-upper q q' 0≤q q≤q' (suc k) =
   geomDiff-upper-step q q' 0≤q (≤-trans 0≤q q≤q') q≤q' k
     (geomDiff-upper q q' 0≤q q≤q' k)
+
+------------------------------------------------------------------------
+-- The sandwich of the geometric sum
+--
+-- 几何和的夹逼
+
+-- The geometric sum of the power difference stays between its length
+-- times the smaller power and the same length times the larger power.
+-- Recording both halves as one statement is what the difference quotient
+-- consumes downstream.
+--
+-- 幂差的几何和夹在「长度乘较小幂」与「长度乘较大幂」之间。把两半记成一条
+-- 命题，正是下游差商所需。
+geomDiff-squeeze : (q q' : ℚ) (0≤q : 0ℚ ≤ q) (q≤q' : q ≤ q') (k : ℕ)
+                 → embed (suc k) * qpow q k ≤ geomDiff q' q (suc k)
+                 × geomDiff q' q (suc k) ≤ embed (suc k) * qpow q' k
+geomDiff-squeeze q q' 0≤q q≤q' k =
+  geomDiff-lower q q' 0≤q q≤q' k , geomDiff-upper q q' 0≤q q≤q' k

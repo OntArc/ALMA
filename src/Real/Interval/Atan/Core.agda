@@ -167,6 +167,35 @@ qpow-two x = cong (λ z → z * x) (*-identityˡ x)
 qpow-step2 : (x : ℚ) (n : ℕ) → qpow x (suc (suc n)) ≡ qpow x n * (x * x)
 qpow-step2 x n = *-assoc (qpow x n) x x
 
+-- The successor pair reads as one successor over the swapped sum; this is the
+-- first of the two links that read the doubled index as an argument added to
+-- itself.
+--
+-- 后继对读成一次后继叠加交换后的和；这是把双倍指标读成参数自加的两段中的
+-- 第一段。
+dbl-add-suc-a : (k : ℕ) → suc k +ℕ suc k ≡ suc (k +ℕ suc k)
+dbl-add-suc-a k = trans (NP.+-suc (suc k) k) (cong suc (NP.+-comm (suc k) k))
+
+-- The doubled index at a successor is the successor of the successor of the
+-- argument added to itself.
+--
+-- 后继处的双倍指标等于参数自加后连取两次后继。
+dbl-add-suc : (k : ℕ) → suc k +ℕ suc k ≡ suc (suc (k +ℕ k))
+dbl-add-suc k = trans (dbl-add-suc-a k) (cong suc (NP.+-suc k k))
+
+-- A power of the square is the power at the doubled exponent: the base is
+-- conjugate to itself, so the exponent may be doubled instead.
+--
+-- 平方的幂等于加倍指数的幂：底数把自己配成对，故可改为把指数加倍。
+qpow-sq-mul : (x : ℚ) (k : ℕ) → qpow (x * x) k ≡ qpow x (k +ℕ k)
+qpow-sq-mul x zero = refl
+qpow-sq-mul x (suc k) = begin
+  qpow (x * x) (suc k)                ≡⟨ qpow-suc (x * x) k ⟩
+  qpow (x * x) k * (x * x)            ≡⟨ cong (_* (x * x)) (qpow-sq-mul x k) ⟩
+  qpow x (k +ℕ k) * (x * x)           ≡⟨ sym (qpow-step2 x (k +ℕ k)) ⟩
+  qpow x (suc (suc (k +ℕ k)))         ≡⟨ cong (qpow x) (sym (dbl-add-suc k)) ⟩
+  qpow x (suc k +ℕ suc k)             ∎
+
 -- For a base in the unit interval the powers drop every two steps, since the square never exceeds one.
 --
 -- 底数落在单位区间内时，幂每两步下降一次，因为平方不超过一。

@@ -26,6 +26,7 @@ open import Real using
 open import Real.CauchyToInterval using (point; centre-point)
 open import Real.Interval using (RealI)
 open import Real.Interval.Atan.Core using (altSum; altSum-diff)
+open import Real.Interval.Atan.PowBridge using (powQ-qpow)
 open import Real.Interval.Bounded using (m≤m+nℚ)
 open import Real.Interval.Exp.Core using (sub-nonNeg)
 open import Real.Interval.Exp.Factorial using
@@ -44,8 +45,7 @@ open import Real.Interval.Trig.CosTotal using
   (0≤cosGeo-const; centre≤cosBoundN; cosBoundN; cosGeo-const; cosTerm-geo
   ; cosTermG; cosTermG-point; qpow-embed; sumBoundG)
 open import Real.Interval.Trig.SinStep using (pow-diff-split)
-open import Real.Interval.Trig.Term using
-  (cosAbs; cosAbs-nonNeg; cosIdx; powQ-qpow)
+open import Real.Interval.Trig.Term using (cosAbs; cosAbs-nonNeg; cosIdx)
 open import Real.IntervalEquiv using (centre; recipPow2)
 
 ------------------------------------------------------------------------

@@ -20,15 +20,11 @@ open import Real.Archimedean using (rat-shrink; le-add-right)
 open import Real.Interval using (RealI; embedℚ)
 open import Real.Interval.Arith using (0ℝ; _+ℝ_; _-ℝ_)
 open import Real.Interval.ArithLaws using (+ℝ-comm)
-open import Real.Interval.Derivative.Precision using (k3; E3; E0; p8)
-open import Real.Interval.Derivative.Domain using (DerivAtʳ-dom)
-open import Real.Interval.Derivative.Bounds using
-  (≈⇒≤-l; rat-above; scale-cap; rat-min)
-open import Real.Interval.Derivative.Band using
-  (InBand; nonNeg-add; band-weaken; band-pre)
+open import Real.Interval.Derivative.Base using
+  (k3; E3; E0; p8; ≈⇒≤-l; rat-above; scale-cap; rat-min; DerivAtʳ-dom)
+open import Real.Interval.Derivative.BandBounds using
+  (InBand; nonNeg-add; band-weaken; band-pre; prod-band; mul-le-l; band-self)
 open import Real.Interval.Derivative.Product using (prod-res; res-recover)
-open import Real.Interval.Derivative.ProductBand using
-  (prod-band; mul-le-l; band-self)
 open import Real.Interval.Embed using (embedℚ-*)
 open import Real.Interval.Elementary.ExpRat using (embed-nonNeg)
 open import Real.Interval.Equiv using (_≈ℝ_; ≈ℝ-refl; ≈ℝ-sym; ≈ℝ-trans)

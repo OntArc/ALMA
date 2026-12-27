@@ -15,17 +15,17 @@ import Data.Nat.Properties as NP
 open import Data.Rational using (ℚ; 0ℚ; 1ℚ; _+_; _-_; _*_; _≤_; _<_; ∣_∣)
 open import Data.Rational.Properties using
   (≤-refl; ≤-trans; ≤-<-trans; ≤-reflexive; +-mono-≤; +-identityˡ; +-assoc
-  ; +-identityʳ; *-identityˡ; *-zeroʳ; *-distribʳ-+; *-distribˡ-+; ∣p+q∣≤∣p∣+∣q∣
-  ; ∣-p∣≡∣p∣; <-irrefl; 0≤p⇒∣p∣≡p)
+  ; +-identityʳ; *-identityˡ; *-zeroʳ; *-distribʳ-+; *-distribˡ-+
+  ; ∣p+q∣≤∣p∣+∣q∣; ∣-p∣≡∣p∣; <-irrefl; 0≤p⇒∣p∣≡p; <-respˡ-≡)
 open import Relation.Binary.PropositionalEquality using
   (_≡_; refl; sym; trans; cong; cong₂; module ≡-Reasoning)
 open ≡-Reasoning
 
 open import Base.RationalRing using
-  (0≤1; neg-sub; sub-sum-swap; sub-add-split; neg-0)
+  (0≤1; neg-sub; sub-sum-swap; sub-add-split; neg-0; +interchange)
 open import Real using (CauchySeq; ε; 0<ε; 2ℚ)
 open import Real.IntervalEquiv using (recipPow2)
-open import Real.Interval.Atan.Core using (altSum; shift; sign)
+open import Real.Interval.Atan.Core using (altSum; altSum-tail; shift; sign)
 open import Real.Interval.Bounded using (m≤m+nℚ)
 open import Real.Interval.Kit using (0≤recipPow2; abs-self-diff)
 open import Real.Interval.Rational using (suc∸1)
@@ -88,6 +88,51 @@ sumTo-nonNeg f h zero = h zero
 sumTo-nonNeg f h (suc N) =
   ≤-trans (≤-reflexive (sym (+-identityˡ 0ℚ)))
     (+-mono-≤ (sumTo-nonNeg f h N) (h (suc N)))
+
+------------------------------------------------------------------------
+-- Congruence and additivity of the finite sum
+--
+-- 有限和的同余与加法性
+
+-- Pointwise equal summands have equal finite sums.
+--
+-- 逐点相等的被加项有相等的有限和。
+sumTo-cong : (f g : ℕ → ℚ) → ((i : ℕ) → f i ≡ g i) → (N : ℕ)
+           → sumTo f N ≡ sumTo g N
+sumTo-cong f g h zero = h zero
+sumTo-cong f g h (suc N) =
+  cong₂ _+_ (sumTo-cong f g h N) (h (suc N))
+
+-- The finite sum of a pointwise sum is the sum of the finite sums.
+--
+-- 逐点和的有限和等于有限和之和。
+sumTo-add : (f g : ℕ → ℚ) (N : ℕ)
+          → sumTo (λ i → f i + g i) N ≡ sumTo f N + sumTo g N
+sumTo-add f g zero = refl
+sumTo-add f g (suc N) = begin
+  sumTo (λ i → f i + g i) (suc N)
+    ≡⟨ cong (_+ (f (suc N) + g (suc N))) (sumTo-add f g N) ⟩
+  (sumTo f N + sumTo g N) + (f (suc N) + g (suc N))
+    ≡⟨ +interchange (sumTo f N) (sumTo g N) (f (suc N)) (g (suc N)) ⟩
+  (sumTo f N + f (suc N)) + (sumTo g N + g (suc N))
+    ≡⟨⟩
+  sumTo f (suc N) + sumTo g (suc N) ∎
+
+-- Peel the first summand: the sum over the successors follows the head term.
+--
+-- 剥出首项：后继之上的和式接在首项之后。
+sumTo-head : (f : ℕ → ℚ) (M : ℕ)
+           → sumTo f (suc M) ≡ f 0 + sumTo (λ k → f (suc k)) M
+sumTo-head f zero = refl
+sumTo-head f (suc M) = begin
+  sumTo f (suc (suc M))
+    ≡⟨ cong (_+ f (suc (suc M))) (sumTo-head f M) ⟩
+  (f 0 + sumTo (λ k → f (suc k)) M) + f (suc (suc M))
+    ≡⟨ +-assoc (f 0) (sumTo (λ k → f (suc k)) M) (f (suc (suc M))) ⟩
+  f 0 + (sumTo (λ k → f (suc k)) M + f (suc (suc M)))
+    ≡⟨ refl ⟩
+  f 0 + sumTo (λ k → f (suc k)) (suc M)
+  ∎
 
 ------------------------------------------------------------------------
 -- Telescoping sums with an explicit starting offset
@@ -568,6 +613,43 @@ altSum-tail-abs≤totSum a 0≤a n d =
   ≤∎
 
 ------------------------------------------------------------------------
+-- Index alignment of two partial sums
+--
+-- 两个部分和的下标对齐
+
+-- Extending the sum by any number of steps changes it by less than the
+-- tolerance as soon as the coefficient at the earlier index does.
+--
+-- 只要较早指标处的系数已小于容差，任意步数的延展都使该和变化小于容差。
+altSum-tail-< : (a : ℕ → ℚ) (dec : ∀ j → a (suc j) ≤ a j)
+                (0≤a : ∀ j → 0ℚ ≤ a j) (k n d : ℕ)
+              → a n < ε k
+              → ∣ altSum a (n +ℕ d) - altSum a n ∣ < ε k
+altSum-tail-< a dec 0≤a k n d an< =
+  ≤-<-trans (altSum-tail a dec 0≤a n d) an<
+
+-- The later index is the earlier one plus its own excess, so the tail bound
+-- at the earlier index controls the gap between any two partial sums.
+--
+-- 较晚的指标写成较早指标加上自身超出量，故较早指标处的尾界控制任意两项之差。
+altSum-align : (a : ℕ → ℚ) (dec : ∀ j → a (suc j) ≤ a j)
+               (0≤a : ∀ j → 0ℚ ≤ a j) (k n m : ℕ)
+             → n ≤ℕ m
+             → a n < ε k
+             → ∣ altSum a m - altSum a n ∣ < ε k
+altSum-align a dec 0≤a k n m n≤m an< =
+  let
+    d = m ∸ n
+    eq : n +ℕ d ≡ m
+    eq = NP.m+[n∸m]≡n n≤m
+    tail : ∣ altSum a (n +ℕ d) - altSum a n ∣ ≤ a n
+    tail = altSum-tail a dec 0≤a n d
+    same : ∣ altSum a (n +ℕ d) - altSum a n ∣
+           ≡ ∣ altSum a m - altSum a n ∣
+    same = cong (λ z → ∣ z - altSum a n ∣) (cong (altSum a) eq)
+  in <-respˡ-≡ same (≤-<-trans tail an<)
+
+------------------------------------------------------------------------
 -- The Cauchy estimate and the cosine value
 --
 -- 柯西估计与余弦值
@@ -598,3 +680,37 @@ zeroSeq = record
   ; μ = λ _ → 0
   ; cauchy = zero-cauchy
   }
+
+------------------------------------------------------------------------
+-- The finite sum grows with its index
+--
+-- 有限和随上标增长
+
+-- One more term does not decrease the sum, provided the terms are
+-- non-negative.
+--
+-- 项非负时多加一项不会使和变小。
+sumTo-inc : (f : ℕ → ℚ) (0≤f : ∀ i → 0ℚ ≤ f i) (N : ℕ)
+          → sumTo f N ≤ sumTo f (suc N)
+sumTo-inc f 0≤f N =
+  ≤-trans (≤-reflexive (sym (+-identityʳ (sumTo f N))))
+    (+-mono-≤ (≤-refl {sumTo f N}) (0≤f (suc N)))
+
+-- The sum grows with a decomposition of its index, so that the depth may
+-- be raised by any number of further terms. The statement is kept in the
+-- decomposed form: eliminating a `_≤_` witness would force a clause to
+-- invert `suc` inside an index, which Cubical Agda does not support
+-- (`UnsupportedIndexedMatch`), and rewriting the index would need
+-- `subst`. The extra depth is added on the left, the side on which `_+_`
+-- computes, and consumers that hold `N ≤ℕ M` therefore carry the
+-- remainder as data.
+--
+-- 和随其上标的分解式增长，故深度可再加任意多个项。陈述保持分解形：消去
+-- `_≤_` 见证会迫使某一支在下标内部反演 `suc`，Cubical Agda 不支持
+-- （`UnsupportedIndexedMatch`），而改写下标又需 `subst`。加出的深度放在左侧，
+-- 即 `_+_` 能归约的那一侧；持 `N ≤ℕ M` 的使用方因此把余量作为数据携带。
+sumTo-le-add : (f : ℕ → ℚ) (0≤f : ∀ i → 0ℚ ≤ f i) (k N : ℕ)
+             → sumTo f N ≤ sumTo f (k +ℕ N)
+sumTo-le-add f 0≤f zero N = ≤-refl
+sumTo-le-add f 0≤f (suc k) N =
+  ≤-trans (sumTo-le-add f 0≤f k N) (sumTo-inc f 0≤f (k +ℕ N))

@@ -27,6 +27,7 @@ open import Real using
 open import Real.IntervalEquiv using (1≤embed-suc; recip≤1; recipPow2)
 open import Real.Interval.Atan.Core using
   (idx; idx-suc; atanInv; qpow; qpow-nonNeg; qpow-le-one)
+open import Real.Interval.Atan.PowBridge using (powQ-qpow)
 open import Real.Interval.Exp.Core using
   (term; term-suc; term-nonNeg; div-suc-nonNeg; sucNonZero)
 open import Real.Interval.Exp.Factorial using
@@ -902,17 +903,12 @@ cosAbs-lt-ε-three q 0≤q q≤3 k m N≤m =
 ------------------------------------------------------------------------
 -- Bounds of the trigonometric coefficients
 --
--- 三角系数的界
-
--- The left-recursive and the right-recursive readings of a power agree,
--- so the order laws proved on the right-recursive one apply to the
--- closed form of the exponential terms.
+-- The agreement of the two readings of a power now lives below the
+-- trigonometric layer, so that consumers do not load this interface.
 --
--- 幂的左递归与右递归读法一致，故为右递归那侧证明的序定律适用于指数
--- 通项的闭式。
-powQ-qpow : (q : ℚ) (k : ℕ) → powQ q k ≡ qpow q k
-powQ-qpow q zero = refl
-powQ-qpow q (suc k) = trans (cong (q *_) (powQ-qpow q k)) (*-comm q (qpow q k))
+-- 三角系数的界
+--
+-- 两种幂写法的一致性已下沉到三角层之下，使用方不必装载本接口。
 
 -- The even index is twice the natural index, and one step on it is one
 -- step on the odd index.
@@ -1198,3 +1194,48 @@ sinAbs≤recipPow2 q 0≤q q≤1 n =
     ≤⟨ invProd≤recipPow2-idx n ⟩
       recipPow2 n
     ≤∎
+
+------------------------------------------------------------------------
+-- Sine coefficients decrease after the first step
+--
+-- 正弦系数在首步之后递减
+
+-- A base at most two lies below the odd denominator one step beyond the
+-- current odd index.
+--
+-- 不超过二的底数落在当前奇下标之后一步的奇分母之下。
+sin-tail-bound-three : (q : ℚ) (q≤2 : q ≤ 2ℚ) (j : ℕ)
+                     → q ≤ embed (suc (idx (suc j)))
+sin-tail-bound-three q q≤2 j =
+  ≤-trans q≤2
+    (embed-mono-≤ {m = 2} {n = suc (idx (suc j))}
+      (s≤s (s≤s (z≤n {suc j +ℕ suc j}))))
+
+-- A base at most two also lies below the odd denominator two steps
+-- beyond the current odd index.
+--
+-- 不超过二的底数也落在当前奇下标之后两步的奇分母之下。
+sin-tail-bound-four : (q : ℚ) (q≤2 : q ≤ 2ℚ) (j : ℕ)
+                    → q ≤ embed (suc (suc (idx (suc j))))
+sin-tail-bound-four q q≤2 j =
+  ≤-trans q≤2
+    (embed-mono-≤ {m = 2} {n = suc (suc (idx (suc j)))}
+      (s≤s (s≤s (z≤n {idx (suc j)}))))
+
+-- Sine coefficients decrease between consecutive odd indices once the
+-- first step is skipped; the head is exempt because the ratio there is
+-- the square of the base over six.
+--
+-- 跳过首步之后，正弦系数在相邻奇下标之间递减；首步不受此限，因为该处的
+-- 比值为底数平方除以六。
+sinAbs-tail-dec : (q : ℚ) (0≤q : 0ℚ ≤ q) (q≤2 : q ≤ 2ℚ) (j : ℕ)
+                → sinAbs q (suc (suc j)) ≤ sinAbs q (suc j)
+sinAbs-tail-dec q 0≤q q≤2 j = begin≤
+  sinAbs q (suc (suc j))
+    ≈⟨ cong (term q) (idx-suc (suc j)) ⟩
+  term q (suc (suc (idx (suc j))))
+    ≤⟨ term-dec-of q 0≤q (suc (idx (suc j))) (sin-tail-bound-four q q≤2 j) ⟩
+  term q (suc (idx (suc j)))
+    ≤⟨ term-dec-of q 0≤q (idx (suc j)) (sin-tail-bound-three q q≤2 j) ⟩
+  term q (idx (suc j))
+  ≤∎

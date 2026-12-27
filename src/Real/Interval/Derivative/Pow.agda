@@ -19,11 +19,10 @@ open import Real.Interval.Arith using (0ℝ; 1ℝ; _+ℝ_)
 open import Real.Interval.ArithLaws using
   (+ℝ-identityˡ; +ℝ-identityʳ; +ℝ-comm; +ℝ-assoc)
 open import Real.Interval.Continuity using (embedℚ-mono)
-open import Real.Interval.Derivative.Domain using (DerivAtʳ-dom)
 open import Real.Interval.Derivative.Affine using (deriv-id-dom)
+open import Real.Interval.Derivative.Base using
+  (deriv-const-upper; deriv-const-lower; DerivAtʳ-dom)
 open import Real.Interval.Derivative.Laws using (deriv-fun-cong)
-open import Real.Interval.Derivative.Core using
-  (deriv-const-upper; deriv-const-lower)
 open import Real.Interval.Equiv using (_≈ℝ_; ≈ℝ-refl; ≈ℝ-sym)
 open import Real.Interval.Embed using (0ℝ<ℝ1ℝ)
 open import Real.Interval.Mul using (_*ℝ_)

@@ -82,47 +82,50 @@ open import Real.IntervalEquiv using (centre; recipPow2; width)
 --
 -- 差界
 
--- Two diagonal cosine terms at one depth differ by the two tail
--- remainders and the centre gap scaled by the coefficient sum.
+-- Two diagonal cosine terms at their own depths differ by the two tail
+-- remainders and the centre gap scaled by the coefficient sum, the gap
+-- being taken between the two centres at those depths.
 --
--- 同一深度的两项对角余弦之差由两段尾巴余项与按中心差缩放的系数和界住。
-cosDiaTerm-gap : (x y : RealI) (w : ℚ) (n : ℕ)
-  → ∣ (centre x n - centre y n) ∣ ≤ w
-  → ∣ (cosDiaTerm x n - cosDiaTerm y n) ∣
-    ≤ cosDiaTailConst x * recipPow2 n
+-- 对角余弦的两项在各自深度上之差由两段尾巴余项与按中心差缩放的系数和界住，
+-- 中心差取两个中心在相应深度上的差。
+cosDiaTerm-gap : (x y : RealI) (w : ℚ) (j k : ℕ)
+  → ∣ (centre x j - centre y k) ∣ ≤ w
+  → ∣ (cosDiaTerm x j - cosDiaTerm y k) ∣
+    ≤ cosDiaTailConst x * recipPow2 j
       + (cosDiaSumConst (cosBoundN x +ℕ cosBoundN y) * w
-         + cosDiaTailConst y * recipPow2 n)
-cosDiaTerm-gap x y w n hyp =
+         + cosDiaTailConst y * recipPow2 k)
+cosDiaTerm-gap x y w j k hyp =
   let Bx = cosBoundN x
       By = cosBoundN y
       B  = Bx +ℕ By
       S  = cosDiaSumConst B
-      ix = 3 +ℕ Bx +ℕ n
-      iy = 3 +ℕ By +ℕ n
+      ix = 3 +ℕ Bx +ℕ j
+      iy = 3 +ℕ By +ℕ k
       T  = ix +ℕ iy
-      q  = ∣ centre x n ∣
-      p  = ∣ centre y n ∣
+      q  = ∣ centre x j ∣
+      p  = ∣ centre y k ∣
       A  = altSum (cosAbs q) T
       A' = altSum (cosAbs p) T
-      tx = cosDiaTerm x n
-      ty = cosDiaTerm y n
+      tx = cosDiaTerm x j
+      ty = cosDiaTerm y k
       c₁ = cosDiaTailConst x
       c₂ = cosDiaTailConst y
-      r  = recipPow2 n
-      tailX = ≤-trans (≤-reflexive (abs-swap tx A)) (cosDiaTail x n iy)
+      rx = recipPow2 j
+      ry = recipPow2 k
+      tailX = ≤-trans (≤-reflexive (abs-swap tx A)) (cosDiaTail x j iy)
       tailY = ≤-trans
         (≤-reflexive (cong (λ z → ∣ (altSum (cosAbs p) z - ty) ∣) (NP.+-comm ix iy)))
-        (cosDiaTail y n ix)
+        (cosDiaTail y k ix)
       mid = begin≤ ∣ (A - A') ∣
-              ≤⟨ cosDiaMidSym q p (0≤∣p∣ (centre x n)) (0≤∣p∣ (centre y n))
+              ≤⟨ cosDiaMidSym q p (0≤∣p∣ (centre x j)) (0≤∣p∣ (centre y k))
                    B
-                   (≤-trans (centre≤cosBoundN x n) (embed-mono-≤ (NP.m≤m+n Bx By)))
-                   (≤-trans (centre≤cosBoundN y n) (embed-mono-≤ (NP.m≤n+m By Bx)))
-                   T (1≤cosGapT Bx By n n) ⟩
+                   (≤-trans (centre≤cosBoundN x j) (embed-mono-≤ (NP.m≤m+n Bx By)))
+                   (≤-trans (centre≤cosBoundN y k) (embed-mono-≤ (NP.m≤n+m By Bx)))
+                   T (1≤cosGapT Bx By j k) ⟩
               ∣ (q - p) ∣ * S
               ≤⟨ *-mono-≤-nonNeg
-                   (0≤∣p∣ (∣ centre x n ∣ - ∣ centre y n ∣))
-                   (≤-trans (abs-lip (centre x n) (centre y n)) hyp)
+                   (0≤∣p∣ (∣ centre x j ∣ - ∣ centre y k ∣))
+                   (≤-trans (abs-lip (centre x j) (centre y k)) hyp)
                    (0≤cosDiaSumConst B) ≤-refl ⟩
               w * S
               ≤⟨ ≤-reflexive (*-comm w S) ⟩
@@ -136,9 +139,9 @@ cosDiaTerm-gap x y w n hyp =
                ≤⟨ tri-diff A A' ty ⟩
                ∣ (A - A') ∣ + ∣ (A' - ty) ∣
                ≤⟨ +-mono-≤ mid tailY ⟩
-               S * w + c₂ * r
+               S * w + c₂ * ry
              ≤∎) ⟩
-       c₁ * r + (S * w + c₂ * r)
+       c₁ * rx + (S * w + c₂ * ry)
      ≤∎
 
 ------------------------------------------------------------------------

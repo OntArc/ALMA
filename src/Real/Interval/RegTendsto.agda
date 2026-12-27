@@ -17,7 +17,8 @@ open import Data.Rational using (ℚ; 0ℚ; _-_; _<_; _≤_; _+_; _*_; ∣_∣)
 open import Data.Rational.Base using (positive)
 open import Data.Rational.Properties using
   (≤-refl; +-identityʳ; +-mono-<; +-mono-≤; +-assoc; +-comm; <-trans; ≤-<-trans
-  ; <⇒≤; *-identityʳ; *-monoʳ-<-pos; +-mono-<-≤)
+  ; <⇒≤; *-identityʳ; *-monoʳ-<-pos; +-mono-<-≤; pos*pos⇒pos; positive⁻¹
+  ; ∣p+q∣≤∣p∣+∣q∣)
 open import Data.Sum using (inj₁; inj₂)
 open import Relation.Binary.PropositionalEquality using
   (_≡_; refl; cong; cong₂; sym; trans; subst)
@@ -28,12 +29,13 @@ open import Real.IntervalEquiv using (centre; centre-diff; width)
 open import Real.Interval using (RealI)
 open import Real.Interval.Arith using (_+ℝ_)
 open import Real.Interval.Budget using (0<halveQ)
+open import Real.Interval.Complete using (CauchyR)
 open import Real.Interval.Equiv using (_≈ℝ_)
 open import Real.Interval.Kit using
   (halveQ; two-half; half<1; tri-diff; recip-antitone; abs-swap; add-right
-  ; strict-recip; pos-lt-double)
+  ; strict-recip; pos-lt-double; 0<half)
 open import Real.Interval.Node using (centre-add)
-open import Real.Interval.Rational using (sub-add)
+open import Real.Interval.Rational using (sub-add; diff-chain)
 open import Real.Interval.RegularRep using (reg; i; width-i; reg-reg)
 
 -- The regular level paired with a tolerance: a depth whose own `ε` is
@@ -642,3 +644,42 @@ RegTendsto-add {f} {g} {L} {M} cf cg d 0<d = t , εt<d , N , step
   step : ∀ n → n ≥ N →
     ∣ reg (f n +ℝ g n) t - reg (L +ℝ M) t ∣ < d
   step n n≥N = <-trans (tail n n≥N) W<d
+
+------------------------------------------------------------------------
+-- The Cauchy property carried by convergence
+--
+-- 收敛所携带的柯西性质
+
+-- Convergence at regular levels already carries the Cauchy property: the two
+-- tail values are compared through the limit at one level, and two tolerances
+-- of `d * half` are absorbed by `d`.
+--
+-- 正则层上的收敛已经携带柯西性质：两个尾值经由同一层上的极限比较，
+-- 两个 d * half 的容差被 d 吸收。
+CauchyR-of-RegTendsto : {f : ℕ → RealI} {L : RealI} → RegTendsto f L → CauchyR f
+CauchyR-of-RegTendsto {f} {L} rt d 0<d =
+  let 0<e : 0ℚ < d * half
+      0<e = positive⁻¹ (d * half)
+              {{pos*pos⇒pos d {{positive 0<d}} half {{positive 0<half}}}}
+      t = proj₁ (rt (d * half) 0<e)
+      εt<e = proj₁ (proj₂ (rt (d * half) 0<e))
+      N = proj₁ (proj₂ (proj₂ (rt (d * half) 0<e)))
+      h = proj₂ (proj₂ (proj₂ (rt (d * half) 0<e)))
+      εt<d : ε t < d
+      εt<d = <-trans εt<e (halveQ-lt d 0<d)
+  in t , εt<d , N , λ n m n≥N m≥N →
+    let p = reg (f n) t
+        q = reg L t
+        r = reg (f m) t
+        h1 : ∣ p - q ∣ < d * half
+        h1 = h n n≥N
+        h2 : ∣ r - q ∣ < d * half
+        h2 = h m m≥N
+        h2' : ∣ q - r ∣ < d * half
+        h2' = subst (λ z → z < d * half) (abs-swap r q) h2
+        tri : ∣ p - r ∣ ≤ ∣ p - q ∣ + ∣ q - r ∣
+        tri = subst (λ z → ∣ z ∣ ≤ ∣ p - q ∣ + ∣ q - r ∣)
+                    (diff-chain p q r)
+                    (∣p+q∣≤∣p∣+∣q∣ (p - q) (q - r))
+        lt = +-mono-< h1 h2'
+    in subst (λ z → ∣ p - r ∣ < z) (two-half d) (≤-<-trans tri lt)

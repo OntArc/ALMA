@@ -219,32 +219,21 @@ div6-below a 0<a =
 -- 乘积的中心间隙
 
 -- A product of interval reals differs from the product of its centres by
--- an arbitrarily small centre gap.
+-- an arbitrarily small centre gap, for any supplied magnitude bounds.
 --
--- 区间实数之积与其中心之积的差，可以任意小。
-centre-product-gap : (x y : RealI) (k : ℕ) →
+-- 区间实数之积与其中心之积的差，在任给的幅值界下可以任意小。
+centre-product-gap-mag : (x y : RealI) (Mx My : ℚ)
+  → 0ℚ ≤ Mx → 0ℚ ≤ My
+  → (∀ m → ∣ centre x m ∣ ≤ Mx) → (∀ m → ∣ centre y m ∣ ≤ My)
+  → (k : ℕ) →
   Σ ℕ (λ N → ∀ n → N ≤ℕ n →
     ∣ centre (x *ℝ y) n - centre x n * centre y n ∣ < ε k)
-centre-product-gap x y k = N , step
+centre-product-gap-mag x y Mx My Mx-nn My-nn hx-mag hy-mag k = N , step
   where
   mul-nonNeg : (a b : ℚ) → 0ℚ ≤ a → 0ℚ ≤ b → 0ℚ ≤ a * b
   mul-nonNeg a b 0≤a 0≤b =
     ≤-trans (≤-reflexive (sym (*-zeroʳ a)))
             (*-monoˡ-≤-nonNeg a {{nonNegative 0≤a}} 0≤b)
-
-  Mx : ℚ
-  Mx = proj₁ (centre-mag x)
-  Mx-nn : 0ℚ ≤ Mx
-  Mx-nn = proj₁ (proj₂ (centre-mag x))
-  hx-mag : ∀ m → ∣ centre x m ∣ ≤ Mx
-  hx-mag = proj₂ (proj₂ (centre-mag x))
-
-  My : ℚ
-  My = proj₁ (centre-mag y)
-  My-nn : 0ℚ ≤ My
-  My-nn = proj₁ (proj₂ (centre-mag y))
-  hy-mag : ∀ m → ∣ centre y m ∣ ≤ My
-  hy-mag = proj₂ (proj₂ (centre-mag y))
 
   C : ℚ
   C = width x 0 * width y 0 * half
@@ -389,3 +378,15 @@ centre-product-gap x y k = N , step
       subst (λ z → ∣ z ∣ ≤ ∣ d1 ∣ + (Mx * wy + My * wx)) (sym D≡)
         (≤-trans (∣p+q∣≤∣p∣+∣q∣ d1 (Q1 - Q))
                  (+-mono-≤ (≤-refl {∣ d1 ∣}) absQ1Q))
+
+-- The product gap is an instance of the magnitude form.
+--
+-- 乘积间隙是幅值形的一个实例。
+centre-product-gap : (x y : RealI) (k : ℕ) →
+  Σ ℕ (λ N → ∀ n → N ≤ℕ n →
+    ∣ centre (x *ℝ y) n - centre x n * centre y n ∣ < ε k)
+centre-product-gap x y k =
+  centre-product-gap-mag x y
+    (proj₁ (centre-mag x)) (proj₁ (centre-mag y))
+    (proj₁ (proj₂ (centre-mag x))) (proj₁ (proj₂ (centre-mag y)))
+    (proj₂ (proj₂ (centre-mag x))) (proj₂ (proj₂ (centre-mag y))) k

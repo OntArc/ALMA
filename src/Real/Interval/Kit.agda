@@ -24,16 +24,17 @@ open import Data.Rational.Properties using
   ; *-distribʳ-+; *-distribˡ-+; ≤-refl; ≤-reflexive; ≤-trans; 0≤p⇒∣p∣≡p
   ; pos⇒nonZero; positive⁻¹; 1/pos⇒pos; pos*pos⇒pos; pos⇒nonNeg; <-≤-trans
   ; ≤-<-trans; <⇒≤; *-monoˡ-≤-nonNeg; *-monoʳ-≤-nonNeg; *-cancelˡ-≤-pos
-  ; *-cancelˡ-<-nonNeg; ∣p+q∣≤∣p∣+∣q∣; ∣-p∣≡∣p∣; +-mono-<; +-monoʳ-<
-  ; +-assoc; +-comm; +-inverseˡ; +-identityʳ; *-zeroˡ; *-monoʳ-<-pos
-  ; *-monoˡ-<-pos; neg-distribˡ-*)
+  ; *-cancelˡ-<-nonNeg; ∣p+q∣≤∣p∣+∣q∣; ∣p*q∣≡∣p∣*∣q∣; 0≤∣p∣
+  ; ∣-p∣≡∣p∣; +-mono-<; +-monoʳ-<; +-assoc; +-comm; +-inverseˡ; +-identityʳ
+  ; *-zeroˡ; *-monoʳ-<-pos; *-monoˡ-<-pos; neg-distribˡ-*)
 open import Data.Sum using (_⊎_; inj₁; inj₂)
 open import Relation.Binary.PropositionalEquality using
   (_≡_; refl; cong; cong₂; sym; trans; subst; module ≡-Reasoning)
 open ≡-Reasoning
 
 open import Base.RationalRing using
-  (0<1; telescope; lt-add; *ʳ-sub; *ˡ-sub; neg-0)
+  (0<1; telescope; lt-add; *ʳ-sub; *ˡ-sub; neg-0; cancel-common
+  ; sub-shift-cancel)
 open import Real using
   (embed; half; embed2-nonZero; 2ℚ; 2ℚ≡1+1; ε; 0<ε; embed-mono-≤; embed-suc-pos
   ; 0<embed; 0≤embed; embed-mono-<; reciprocal-cong; embed-*-hom; embed1≡1
@@ -289,6 +290,70 @@ tri-diff : ∀ a b c → ∣ a - c ∣ ≤ ∣ a - b ∣ + ∣ b - c ∣
 tri-diff a b c =
   subst (λ z → ∣ z ∣ ≤ ∣ a - b ∣ + ∣ b - c ∣) (telescope a b c)
         (∣p+q∣≤∣p∣+∣q∣ (a - b) (b - c))
+
+-- A difference of squares factors into the product of the difference and
+-- the sum. The two cross terms cancel after the common factor is moved to
+-- the left and the second sum is commuted.
+--
+-- 平方差分解为差与和之积。把公因子移到左侧并交换第二个和后，两个交叉项相消。
+sq-diff : ∀ a c → (a - c) * (a + c) ≡ a * a - c * c
+sq-diff a c = begin
+  (a - c) * (a + c)
+    ≡⟨ *ʳ-sub a c (a + c) ⟩
+  a * (a + c) - c * (a + c)
+    ≡⟨ cong₂ _-_ (*-distribˡ-+ a a c) (*-distribˡ-+ c a c) ⟩
+  (a * a + a * c) - (c * a + c * c)
+    ≡⟨ cong (λ t → (a * a + a * c) - (t + c * c)) (*-comm c a) ⟩
+  (a * a + a * c) - (a * c + c * c)
+    ≡⟨ cong ((a * a + a * c) -_) (+-comm (a * c) (c * c)) ⟩
+  (a * a + a * c) - (c * c + a * c)
+    ≡⟨ cancel-common (a * a) (c * c) (a * c) ⟩
+  a * a - c * c
+  ∎
+
+-- The gap of two squares grows at most quadratically in the bounds: one
+-- base bounded by K and the two bases apart by δ leave the squares apart by
+-- at most δ times the sum of the two bounds.
+--
+-- 两个平方的差按界二次增长：一个底数由 K 界住、两底数相差 δ 时，平方之差不超过
+-- δ 与两个界之和的积。
+sq-gap : (a c K δ : ℚ) → ∣ a ∣ ≤ K → ∣ a - c ∣ ≤ δ
+       → ∣ a * a - c * c ∣ ≤ δ * (K + (K + δ))
+sq-gap a c K δ a≤K diff≤δ = begin≤
+    ∣ a * a - c * c ∣
+      ≤⟨ ≤-reflexive (cong ∣_∣ (sym (sq-diff a c))) ⟩
+    ∣ (a - c) * (a + c) ∣
+      ≤⟨ ≤-reflexive (∣p*q∣≡∣p∣*∣q∣ (a - c) (a + c)) ⟩
+    ∣ a - c ∣ * ∣ a + c ∣
+      ≤⟨ *-mono-≤-nonNeg (0≤∣p∣ (a - c)) diff≤δ
+            (0≤∣p∣ (a + c)) (abs-sum≤bounds) ⟩
+    δ * (K + (K + δ))
+  ≤∎
+  where
+  -- The second base is bounded by the first bound plus the tolerance.
+  --
+  -- 第二个底数由第一个界加容差界住。
+  c≤K+δ : ∣ c ∣ ≤ K + δ
+  c≤K+δ = begin≤
+      ∣ c ∣
+        ≤⟨ ≤-reflexive (cong ∣_∣ (sym (sub-shift-cancel c a))) ⟩
+      ∣ (c - a) + a ∣
+        ≤⟨ ∣p+q∣≤∣p∣+∣q∣ (c - a) a ⟩
+      ∣ c - a ∣ + ∣ a ∣
+        ≤⟨ +-mono-≤ (≤-reflexive (abs-swap c a)) (≤-refl {∣ a ∣}) ⟩
+      ∣ a - c ∣ + ∣ a ∣
+        ≤⟨ +-mono-≤ diff≤δ a≤K ⟩
+      δ + K
+        ≤⟨ ≤-reflexive (+-comm δ K) ⟩
+      K + δ
+    ≤∎
+
+  -- The sum of the two bases is bounded by the two bounds.
+  --
+  -- 两底数之和由两个界界住。
+  abs-sum≤bounds : ∣ a + c ∣ ≤ K + (K + δ)
+  abs-sum≤bounds =
+    ≤-trans (∣p+q∣≤∣p∣+∣q∣ a c) (+-mono-≤ a≤K c≤K+δ)
 
 ------------------------------------------------------------------------
 -- Doubling bounds

@@ -12,14 +12,14 @@ open import Data.Nat using (ℕ; suc; zero)
 
 open import Real.Interval using (RealI)
 open import Real.Interval.Arith using (0ℝ; negℝ; _+ℝ_)
-open import Real.Interval.Derivative.Band using (band-neg; band-pre; nonNeg-add)
-open import Real.Interval.Derivative.Domain using (DerivAtʳ-dom)
+open import Real.Interval.Derivative.BandBounds using
+  (band-neg; band-pre; nonNeg-add; band-self)
+open import Real.Interval.Derivative.Base using (DerivAtʳ-dom)
 open import Real.Interval.Derivative.Laws using
   (deriv-const-mul; deriv-neg-dom; deriv-cong; deriv-fun-cong)
 open import Real.Interval.Derivative.Mul using (deriv-mul-mono)
 open import Real.Interval.Derivative.Pow using
   (nℝ; nℝ-nonNeg; pslope; deriv-const-dom)
-open import Real.Interval.Derivative.ProductBand using (band-self)
 open import Real.Interval.Derivative.Recip using (above-pos)
 open import Real.Interval.Derivative.RecipShift using
   (deriv-recip-shift-pow; deriv-shift-pow; pow-shift-le; slope-nonNeg)

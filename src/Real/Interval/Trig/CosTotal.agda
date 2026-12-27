@@ -30,6 +30,7 @@ open import Real.CauchyToInterval using (cauchy→realI; centre-point; point)
 open import Real.Interval using (RealI)
 open import Real.Interval.Arith using (0ℝ)
 open import Real.Interval.Atan.Core using (altSum; qpow; qpow-suc)
+open import Real.Interval.Atan.PowBridge using (powQ-qpow)
 open import Real.Interval.Bounded using (0≤bound; bound)
 open import Real.Interval.Equiv using (_≈ℝ_; ≈ℝ-sym; ≈ℝ-trans)
 open import Real.Interval.Exp.Core using
@@ -54,7 +55,7 @@ open import Real.Interval.Trig.Order using
 open import Real.Interval.Trig.RepBound using (centre-abs≤bound)
 open import Real.Interval.Trig.Series using (altLimit; altSeq; cosPair)
 open import Real.Interval.Trig.Term using
-  (cosAbs; cosAbs-nonNeg; cosIdx; cosIdx-eq; fold-step; incRecip; powQ-qpow
+  (cosAbs; cosAbs-nonNeg; cosIdx; cosIdx-eq; fold-step; incRecip
   ; recip-suc-nonNeg)
 open import Real.Interval.Trig.ZeroBound using (q-hi2; q-lo2)
 open import Real.Interval.WeakArith using (half*recipPow2)

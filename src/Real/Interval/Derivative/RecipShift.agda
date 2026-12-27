@@ -1,7 +1,7 @@
 ------------------------------------------------------------------------
--- The derivatives of a shifted line's powers
+-- Powers, reciprocal powers and quotients of a shifted line
 --
--- 平移直线之幂的导数
+-- 平移直线的幂、幂倒数与幂商
 ------------------------------------------------------------------------
 
 {-# OPTIONS --safe --cubical-compatible --guardedness --exact-split --double-check #-}
@@ -11,19 +11,21 @@ module Real.Interval.Derivative.RecipShift where
 open import Data.Nat using (ℕ; suc)
 
 open import Real.Interval using (RealI)
-open import Real.Interval.Arith using (0ℝ; 1ℝ; _+ℝ_; negℝ)
+open import Real.Interval.Arith using (0ℝ; 1ℝ; _+ℝ_; negℝ; _-ℝ_)
 open import Real.Interval.ArithLaws using (+ℝ-comm; +ℝ-identityʳ)
 open import Real.Interval.Derivative.Affine using
   (deriv-id-dom; deriv-add-const; shift-cancel)
+open import Real.Interval.Derivative.BandBounds using
+  (band-self; neg-nonPos; InBand)
+open import Real.Interval.Derivative.Base using (add-sub-self; DerivAtʳ-dom)
 open import Real.Interval.Derivative.Chain using (deriv-chain-pos)
-open import Real.Interval.Derivative.Core using (add-sub-self)
-open import Real.Interval.Derivative.Domain using (DerivAtʳ-dom)
 open import Real.Interval.Derivative.Laws using (deriv-cong)
 open import Real.Interval.Derivative.LogArith using (pos-add)
 open import Real.Interval.Derivative.Mul using (le-add-ℝˡ)
 open import Real.Interval.Derivative.Pow using (nℝ; nℝ-pos; pslope)
 open import Real.Interval.Derivative.PowDom using (deriv-pow-pos)
-open import Real.Interval.Derivative.ProductBand using (band-self; neg-nonPos)
+open import Real.Interval.Derivative.Quotient using
+  (div-fun; div-inv; div-inv-sq; deriv-div-mono)
 open import Real.Interval.Derivative.Recip using
   (above-pos; band-of-le; deriv-recip-mono)
 open import Real.Interval.Embed using (0ℝ<ℝ1ℝ)
@@ -167,3 +169,43 @@ deriv-recip-shift-pow c 0<c x 0≤x n =
     (deriv-shift-pow c 0<c x 0≤x n)
     (band-self (pslope (x +ℝ c) n) (slope-nonNeg x c 0≤x 0<c n))
     (slope-nonNeg x c 0≤x 0<c n)
+
+------------------------------------------------------------------------
+-- The quotient rule at a shifted power
+--
+-- 平移幂上的商律
+
+-- Dividing a differentiable function by a positive power of a shifted line
+-- keeps the quotient rule, with the power-rule slope of the denominator in
+-- place of a general one.
+--
+-- 可微函数除以平移直线的正幂仍取商律，分母斜率换成幂律斜率。
+deriv-div-shift-pow :
+  (f : (y : RealI) → 0ℝ ≤ℝ y → RealI)
+  (c : RealI) (0<c : 0ℝ <ℝ c)
+  (x : RealI) (0≤x : 0ℝ ≤ℝ x) (n : ℕ)
+  (l : RealI) (0<l : 0ℝ <ℝ l)
+  (Xb : RealI) (0≤Xb : 0ℝ ≤ℝ Xb) (bx : InBand (f x 0≤x) Xb)
+  (df : DerivAtʳ-dom f x 0≤x l) →
+  DerivAtʳ-dom
+    (div-fun f (λ y p → (y +ℝ c) ^ℝ suc n)
+      (c ^ℝ suc n) (^ℝ-pos c 0<c (suc n))
+      (λ y p → pow-shift-le c y p 0<c (suc n)))
+    x 0≤x
+    ((l *ℝ div-inv ((x +ℝ c) ^ℝ suc n)
+              (above-pos (c ^ℝ suc n) ((x +ℝ c) ^ℝ suc n)
+                (^ℝ-pos c 0<c (suc n)) (pow-shift-le c x 0≤x 0<c (suc n))))
+      -ℝ ((f x 0≤x *ℝ pslope (x +ℝ c) n) *ℝ
+          div-inv-sq ((x +ℝ c) ^ℝ suc n)
+            (above-pos (c ^ℝ suc n) ((x +ℝ c) ^ℝ suc n)
+              (^ℝ-pos c 0<c (suc n)) (pow-shift-le c x 0≤x 0<c (suc n)))))
+deriv-div-shift-pow f c 0<c x 0≤x n l 0<l Xb 0≤Xb bx df =
+  deriv-div-mono f (λ y p → (y +ℝ c) ^ℝ suc n) x 0≤x
+    l (pslope (x +ℝ c) n) 0<l (slope-pos x c 0≤x 0<c n)
+    Xb 0≤Xb bx
+    (pslope (x +ℝ c) n) (c ^ℝ suc n)
+    (band-self (pslope (x +ℝ c) n) (slope-nonNeg x c 0≤x 0<c n))
+    (slope-nonNeg x c 0≤x 0<c n)
+    (^ℝ-pos c 0<c (suc n))
+    (λ y p → pow-shift-le c y p 0<c (suc n))
+    df (deriv-shift-pow c 0<c x 0≤x n)

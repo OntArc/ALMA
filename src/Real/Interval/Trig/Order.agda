@@ -12,13 +12,14 @@ open import Data.Nat using (ℕ; zero; suc; _^_; _∸_)
   renaming (_≤_ to _≤ℕ_; _+_ to _+ℕ_; _<_ to _<ℕ_)
 import Data.Nat.Base as NB
 import Data.Nat.Properties as NP
-open import Data.Product using (Σ; _,_; proj₁; proj₂)
+open import Data.Product using (Σ; _×_; _,_; proj₁; proj₂)
 open import Data.Rational using (ℚ; 0ℚ; 1ℚ; _≤_; _<_; _+_; _-_; _*_; _÷_; ∣_∣)
 open import Data.Rational.Base using (1/_; positive) renaming (-_ to neg)
 open import Data.Rational.Properties as ℚP using
   (≤-refl; ≤-reflexive; ≤-trans; <⇒≤; ≤-<-trans; +-mono-≤; +-mono-<
   ; *-monoʳ-<-pos; *-identityˡ; *-identityʳ; *-zeroˡ; neg-antimono-≤
-  ; neg-distribˡ-*; +-identityˡ; positive⁻¹; 1/pos⇒pos; <-≤-trans; pos⇒nonZero)
+  ; neg-distribˡ-*; +-identityˡ; positive⁻¹; 1/pos⇒pos; <-≤-trans; pos⇒nonZero
+  ; 0≤p⇒∣p∣≡p; ∣-p∣≡∣p∣)
 open import Data.Sum using (inj₁; inj₂; _⊎_)
 open import Relation.Binary.PropositionalEquality using
   (_≡_; refl; sym; trans; cong; cong₂; subst; module ≡-Reasoning)
@@ -45,6 +46,7 @@ open import Real.Interval.Exp.UpperBound using (term-two-eq)
 open import Real.Interval.Kit using
   (half<1; 0<half; two-half; *-mono-≤-nonNeg; add-self; recipPow2-bound
   ; recipPow2-mono; abs-swap)
+open import Real.Interval.Mul.Limit using (sub-self-neg)
 open import Real.Interval.Mul.Order using (≈-<-respʳ; pos*pos)
 open import Real.Interval.Node using (u-zero)
 open import Real.Interval.Order using (_<ℝ_; <-irrefl)
@@ -754,3 +756,41 @@ cosPairW q 0≤q q≤2 k n m N≤n N≤m =
 cosqW : (q : ℚ) (0≤q : 0ℚ ≤ q) (q≤2 : q ≤ 2ℚ) → RealI
 cosqW q 0≤q q≤2 =
   altLimit (cosAbs q) (λ k → suc (cosW-mod k)) (cosPairW q 0≤q q≤2)
+
+------------------------------------------------------------------------
+-- The remainder of a decreasing alternating sum
+--
+-- 递减交错和相对首项的余项
+
+-- An alternating sum whose coefficients decrease from the second index
+-- on misses its head by at most the second coefficient.
+--
+-- 自第二个下标起递减的交错和，与首项之差不超过第二个系数。
+altSum-rest : (a : ℕ → ℚ)
+              (dec : ∀ j → a (suc (suc j)) ≤ a (suc j))
+              (0≤a : ∀ j → 0ℚ ≤ a (suc j))
+              (m : ℕ)
+            → ∣ altSum a (suc m) - a 0 ∣ ≤ a 1
+altSum-rest a dec 0≤a m =
+  ≤-trans (≤-reflexive abs-shift) tail-bound
+  where
+  S : ℚ
+  S = altSum (λ j → a (suc j)) m
+
+  bounds : (0ℚ ≤ S) × (S ≤ a 1)
+  bounds = altSum-bounds (λ j → a (suc j)) dec 0≤a m
+
+  tail-bound : ∣ S ∣ ≤ a 1
+  tail-bound = ≤-trans (≤-reflexive (0≤p⇒∣p∣≡p (proj₁ bounds))) (proj₂ bounds)
+
+  head-shift : altSum a (suc m) - a 0 ≡ neg S
+  head-shift = begin
+    altSum a (suc m) - a 0
+      ≡⟨ cong (λ z → z - a 0) (altSum-shift-one a m) ⟩
+    (a 0 - S) - a 0
+      ≡⟨ sub-self-neg (a 0) S ⟩
+    neg S
+      ∎
+
+  abs-shift : ∣ altSum a (suc m) - a 0 ∣ ≡ ∣ S ∣
+  abs-shift = trans (cong ∣_∣ head-shift) (∣-p∣≡∣p∣ S)

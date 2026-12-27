@@ -1,0 +1,164 @@
+------------------------------------------------------------------------
+-- Closeness of the diagonal sine to its frozen point value
+--
+-- 对角正弦与冻结点值的靠近性
+------------------------------------------------------------------------
+
+{-# OPTIONS --safe --cubical-compatible --guardedness --exact-split --double-check #-}
+
+module Real.Interval.Trig.SinDiaClose where
+
+open import Data.Nat using (suc; s≤s; ℕ) renaming (_+_ to _+ℕ_; _≤_ to _≤ℕ_)
+import Data.Nat.Properties as NP
+open import Data.Product using (_,_; Σ; proj₁; proj₂)
+open import Data.Rational using (_-_; _<_; _≤_; ℚ; ∣_∣)
+open import Data.Rational.Properties using (0≤∣p∣; <-respˡ-≡)
+open import Relation.Binary.PropositionalEquality using (_≡_; cong; sym; trans)
+
+open import Real using (2ℚ; ε)
+open import Real.CauchyToInterval using (K; K-dom; M; centre-cauchy→realI; μ≤M)
+open import Real.Interval using (RealI)
+open import Real.Interval.Atan.Core using (altSum; altSum-cong)
+open import Real.Interval.Bounded using (bound)
+open import Real.Interval.Reasoning.Nat using (_≤ℕ∎; _≤ℕ⟨_⟩_; beginℕ≤_)
+open import Real.Interval.Trig.CosBase using (abs-centre≤two)
+open import Real.Interval.Trig.CosTotal using (cosBoundN)
+open import Real.Interval.Trig.Limit using (centre-altLimit)
+open import Real.Interval.Trig.Order using (cosW-mod)
+open import Real.Interval.Trig.SinDiag using (sinDiaTerm)
+open import Real.Interval.Trig.SinDiaReal using (sinDia; sinDiaMu-suc; sinDiaSeq)
+open import Real.Interval.Trig.SinPoint using (sinqW-idx; sinqW-idx-suc)
+open import Real.Interval.Trig.SinWide using
+  (sinOdd; sinOdd≡sinAbs; sinPairW; sinqW)
+open import Real.Interval.Trig.Term using (sinAbs)
+open import Real.IntervalEquiv using (centre)
+
+------------------------------------------------------------------------
+-- The diagonal sampling index dominates the level
+--
+-- 对角采样下标压住层号
+
+-- The diagonal sine samples beyond its own level at every stage.
+--
+-- 对角正弦在每一层都采样到该层之后。
+sinDia-lb : (x : RealI) (n : ℕ) → suc n ≤ℕ M (sinDiaSeq x) n
+sinDia-lb x n =
+  NP.≤-trans (s≤s (K-dom n))
+    (NP.≤-trans (sinDiaMu-suc x (K n)) (μ≤M (sinDiaSeq x) n))
+
+-- The sampling index itself dominates the level.
+--
+-- 采样下标本身压住层号。
+sinDia-≤ : (x : RealI) (n : ℕ) → n ≤ℕ M (sinDiaSeq x) n
+sinDia-≤ x n = NP.≤-trans (NP.n≤1+n n) (sinDia-lb x n)
+
+------------------------------------------------------------------------
+-- The gap to the frozen point value
+--
+-- 与冻结点值的差界
+
+-- The frozen point sine of the n-th sampled centre, in the absolute sine
+-- coefficients of the diagonal truncation.
+--
+-- 第 n 个采样中心处的冻结点正弦，取对角截断所用的正弦系数绝对值形式。
+sinqWAt : (x : RealI) (xb : bound x ≤ 2ℚ) (n : ℕ) → ℚ
+sinqWAt x xb n =
+  altSum (sinAbs ∣ centre x (M (sinDiaSeq x) n) ∣)
+    (sinqW-idx ∣ centre x (M (sinDiaSeq x) n) ∣
+      (0≤∣p∣ (centre x (M (sinDiaSeq x) n)))
+      (abs-centre≤two x (M (sinDiaSeq x) n) xb) n)
+
+-- The frozen point sine is a centre of the wide sine of the same centre.
+-- The two only differ by renaming the coefficients to the recursive odd
+-- index, which the wide limit uses.
+--
+-- 冻结点正弦就是同一中心宽域正弦的一个中心。两者只差一层系数改名：宽域极限取
+-- 递归奇下标，冻结值取正弦系数的绝对值形式。
+sinqWAt-centre : (y : RealI) (yb : bound y ≤ 2ℚ) (n : ℕ)
+  → sinqWAt y yb n
+      ≡ centre (sinqW ∣ centre y (M (sinDiaSeq y) n) ∣
+                 (0≤∣p∣ (centre y (M (sinDiaSeq y) n)))
+                 (abs-centre≤two y (M (sinDiaSeq y) n) yb)) n
+sinqWAt-centre y yb n =
+  trans
+    (altSum-cong (sinAbs ∣ centre y (M (sinDiaSeq y) n) ∣)
+      (sinOdd ∣ centre y (M (sinDiaSeq y) n) ∣)
+      (λ j → sym (sinOdd≡sinAbs ∣ centre y (M (sinDiaSeq y) n) ∣ j))
+      (sinqW-idx ∣ centre y (M (sinDiaSeq y) n) ∣
+        (0≤∣p∣ (centre y (M (sinDiaSeq y) n)))
+        (abs-centre≤two y (M (sinDiaSeq y) n) yb) n))
+    (sym (centre-altLimit (sinOdd ∣ centre y (M (sinDiaSeq y) n) ∣)
+      (λ k → suc (cosW-mod k))
+      (sinPairW ∣ centre y (M (sinDiaSeq y) n) ∣
+        (0≤∣p∣ (centre y (M (sinDiaSeq y) n)))
+        (abs-centre≤two y (M (sinDiaSeq y) n) yb))
+      n))
+
+-- At each level past the modulus, the frozen prefix and the wide prefix of
+-- the same centre differ by less than the tolerance. The frozen prefix uses
+-- the absolute sine coefficients and the wide estimate the recursive odd
+-- ones, so both ends are renamed before the estimate is read off.
+--
+-- 在模数之后的每一层，同一中心的冻结前缀与宽域前缀之差小于容差。冻结前缀取正弦
+-- 系数的绝对值形式、宽域估计取递归奇下标，故两端各改名一次后再读出该估计。
+sinDia-gap-at : (x : RealI) (xb : bound x ≤ 2ℚ) (k n : ℕ)
+  → cosW-mod k ≤ℕ n
+  → ∣ sinDiaTerm x (M (sinDiaSeq x) n) - sinqWAt x xb n ∣ < ε k
+sinDia-gap-at x xb k n N≤n =
+  let
+    c = centre x (M (sinDiaSeq x) n)
+    0≤c = 0≤∣p∣ c
+    c≤2 = abs-centre≤two x (M (sinDiaSeq x) n) xb
+    X = 3 +ℕ cosBoundN x +ℕ M (sinDiaSeq x) n
+    Y = sinqW-idx ∣ c ∣ 0≤c c≤2 n
+    N≤M : cosW-mod k ≤ℕ M (sinDiaSeq x) n
+    N≤M = beginℕ≤ cosW-mod k
+      ≤ℕ⟨ N≤n ⟩
+      n
+      ≤ℕ⟨ NP.n≤1+n n ⟩
+      suc n
+      ≤ℕ⟨ sinDia-lb x n ⟩
+      M (sinDiaSeq x) n
+      ≤ℕ∎
+    hX : suc (cosW-mod k) ≤ℕ X
+    hX = NP.≤-trans (s≤s N≤M)
+      (s≤s (NP.m≤n+m (M (sinDiaSeq x) n) (2 +ℕ cosBoundN x)))
+    hY : suc (cosW-mod k) ≤ℕ Y
+    hY = NP.≤-trans (s≤s N≤n) (sinqW-idx-suc ∣ c ∣ 0≤c c≤2 n)
+    wide : ∣ altSum (sinOdd ∣ c ∣) X - altSum (sinOdd ∣ c ∣) Y ∣ < ε k
+    wide = sinPairW ∣ c ∣ 0≤c c≤2 k X Y hX hY
+    rename-X : altSum (sinOdd ∣ c ∣) X ≡ altSum (sinAbs ∣ c ∣) X
+    rename-X = altSum-cong (sinOdd ∣ c ∣) (sinAbs ∣ c ∣)
+      (sinOdd≡sinAbs ∣ c ∣) X
+    rename-Y : altSum (sinOdd ∣ c ∣) Y ≡ altSum (sinAbs ∣ c ∣) Y
+    rename-Y = altSum-cong (sinOdd ∣ c ∣) (sinAbs ∣ c ∣)
+      (sinOdd≡sinAbs ∣ c ∣) Y
+  in <-respˡ-≡
+       (cong (λ z → ∣ altSum (sinAbs ∣ c ∣) X - z ∣) rename-Y)
+       (<-respˡ-≡
+         (cong (λ z → ∣ z - altSum (sinOdd ∣ c ∣) Y ∣) rename-X)
+         wide)
+
+-- The gap is uniform from the modulus on.
+--
+-- 自模数起，该差界一致成立。
+sinDia-gap : (x : RealI) (xb : bound x ≤ 2ℚ) (k : ℕ)
+  → Σ ℕ (λ N → ∀ n → N ≤ℕ n
+      → ∣ sinDiaTerm x (M (sinDiaSeq x) n) - sinqWAt x xb n ∣ < ε k)
+sinDia-gap x xb k = cosW-mod k , sinDia-gap-at x xb k
+
+-- The same gap read on the centres of the diagonal sine.
+--
+-- 同一差界在对角正弦的中心上读出。
+sinDia-gap-centre : (x : RealI) (xb : bound x ≤ 2ℚ) (k : ℕ)
+  → Σ ℕ (λ N → ∀ n → N ≤ℕ n
+      → ∣ centre (sinDia x) n - sinqWAt x xb n ∣ < ε k)
+sinDia-gap-centre x xb k =
+  let
+    N = proj₁ (sinDia-gap x xb k)
+    h = proj₂ (sinDia-gap x xb k)
+  in N , λ n N≤n →
+       <-respˡ-≡
+         (sym (cong (λ z → ∣ z - sinqWAt x xb n ∣)
+           (centre-cauchy→realI (sinDiaSeq x) n)))
+         (h n N≤n)

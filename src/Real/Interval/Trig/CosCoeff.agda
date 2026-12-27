@@ -39,7 +39,7 @@ open import Real.Interval.Reasoning using
   (begin≤_; begin<_; _≈⟨_⟩_; _≤⟨_⟩_; _≤∎; _≤⟨_⟩≈[_]; _≤⟨_⟩≤⟨_⟩<[_])
 open import Real.Interval.Reasoning.Nat using (beginℕ≤_; _≤ℕ⟨_⟩_; _≤ℕ∎)
 open import Real.Interval.Series.SumTools using
-  (sumTo; sumTo-mono; sumTo-scale; sumTo-abs)
+  (sumTo; sumTo-cong; sumTo-mono; sumTo-scale; sumTo-abs)
 open import Real.Interval.Series.Bounds using (0≤2ℚ)
 open import Real.Interval.Trig.Step using (powQ-add; powQ-mul)
 open import Real.Interval.Trig.Term using (cosIdx; cosIdx-eq)
@@ -428,15 +428,6 @@ sumTo-abs-le f g h N =
 sumTo-abs-bound : (g b : ℕ → ℚ) (N : ℕ)
   → (∀ i → ∣ g i ∣ ≤ b i) → sumTo (λ i → ∣ g i ∣) N ≤ sumTo b N
 sumTo-abs-bound g b N h = sumTo-mono (λ i → ∣ g i ∣) b h N
-
--- Two pointwise equal summands give equal finite sums.
---
--- 逐点相等的被加项给出相等的有限和。
-sumTo-cong : (f g : ℕ → ℚ) → ((i : ℕ) → f i ≡ g i) → (N : ℕ)
-           → sumTo f N ≡ sumTo g N
-sumTo-cong f g h zero = h zero
-sumTo-cong f g h (suc N) =
-  cong₂ _+_ (sumTo-cong f g h N) (h (suc N))
 
 -- Two index steps halve the coefficient twice, so the pair coefficient
 -- decays geometrically with ratio one quarter.

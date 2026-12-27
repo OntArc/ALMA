@@ -17,14 +17,13 @@ open import Real using (ε; 0<ε)
 open import Real.Interval using (RealI; embedℚ)
 open import Real.Interval.Arith using (0ℝ; 1ℝ; _+ℝ_; _-ℝ_; negℝ)
 open import Real.Interval.ArithLaws using (+ℝ-identityˡ)
-open import Real.Interval.Derivative.Domain using (DerivAtʳ-dom)
 open import Real.Interval.Derivative.Affine using
   (deriv-affine; deriv-add-const; deriv-id-dom; deriv-linear)
+open import Real.Interval.Derivative.Base using
+  (DerivAtʳ-dom; rat-above; scale-cap; scale-upper; scale-lower)
+open import Real.Interval.Derivative.Exp using (exp-deriv)
 open import Real.Interval.Derivative.Laws using
   (deriv-const-mul; deriv-diff-dom; deriv-sum-dom)
-open import Real.Interval.Derivative.Exp using (exp-deriv)
-open import Real.Interval.Derivative.Bounds using
-  (rat-above; scale-cap; scale-upper; scale-lower)
 open import Real.Interval.Derivative.Local using (LipAt; deriv-lip)
 open import Real.Interval.Derivative.Laws using
   (deriv-const-mul-neg; deriv-fun-cong; deriv-cong)

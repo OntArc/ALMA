@@ -8,7 +8,8 @@
 
 module Real.Interval.Series.Alternating where
 
-open import Data.Nat using (ℕ; zero; suc)
+open import Data.Nat using (ℕ; zero; suc; _<_)
+open import Data.Nat.Properties using (m≤n⇒m≤1+n; n<1+n)
 open import Data.Rational using (0ℚ; _+_) renaming (-_ to neg)
 open import Data.Rational.Properties using (+-assoc; +-identityˡ; +-inverseˡ)
 open import Relation.Binary.PropositionalEquality using
@@ -206,6 +207,22 @@ sum-mono f g le (suc m) =
   ≤ℝ-trans
     (≤ℝ-+-mono {x = sum f m} {y = sum g m} {z = f m} (sum-mono f g le m))
     (≤ℝ-+-monoˡ {x = f m} {y = g m} {z = sum g m} (le m))
+
+-- The pointwise hypothesis is only needed on the indices the partial sum
+-- actually reaches, which is what a walk can supply; the bound at the head
+-- index is the reflexivity of the successor order.
+--
+-- 逐点前提只需在被部分和真正用到的指标上成立，这正是走步能提供的形状；头指标
+-- 处的界就是后继序的自反性。
+sum-mono-below : (f g : ℕ → RealI) (N : ℕ)
+  → ((n : ℕ) → n < N → f n ≤ℝ g n)
+  → sum f N ≤ℝ sum g N
+sum-mono-below f g zero le = ≤ℝ-refl
+sum-mono-below f g (suc N) le =
+  ≤ℝ-trans
+    (≤ℝ-+-mono {x = sum f N} {y = sum g N} {z = f N}
+      (sum-mono-below f g N (λ n n<N → le n (m≤n⇒m≤1+n n<N))))
+    (≤ℝ-+-monoˡ {x = f N} {y = g N} {z = sum g N} (le N (n<1+n N)))
 
 ------------------------------------------------------------------------
 -- Subtraction is antitone in its subtrahend

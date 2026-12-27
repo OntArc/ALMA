@@ -21,6 +21,7 @@ open import Relation.Binary.PropositionalEquality using
 
 open import Base.RationalRing using (rotate-sum; +interchange)
 open import Real using (embed; embed-+-hom; embed1≡1)
+open import Real.Interval.Atan.Core using (dbl-add-suc)
 open import Real.Interval.Rational using (powQ; powQ-suc; +rearrange)
 open import Real.Interval.Trig.Coeff using (nsumQ)
 open import Real.Interval.Trig.ParitySum using (bc; bc-zero; bc-succ; dbl)
@@ -681,20 +682,14 @@ powQ-add-binom q r (suc n) =
 ------------------------------------------------------------------------
 -- Splitting a sum at the doubled index
 --
+-- The doubled index is read as the argument added to itself; both links of
+-- that reading are lowered to the Atan base, since the power law there needs
+-- the same regrouping (dbl-add-suc).
+--
 -- 在双倍指标处劈开和式
-
--- First link: the successor pair reads as one successor over the swapped sum.
 --
--- 第一段：后继对读成一次后继叠加交换后的和。
-dbl-add-suc-a : (n : ℕ) → suc n +ℕ suc n ≡ suc (n +ℕ suc n)
-dbl-add-suc-a n =
-  trans (NP.+-suc (suc n) n) (cong suc (NP.+-comm (suc n) n))
-
--- The doubled index is the argument added to itself, at the successor.
---
--- 双倍指标在后续处即参数自加。
-dbl-add-suc : (n : ℕ) → suc n +ℕ suc n ≡ suc (suc (n +ℕ n))
-dbl-add-suc n = trans (dbl-add-suc-a n) (cong suc (NP.+-suc n n))
+-- 双倍指标读成参数自加，读法的两段一并下沉到 Atan 底座，因为那里的幂律
+-- 需要同一重排（dbl-add-suc）。
 
 -- Two copies of the argument add up to the doubled index.
 --

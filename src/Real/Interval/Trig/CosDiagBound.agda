@@ -23,10 +23,12 @@ open ≡-Reasoning
 
 open import Base.RationalRing using (*ʳ-sub; 0<1)
 open import Real using
-  (0≤embed; 2ℚ; embed; embed-*-hom; embed-+-hom; embed-mono-≤; embed1≡1)
+  (0≤embed; 2ℚ; embed; embed-*-hom; embed-+-hom; embed-mono-≤; embed1≡1
+  ; embed-succ)
 open import Real.Interval using (RealI)
 open import Real.Interval.AbsMul using (abs-lip)
 open import Real.Interval.Atan.Core using (altSum; altSum-diff)
+open import Real.Interval.Atan.PowBridge using (powQ-qpow)
 open import Real.Interval.Bounded using (m≤m+nℚ)
 open import Real.Interval.Exp.Core using (sub-nonNeg; term)
 open import Real.Interval.Exp.Factorial using
@@ -47,7 +49,7 @@ open import Real.Interval.Trig.CosTotal using
   ; qpow-embed; two-mul-eq)
 open import Real.Interval.Trig.SinStep using (pow-diff-split)
 open import Real.Interval.Trig.Term using
-  (cosAbs; cosAbs-nonNeg; cosIdx; cosIdx-eq; powQ-qpow)
+  (cosAbs; cosAbs-nonNeg; cosIdx; cosIdx-eq)
 open import Real.IntervalEquiv using
   (1≤embed-suc; centre; centre-diff≤; recipPow2; width-nV)
 
@@ -102,20 +104,6 @@ cosIdx≤ t B t≤ = beginℕ≤ cosIdx t
   ≤ℕ⟨ NP.≤-reflexive (sym (two-mul-eq (3 +ℕ B))) ⟩
   2 *ℕ (3 +ℕ B)
   ≤ℕ∎
-
--- The embedding sends a successor to the previous value plus one.
---
--- 嵌入把后继送到前一值加一。
-embed-suc : (n : ℕ) → embed (suc n) ≡ embed n + 1ℚ
-embed-suc n = begin
-  embed (suc n)
-    ≡⟨ embed-+-hom 1 n ⟩
-    embed 1 + embed n
-    ≡⟨ cong (_+ embed n) embed1≡1 ⟩
-    1ℚ + embed n
-    ≡⟨ +-comm 1ℚ (embed n) ⟩
-    embed n + 1ℚ
-    ∎
 
 -- A front coefficient is bounded by the geometric constant.
 --
@@ -184,7 +172,7 @@ sumTo-bound f (suc D) K h =
     embed (suc D) * K + 1ℚ * K
     ≈⟨ sym (*-distribʳ-+ K (embed (suc D)) 1ℚ) ⟩
     (embed (suc D) + 1ℚ) * K
-    ≈⟨ cong (λ z → z * K) (sym (embed-suc (suc D))) ⟩
+    ≈⟨ cong (λ z → z * K) (sym (embed-succ (suc D))) ⟩
     embed (suc (suc D)) * K
   ≤∎
 

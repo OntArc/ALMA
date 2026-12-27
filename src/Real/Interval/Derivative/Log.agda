@@ -19,8 +19,7 @@ open import Real.Interval using (RealI)
 open import Real.Interval.Arith using (0ℝ; 1ℝ; _+ℝ_; _-ℝ_; negℝ)
 open import Real.Interval.ArithLaws using
   (+ℝ-assoc; +ℝ-identityˡ; +ℝ-identityʳ; negℝ-0ℝ)
-open import Real.Interval.Derivative.Domain using (DerivAtʳ-dom)
-open import Real.Interval.Derivative.Precision using (E0; E1; E1≤E0; k1)
+open import Real.Interval.Derivative.Base using (E0; E1; E1≤E0; k1; DerivAtʳ-dom)
 open import Real.Interval.Embed using (0ℝ<ℝ1ℝ)
 open import Real.Interval.Elementary.ExpRat using (embed-nonNeg)
 open import Real.Interval.Elementary.LogNear using

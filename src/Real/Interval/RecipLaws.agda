@@ -50,6 +50,7 @@ open import Real.Interval.Node using (u-zero)
 open import Real.Interval.Order using (_<ℝ_; <-irrefl)
 open import Real.Interval.OrderLaws using (≈-<-resp; <-neg)
 open import Real.Interval.OrderComplete.Base using (_≤ℝ_)
+open import Real.Interval.Proper using (SetoidPartialEndo)
 open import Real.Interval.Rational using (recip-*-hom)
 open import Real.Interval.Recip using
   (recipℝ; recipℝ'; recipCauchy; realI→posCauchy; PosCauchy)
@@ -531,3 +532,21 @@ embedℚ-recip s ⦃ nz ⦄ 0<s =
   inverse-unique (embedℚ (1/_ s ⦃ nz ⦄)) (recipℝ (embedℚ s) (0<embedℚ s 0<s)) (embedℚ s)
     (≈ℝ-trans (≈ℝ-sym (embedℚ-* (1/_ s ⦃ nz ⦄) s)) (embedℚ-cong (*-inverseˡ s)))
     (*ℝ-inverse-pos (embedℚ s) (0<embedℚ s 0<s))
+
+------------------------------------------------------------------------
+-- The reciprocal as a partial setoid endomorphism
+--
+-- 倒数作为部分 setoid 自同态
+
+-- The reciprocal is partial: its domain is the positive reals, and the
+-- map together with its compatibility proof is restricted to that
+-- domain.
+--
+-- 倒数是部分函数：定义域为正实数，映射连同其相容性证明都限制在该
+-- 域上。
+recipOp : SetoidPartialEndo
+recipOp = record
+  { dom = λ x → 0ℝ <ℝ x
+  ; map = recipℝ
+  ; cong = λ {x} {y} dx dy x≈y → recipℝ-cong x y dx dy x≈y
+  }

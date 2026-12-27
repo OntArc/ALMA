@@ -8,7 +8,7 @@
 
 module Real.Interval.Trig.CosDiagPoint where
 
-open import Data.Nat using (_∸_; suc; s≤s; z≤n; ℕ)
+open import Data.Nat using (_∸_; _⊔_; suc; s≤s; z≤n; ℕ)
   renaming (_*_ to _*ℕ_; _+_ to _+ℕ_; _≤_ to _≤ℕ_)
 import Data.Nat.Properties as NP
 open import Data.Product using (_,_; proj₁; proj₂)
@@ -19,7 +19,7 @@ open import Relation.Binary.PropositionalEquality using
   (_≡_; cong; cong₂; refl; sym; trans)
 open import Relation.Nullary using (¬_)
 
-open import Real using (2ℚ; embed; embed-mono-<; ε; ε-half)
+open import Real using (2ℚ; embed; embed-mono-<; ε; ε-half; 0≤embed)
 open import Real.CauchyToInterval using (K; K-dom; M; point; μ≤M)
 open import Real.Interval using (RealI)
 open import Real.Interval.Arith using (0ℝ)
@@ -286,6 +286,26 @@ cosqW-idx-suc : (q : ℚ) (0≤q : 0ℚ ≤ q) (q≤2 : q ≤ 2ℚ) (n : ℕ)
 cosqW-idx-suc q 0≤q q≤2 n =
   altSeq-M-lower (cosAbs q) (λ k → suc (cosW-mod k)) (cosPairW q 0≤q q≤2)
     (λ k → s≤s (k≤cosW-mod k)) n
+
+------------------------------------------------------------------------
+-- The sampling index is independent of the argument
+--
+-- 采样下标与自变量无关
+
+-- The depth-only sampling index of the wide cosine.
+--
+-- 宽域余弦只依赖深度的采样下标。
+cosqWIdx : ℕ → ℕ
+cosqWIdx n = cosqW-idx 0ℚ (≤-reflexive refl) (0≤embed 2) n
+
+-- The sampling index at an admissible argument is the depth index.
+--
+-- 任何合法自变量处的采样下标都等于深度下标。
+cosqW-idx-depth : (q : ℚ) (0≤q : 0ℚ ≤ q) (q≤2 : q ≤ 2ℚ) (n : ℕ)
+  → cosqW-idx q 0≤q q≤2 n ≡ cosqWIdx n
+cosqW-idx-depth q 0≤q q≤2 0 = refl
+cosqW-idx-depth q 0≤q q≤2 (suc n) =
+  cong₂ _⊔_ (cosqW-idx-depth q 0≤q q≤2 n) refl
 
 ------------------------------------------------------------------------
 -- Alignment of the wide centre

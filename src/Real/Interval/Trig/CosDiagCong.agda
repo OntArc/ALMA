@@ -16,6 +16,7 @@ open import Data.Rational using (ℚ; 0ℚ; _≤_; _<_; _*_; _+_; _-_; -_; ∣_�
 open import Data.Rational.Properties using
   (≤-trans; ≤-reflexive; ≤-refl; ≤-<-trans; +-mono-≤; +-assoc; +-comm
   ; *-distribʳ-+; 0≤∣p∣; 0≤p⇒∣p∣≡p; +-mono-<; <-≤-trans; <⇒≤)
+open import Relation.Binary.Morphism.Bundles using (SetoidHomomorphism)
 open import Relation.Binary.PropositionalEquality using
   (_≡_; sym; trans; cong; module ≡-Reasoning)
 open ≡-Reasoning
@@ -27,7 +28,7 @@ open import Real.CauchyToInterval using
 open import Real.Interval using (RealI)
 open import Real.Interval.AbsMul using (abs-lip)
 open import Real.Interval.Atan.Core using (altSum; altSum-cong)
-open import Real.Interval.Equiv using (_≈ℝ_)
+open import Real.Interval.Equiv using (_≈ℝ_; RealSetoid)
 open import Real.Interval.Kit using
   (*-mono-≤-nonNeg; abs-swap; tri-diff; recipPow2-bound)
 open import Real.Interval.Rational using (0≤sum; r≤|r|; -r≤|r|; negsub)
@@ -371,3 +372,20 @@ cosDiaSeq-cong x y x≈y k =
 -- 对角余弦尊重实数相等。
 cosDia-cong : (x y : RealI) → x ≈ℝ y → cosDia x ≈ℝ cosDia y
 cosDia-cong x y x≈y = cauchy→realI-cong (cosDiaSeq-cong x y x≈y)
+
+------------------------------------------------------------------------
+-- The diagonal cosine as a setoid endomorphism
+--
+-- 对角余弦作为 setoid 自同态
+
+-- The diagonal cosine, packaged with its compatibility proof as a
+-- standard setoid homomorphism. The bare function is not a morphism of
+-- the real setoid.
+--
+-- 对角余弦连同其相容性证明打包为标准 setoid 同态。
+-- 裸函数不是实数 setoid 的态射。
+cosOp : SetoidHomomorphism RealSetoid RealSetoid
+cosOp = record
+  { ⟦_⟧ = cosDia
+  ; isRelHomomorphism = record { cong = λ {x} {y} → cosDia-cong x y }
+  }

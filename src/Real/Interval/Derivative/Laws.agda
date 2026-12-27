@@ -17,11 +17,9 @@ open import Real.Interval using (RealI; embedℚ)
 open import Real.Interval.Arith using (0ℝ; _+ℝ_; _-ℝ_; negℝ)
 open import Real.Interval.ArithLaws using
   (+ℝ-comm; +ℝ-identityˡ; negℝ-negℝ; negℝ-0ℝ)
-open import Real.Interval.Derivative.Band using (swap-mid)
-open import Real.Interval.Derivative.Bounds using
-  (rat-above; rat-min; scale-cap; scale-upper; scale-lower)
-open import Real.Interval.Derivative.Domain using (DerivAtʳ-dom)
-open import Real.Interval.Derivative.Precision using (k1; halve-two)
+open import Real.Interval.Derivative.Base using
+  (swap-mid; rat-above; rat-min; scale-cap; scale-upper; scale-lower
+  ; DerivAtʳ-dom; k1; halve-two)
 open import Real.Interval.Equiv using (_≈ℝ_; ≈ℝ-refl; ≈ℝ-sym; ≈ℝ-trans)
 open import Real.Interval.Mul using (_*ℝ_)
 open import Real.Interval.Mul.Cong using (*ℝ-cong)

@@ -11,8 +11,8 @@ module Real.Interval.Derivative.Quotient where
 open import Real.Interval using (RealI)
 open import Real.Interval.Arith using (0ℝ; negℝ; _+ℝ_; _-ℝ_)
 open import Real.Interval.ArithLaws using (+ℝ-comm; negℝ-negℝ)
-open import Real.Interval.Derivative.Band using (InBand; band-neg)
-open import Real.Interval.Derivative.Domain using (DerivAtʳ-dom)
+open import Real.Interval.Derivative.BandBounds using (InBand; band-neg)
+open import Real.Interval.Derivative.Base using (DerivAtʳ-dom)
 open import Real.Interval.Derivative.Laws using
   (deriv-neg-dom; deriv-cong; deriv-fun-cong)
 open import Real.Interval.Derivative.Mul using (deriv-mul-pos)

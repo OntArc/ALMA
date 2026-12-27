@@ -19,8 +19,7 @@ open import Real.Interval.Arith using (0ℝ; 1ℝ; _+ℝ_; _-ℝ_; negℝ)
 open import Real.Interval.ArithLaws using
   (+ℝ-comm; +ℝ-assoc; +ℝ-identityˡ; +ℝ-identityʳ; +ℝ-inverseˡ; +ℝ-inverseʳ
   ; negℝ-negℝ)
-open import Real.Interval.Derivative.Bounds using (lt-self-add)
-open import Real.Interval.Derivative.Precision using (E1)
+open import Real.Interval.Derivative.Base using (E1; lt-self-add)
 open import Real.Interval.Equiv using (_≈ℝ_; ≈ℝ-refl; ≈ℝ-sym)
 open import Real.Interval.LimitLaws using (ε-mono)
 open import Real.Interval.Mul using (_*ℝ_)

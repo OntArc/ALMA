@@ -20,13 +20,10 @@ open import Real.Interval.Arith using (0ℝ; _+ℝ_; _-ℝ_; negℝ)
 open import Real.Interval.ArithLaws using
   (+ℝ-assoc; +ℝ-comm; +ℝ-identityˡ; sub-add-cancelℝ; x-ℝx)
 open import Real.Interval.Continuity using (0<embedℚ; embedℚ-mono)
-open import Real.Interval.Derivative.Bounds using
-  (rat-above; rat-min; scale-cap; cap-mul; ≈⇒≤-l)
-open import Real.Interval.Derivative.Band using
-  (InBand; band-mul; band-weaken; band-pre)
-open import Real.Interval.Derivative.ProductBand using (band-self)
-open import Real.Interval.Derivative.Domain using (DerivAtʳ-dom)
-open import Real.Interval.Derivative.Precision using (k1)
+open import Real.Interval.Derivative.Base using
+  (k1; DerivAtʳ-dom; rat-above; rat-min; scale-cap; cap-mul; ≈⇒≤-l)
+open import Real.Interval.Derivative.BandBounds using
+  (InBand; band-mul; band-weaken; band-pre; band-self)
 open import Real.Interval.Derivative.Laws using (sum-sides)
 open import Real.Interval.Exp.AddReal using (0≤add)
 open import Real.Interval.Equiv using (_≈ℝ_; ≈ℝ-refl; ≈ℝ-sym; ≈ℝ-trans)

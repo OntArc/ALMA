@@ -27,12 +27,13 @@ open import Real.Interval.Exp.Full using
   (expq-total; expq-total-mono; expq-total-pos; expq-total-le-one
   ; expq-total-zero)
 open import Real.Interval.Log.Full as LogF using
-  (log-total-upper; log-total-member; not-le-strict)
+  (log-total-upper; log-total-member; not-le-strict; logℝ-total)
 open import Real.Interval.Log.RoundTrip using (log-expq-total)
 open import Real.Interval.Order using (_<ℝ_; <-irrefl)
 open import Real.Interval.OrderComplete.Base using (_≤ℝ_)
 open import Real.Interval.OrderLe using
   (≤ℝ-resp-≈; ≤ℝ-antisym; ≈⇒≤ℝ; <-≤ℝ-trans; <⇒≤ℝ)
+open import Real.Interval.Proper using (SetoidPartialEndo)
 open import Real.Interval.Reasoning.Order using (beginℝ<_; _≤ℝ⟨_⟩<ℝ⟨_⟩≤ℝ[_])
 open import Real.Interval.Sqrt.Bounds using (embedℚ-reflect)
 
@@ -212,3 +213,27 @@ log-total-pos y 0<y 1<y =
     0<em = 0<embedℚ q 0<q
   in
     <-≤ℝ-trans 0<em em≤x
+
+------------------------------------------------------------------------
+-- The logarithm as a partial setoid endomorphism
+--
+-- 对数作为部分 setoid 自同态
+
+-- The logarithm on the positive half-line, exposed as a total function on
+-- its domain.
+--
+-- 正半轴上的对数，在定义域上作为全函数暴露。
+logDia : (x : RealI) → 0ℝ <ℝ x → RealI
+logDia x 0<x = logℝ-total x 0<x
+
+-- The logarithm is partial: its domain is the positive reals, and the map
+-- together with its compatibility proof is restricted to that domain.
+--
+-- 对数是部分函数：定义域为正实数，映射连同其相容性证明都限制在该
+-- 域上。
+logOp : SetoidPartialEndo
+logOp = record
+  { dom = λ x → 0ℝ <ℝ x
+  ; map = logDia
+  ; cong = λ {x} {y} dx dy x≈y → log-total-cong x y dx dy x≈y
+  }

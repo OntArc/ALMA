@@ -21,11 +21,10 @@ open import Real.Interval.ArithLaws using
   (+ℝ-comm; +ℝ-identityˡ; x-ℝx; negℝ-negℝ; negℝ-0ℝ)
 open import Real.Interval.Budget using (0<halveQ)
 open import Real.Interval.Continuity using (0<embedℚ; embedℚ-mono)
-open import Real.Interval.Derivative.Band using (swap-mid)
-open import Real.Interval.Derivative.Bounds using (rat-min)
-open import Real.Interval.Derivative.Domain using (DerivAt-dom)
-open import Real.Interval.Derivative.Precision using (k1)
-open import Real.Interval.Derivative.Uniq using (cancel-≤; pair-bound; diff-nonpos)
+open import Real.Interval.Derivative.Base using
+  (k1; swap-mid; rat-min; DerivAt-dom)
+open import Real.Interval.Derivative.Uniq using
+  (cancel-≤; pair-bound; diff-nonpos)
 open import Real.Interval.Equiv using (_≈ℝ_; ≈ℝ-refl; ≈ℝ-sym; ≈ℝ-trans)
 open import Real.Interval.Kit using (halveQ)
 open import Real.Interval.Mul using (_*ℝ_)

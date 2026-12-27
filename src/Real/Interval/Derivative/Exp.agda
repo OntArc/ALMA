@@ -20,9 +20,8 @@ open import Real.Interval.Arith using (0ℝ; 1ℝ; _+ℝ_; _-ℝ_; negℝ)
 open import Real.Interval.ArithLaws using
   (+ℝ-assoc; +ℝ-comm; +ℝ-identityˡ; +ℝ-inverseʳ)
 open import Real.Interval.Continuity using (0<embedℚ)
-open import Real.Interval.Derivative.Bounds using (lt-self-add)
-open import Real.Interval.Derivative.Domain using (DerivAtʳ-dom)
-open import Real.Interval.Derivative.Precision using (k2; k3; E0; E3; p2; p8)
+open import Real.Interval.Derivative.Base using
+  (k2; k3; E0; E3; p2; p8; DerivAtʳ-dom; lt-self-add)
 open import Real.Interval.DensityArch using (dense)
 open import Real.Interval.Elementary.Exp using (expℝ)
 open import Real.Interval.Elementary.ExpLaws using (expℝ-zero; expℝ-mono)

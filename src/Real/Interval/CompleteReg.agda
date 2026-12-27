@@ -16,8 +16,9 @@ open import Data.Product using (Σ; _×_; _,_; proj₁; proj₂)
 open import Data.Rational using (ℚ; 0ℚ; _+_; _-_; _*_; _<_; _≤_; ∣_∣)
 open import Data.Rational.Base using (positive)
 open import Data.Rational.Properties using
-  (≤-<-trans; <-trans; +-mono-<; +-mono-≤; +-monoʳ-<; +-monoˡ-<; +-assoc; +-comm
-  ; *-identityʳ; *-monoʳ-<-pos; pos*pos⇒pos; positive⁻¹; ≤-trans; <⇒≤)
+  (≤-<-trans; <-trans; +-mono-<; +-mono-≤; +-monoʳ-<; +-monoˡ-<; +-mono-≤-<
+  ; +-assoc; +-comm; *-identityʳ; *-monoʳ-<-pos; pos*pos⇒pos; positive⁻¹
+  ; ≤-trans; ≤-refl; <⇒≤; <-respˡ-≡)
 open import Relation.Binary.PropositionalEquality using
   (_≡_; refl; sym; cong; trans; subst; module ≡-Reasoning)
 open ≡-Reasoning
@@ -31,7 +32,7 @@ open import Real.Interval using (RealI)
 open import Real.Interval.Complete using (CauchyR)
 open import Real.Interval.Continuity using (Close; Close-self)
 open import Real.Interval.Kit using
-  (0<half; two-half; half<1; pos-lt-double; tri-diff)
+  (0<half; two-half; half<1; pos-lt-double; tri-diff; abs-swap)
 open import Real.Interval.LimitLaws using (ε-mono)
 open import Real.Interval.OrderLaws using
   (halved-tolerance-pos; halved-tolerance-below)
@@ -41,6 +42,8 @@ open import Real.Interval.RegularRep using (reg; reg-reg; i; i≥self)
 open import Real.Interval.Reasoning using
   (begin<_; _<⟨_⟩≤[_]; _<⟨_⟩≤⟨_⟩≤[_]; _<⟨_⟩≤⟨_⟩<[_]; _≤⟨_⟩<⟨_⟩<[_]; _≤⟨_⟩<⟨_⟩≤[_])
 open import Real.Interval.Reasoning.Nat using (beginℕ≤_; _≤ℕ⟨_⟩_; _≤ℕ∎)
+open import Real.Interval.Tendsto using (Tendsto)
+open import Real.Interval.TendstoReg using (Tendsto-of-RegTendsto)
 
 ------------------------------------------------------------------------
 -- The metric Cauchy condition
@@ -722,3 +725,91 @@ module LimitProof {f : ℕ → RealI} (cf : CauchyR f) (d : ℚ) (0<d : 0ℚ < d
 -- 每个正则柯西族都收敛于由它读出的极限。
 complete-reg : (f : ℕ → RealI) (cf : CauchyR f) → RegTendsto f (limR f cf)
 complete-reg f cf d 0<d = LimitProof.result {f} cf d 0<d
+
+------------------------------------------------------------------------
+-- Completeness in the neighbourhood form
+--
+-- 完备性的邻域形式
+
+-- Every regular Cauchy sequence converges to its regular limit, here in the
+-- public neighbourhood form rather than at regular representatives.
+--
+-- 每个正则柯西序列都收敛到它的正则极限，此处取公开的邻域形式，而非正则
+-- 代表上的形式。
+complete-tendsto : (f : ℕ → RealI) (cf : CauchyR f) → Tendsto f (limR f cf)
+complete-tendsto f cf = Tendsto-of-RegTendsto (complete-reg f cf)
+
+------------------------------------------------------------------------
+-- Neighbourhood convergence back to convergence on regular values
+--
+-- 由邻域收敛回到正则值上的收敛
+
+-- The level whose own tolerance lies below the level budget.
+--
+-- 自身容差低于层预算的那一层。
+level-under : (d : ℚ) (0<d : 0ℚ < d) → Σ ℕ (λ t → ε t < cc-q d)
+level-under d 0<d = ε-archimedean (cc-q d) (0<cc-q d 0<d)
+
+-- Replacing the layer tolerance by the level budget keeps the assembled
+-- bound below the assembled budget.
+--
+-- 把层容差换成层预算之后，组装好的界仍低于组装好的预算。
+bound-shift : (q e E : ℚ) → E < q →
+  E + ((E + (e + E)) + E) < q + ((q + (e + q)) + q)
+bound-shift q e E E<q =
+  +-mono-< E<q
+    (+-mono-< (+-mono-< E<q (+-mono-≤-< (≤-refl {x = e}) E<q)) E<q)
+
+-- The regular values of a close pair lie within the assembled budget once
+-- the layer tolerance is spent inside it.
+--
+-- 一对接近的正则值在层容差于组装预算之内花掉之后落在组装预算之内。
+reg-gap-mid :
+  (f : ℕ → RealI) (L : RealI) (d : ℚ) (0<d : 0ℚ < d) (t : ℕ) →
+  ε (suc t) < cc-q d → (n : ℕ) → Close (cc-e d) L (f n) →
+  ∣ reg L t - reg (f n) t ∣ < cc-q d + ((cc-q d + (cc-e d + cc-q d)) + cc-q d)
+reg-gap-mid f L d 0<d t εt n H =
+  <-trans (close-reg (cc-e d) L (f n) t H)
+    (bound-shift (cc-q d) (cc-e d) (ε (suc t)) εt)
+
+-- The same gap read in the order the regular condition states it.
+--
+-- 以正则条件所陈述的次序读同一个间隙。
+reg-gap-below :
+  (f : ℕ → RealI) (L : RealI) (d : ℚ) (0<d : 0ℚ < d) (t : ℕ) →
+  ε (suc t) < cc-q d → (n : ℕ) → Close (cc-e d) L (f n) →
+  ∣ reg (f n) t - reg L t ∣ < d
+reg-gap-below f L d 0<d t εt n H =
+  <-trans
+    (<-respˡ-≡ (abs-swap (reg L t) (reg (f n) t))
+      (reg-gap-mid f L d 0<d t εt n H))
+    (cc-sum d 0<d)
+
+-- The index of the neighbourhood condition serves as the index of the
+-- regular condition, with each index closed by the gap bound above.
+--
+-- 邻域条件的指标直接用作正则条件的指标，每个指标由上文的间隙界收口。
+reg-from-tail :
+  (f : ℕ → RealI) (L : RealI) (d : ℚ) (0<d : 0ℚ < d) →
+  (b : Σ ℕ (λ t → ε t < cc-q d)) →
+  (c : Σ ℕ (λ N → ∀ n → n ≥ N → Close (cc-e d) L (f n))) →
+  Σ ℕ (λ t → (ε t < d) ×
+    Σ ℕ (λ N → ∀ n → n ≥ N → ∣ reg (f n) t - reg L t ∣ < d))
+reg-from-tail f L d 0<d (t , εt<q) (N , h) =
+  t
+    , (<-trans εt<q (cc-q<d d 0<d)
+       , (N
+          , (λ n n≥N →
+               reg-gap-below f L d 0<d t (ε-suc< t (cc-q d) εt<q) n (h n n≥N))))
+
+-- Neighbourhood convergence implies convergence on regular values, with the
+-- closeness budget of the regular condition serving as the budget of the
+-- neighbourhood. Together with `complete-tendsto` above, the two notions are
+-- equivalent.
+--
+-- 邻域收敛蕴涵正则值收敛：正则条件的贴近预算就用作邻域条件的预算。与上文的
+-- `complete-tendsto` 合起来，两个概念等价。
+RegTendsto-of-Tendsto :
+  {f : ℕ → RealI} {L : RealI} → Tendsto f L → RegTendsto f L
+RegTendsto-of-Tendsto {f} {L} tf d 0<d =
+  reg-from-tail f L d 0<d (level-under d 0<d) (tf (cc-e d) (0<cc-e d 0<d))

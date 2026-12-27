@@ -10,18 +10,21 @@ module Real.Interval.Trig.SinWideBounds where
 
 open import Data.Empty using (⊥-elim)
 open import Data.Nat using (suc; s≤s; zero; z≤n; ℕ)
+  renaming (_≤_ to _≤ℕ_)
+import Data.Nat.Properties as ℕP
 open import Data.Product.Base using (proj₂)
-open import Data.Rational using (0ℚ; 1ℚ; _*_; _<_; _≤_; ℚ)
+open import Data.Rational using (0ℚ; 1ℚ; _*_; _-_; _<_; _≤_; ℚ)
 open import Data.Rational.Base using (_÷_)
 open import Data.Rational.Properties using
-  (*-identityʳ; <-cmp; <-≤-trans; <⇒≤; positive⁻¹; ≤-refl; ≤-trans; ≤⇒≯)
+  (*-identityʳ; <-cmp; <-≤-trans; <⇒≤; positive⁻¹; +-mono-≤; neg-antimono-≤
+  ; ≤-refl; ≤-reflexive; ≤-trans; ≤⇒≯)
 open import Relation.Binary using (Tri; tri<; tri>; tri≈)
 open import Relation.Binary.PropositionalEquality using
   (_≡_; cong; module ≡-Reasoning; sym)
 open ≡-Reasoning
 
-open import Real using (2ℚ; embed; embed-mono-≤)
-open import Real.CauchyToInterval using (M)
+open import Real using (2ℚ; CauchySeq; embed; embed-mono-≤; half)
+open import Real.CauchyToInterval using (M; μK0≤M) renaming (a to sample)
 open import Real.Interval using (embedℚ)
 open import Real.Interval.Arith using (0ℝ; 1ℝ)
 open import Real.Interval.Atan.Core using (altSum; altSum-bounds; altSum-cong)
@@ -30,6 +33,7 @@ open import Real.Interval.Embed using (0ℝ<ℝ1ℝ; embedℚ-cong)
 open import Real.Interval.Equiv using (_≈ℝ_; ≈ℝ-refl; ≈ℝ-sym; ≈ℝ-trans)
 open import Real.Interval.Exp.Core using
   (div-suc-nonNeg; term; term-nonNeg; term-suc)
+open import Real.Interval.Exp.UpperBound using (term-two-eq)
 open import Real.Interval.Kit using (*-mono-≤-nonNeg; ≈ℝ-of-eq)
 open import Real.Interval.Mul using (_*ℝ_)
 open import Real.Interval.Mul.Laws using (*ℝ-comm; *ℝ-identityˡ)
@@ -40,8 +44,10 @@ open import Real.Interval.Order using (_<ℝ_)
 open import Real.Interval.OrderComplete.Base using (_≤ℝ_; ≤ℝ-trans)
 open import Real.Interval.OrderLe using (<⇒≤ℝ; ≈⇒≤ℝ; ≤ℝ-<trans; ≤ℝ-resp-≈)
 open import Real.Interval.Reasoning using (_≈⟨_⟩_; _≤∎; _≤⟨_⟩_; begin≤_)
+open import Real.Interval.Trig.AltLower using (altSum-lower-pos)
 open import Real.Interval.Trig.ConvTail using (sinq-le-embed)
 open import Real.Interval.Trig.CosCompare using (altSum-zero)
+open import Real.Interval.Trig.CosWideOne using (cauchy-ge-embed)
 open import Real.Interval.Trig.Order using (cosW-mod; sinq)
 open import Real.Interval.Trig.Series using (altSeq)
 open import Real.Interval.Trig.SinMonoReal using (sinq-mono)
@@ -454,3 +460,90 @@ sinqW<1 q 0≤q q<1 =
   ≤ℝ-<trans
     (sinqW≤q-closed q 0≤q (<⇒≤ q<1))
     (embedℚ-mono q 1ℚ q<1)
+
+------------------------------------------------------------------------
+-- The cubic lower bound on the unit interval
+--
+-- 单位区间上的三次下界
+
+-- The third sine coefficient stays below a halved square: both of its step
+-- quotients are at most one on the interval up to two, so the two increments
+-- only shrink the first term.
+--
+-- 第三个正弦系数不超过一平方之半：它的两个步进商在二以内都不超过一，
+-- 故两个增量只会把首项缩小。
+sinOdd-one≤q-sq : (q : ℚ) (0≤q : 0ℚ ≤ q) (q≤2 : q ≤ 2ℚ)
+  → sinOdd q 1 ≤ q * (q * half)
+sinOdd-one≤q-sq q 0≤q q≤2 =
+  begin≤ (sinOdd q 1)
+    ≈⟨ sym (term-suc q 2) ⟩
+  term q 2 * (q ÷ embed 3)
+    ≤⟨ *-mono-≤-nonNeg (term-nonNeg q 0≤q 2) (≤-refl)
+         (div-suc-nonNeg q 0≤q 2)
+         (quot-le-suc q 0≤q 2
+           (≤-trans q≤2
+             (embed-mono-≤ {m = 2} {n = 3} (s≤s (s≤s (z≤n {suc zero}))))) ) ⟩
+  term q 2 * 1ℚ
+    ≈⟨ *-identityʳ (term q 2) ⟩
+  term q 2
+    ≈⟨ term-two-eq q ⟩
+  q * (q * half)
+  ≤∎
+
+-- The sampled partial sums of the sine stay above the base minus a halved
+-- square, so by the sampling bridge the wide sine does too. The first pair of
+-- the partial sums is the base minus the third coefficient, and the third
+-- coefficient is below the halved square.
+--
+-- 正弦的采样部分和不低于底数减半个平方，经采样桥宽域正弦亦然。部分和的第
+-- 一对正是底数减去第三个系数，而第三个系数在平方之半以下。
+sinqW-lower-sq : (q : ℚ) (0≤q : 0ℚ ≤ q) (q≤1 : q ≤ 1ℚ)
+  → embedℚ (q - q * (q * half)) ≤ℝ sinqW q 0≤q (unit≤2 q q≤1)
+sinqW-lower-sq q 0≤q q≤1 = cauchy-ge-embed seq (q - q * (q * half)) sample-lower
+  where
+  -- Two bounds the unit interval.
+  --
+  -- 二界住单位区间。
+  q≤2 : q ≤ 2ℚ
+  q≤2 = unit≤2 q q≤1
+
+  -- The Cauchy sequence whose completion is the wide sine.
+  --
+  -- 其完备化即宽域正弦的柯西列。
+  seq : CauchySeq
+  seq = altSeq (sinOdd q) (λ k → suc (cosW-mod k)) (sinPairW q 0≤q q≤2)
+
+  -- Its modulus is a successor already at level zero, so every sampled index
+  -- is positive and the two-term lower bound applies.
+  --
+  -- 其模数在第零层已是后继，故每个采样下标为正，双项下界可用。
+  index-pos : (n : ℕ) → suc zero ≤ℕ M seq n
+  index-pos n = ℕP.≤-trans (s≤s z≤n) (μK0≤M seq n)
+
+  -- A bigger subtrahend makes for a smaller difference.
+  --
+  -- 减数越大差越小。
+  sub-anti : q - q * (q * half) ≤ q - sinOdd q 1
+  sub-anti = +-mono-≤ (≤-refl {q})
+    (neg-antimono-≤ (sinOdd-one≤q-sq q 0≤q q≤2))
+
+  -- The base is the first sine coefficient.
+  --
+  -- 底数即首个正弦系数。
+  shift : q - sinOdd q 1 ≤ sinOdd q 0 - sinOdd q 1
+  shift = ≤-reflexive (cong (λ z → z - sinOdd q 1) (sym (term-one≡q q)))
+
+  -- Hence every sample stays above the halved-square deficit.
+  --
+  -- 于是每个采样都不低于该平方之半的缺额。
+  sample-lower : ∀ n → q - q * (q * half) ≤ sample seq n
+  sample-lower n =
+    begin≤ (q - q * (q * half))
+      ≤⟨ sub-anti ⟩
+    q - sinOdd q 1
+      ≤⟨ shift ⟩
+    sinOdd q 0 - sinOdd q 1
+      ≤⟨ altSum-lower-pos (sinOdd q) (sinOdd-dec q 0≤q q≤2)
+           (sinOdd-nonNeg q 0≤q) (M seq n) (index-pos n) ⟩
+    sample seq n
+    ≤∎

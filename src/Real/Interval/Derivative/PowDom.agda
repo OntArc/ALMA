@@ -19,16 +19,13 @@ open import Real.Interval using (RealI; embedℚ)
 open import Real.Interval.Arith using (0ℝ; 1ℝ; _+ℝ_; _-ℝ_; negℝ)
 open import Real.Interval.ArithLaws using
   (+ℝ-assoc; +ℝ-comm; +ℝ-identityˡ; +ℝ-inverseʳ)
-open import Real.Interval.Derivative.Band using (swap-mid)
-open import Real.Interval.Derivative.Bounds using
-  (≈⇒≤-l; rat-above; rat-min; scale-cap)
+open import Real.Interval.Derivative.Base using
+  (k1; k2; k3; E3; E0; E1; E1≤E0; E2; p2; halve-two; swap-mid; ≈⇒≤-l; rat-above
+  ; rat-min; scale-cap; DerivAtʳ-dom)
 open import Real.Interval.Derivative.Mul using (pos-above)
-open import Real.Interval.Derivative.Domain using (DerivAtʳ-dom)
 open import Real.Interval.Derivative.Laws using (deriv-cong)
 open import Real.Interval.Derivative.Pow using
   (pslope; pslope-zero; pslope-step; deriv-pow-one; nℝ; nℝ-nonNeg)
-open import Real.Interval.Derivative.Precision using
-  (k1; k2; k3; E3; E0; E1; E1≤E0; E2; p2; halve-two)
 open import Real.Interval.Derivative.Product using (mul3-shift; res-recover)
 open import Real.Interval.Elementary.ExpRat using (embed-nonNeg)
 open import Real.Interval.Embed using (embedℚ-+)

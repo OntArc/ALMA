@@ -10,7 +10,8 @@ module Real where
 
 open import Agda.Primitive using (lzero)
 open import Data.Empty using (⊥-elim)
-open import Data.Integer.Base using (+_; +<+; +≤+) renaming (_*_ to _ℤ*_; _+_ to _ℤ+_; _<_ to _ℤ<_; _≤_ to _ℤ≤_)
+open import Data.Integer.Base using (+_; +<+; +≤+)
+  renaming (_*_ to _ℤ*_; _+_ to _ℤ+_; _<_ to _ℤ<_; _≤_ to _ℤ≤_)
 open import Data.Integer.Properties using (pos-+; pos-*)
   renaming (*-identityʳ to ℤ*-identityʳ; ≤-<-trans to ℤ≤-<-trans
   ; ≤-trans to ℤ≤-trans; <-≤-trans to ℤ<-≤-trans; ≤-reflexive to ℤ≤-reflexive)
@@ -24,7 +25,7 @@ open import Data.Rational using
   (ℚ; 0ℚ; 1ℚ; _+_; _-_; -_; _*_; _/_; _≤_; ∣_∣; _<_; NonZero; Positive)
 open import Data.Rational.Base using (1/_; mkℚ; *<*; *≤*)
 open import Data.Rational.Properties using
-  (0≤p⇒∣p∣≡p; +-inverseʳ; ≤-refl; ≤-reflexive; positive⁻¹; pos⇒nonZero
+  (0≤p⇒∣p∣≡p; +-inverseʳ; +-comm; ≤-refl; ≤-reflexive; positive⁻¹; pos⇒nonZero
   ; normalize-coprime; /-cong; ≤-<-trans; +-mono-<; *-inverseʳ; *-assoc; *-comm
   ; *-identityˡ; *-identityʳ; *-distribʳ-+; mkℚ+-pos; 1/pos⇒pos; <⇒≤; <-irrefl)
 open import Relation.Binary.Core using (Rel)
@@ -442,6 +443,20 @@ embed-*-hom m n = begin
   (+ m ℤ* + n) / 1
     ≡⟨⟩
   embed m * embed n
+  ∎
+
+-- The embedding sends a successor to its predecessor plus one.
+--
+-- 嵌入把后继送到前驱加一。
+embed-succ : ∀ n → embed (suc n) ≡ embed n + 1ℚ
+embed-succ n = begin
+  embed (suc n)
+    ≡⟨ embed-+-hom 1 n ⟩
+  embed 1 + embed n
+    ≡⟨ cong (_+ embed n) embed1≡1 ⟩
+  1ℚ + embed n
+    ≡⟨ +-comm 1ℚ (embed n) ⟩
+  embed n + 1ℚ
   ∎
 
 -- The embedding preserves multiplication.

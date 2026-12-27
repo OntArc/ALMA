@@ -18,6 +18,7 @@ open import Data.Rational using (ℚ; 0ℚ; _+_; _-_; _*_; _≤_; _<_; ∣_∣)
 open import Data.Rational.Properties using
   (≤-trans; ≤-reflexive; ≤-<-trans; <⇒≤; +-mono-≤; +-mono-<; +-assoc; +-comm
   ; *-distribʳ-+; *-monoˡ-≤-nonNeg)
+open import Relation.Binary.Morphism.Bundles using (SetoidHomomorphism)
 open import Relation.Binary.PropositionalEquality using
   (_≡_; cong; sym; subst; module ≡-Reasoning)
 open ≡-Reasoning
@@ -29,7 +30,7 @@ open import Real.Interval using (RealI)
 open import Real.Interval.Abs using (∣_∣ℝ; absLo; absHi)
 open import Real.Interval.AbsMul using (abs-lip)
 open import Real.Interval.AbsTriangle using (abs-centre-≤; centre-abs-node)
-open import Real.Interval.Equiv using (_≈ℝ_)
+open import Real.Interval.Equiv using (_≈ℝ_; RealSetoid)
 open import Real.Interval.Kit using
   (halveQ; abs-swap; recipPow2-≤; recipPow2-bound)
 open import Real.Interval.Node using (0≤width-n)
@@ -164,3 +165,20 @@ abs-cong x y x≈y k =
     in subst (λ z → ∣ centre ∣ x ∣ℝ n - centre ∣ y ∣ℝ n ∣ < z)
              (ε-half k)
              (≤-<-trans layer step)
+
+------------------------------------------------------------------------
+-- The absolute value as a setoid endomorphism
+--
+-- 绝对值作为 setoid 自同态
+
+-- The absolute value, packaged with its compatibility proof as a standard
+-- setoid homomorphism. The bare function is not a morphism of the real
+-- setoid.
+--
+-- 绝对值连同其相容性证明打包为标准 setoid 同态。
+-- 裸函数不是实数 setoid 的态射。
+absOp : SetoidHomomorphism RealSetoid RealSetoid
+absOp = record
+  { ⟦_⟧ = ∣_∣ℝ
+  ; isRelHomomorphism = record { cong = λ {x} {y} → abs-cong x y }
+  }

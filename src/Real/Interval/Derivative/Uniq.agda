@@ -22,10 +22,8 @@ open import Real.Interval.ArithLaws using
 open import Real.Interval.Budget using (0<halveQ)
 open import Real.Interval.Continuity using (0<embedℚ; embedℚ-mono)
 open import Real.Interval.DensityArch using (dense)
-open import Real.Interval.Derivative.Band using (swap-mid)
-open import Real.Interval.Derivative.Bounds using (rat-min)
-open import Real.Interval.Derivative.Core using (DerivAtʳ; deriv-error)
-open import Real.Interval.Derivative.Precision using (k1; halve-two)
+open import Real.Interval.Derivative.Base using
+  (swap-mid; rat-min; DerivAtʳ; deriv-error; k1; halve-two)
 open import Real.Interval.Equiv using (_≈ℝ_; ≈ℝ-refl; ≈ℝ-sym; ≈ℝ-trans)
 open import Real.Interval.Kit using (halveQ)
 open import Real.Interval.Mul using (_*ℝ_)

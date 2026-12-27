@@ -9,11 +9,12 @@
 module Real.Interval.Pow where
 
 open import Data.Nat using (ℕ; zero; suc; _+_; _*_)
+open import Relation.Binary.Morphism.Bundles using (SetoidHomomorphism)
 
 open import Real.Interval using (RealI)
 open import Real.Interval.Arith using (0ℝ; 1ℝ)
 open import Real.Interval.Embed using (0ℝ<ℝ1ℝ)
-open import Real.Interval.Equiv using (_≈ℝ_; ≈ℝ-refl; ≈ℝ-sym)
+open import Real.Interval.Equiv using (_≈ℝ_; ≈ℝ-refl; ≈ℝ-sym; RealSetoid)
 open import Real.Interval.Mul using (_*ℝ_)
 open import Real.Interval.Mul.Laws using
   (*ℝ-comm; *ℝ-assoc; *ℝ-identityˡ; *ℝ-identityʳ; *ℝ-zeroˡ)
@@ -272,3 +273,21 @@ x ^ℝ suc n = (x ^ℝ n) *ℝ x
         (*ℝ-comm y (y ^ℝ n))
   in
     ≤ℝ-trans left right
+
+------------------------------------------------------------------------
+-- Natural powers as setoid endomorphisms
+--
+-- 自然数幂作为 setoid 自同态
+
+-- For each exponent the power map, packaged with its compatibility proof
+-- as a standard setoid homomorphism. The bare power map is not a
+-- morphism of the real setoid.
+--
+-- 每个指数上的幂映射连同其相容性证明打包为标准 setoid 同态。
+-- 裸幂映射不是实数 setoid 的态射。
+powOp : ℕ → SetoidHomomorphism RealSetoid RealSetoid
+powOp n = record
+  { ⟦_⟧ = λ x → x ^ℝ n
+  ; isRelHomomorphism = record
+      { cong = λ {x} {y} x≈y → ^ℝ-cong {x} {y} x≈y n }
+      }

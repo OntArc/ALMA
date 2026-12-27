@@ -16,6 +16,7 @@ open import Data.Rational using (ℚ; 0ℚ; _≤_; _<_; _*_; _+_; _-_; ∣_∣)
 open import Data.Rational.Properties using
   (≤-trans; ≤-reflexive; ≤-refl; ≤-<-trans; <-≤-trans; +-mono-≤; +-mono-<; <⇒≤
   ; 0≤∣p∣)
+open import Relation.Binary.Morphism.Bundles using (SetoidHomomorphism)
 open import Relation.Binary.PropositionalEquality using
   (_≡_; sym; cong; module ≡-Reasoning)
 open ≡-Reasoning
@@ -25,7 +26,7 @@ open import Real.Archimedean using (rat-shrink)
 open import Real.Interval using (RealI)
 open import Real.Interval.AbsMul using (abs-lip)
 open import Real.Interval.Atan.Core using (altSum)
-open import Real.Interval.Equiv using (_≈ℝ_)
+open import Real.Interval.Equiv using (_≈ℝ_; RealSetoid)
 open import Real.Interval.Kit using
   (*-mono-≤-nonNeg; tri-diff; abs-swap; recipPow2-bound)
 open import Real.Interval.Rational using (0≤sum)
@@ -291,3 +292,20 @@ sinDiaSeq-cong x y x≈y k =
 -- 对角正弦尊重实数相等。
 sinDia-cong : (x y : RealI) → x ≈ℝ y → sinDia x ≈ℝ sinDia y
 sinDia-cong x y x≈y = cauchy→realI-cong (sinDiaSeq-cong x y x≈y)
+
+------------------------------------------------------------------------
+-- The diagonal sine as a setoid endomorphism
+--
+-- 对角正弦作为 setoid 自同态
+
+-- The diagonal sine, packaged with its compatibility proof as a standard
+-- setoid homomorphism. The bare function is not a morphism of the real
+-- setoid.
+--
+-- 对角正弦连同其相容性证明打包为标准 setoid 同态。
+-- 裸函数不是实数 setoid 的态射。
+sinOp : SetoidHomomorphism RealSetoid RealSetoid
+sinOp = record
+  { ⟦_⟧ = sinDia
+  ; isRelHomomorphism = record { cong = λ {x} {y} → sinDia-cong x y }
+  }
