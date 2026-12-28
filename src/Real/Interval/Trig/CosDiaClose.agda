@@ -15,7 +15,8 @@ open import Data.Product using (_,_; _×_; proj₁; proj₂; Σ)
 open import Data.Rational using (-_; 0ℚ; 1ℚ; _*_; _+_; _-_; _<_; _≤_; ℚ; ∣_∣)
 open import Data.Rational.Base using (nonNegative)
 open import Data.Rational.Properties using
-  (*-comm; *-distribʳ-+; *-monoˡ-≤-nonNeg; +-comm; +-identityˡ; +-mono-≤
+  (*-comm; *-distribʳ-+; *-monoˡ-≤-nonNeg; *-zeroˡ; +-comm; +-identityˡ
+  ; +-mono-≤
   ; 0≤p⇒∣p∣≡p; 0≤∣p∣; <-respˡ-≡; <⇒≤; neg-distrib-+; ∣-p∣≡∣p∣; ≤-trans
   ; ∣p+q∣≤∣p∣+∣q∣; ∣p∣≡p∨∣p∣≡-p; ≤-<-trans; ≤-refl; ≤-reflexive)
 open import Data.Rational.Solver using (module +-*-Solver)
@@ -27,7 +28,7 @@ open import Relation.Binary.PropositionalEquality using
 open ≡-Reasoning
 
 open import Base.RationalRing using (cancel-common; sub-add-split)
-open import Real using (2ℚ; embed-mono-≤; half; ε)
+open import Real using (0<ε; 2ℚ; embed-mono-≤; half; ε)
 open import Real.Archimedean using (ε-archimedean)
 open import Real.CauchyToInterval using
   (K; K-dom; M; centre-cauchy→realI; centre-point; point; μ≤M)
@@ -39,7 +40,8 @@ open import Real.Interval.Bounded using (bound)
 open import Real.Interval.Budget using (gapBudget)
 open import Real.Interval.Equiv using (_≈ℝ_; ≈ℝ-trans)
 open import Real.Interval.Kit using
-  (*-mono-≤-nonNeg; 0<half; abs-swap; recipPow2-bound; recipPow2-mono; tri-diff)
+  (*-mono-≤-nonNeg; 0<half; abs-self-diff; abs-swap; le-plus; recipPow2-bound
+  ; recipPow2-mono; tri-diff)
 open import Real.Interval.Mul using (_*ℝ_)
 open import Real.Interval.Node using
   (0≤width-n; centre-1ℝ; centre-add; centre-sub; mul-nonNeg)
@@ -822,3 +824,57 @@ cosqW-centre-close q r 0≤q 0≤r q≤2 r≤2 k mid≤ =
         (+-mono-≤ (≤-refl {ε (ε-level k)})
           (+-mono-≤ mid≤ (≤-refl {ε (ε-level k)}))))
       (three-parts k))
+
+------------------------------------------------------------------------
+-- Equal arguments give equal wide cosine centres
+--
+-- 相等的自变量给出相等的宽域余弦中心
+
+-- Two window proofs on the same argument compute different truncation
+-- lengths; when the two arguments are equal the centre gap pays only the
+-- two tail tolerances, so the centres agree to any tolerance from one
+-- level on.
+--
+-- 同一自变量上的两种窗口证明算出不同的截断长度；两个自变量相等时，中心差界
+-- 只付两段尾部容差，故两个中心自某一层起落在任意容差内。
+cosqW-eq-centre :
+  (a b : ℚ) (0≤a : 0ℚ ≤ a) (a≤2 : a ≤ 2ℚ) (0≤b : 0ℚ ≤ b) (b≤2 : b ≤ 2ℚ)
+  → a ≡ b → (k : ℕ)
+  → Σ ℕ (λ N → ∀ n → N ≤ℕ n
+      → ∣ centre (cosqW a 0≤a a≤2) n
+          - centre (cosqW b 0≤b b≤2) n ∣ < ε k)
+cosqW-eq-centre a b 0≤a a≤2 0≤b b≤2 e k = suc (cosW-mod J) , step
+  where
+  J : ℕ
+  J = ε-level k
+
+  zero : ∣ a - b ∣ ≡ 0ℚ
+  zero = trans (sym (cong (λ z → ∣ a - z ∣) e)) (abs-self-diff a)
+
+  vanish : ε J + (∣ a - b ∣ * cosDiaSumConst 2 + ε J) ≡ ε J + ε J
+  vanish =
+    trans
+      (cong (λ z → ε J + (z + ε J))
+        (trans (cong (λ z → z * cosDiaSumConst 2) zero)
+               (*-zeroˡ (cosDiaSumConst 2))))
+      (cong (λ z → ε J + z) (+-identityˡ (ε J)))
+
+  two< : ε J + ε J < ε k
+  two< =
+    ≤-<-trans
+      (+-mono-≤ (≤-refl {ε J}) (le-plus (ε J) (ε J) (<⇒≤ (0<ε J))))
+      (three-parts k)
+
+  step : ∀ n → suc (cosW-mod J) ≤ℕ n
+       → ∣ centre (cosqW a 0≤a a≤2) n
+           - centre (cosqW b 0≤b b≤2) n ∣ < ε k
+  step n N≤n =
+    ≤-<-trans
+      (begin≤ ∣ centre (cosqW a 0≤a a≤2) n - centre (cosqW b 0≤b b≤2) n ∣
+       ≤⟨ cosqW-centre-gap a b 0≤a 0≤b a≤2 b≤2 J n
+            (NP.≤-trans (NP.n≤1+n (cosW-mod J)) N≤n) ⟩
+         ε J + (∣ a - b ∣ * cosDiaSumConst 2 + ε J)
+       ≤⟨ ≤-reflexive vanish ⟩
+         ε J + ε J
+       ≤∎)
+      two<

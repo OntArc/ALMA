@@ -7,7 +7,8 @@
 
 module Real.Interval.Trig.DiaAdd where
 
-open import Data.Nat using (ℕ; z≤n; _+_; _∸_; _≤_; _⊔_)
+open import Data.Nat using (ℕ; suc; z≤n; _+_; _∸_; _≤_; _⊔_)
+  renaming (_*_ to _*ℕ_)
 import Data.Nat.Properties as NP
 open import Data.Rational using (ℚ; 0ℚ; 1ℚ; ∣_∣; _*_; _-_; _<_)
   renaming (_≤_ to _≤ℚ_; _+_ to _+ℚ_)
@@ -32,23 +33,30 @@ open import Real.Interval.Mul using (_*ℝ_)
 open import Real.Interval.Atan.Core using (altSum)
 open import Real.Interval.Kit using
   (*-mono-≤-nonNeg; 0≤recipPow2; abs-swap; recipPow2-bound; recipPow2-mono
-  ; add-self; 0<embed2; ≈ℝ-of-eq)
-open import Real.Interval.Bounded using (bound; m≤m+nℚ)
+  ; add-self; tri-diff; 0<embed2; ≈ℝ-of-eq)
+open import Real.Interval.Mul.Limit using
+  (centre-product-gap-mag; eps-add-below; sum3-below)
+open import Real.Interval.Bounded using (0≤bound; bound; m≤m+nℚ)
 open import Real.Interval.Rational using (0≤sum)
 open import Real.Interval.Reasoning using (begin≤_; _≈⟨_⟩_; _≤⟨_⟩_; _≤∎)
 open import Real.Interval.Series.SumTools using (altSum-tail-abs≤totSum)
 open import Real.Interval.Trig.CosBase using (abs-centre≤two)
+open import Real.Interval.Node using (centre-sub)
+open import Real.Interval.Trig.CosAddGap using (diff-diff-le)
 open import Real.Interval.Trig.CosDiag using (cosDia; cosDiaSeq)
 open import Real.Interval.Trig.CosDiagCong using (cosDia-cong)
 open import Real.Interval.Trig.CosDiagTail using (cosDiaTerm; cosFixTail)
-open import Real.Interval.Trig.CosDiaClose using (cosDia-gap-centre; cosqWAt-centre)
-open import Real.Interval.Trig.CosWideAddWide using (point-add)
+open import Real.Interval.Trig.CosDiaClose using
+  (cosDia-gap-centre; cosqW-eq-centre; cosqWAt-centre)
+open import Real.Interval.Trig.CosWideAddWide using (cosqW-add-wide; point-add)
 open import Real.Interval.Trig.DiaAddPoint using (cosDia-add-point; sinDia-add-point)
-open import Real.Interval.Trig.Order using (cosqW)
+open import Real.Interval.Trig.Limit using (ε-level)
+open import Real.Interval.Trig.Order using (cosW-mod; cosqW)
 open import Real.Interval.Trig.SinDiaClose using (sinDia-gap-centre; sinqWAt-centre)
 open import Real.Interval.Trig.SinDiaCong using (sinDia-cong)
 open import Real.Interval.Trig.SinDiaReal using (sinDia; sinDiaSeq)
 open import Real.Interval.Trig.SinWide using (sinqW)
+open import Real.Interval.Trig.RepBound using (centre-abs≤bound)
 open import Real.Interval.Trig.CosTotal using
   (cosBoundN; cosGeo-const; 0≤cosGeo-double; centre≤cosBoundN)
 open import Real.Interval.Trig.Term using (cosAbs; cosAbs-nonNeg)
@@ -760,3 +768,249 @@ sin-dia-point-add q h 0≤q q≤1 0≤h h≤1 0≤qh qh≤2 =
   ≈ℝ-trans
     (≈ℝ-sym (sinDia-cong (point q +ℝ point h) (point (q +ℚ h)) (point-add q h)))
     (sinDia-add-point q h 0≤q q≤1 0≤h h≤1 0≤qh qh≤2)
+
+------------------------------------------------------------------------
+-- The shifted sample
+--
+-- 平移样本
+
+-- The shifted carrier reads its wide cosine at the sample of its shifted
+-- centre, which the centre shift turns into the plain shifted rational.
+--
+-- 平移载元在其平移中心处的样本上读宽域余弦；中心的平移把该样本化成普通的
+-- 有理平移。
+shiftSample : (x : RealI) (h : ℚ) (n : ℕ) → ℚ
+shiftSample x h n = centre x (M (cosDiaSeq (x +ℝ embedℚ h)) n) +ℚ h
+
+------------------------------------------------------------------------
+-- The shifted sample is non-negative
+--
+-- 平移样本非负
+
+-- The zeroth lower endpoint carries its sign down to the sample, and the
+-- shift is non-negative, so the sample is non-negative.
+--
+-- 第零层下端点把符号传到样本，平移量非负，故样本非负。
+0≤shiftSample : (x : RealI) (xl : 0ℚ ≤ℚ l x 0) (h : ℚ) (0≤h : 0ℚ ≤ℚ h)
+  (n : ℕ) → 0ℚ ≤ℚ shiftSample x h n
+0≤shiftSample x xl h 0≤h n =
+  +-mono-≤ (0≤centre-of-l x xl (M (cosDiaSeq (x +ℝ embedℚ h)) n)) 0≤h
+
+------------------------------------------------------------------------
+-- The shifted sample stays inside the width-two window
+--
+-- 平移样本仍在宽度二窗口内
+
+-- The sample of the shifted carrier is the plain shifted sample, whose
+-- absolute value the window bound of the shifted carrier caps at two.
+--
+-- 平移载元的样本就是普通平移样本，其绝对值被平移载元的窗口界压到二以内。
+shiftSample≤two : (x : RealI) (xl : 0ℚ ≤ℚ l x 0) (h : ℚ) (0≤h : 0ℚ ≤ℚ h)
+  (xb2 : bound (x +ℝ embedℚ h) ≤ℚ 2ℚ) (n : ℕ)
+  → shiftSample x h n ≤ℚ 2ℚ
+shiftSample≤two x xl h 0≤h xb2 n =
+  ≤-trans
+    (≤-reflexive
+      (sym (shift-abs-of-l x h xl 0≤h (M (cosDiaSeq (x +ℝ embedℚ h)) n))))
+    (abs-centre≤two (x +ℝ embedℚ h) (M (cosDiaSeq (x +ℝ embedℚ h)) n) xb2)
+
+------------------------------------------------------------------------
+-- The shifted carrier lands on the wide cosine of the shifted sample
+--
+-- 平移载元落到平移样本处的宽域余弦
+
+-- The diagonal cosine of the shifted carrier agrees, past a computable
+-- level, with the wide cosine read at the plain shifted sample: the frozen
+-- cosine first drops its bars, then the two window proofs of the one
+-- argument are absorbed by the centre gap.
+--
+-- 平移载元的对角余弦在某个可算层数之后与普通平移样本处的宽域余弦一致：冻结
+-- 余弦先脱去绝对值，再把同一自变量的两种窗口证明交给中心差界吸收。
+cosDia-gap-shift-add :
+  (x : RealI) (xl : 0ℚ ≤ℚ l x 0) (h : ℚ) (0≤h : 0ℚ ≤ℚ h)
+  (xb2 : bound (x +ℝ embedℚ h) ≤ℚ 2ℚ) (k : ℕ)
+  → Σ ℕ (λ N → ∀ n → N ≤ n
+      → ∣ centre (cosDia (x +ℝ embedℚ h)) n
+          - centre (cosqW (shiftSample x h n) (0≤shiftSample x xl h 0≤h n)
+              (shiftSample≤two x xl h 0≤h xb2 n)) n ∣ < ε k)
+cosDia-gap-shift-add x xl h 0≤h xb2 k = N , step
+  where
+  L : ℕ
+  L = suc (2 *ℕ k)
+
+  N₁ : ℕ
+  N₁ = proj₁ (cosDia-gap-shift x h xb2 L)
+
+  N₂ : ℕ
+  N₂ = suc (cosW-mod (ε-level L))
+
+  N : ℕ
+  N = N₁ ⊔ N₂
+
+  N₁≤ : N₁ ≤ N
+  N₁≤ = NP.m≤m⊔n N₁ N₂
+
+  N₂≤ : N₂ ≤ N
+  N₂≤ = NP.m≤n⊔m N₁ N₂
+
+  A : ℕ → ℚ
+  A n = centre (cosDia (x +ℝ embedℚ h)) n
+
+  X : ℕ → ℚ
+  X n = centre (cosqW
+          ∣ centre (x +ℝ embedℚ h) (M (cosDiaSeq (x +ℝ embedℚ h)) n) ∣
+          (0≤∣p∣ (centre (x +ℝ embedℚ h) (M (cosDiaSeq (x +ℝ embedℚ h)) n)))
+          (abs-centre≤two (x +ℝ embedℚ h)
+            (M (cosDiaSeq (x +ℝ embedℚ h)) n) xb2)) n
+
+  Y : ℕ → ℚ
+  Y n = centre (cosqW (shiftSample x h n) (0≤shiftSample x xl h 0≤h n)
+          (shiftSample≤two x xl h 0≤h xb2 n)) n
+
+  g₁ : ∀ n → N ≤ n → ∣ A n - X n ∣ < ε L
+  g₁ n N≤n = proj₂ (cosDia-gap-shift x h xb2 L) n (NP.≤-trans N₁≤ N≤n)
+
+  g₂ : ∀ n → N ≤ n → ∣ X n - Y n ∣ < ε L
+  g₂ n N≤n =
+    proj₂
+      (cosqW-eq-centre
+        ∣ centre (x +ℝ embedℚ h) (M (cosDiaSeq (x +ℝ embedℚ h)) n) ∣
+        (shiftSample x h n)
+        (0≤∣p∣ (centre (x +ℝ embedℚ h) (M (cosDiaSeq (x +ℝ embedℚ h)) n)))
+        (abs-centre≤two (x +ℝ embedℚ h)
+          (M (cosDiaSeq (x +ℝ embedℚ h)) n) xb2)
+        (0≤shiftSample x xl h 0≤h n)
+        (shiftSample≤two x xl h 0≤h xb2 n)
+        (shift-abs-of-l x h xl 0≤h (M (cosDiaSeq (x +ℝ embedℚ h)) n))
+        L)
+      n (NP.≤-trans N₂≤ N≤n)
+
+  step : ∀ n → N ≤ n → ∣ A n - Y n ∣ < ε k
+  step n N≤n =
+    ≤-<-trans (tri-diff (A n) (X n) (Y n))
+      (eps-add-below (∣ A n - X n ∣) (∣ X n - Y n ∣) k
+        (g₁ n N≤n) (g₂ n N≤n))
+
+------------------------------------------------------------------------
+-- The wide product of a shift
+--
+-- 平移的宽域乘积
+
+-- On the width-two window the wide cosine of a sum agrees, from a level
+-- on, with the difference of the two wide products read on centres: the
+-- wide addition formula is carried across the two product gaps of the
+-- cosine and sine pairs, and the three pieces are folded by the
+-- three-piece budget.
+--
+-- 在宽度二窗口上，和处的宽域余弦自某一层起与两组宽域乘积中心之差一致：宽域
+-- 加法公式经余弦与正弦两对乘积的中心差搬运，三份小量由三份预算折层。
+cosqW-shift-prod :
+  (p h : ℚ) (0≤p : 0ℚ ≤ℚ p) (p≤2 : p ≤ℚ 2ℚ)
+  (0≤h : 0ℚ ≤ℚ h) (h≤2 : h ≤ℚ 2ℚ)
+  (0≤ph : 0ℚ ≤ℚ p +ℚ h) (ph≤2 : p +ℚ h ≤ℚ 2ℚ) (k : ℕ)
+  → Σ ℕ (λ N → ∀ n → N ≤ n
+      → ∣ centre (cosqW (p +ℚ h) 0≤ph ph≤2) n
+          - (centre (cosqW p 0≤p p≤2) n * centre (cosqW h 0≤h h≤2) n
+             - centre (sinqW p 0≤p p≤2) n * centre (sinqW h 0≤h h≤2) n) ∣
+        < ε k)
+cosqW-shift-prod p h 0≤p p≤2 0≤h h≤2 0≤ph ph≤2 k = N , step
+  where
+  L : ℕ
+  L = ε-level k
+
+  Mc Mc' Ms Ms' : ℚ
+  Mc = bound (cosqW p 0≤p p≤2)
+  Mc' = bound (cosqW h 0≤h h≤2)
+  Ms = bound (sinqW p 0≤p p≤2)
+  Ms' = bound (sinqW h 0≤h h≤2)
+
+  0≤Mc : 0ℚ ≤ℚ Mc
+  0≤Mc = 0≤bound (cosqW p 0≤p p≤2)
+
+  0≤Mc' : 0ℚ ≤ℚ Mc'
+  0≤Mc' = 0≤bound (cosqW h 0≤h h≤2)
+
+  0≤Ms : 0ℚ ≤ℚ Ms
+  0≤Ms = 0≤bound (sinqW p 0≤p p≤2)
+
+  0≤Ms' : 0ℚ ≤ℚ Ms'
+  0≤Ms' = 0≤bound (sinqW h 0≤h h≤2)
+
+  w₁ = cosqW-add-wide p h 0≤p p≤2 0≤h h≤2 0≤ph ph≤2 L
+
+  w₂ = centre-product-gap-mag (cosqW p 0≤p p≤2) (cosqW h 0≤h h≤2) Mc Mc'
+         0≤Mc 0≤Mc'
+         (λ m → centre-abs≤bound (cosqW p 0≤p p≤2) m)
+         (λ m → centre-abs≤bound (cosqW h 0≤h h≤2) m) L
+
+  w₃ = centre-product-gap-mag (sinqW p 0≤p p≤2) (sinqW h 0≤h h≤2) Ms Ms'
+         0≤Ms 0≤Ms'
+         (λ m → centre-abs≤bound (sinqW p 0≤p p≤2) m)
+         (λ m → centre-abs≤bound (sinqW h 0≤h h≤2) m) L
+
+  N₁ : ℕ
+  N₁ = proj₁ w₁
+
+  R : ℕ
+  R = proj₁ w₂ ⊔ proj₁ w₃
+
+  N : ℕ
+  N = N₁ ⊔ R
+
+  N₁≤ : N₁ ≤ N
+  N₁≤ = NP.m≤m⊔n N₁ R
+
+  R≤ : R ≤ N
+  R≤ = NP.m≤n⊔m N₁ R
+
+  N₂≤ : proj₁ w₂ ≤ N
+  N₂≤ = NP.≤-trans (NP.m≤m⊔n (proj₁ w₂) (proj₁ w₃)) R≤
+
+  N₃≤ : proj₁ w₃ ≤ N
+  N₃≤ = NP.≤-trans (NP.m≤n⊔m (proj₁ w₂) (proj₁ w₃)) R≤
+
+  P₁ P₂ : RealI
+  P₁ = cosqW p 0≤p p≤2 *ℝ cosqW h 0≤h h≤2
+  P₂ = sinqW p 0≤p p≤2 *ℝ sinqW h 0≤h h≤2
+
+  A B C D : ℕ → ℚ
+  A n = centre (cosqW (p +ℚ h) 0≤ph ph≤2) n
+  B n = centre (cosqW p 0≤p p≤2) n * centre (cosqW h 0≤h h≤2) n
+        - centre (sinqW p 0≤p p≤2) n * centre (sinqW h 0≤h h≤2) n
+  C n = centre P₁ n - centre P₂ n
+  D n = centre (P₁ -ℝ P₂) n
+
+  d₁ d₂ d₃ : ℕ → ℚ
+  d₁ n = ∣ A n - D n ∣
+  d₂ n = ∣ centre P₁ n - centre (cosqW p 0≤p p≤2) n * centre (cosqW h 0≤h h≤2) n ∣
+  d₃ n = ∣ centre P₂ n - centre (sinqW p 0≤p p≤2) n * centre (sinqW h 0≤h h≤2) n ∣
+
+  h₁ : ∀ n → N ≤ n → d₁ n < ε L
+  h₁ n N≤n =
+    <-respˡ-≡ (abs-swap (D n) (A n))
+      (proj₂ w₁ n (NP.≤-trans N₁≤ N≤n))
+
+  h₂ : ∀ n → N ≤ n → d₂ n < ε L
+  h₂ n N≤n = proj₂ w₂ n (NP.≤-trans N₂≤ N≤n)
+
+  h₃ : ∀ n → N ≤ n → d₃ n < ε L
+  h₃ n N≤n = proj₂ w₃ n (NP.≤-trans N₃≤ N≤n)
+
+  subEq : ∀ n → D n ≡ C n
+  subEq n = centre-sub P₁ P₂ n
+
+  boundAll : ∀ n → ∣ A n - B n ∣ ≤ℚ d₁ n +ℚ (d₂ n +ℚ d₃ n)
+  boundAll n =
+    ≤-trans
+      (tri-diff (A n) (D n) (B n))
+      (+-mono-≤ (≤-refl {d₁ n})
+        (≤-trans
+          (≤-reflexive (cong (λ z → ∣ z - B n ∣) (subEq n)))
+          (diff-diff-le (centre P₁ n) (centre P₂ n)
+            (centre (cosqW p 0≤p p≤2) n * centre (cosqW h 0≤h h≤2) n)
+            (centre (sinqW p 0≤p p≤2) n * centre (sinqW h 0≤h h≤2) n))))
+
+  step : ∀ n → N ≤ n → ∣ A n - B n ∣ < ε k
+  step n N≤n =
+    ≤-<-trans (boundAll n)
+      (sum3-below (d₁ n) (d₂ n) (d₃ n) k (h₁ n N≤n) (h₂ n N≤n) (h₃ n N≤n))
