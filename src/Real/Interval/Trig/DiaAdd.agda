@@ -16,11 +16,12 @@ open import Data.Sum using ([_,_]′)
 open import Data.Product using (Σ; _,_; proj₁; proj₂)
 open import Data.Rational.Properties using
   (≤-trans; ≤-refl; ≤-reflexive; 0≤∣p∣; +-mono-≤; *-assoc; *-zeroˡ; ≤-<-trans
-  ; <⇒≤; 0≤p⇒∣p∣≡p; <-respˡ-≡) renaming (+-comm to +-commℚ)
+  ; <⇒≤; 0≤p⇒∣p∣≡p; <-respˡ-≡; *-comm; +-assoc) renaming (+-comm to +-commℚ)
 open import Relation.Binary.PropositionalEquality using
   (_≡_; sym; trans; cong; cong₂; refl)
 
-open import Real using (embed; 2ℚ; embed-mono-≤; ε)
+open import Real using (embed; 2ℚ; embed-mono-≤; ε; 0<ε; CauchySeq)
+open import Real.Archimedean using (ε-scale)
 open import Real.Interval using (RealI; embedℚ)
 open import Real.CauchyToInterval using (M; point; centre-point)
 open import Real.Interval.Arith using (_+ℝ_; _-ℝ_)
@@ -28,29 +29,31 @@ open import Real.Interval.Continuity using (centre-add-emb)
 open import Real.Interval.Embed using (centre-embedℚ)
 open import Real.Interval.Equiv using (_≈ℝ_; ≈ℝ-sym; ≈ℝ-trans)
 open import Real.Interval.Order using (l-mono')
-open import Real.IntervalEquiv using (centre; centre-l; l; recipPow2)
+open import Real.IntervalEquiv using (bound-w; centre; centre-l; l; realI→cauchy; recipPow2)
 open import Real.Interval.Mul using (_*ℝ_)
 open import Real.Interval.Atan.Core using (altSum)
 open import Real.Interval.Kit using
   (*-mono-≤-nonNeg; 0≤recipPow2; abs-swap; recipPow2-bound; recipPow2-mono
-  ; add-self; tri-diff; 0<embed2; ≈ℝ-of-eq)
+  ; add-self; tri-diff; 0<embed2; ≈ℝ-of-eq; le-plus)
 open import Real.Interval.Mul.Limit using
   (centre-product-gap-mag; eps-add-below; sum3-below)
 open import Real.Interval.Bounded using (0≤bound; bound; m≤m+nℚ)
 open import Real.Interval.Rational using (0≤sum)
-open import Real.Interval.Reasoning using (begin≤_; _≈⟨_⟩_; _≤⟨_⟩_; _≤∎)
+open import Real.Interval.Reasoning using (begin≤_; _≈⟨_⟩_; _≤⟨_⟩_; _≤⟨_⟩<[_]; _≤∎)
 open import Real.Interval.Series.SumTools using (altSum-tail-abs≤totSum)
 open import Real.Interval.Trig.CosBase using (abs-centre≤two)
 open import Real.Interval.Node using (centre-sub)
 open import Real.Interval.Trig.CosAddGap using (diff-diff-le)
 open import Real.Interval.Trig.CosDiag using (cosDia; cosDiaSeq)
+open import Real.Interval.Trig.CosDiagBound using (cosDiaSumConst; 0≤cosDiaSumConst)
 open import Real.Interval.Trig.CosDiagCong using (cosDia-cong)
 open import Real.Interval.Trig.CosDiagTail using (cosDiaTerm; cosFixTail)
 open import Real.Interval.Trig.CosDiaClose using
-  (cosDia-gap-centre; cosqW-eq-centre; cosqWAt-centre)
+  (cosDia-gap-centre; cosqW-centre-gap; cosqW-eq-centre; cosqWAt; cosqWAt-centre; dia-lb
+  ; three-parts)
 open import Real.Interval.Trig.CosWideAddWide using (cosqW-add-wide; point-add)
 open import Real.Interval.Trig.DiaAddPoint using (cosDia-add-point; sinDia-add-point)
-open import Real.Interval.Trig.Limit using (ε-level)
+open import Real.Interval.Trig.Limit using (ε-level; ε-quad)
 open import Real.Interval.Trig.Order using (cosW-mod; cosqW)
 open import Real.Interval.Trig.SinDiaClose using (sinDia-gap-centre; sinqWAt-centre)
 open import Real.Interval.Trig.SinDiaCong using (sinDia-cong)
@@ -1014,3 +1017,203 @@ cosqW-shift-prod p h 0≤p p≤2 0≤h h≤2 0≤ph ph≤2 k = N , step
   step n N≤n =
     ≤-<-trans (boundAll n)
       (sum3-below (d₁ n) (d₂ n) (d₃ n) k (h₁ n N≤n) (h₂ n N≤n) (h₃ n N≤n))
+
+
+------------------------------------------------------------------------
+-- The plain centre stays inside the width-two window
+--
+-- 普通中心仍在宽度二窗口内
+
+-- The lower endpoint carries its sign to the sample, so the absolute
+-- bound of the window turns into the plain one.
+--
+-- 下端点把符号传给样本，故窗口的绝对界化成普通界。
+centre≤two : (x : RealI) (xl : 0ℚ ≤ℚ l x 0) (xb : bound x ≤ℚ 2ℚ) (n : ℕ)
+  → centre x n ≤ℚ 2ℚ
+centre≤two x xl xb n =
+  ≤-trans
+    (≤-reflexive (sym (0≤p⇒∣p∣≡p (0≤centre-of-l x xl n))))
+    (abs-centre≤two x n xb)
+
+------------------------------------------------------------------------
+-- Four copies at the doubly quadrupled level
+--
+-- 双重四分层处的四份容差
+
+-- The four tolerances the shift bridge pays all sit at the doubly
+-- quadrupled level: their four copies fold, by the exact fourfold budget,
+-- into one copy at the quadrupled level, which stays below one copy at
+-- the level. The mixed regrouping is the one the sum actually takes.
+--
+-- 平移桥所付的四份容差都落在双重四分层上：四份之和由精确的四方预算折成四
+-- 分层处的一份，后者仍在同层一份之下。混合括号正是该和实际取的分组。
+four-fold : (k : ℕ)
+  → (ε (ε-level (ε-level k)) +ℚ (ε (ε-level (ε-level k))
+        +ℚ ε (ε-level (ε-level k)))) +ℚ ε (ε-level (ε-level k)) < ε k
+four-fold k = _≤⟨_⟩<[_] ((ε K +ℚ (ε K +ℚ ε K)) +ℚ ε K)
+  (≤-reflexive (trans reshape (ε-quad (ε-level k))))
+  (≤-<-trans
+    (le-plus (ε (ε-level k)) (ε (ε-level k) +ℚ ε (ε-level k))
+      (+-mono-≤ (<⇒≤ (0<ε (ε-level k))) (<⇒≤ (0<ε (ε-level k)))))
+    (three-parts k))
+  where
+  K : ℕ
+  K = ε-level (ε-level k)
+
+  reshape : (ε K +ℚ (ε K +ℚ ε K)) +ℚ ε K
+          ≡ (ε K +ℚ ε K) +ℚ (ε K +ℚ ε K)
+  reshape =
+    trans (cong (λ z → z +ℚ ε K) (sym (+-assoc (ε K) (ε K) (ε K))))
+          (+-assoc (ε K +ℚ ε K) (ε K) (ε K))
+
+------------------------------------------------------------------------
+-- The cosine factor of a shift rejoins the unshifted carrier
+--
+-- 平移的余弦因子回到未平移的载元上
+
+-- The cosine factor read at the shifted carrier's sample agrees, past a
+-- computable level, with the centre of the unshifted diagonal cosine: the
+-- frozen value moves to the canonical sample of the same carrier, the two
+-- samples of one carrier being close by the Cauchy condition, and then
+-- pays the carrier gap at the quadruple level, whose four pieces fold by
+-- the exact fourfold budget.
+--
+-- 平移载元样本处读出的余弦因子在某个可算层数之后与未平移对角余弦的中心一
+-- 致：冻结值先移到同一载元的标准样本上——同一载元的两个样本由柯西条件彼此
+-- 接近——再付四分层处的载元差，四份小量由精确的四方预算折层。
+cosqW-cosDia-shift-close :
+  (x : RealI) (xl : 0ℚ ≤ℚ l x 0) (h : ℚ)
+  (xb : bound x ≤ℚ 2ℚ) (k : ℕ)
+  → Σ ℕ (λ N → ∀ n → N ≤ n
+      → ∣ centre (cosqW (centre x (M (cosDiaSeq (x +ℝ embedℚ h)) n))
+              (0≤centre-of-l x xl (M (cosDiaSeq (x +ℝ embedℚ h)) n))
+              (centre≤two x xl xb (M (cosDiaSeq (x +ℝ embedℚ h)) n))) n
+          - centre (cosDia x) n ∣ < ε k)
+cosqW-cosDia-shift-close x xl h xb k = N , step
+  where
+  J : ℕ
+  J = ε-level (ε-level k)
+
+  C : ℚ
+  C = cosDiaSumConst 2
+
+  0≤C : 0ℚ ≤ℚ C
+  0≤C = 0≤cosDiaSumConst 2
+
+  b : ℕ
+  b = proj₁ (bound-w C 0≤C)
+
+  C≤b : C ≤ℚ embed b
+  C≤b = proj₂ (bound-w C 0≤C)
+
+  C≤sb : C ≤ℚ embed (suc b)
+  C≤sb = ≤-trans C≤b (embed-mono-≤ (NP.m≤n⇒m≤1+n NP.≤-refl))
+
+  j : ℕ
+  j = proj₁ (ε-scale b J)
+
+  bεj : embed (suc b) * ε j < ε J
+  bεj = proj₂ (ε-scale b J)
+
+  Nμ : ℕ
+  Nμ = CauchySeq.μ (realI→cauchy x) j
+
+  sample : ℕ → ℚ
+  sample n = centre x (M (cosDiaSeq (x +ℝ embedℚ h)) n)
+
+  canon : ℕ → ℚ
+  canon n = centre x (M (cosDiaSeq x) n)
+
+  gap : ∀ m → Nμ ≤ m → ∣ sample m - canon m ∣ < ε j
+  gap m Nμ≤m =
+    CauchySeq.cauchy (realI→cauchy x) j
+      (M (cosDiaSeq (x +ℝ embedℚ h)) m) (M (cosDiaSeq x) m)
+      (NP.≤-trans (NP.≤-trans Nμ≤m (NP.n≤1+n m))
+        (dia-lb (x +ℝ embedℚ h) m))
+      (NP.≤-trans (NP.≤-trans Nμ≤m (NP.n≤1+n m)) (dia-lb x m))
+
+  Nd : ℕ
+  Nd = proj₁ (cosDia-gap-centre x xb J)
+
+  N : ℕ
+  N = (Nμ ⊔ cosW-mod J) ⊔ Nd
+
+  A≤ : (Nμ ⊔ cosW-mod J) ≤ N
+  A≤ = NP.m≤m⊔n (Nμ ⊔ cosW-mod J) Nd
+
+  Nd≤ : Nd ≤ N
+  Nd≤ = NP.m≤n⊔m (Nμ ⊔ cosW-mod J) Nd
+
+  Nμ≤ : Nμ ≤ N
+  Nμ≤ = NP.≤-trans (NP.m≤m⊔n Nμ (cosW-mod J)) A≤
+
+  WJ≤ : cosW-mod J ≤ N
+  WJ≤ = NP.≤-trans (NP.m≤n⊔m Nμ (cosW-mod J)) A≤
+
+  A : ℕ → ℚ
+  A n = centre (cosqW (sample n)
+          (0≤centre-of-l x xl (M (cosDiaSeq (x +ℝ embedℚ h)) n))
+          (centre≤two x xl xb (M (cosDiaSeq (x +ℝ embedℚ h)) n))) n
+
+  X : ℕ → ℚ
+  X n = centre (cosqW ∣ canon n ∣ (0≤∣p∣ (canon n))
+          (abs-centre≤two x (M (cosDiaSeq x) n) xb)) n
+
+  B : ℕ → ℚ
+  B n = centre (cosDia x) n
+
+  stepB : ε j * C ≤ℚ embed (suc b) * ε j
+  stepB = begin≤ ε j * C
+            ≈⟨ *-comm (ε j) C ⟩
+          C * ε j
+            ≤⟨ *-mono-≤-nonNeg 0≤C C≤sb (<⇒≤ (0<ε j)) (≤-refl {ε j}) ⟩
+          embed (suc b) * ε j
+            ≤∎
+
+  mid< : ∀ n → N ≤ n → ∣ sample n - ∣ canon n ∣ ∣ * C < ε J
+  mid< n N≤n =
+    ≤-<-trans
+      (begin≤ ∣ sample n - ∣ canon n ∣ ∣ * C
+        ≈⟨ cong (λ z → ∣ sample n - z ∣ * C)
+             (0≤p⇒∣p∣≡p (0≤centre-of-l x xl (M (cosDiaSeq x) n))) ⟩
+       ∣ sample n - canon n ∣ * C
+        ≤⟨ *-mono-≤-nonNeg (0≤∣p∣ (sample n - canon n))
+             (<⇒≤ (gap n (NP.≤-trans Nμ≤ N≤n))) 0≤C (≤-refl {C}) ⟩
+       ε j * C
+        ≤⟨ stepB ⟩
+       embed (suc b) * ε j
+        ≤∎)
+      bεj
+
+  p1 : ∀ n → N ≤ n → ∣ A n - X n ∣ ≤ℚ ε J +ℚ (ε J +ℚ ε J)
+  p1 n N≤n =
+    ≤-trans
+      (cosqW-centre-gap (sample n) ∣ canon n ∣
+        (0≤centre-of-l x xl (M (cosDiaSeq (x +ℝ embedℚ h)) n))
+        (0≤∣p∣ (canon n))
+        (centre≤two x xl xb (M (cosDiaSeq (x +ℝ embedℚ h)) n))
+        (abs-centre≤two x (M (cosDiaSeq x) n) xb)
+        J n (NP.≤-trans WJ≤ N≤n))
+      (+-mono-≤ (≤-refl {ε J})
+        (+-mono-≤ (<⇒≤ (mid< n N≤n)) (≤-refl {ε J})))
+
+  p2 : ∀ n → N ≤ n → ∣ X n - B n ∣ ≤ℚ ε J
+  p2 n N≤n =
+    ≤-trans
+      (≤-reflexive
+        (trans
+          (sym (cong (λ z → ∣ z - centre (cosDia x) n ∣)
+                (cosqWAt-centre x xb n)))
+          (abs-swap (cosqWAt x xb n) (centre (cosDia x) n))))
+      (<⇒≤ (proj₂ (cosDia-gap-centre x xb J) n (NP.≤-trans Nd≤ N≤n)))
+
+  step : ∀ n → N ≤ n → ∣ A n - B n ∣ < ε k
+  step n N≤n =
+    ≤-<-trans
+      (begin≤ ∣ A n - B n ∣
+        ≤⟨ tri-diff (A n) (X n) (B n) ⟩
+       ∣ A n - X n ∣ +ℚ ∣ X n - B n ∣
+        ≤⟨ +-mono-≤ (p1 n N≤n) (p2 n N≤n) ⟩
+       (ε J +ℚ (ε J +ℚ ε J)) +ℚ ε J
+        ≤∎)
+      (four-fold k)
