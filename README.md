@@ -4,7 +4,8 @@
 [![Docs Status](https://github.com/OntArc/ALMA/actions/workflows/docs.yml/badge.svg)](https://github.com/OntArc/ALMA/actions/workflows/docs.yml)
 [![OpenSSF Best Practices](https://www.bestpractices.dev/projects/16707/badge)](https://www.bestpractices.dev/projects/16707)<br>
 [![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.21511878.svg)](https://doi.org/10.5281/zenodo.21511878)
-[![Agda](https://img.shields.io/badge/Agda-2.8.0-blue)](https://agda.readthedocs.io/)
+[![Agda 2.8.0](https://img.shields.io/github/actions/workflow/status/OntArc/ALMA/build.yml?branch=main&label=Agda%202.8.0&logo=agda)](https://github.com/OntArc/ALMA/actions/workflows/build.yml)
+[![Agda 2.9.0](https://img.shields.io/github/actions/workflow/status/OntArc/ALMA/build.yml?branch=main&label=Agda%202.9.0&logo=agda)](https://github.com/OntArc/ALMA/actions/workflows/build.yml)
 [![project chat](https://img.shields.io/badge/zulip-join_chat-brightgreen.svg)](https://ontarc.zulipchat.com/)
 
 ## Introduction / 简介
@@ -48,6 +49,12 @@ Equivalence/ 层在观察等价层面呈现了同一收敛模式：所有的退�
 | [Agda](https://github.com/agda/agda) | 2.8.0 |
 | [Agda Standard Library](https://github.com/agda/agda-stdlib) | 2.4 |
 | [agda-categories](https://github.com/agda/agda-categories) | 0.3.0 |
+
+| Dependency | Version |
+|---|---|
+| Agda | 2.9.0 |
+| Agda Standard Library | v2.4.1 |
+| agda-categories | [`968e10b`](https://github.com/agda/agda-categories/commit/968e10b124e61e90750ce32661830e3edbbd4046) |
 
 ### Build / 构建
 

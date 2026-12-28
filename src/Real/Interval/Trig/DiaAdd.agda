@@ -2,6 +2,7 @@
 -- Shifting a diagonal carrier by an embedded rational
 --
 -- 把对角载元平移一个嵌入有理数
+------------------------------------------------------------------------
 
 {-# OPTIONS --safe --cubical-compatible --guardedness --exact-split --double-check #-}
 
@@ -22,46 +23,51 @@ open import Relation.Binary.PropositionalEquality using
 
 open import Real using (embed; 2ℚ; embed-mono-≤; ε; 0<ε; CauchySeq)
 open import Real.Archimedean using (ε-scale)
-open import Real.Interval using (RealI; embedℚ)
 open import Real.CauchyToInterval using (M; point; centre-point)
+open import Real.Interval using (RealI; embedℚ)
 open import Real.Interval.Arith using (_+ℝ_; _-ℝ_)
+open import Real.Interval.Atan.Core using (altSum)
+open import Real.Interval.Bounded using (0≤bound; bound; m≤m+nℚ)
 open import Real.Interval.Continuity using (centre-add-emb)
 open import Real.Interval.Embed using (centre-embedℚ)
 open import Real.Interval.Equiv using (_≈ℝ_; ≈ℝ-sym; ≈ℝ-trans)
-open import Real.Interval.Order using (l-mono')
-open import Real.IntervalEquiv using (bound-w; centre; centre-l; l; realI→cauchy; recipPow2)
+open import Real.IntervalEquiv using
+  (bound-w; centre; centre-l; l; realI→cauchy; recipPow2)
 open import Real.Interval.Mul using (_*ℝ_)
-open import Real.Interval.Atan.Core using (altSum)
 open import Real.Interval.Kit using
   (*-mono-≤-nonNeg; 0≤recipPow2; abs-swap; recipPow2-bound; recipPow2-mono
   ; add-self; tri-diff; 0<embed2; ≈ℝ-of-eq; le-plus)
 open import Real.Interval.Mul.Limit using
   (centre-product-gap-mag; eps-add-below; sum3-below)
-open import Real.Interval.Bounded using (0≤bound; bound; m≤m+nℚ)
+open import Real.Interval.Node using (centre-sub)
+open import Real.Interval.Order using (l-mono')
 open import Real.Interval.Rational using (0≤sum)
-open import Real.Interval.Reasoning using (begin≤_; _≈⟨_⟩_; _≤⟨_⟩_; _≤⟨_⟩<[_]; _≤∎)
+open import Real.Interval.Reasoning using
+  (begin≤_; _≈⟨_⟩_; _≤⟨_⟩_; _≤⟨_⟩<[_]; _≤∎)
 open import Real.Interval.Series.SumTools using (altSum-tail-abs≤totSum)
 open import Real.Interval.Trig.CosBase using (abs-centre≤two)
-open import Real.Interval.Node using (centre-sub)
 open import Real.Interval.Trig.CosAddGap using (diff-diff-le)
 open import Real.Interval.Trig.CosDiag using (cosDia; cosDiaSeq)
-open import Real.Interval.Trig.CosDiagBound using (cosDiaSumConst; 0≤cosDiaSumConst)
+open import Real.Interval.Trig.CosDiagBound using
+  (cosDiaSumConst; 0≤cosDiaSumConst)
 open import Real.Interval.Trig.CosDiagCong using (cosDia-cong)
 open import Real.Interval.Trig.CosDiagTail using (cosDiaTerm; cosFixTail)
 open import Real.Interval.Trig.CosDiaClose using
-  (cosDia-gap-centre; cosqW-centre-gap; cosqW-eq-centre; cosqWAt; cosqWAt-centre; dia-lb
-  ; three-parts)
+  (cosDia-gap-centre; cosqW-centre-gap; cosqW-eq-centre; cosqWAt; cosqWAt-centre
+  ; dia-lb; three-parts)
+open import Real.Interval.Trig.CosTotal using
+  (cosBoundN; cosGeo-const; 0≤cosGeo-double; centre≤cosBoundN)
 open import Real.Interval.Trig.CosWideAddWide using (cosqW-add-wide; point-add)
-open import Real.Interval.Trig.DiaAddPoint using (cosDia-add-point; sinDia-add-point)
+open import Real.Interval.Trig.DiaAddPoint using
+  (cosDia-add-point; sinDia-add-point)
 open import Real.Interval.Trig.Limit using (ε-level; ε-quad)
 open import Real.Interval.Trig.Order using (cosW-mod; cosqW)
-open import Real.Interval.Trig.SinDiaClose using (sinDia-gap-centre; sinqWAt-centre)
+open import Real.Interval.Trig.RepBound using (centre-abs≤bound)
+open import Real.Interval.Trig.SinDiaClose using
+  (sinDia-gap-centre; sinqWAt-centre)
 open import Real.Interval.Trig.SinDiaCong using (sinDia-cong)
 open import Real.Interval.Trig.SinDiaReal using (sinDia; sinDiaSeq)
 open import Real.Interval.Trig.SinWide using (sinqW)
-open import Real.Interval.Trig.RepBound using (centre-abs≤bound)
-open import Real.Interval.Trig.CosTotal using
-  (cosBoundN; cosGeo-const; 0≤cosGeo-double; centre≤cosBoundN)
 open import Real.Interval.Trig.Term using (cosAbs; cosAbs-nonNeg)
 
 ------------------------------------------------------------------------
