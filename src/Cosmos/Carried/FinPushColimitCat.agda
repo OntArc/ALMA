@@ -332,11 +332,11 @@ module FinColimit
     { initial = record
       { ⊥ = mkCocone
       ; ⊥-is-initial = record
-        { ! = λ {K} → record
+        { ¡ = λ {K} → record
           { arr     = Rep.mediate K
           ; commute = λ {m} → Rep.triangle K m
           }
-        ; !-unique = λ {K} f v →
+        ; ¡-unique = λ {K} f v →
             sym (Rep.unique K (Cocone⇒.arr f)
                   (λ m → Cocone⇒.commute f {X = m}) v)
         }

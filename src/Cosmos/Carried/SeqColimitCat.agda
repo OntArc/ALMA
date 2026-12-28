@@ -214,11 +214,11 @@ module _ {i a b ℓa ℓe : Level} (ch : Chainˢ i a b ℓa ℓe) where
     { initial = record
       { ⊥ = mkCocone (coc cl)
       ; ⊥-is-initial = record
-        { ! = λ {K} → record
+        { ¡ = λ {K} → record
           { arr     = IsColimitˢ.mediate (has cl) (fromCocone K)
           ; commute = λ {m} → IsColimitˢ.triangle (has cl) (fromCocone K) m
           }
-        ; !-unique = λ {K} f →
+        ; ¡-unique = λ {K} f →
             ≈FM-sym {i = i} {a = a} {b = b} {ℓa = ℓa} {ℓe = ℓe}
                     {X = Apex cl} {Y = Cocone.N K}
                     {f = Cocone⇒.arr f}

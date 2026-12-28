@@ -1494,8 +1494,8 @@ module Tower {ℓ : Level} (T : LabeledFinTower ℓ) where
       { initial = record
         { ⊥ = nCocone
         ; ⊥-is-initial = record
-          { ! = λ {K} → mkMediate K
-          ; !-unique = λ {K} f' → unique K f'
+          { ¡ = λ {K} → mkMediate K
+          ; ¡-unique = λ {K} f' → unique K f'
           }
         }
       }
