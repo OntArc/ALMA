@@ -84,8 +84,13 @@ jobs:
       - name: Probe libraries
         run: |
           set -euo pipefail
-          printf 'module Probe where\nopen import Data.Nat using (ℕ)\nopen import Categories.Category\n' > /tmp/Probe.agda
-          agda /tmp/Probe.agda
+          cat > Probe.agda <<'EOF'
+          module Probe where
+          open import Data.Nat using (ℕ)
+          open import Categories.Category
+          EOF
+          agda Probe.agda
+          rm -f Probe.agda
 
       - name: Generate Agda HTML documentation
         run: make html
