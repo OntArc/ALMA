@@ -23,18 +23,20 @@ open ≡-Reasoning
 
 open import Base.RationalRing using
   (neg-neg-mul; neg-involutive; neg-0; sub-shift-cancel)
-open import Real using (half)
+open import Real using (half; 2ℚ)
 open import Real.IntervalEquiv using (recipPow2)
 open import Real.Interval.Atan.Core using (altSum; altSum-suc; sign)
 open import Real.Interval.Exp.Factorial using (invProd)
-open import Real.Interval.Kit using (0≤diff; 0≤half; two-half; recipPow2-mono)
+open import Real.Interval.Kit using
+  (0≤diff; 0≤half; two-half; recipPow2-mono; 0≤recipPow2; one≤two-mul)
 open import Real.Interval.Rational using (powQ; powQ-suc)
 open import Real.Interval.Reasoning using (begin≤_; _≈⟨_⟩_; _≤⟨_⟩_; _≤∎)
 open import Real.Interval.Trig.SumSquare using
   (convRow; up-term; up-abs-le; cosRowB)
 open import Real.Interval.Trig.ParitySum using (dbl)
 open import Real.Interval.Trig.Term using
-  (cosAbs; sinAbs; cosAbs≤recipPow2; cosAbs-nonNeg; sinAbs-nonNeg; sinAbs-dec)
+  (cosAbs; sinAbs; cosAbs≤recipPow2; cosAbs≤two-recipPow2; cosAbs-nonNeg
+  ; sinAbs-nonNeg; sinAbs-dec)
 open import Real.Interval.Trig.RowConv using (cosAbs-dbl; sinAbs-dbl)
 open import Real.Interval.Trig.Coeff using (nsumQ)
 open import Real.Interval.Trig.SumShift using (nsumQ-cong)
@@ -426,3 +428,71 @@ up-bound-sin q r 0≤q q≤1 0≤r r≤1 0≤qr qr≤1 n =
     recipPow2 (suc (suc n))
     ≤⟨ recipPow2-mono (NP.n≤1+n (suc n)) ⟩
     recipPow2 (suc n) ≤∎
+
+------------------------------------------------------------------------
+-- The same bounds inside the window two
+--
+-- 窗口二之内的同类界
+
+-- A difference of two terms bounded by one constant is bounded by twice it.
+--
+-- 两个被同一常数界住的项之差被该常数的两倍界住。
+diff-le-recip-two : (A B C : ℚ) → A ≤ C → ∣ B ∣ ≤ C → A - B ≤ C + C
+diff-le-recip-two A B C A≤C B≤C = +-mono-≤ A≤C (≤-trans (neg≤abs B) B≤C)
+
+-- A dyadic reciprocal is bounded by twice the previous one.
+--
+-- 二进倒数被其前一项的两倍界住。
+recipPow2-suc≤two-mul : (m : ℕ) → recipPow2 (suc m) ≤ 2ℚ * recipPow2 m
+recipPow2-suc≤two-mul m =
+  ≤-trans (recipPow2-mono (NP.n≤1+n m)) (one≤two-mul (recipPow2 m) (0≤recipPow2 m))
+
+-- The sine part stays below twice the dyadic reciprocal inside the window
+-- two. The difference form of the sine part pays only one factor two per
+-- cosine row, and the shifted argument stays inside the bound two because
+-- both arguments are inside one.
+--
+-- 正弦部分在窗口二之内不超过二进倒数的两倍。正弦部分的差式对每条余弦行只付一
+-- 个因子二，平移后的自变量因两个自变量都在一之内而落在二之内。
+convS-le-recip-two : (q r : ℚ) (0≤q : 0ℚ ≤ q) (q≤1 : q ≤ 1ℚ)
+                     (0≤r : 0ℚ ≤ r) (r≤1 : r ≤ 1ℚ)
+                     (0≤qr : 0ℚ ≤ q + r) (qr≤2 : q + r ≤ 2ℚ) (m : ℕ)
+                   → convS q r (suc m) ≤ 2ℚ * recipPow2 m
+convS-le-recip-two q r 0≤q q≤1 0≤r r≤1 0≤qr qr≤2 m =
+  begin≤ convS q r (suc m)
+    ≈⟨ convS-half q r (suc m) ⟩
+    (cosAbs (q + r) (suc m) - cosAbs (q - r) (suc m)) * half
+    ≤⟨ *-monoʳ-≤-nonNeg half {{nonNegative 0≤half}}
+         (diff-le-recip-two (cosAbs (q + r) (suc m)) (cosAbs (q - r) (suc m))
+           (2ℚ * recipPow2 m)
+           (cosAbs≤two-recipPow2 (q + r) 0≤qr qr≤2 m)
+           (≤-trans (cosAbs-abs-le q r 0≤q q≤1 0≤r r≤1 (suc m))
+                    (recipPow2-suc≤two-mul m))) ⟩
+    (2ℚ * recipPow2 m + 2ℚ * recipPow2 m) * half
+    ≈⟨ trans (*-distribʳ-+ half (2ℚ * recipPow2 m) (2ℚ * recipPow2 m))
+             (two-half (2ℚ * recipPow2 m)) ⟩
+    2ℚ * recipPow2 m ≤∎
+
+-- The upper triangle of the sine product stays below twice the dyadic
+-- reciprocal, inside the window two.
+--
+-- 正弦积的上三角在窗口二之内落在二进倒数的两倍之下。
+up-bound-sin-two : (q r : ℚ) (0≤q : 0ℚ ≤ q) (q≤1 : q ≤ 1ℚ)
+                   (0≤r : 0ℚ ≤ r) (r≤1 : r ≤ 1ℚ)
+                   (0≤qr : 0ℚ ≤ q + r) (qr≤2 : q + r ≤ 2ℚ) (n : ℕ)
+                 → ∣ up-term (sinAbs q) (sinAbs r) n ∣ ≤ 2ℚ * recipPow2 (suc n)
+up-bound-sin-two q r 0≤q q≤1 0≤r r≤1 0≤qr qr≤2 n =
+  begin≤ ∣ up-term (sinAbs q) (sinAbs r) n ∣
+    ≤⟨ up-abs-le (sinAbs q) (sinAbs r) n
+         (λ k k<sucn → row-tail-bound (sinAbs r) (sinAbs-dec r 0≤r r≤1)
+                          (sinAbs-nonNeg r 0≤r) (n ∸ k) (n ∸ (n ∸ k)))
+         (sinAbs-nonNeg q 0≤q) ⟩
+    cosRowB (sinAbs q) (sinAbs r) n
+    ≤⟨ cosRowB-step (sinAbs q) (sinAbs r) n
+         (nonNeg-mul (sinAbs q (suc n)) (sinAbs r 0)
+           (sinAbs-nonNeg q 0≤q (suc n)) (sinAbs-nonNeg r 0≤r 0)) ⟩
+    convRow (sinAbs q) (sinAbs r) (suc n)
+    ≈⟨ sym (convS-suc q r (suc n)) ⟩
+    convS q r (suc (suc n))
+    ≤⟨ convS-le-recip-two q r 0≤q q≤1 0≤r r≤1 0≤qr qr≤2 (suc n) ⟩
+    2ℚ * recipPow2 (suc n) ≤∎

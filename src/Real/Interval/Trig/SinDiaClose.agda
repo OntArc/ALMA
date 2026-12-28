@@ -8,29 +8,36 @@
 
 module Real.Interval.Trig.SinDiaClose where
 
-open import Data.Nat using (suc; s≤s; ℕ) renaming (_+_ to _+ℕ_; _≤_ to _≤ℕ_)
+open import Data.Nat using (suc; s≤s; z≤n; ℕ)
+  renaming (_+_ to _+ℕ_; _≤_ to _≤ℕ_)
 import Data.Nat.Properties as NP
 open import Data.Product using (_,_; Σ; proj₁; proj₂)
-open import Data.Rational using (_-_; _<_; _≤_; ℚ; ∣_∣)
-open import Data.Rational.Properties using (0≤∣p∣; <-respˡ-≡)
-open import Relation.Binary.PropositionalEquality using (_≡_; cong; sym; trans)
+open import Data.Rational using (0ℚ; _-_; _*_; _+_; _<_; _≤_; ℚ; ∣_∣)
+open import Data.Rational.Properties using
+  (0≤∣p∣; +-mono-≤; <-respˡ-≡; ≤-reflexive; ≤-trans; <⇒≤)
+open import Relation.Binary.PropositionalEquality using
+  (_≡_; cong; cong₂; sym; trans)
 
 open import Real using (2ℚ; ε)
 open import Real.CauchyToInterval using (K; K-dom; M; centre-cauchy→realI; μ≤M)
 open import Real.Interval using (RealI)
 open import Real.Interval.Atan.Core using (altSum; altSum-cong)
 open import Real.Interval.Bounded using (bound)
+open import Real.Interval.Kit using (tri-diff)
 open import Real.Interval.Reasoning.Nat using (_≤ℕ∎; _≤ℕ⟨_⟩_; beginℕ≤_)
 open import Real.Interval.Trig.CosBase using (abs-centre≤two)
 open import Real.Interval.Trig.CosTotal using (cosBoundN)
-open import Real.Interval.Trig.Limit using (centre-altLimit)
+open import Real.Interval.Trig.Limit using (altLimit-cong-eq; centre-altLimit)
 open import Real.Interval.Trig.Order using (cosW-mod)
 open import Real.Interval.Trig.SinDiag using (sinDiaTerm)
 open import Real.Interval.Trig.SinDiaReal using (sinDia; sinDiaMu-suc; sinDiaSeq)
-open import Real.Interval.Trig.SinPoint using (sinqW-idx; sinqW-idx-suc)
+open import Real.Interval.Trig.SinGap using (sinDiaMidSym; sinDiaSumConst)
+open import Real.Interval.Trig.SinPoint using
+  (centre-sinqW; sinqW-idx; sinqW-idx-suc)
 open import Real.Interval.Trig.SinWide using
   (sinOdd; sinOdd≡sinAbs; sinPairW; sinqW)
 open import Real.Interval.Trig.Term using (sinAbs)
+open import Real.Interval.Equiv using (_≈ℝ_)
 open import Real.IntervalEquiv using (centre)
 
 ------------------------------------------------------------------------
@@ -162,3 +169,109 @@ sinDia-gap-centre x xb k =
          (sym (cong (λ z → ∣ z - sinqWAt x xb n ∣)
            (centre-cauchy→realI (sinDiaSeq x) n)))
          (h n N≤n)
+
+------------------------------------------------------------------------
+-- Two nearby rational points have nearby wide sine centres
+--
+-- 两个相近有理点的宽域正弦中心相近
+
+-- The wide sine centres of two nearby rational points differ by the
+-- tolerance plus the gap times the truncation-free sine constant.
+--
+-- 两个相近有理点的宽域正弦中心之差不超过容差加上间距乘以截断无关的正弦常数。
+sinqW-centre-gap :
+  (q r : ℚ) (0≤q : 0ℚ ≤ q) (0≤r : 0ℚ ≤ r)
+  (q≤2 : q ≤ 2ℚ) (r≤2 : r ≤ 2ℚ) (k n : ℕ)
+  (N≤n : cosW-mod k ≤ℕ n)
+  → ∣ centre (sinqW q 0≤q q≤2) n - centre (sinqW r 0≤r r≤2) n ∣
+    ≤ ε k + (∣ q - r ∣ * sinDiaSumConst 2 + ε k)
+sinqW-centre-gap q r 0≤q 0≤r q≤2 r≤2 k n N≤n = ≤-trans first rest
+  where
+  Tq : ℕ
+  Tq = sinqW-idx q 0≤q q≤2 n
+
+  Tr : ℕ
+  Tr = sinqW-idx r 0≤r r≤2 n
+
+  T : ℕ
+  T = Tq +ℕ Tr
+
+  Oq : ℚ
+  Oq = altSum (sinOdd q) Tq
+
+  OqT : ℚ
+  OqT = altSum (sinOdd q) T
+
+  Or : ℚ
+  Or = altSum (sinOdd r) Tr
+
+  OrT : ℚ
+  OrT = altSum (sinOdd r) T
+
+  N≤Tq : suc (cosW-mod k) ≤ℕ Tq
+  N≤Tq = NP.≤-trans (s≤s N≤n) (sinqW-idx-suc q 0≤q q≤2 n)
+
+  N≤Tr : suc (cosW-mod k) ≤ℕ Tr
+  N≤Tr = NP.≤-trans (s≤s N≤n) (sinqW-idx-suc r 0≤r r≤2 n)
+
+  Tq≤T : Tq ≤ℕ T
+  Tq≤T = NP.m≤m+n Tq Tr
+
+  N≤T : suc (cosW-mod k) ≤ℕ T
+  N≤T = NP.≤-trans N≤Tq Tq≤T
+
+  1≤T : 1 ≤ℕ T
+  1≤T = NP.≤-trans (NP.≤-trans (s≤s z≤n) N≤Tq) Tq≤T
+
+  pairq : ∣ Oq - OqT ∣ < ε k
+  pairq = sinPairW q 0≤q q≤2 k Tq T N≤Tq N≤T
+
+  pairr : ∣ OrT - Or ∣ < ε k
+  pairr = sinPairW r 0≤r r≤2 k T Tr N≤T N≤Tr
+
+  ren-q : OqT ≡ altSum (sinAbs q) T
+  ren-q = altSum-cong (sinOdd q) (sinAbs q) (sinOdd≡sinAbs q) T
+
+  ren-r : OrT ≡ altSum (sinAbs r) T
+  ren-r = altSum-cong (sinOdd r) (sinAbs r) (sinOdd≡sinAbs r) T
+
+  mid : ∣ OqT - OrT ∣ ≤ ∣ q - r ∣ * sinDiaSumConst 2
+  mid = ≤-trans (≤-reflexive (cong₂ (λ a b → ∣ a - b ∣) ren-q ren-r))
+          (sinDiaMidSym q r 0≤q 0≤r 2 q≤2 r≤2 T 1≤T)
+
+  second : ∣ OqT - Or ∣ ≤ ∣ q - r ∣ * sinDiaSumConst 2 + ε k
+  second = ≤-trans (tri-diff OqT OrT Or) (+-mono-≤ mid (<⇒≤ pairr))
+
+  first :
+    ∣ centre (sinqW q 0≤q q≤2) n - centre (sinqW r 0≤r r≤2) n ∣
+      ≤ ∣ Oq - Or ∣
+  first = ≤-reflexive
+    (cong₂ (λ a b → ∣ a - b ∣)
+      (centre-sinqW q 0≤q q≤2 n) (centre-sinqW r 0≤r r≤2 n))
+
+  rest : ∣ Oq - Or ∣ ≤ ε k + (∣ q - r ∣ * sinDiaSumConst 2 + ε k)
+  rest = ≤-trans (tri-diff Oq OqT Or) (+-mono-≤ (<⇒≤ pairq) second)
+
+------------------------------------------------------------------------
+-- Transporting the wide sine along numeric equality
+--
+-- 沿数值相等搬运宽域正弦
+
+-- Numerically equal arguments give equal wide sines: the odd coefficients
+-- agree pointwise and the limits inherit the equality.
+--
+-- 数值相等的自变量给出相等的宽域正弦：奇系数逐点相等，极限继承该相等。
+sinqW-eq : (a b : ℚ) (0≤a : 0ℚ ≤ a) (a≤2 : a ≤ 2ℚ)
+           (0≤b : 0ℚ ≤ b) (b≤2 : b ≤ 2ℚ)
+         → a ≡ b → sinqW a 0≤a a≤2 ≈ℝ sinqW b 0≤b b≤2
+sinqW-eq a b 0≤a a≤2 0≤b b≤2 e =
+  altLimit-cong-eq (sinOdd a) (sinOdd b)
+    (λ k → suc (cosW-mod k)) (λ k → suc (cosW-mod k))
+    (sinPairW a 0≤a a≤2) (sinPairW b 0≤b b≤2)
+    agree
+  where
+  mid : ∀ j → sinAbs a j ≡ sinOdd b j
+  mid j = trans (cong (λ z → sinAbs z j) e) (sym (sinOdd≡sinAbs b j))
+
+  agree : ∀ j → sinOdd a j ≡ sinOdd b j
+  agree j = trans (sinOdd≡sinAbs a j) (mid j)

@@ -1172,6 +1172,22 @@ cosAbs≤recipPow2 q 0≤q q≤1 n =
       recipPow2 n
     ≤∎
 
+-- The cosine coefficients stay below twice the dyadic reciprocal up to the
+-- bound two, which is the window the addition identity needs.
+--
+-- 余弦系数在二这一界内不超过二进倒数的两倍，这正是加法恒等式所需的窗口。
+cosAbs≤two-recipPow2 : (q : ℚ) (0≤q : 0ℚ ≤ q) (q≤2 : q ≤ 2ℚ) (n : ℕ)
+                     → cosAbs q (suc n) ≤ 2ℚ * recipPow2 n
+cosAbs≤two-recipPow2 q 0≤q q≤2 n =
+  begin≤ cosAbs q (suc n)
+    ≤⟨ cosAbs-geo q 0≤q q≤2 n ⟩
+    cosAbs q 1 * powQ cosStep-third n
+    ≤⟨ *-mono-≤-nonNeg (cosAbs-nonNeg q 0≤q 1) (cosAbs-one≤two q 0≤q q≤2)
+         (powQ-nonNeg cosStep-third cosStep-third-nonNeg n)
+         (powQ-le-recipPow2 n) ⟩
+    2ℚ * recipPow2 n
+    ≤∎
+
 -- The sine coefficients are bounded by the dyadic reciprocal.
 --
 -- 正弦系数被二进倒数界住。

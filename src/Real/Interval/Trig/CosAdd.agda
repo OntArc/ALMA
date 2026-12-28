@@ -237,3 +237,68 @@ prod-gap-below q r 0≤q q≤1 0≤r r≤1 0≤qr qr≤1 k n N≤n =
                     (a2 k) n N≤n)
       (sin-up-below q r 0≤q q≤1 0≤r r≤1 0≤qr qr≤1 (a2 k) n N≤n)
       (conv-tail-below q r 0≤q q≤1 0≤r r≤1 0≤qr qr≤1 (a2 k) n N≤n) ]
+
+------------------------------------------------------------------------
+-- The whole residual gap falls below the level, inside the window two
+--
+-- 整个残差间隙在窗口二之内落在层级之下
+
+-- The sine upper triangle falls below the level inside the window two.
+--
+-- 正弦上三角在窗口二之内落在层级之下。
+sin-up-below-two : (q r : ℚ) (0≤q : 0ℚ ≤ q) (q≤1 : q ≤ 1ℚ)
+                   (0≤r : 0ℚ ≤ r) (r≤1 : r ≤ 1ℚ)
+                   (0≤qr : 0ℚ ≤ q + r) (qr≤2 : q + r ≤ 2ℚ) (k n : ℕ)
+                 → proj₁ (recipPow2-bound 2ℚ (<⇒≤ (0<embed 1)) k) ≤ℕ n
+                 → ∣ up-term (sinAbs q) (sinAbs r) n ∣ < ε k
+sin-up-below-two q r 0≤q q≤1 0≤r r≤1 0≤qr qr≤2 k n N≤n =
+  ≤-<-trans (up-bound-sin-two q r 0≤q q≤1 0≤r r≤1 0≤qr qr≤2 n)
+    (proj₂ (recipPow2-bound 2ℚ (<⇒≤ (0<embed 1)) k) (suc n)
+           (NP.≤-trans N≤n (NP.n≤1+n n)))
+
+-- The last sine-convolution term falls below the level inside the window
+-- two.
+--
+-- 末个正弦卷积项在窗口二之内落在层级之下。
+conv-tail-below-two : (q r : ℚ) (0≤q : 0ℚ ≤ q) (q≤1 : q ≤ 1ℚ)
+                      (0≤r : 0ℚ ≤ r) (r≤1 : r ≤ 1ℚ)
+                      (0≤qr : 0ℚ ≤ q + r) (qr≤2 : q + r ≤ 2ℚ) (k n : ℕ)
+                    → proj₁ (recipPow2-bound 2ℚ (<⇒≤ (0<embed 1)) k) ≤ℕ n
+                    → ∣ sign n * convS q r (suc n) ∣ < ε k
+conv-tail-below-two q r 0≤q q≤1 0≤r r≤1 0≤qr qr≤2 k n N≤n =
+  ≤-<-trans
+    (begin≤ ∣ sign n * convS q r (suc n) ∣
+       ≈⟨ sign-mul-abs n (convS q r (suc n)) ⟩
+       ∣ convS q r (suc n) ∣
+       ≈⟨ 0≤p⇒∣p∣≡p (cosS-nonNeg q r 0≤q 0≤r (suc n)) ⟩
+       convS q r (suc n)
+       ≤⟨ convS-le-recip-two q r 0≤q q≤1 0≤r r≤1 0≤qr qr≤2 n ⟩
+       2ℚ * recipPow2 n ≤∎)
+    (proj₂ (recipPow2-bound 2ℚ (<⇒≤ (0<embed 1)) k) n N≤n)
+
+-- The assembled gap is below the level at the doubled modulus, inside the
+-- window two.
+--
+-- 装配后的间隙在窗口二之内于加倍模数下落在层级之下。
+prod-gap-below-q2 : (q r : ℚ) (0≤q : 0ℚ ≤ q) (q≤1 : q ≤ 1ℚ)
+                    (0≤r : 0ℚ ≤ r) (r≤1 : r ≤ 1ℚ)
+                    (0≤qr : 0ℚ ≤ q + r) (qr≤2 : q + r ≤ 2ℚ) (k n : ℕ)
+                  → proj₁ (recipPow2-bound 2ℚ (<⇒≤ (0<embed 1)) (a2 k)) ≤ℕ n
+                  → ∣ altSum (cosAbs q) (suc n) * altSum (cosAbs r) (suc n)
+                    - altSum (sinAbs q) (suc n) * altSum (sinAbs r) (suc n)
+                    - altSum (cosAbs (q + r)) (suc n) ∣ < ε k
+prod-gap-below-q2 q r 0≤q q≤1 0≤r r≤1 0≤qr qr≤2 k n N≤n =
+  begin< (∣ ((altSum (cosAbs q) (suc n) * altSum (cosAbs r) (suc n))
+              - (altSum (sinAbs q) (suc n) * altSum (sinAbs r) (suc n)))
+             - (altSum (cosAbs (q + r)) (suc n)) ∣)
+    ≤⟨ ≤-reflexive (cong ∣_∣ (prod-diff-gap q r n)) ⟩≤⟨
+      abs-three (up-term (cosAbs q) (cosAbs r) n)
+                (up-term (sinAbs q) (sinAbs r) n)
+                (sign n * convS q r (suc n)) ⟩<[
+    sum3-below
+      (∣ up-term (cosAbs q) (cosAbs r) n ∣)
+      (∣ up-term (sinAbs q) (sinAbs r) n ∣)
+      (∣ sign n * convS q r (suc n) ∣) k
+      (cos-up-below q r 0≤q 0≤r r≤1 0≤qr qr≤2 (a2 k) n N≤n)
+      (sin-up-below-two q r 0≤q q≤1 0≤r r≤1 0≤qr qr≤2 (a2 k) n N≤n)
+      (conv-tail-below-two q r 0≤q q≤1 0≤r r≤1 0≤qr qr≤2 (a2 k) n N≤n) ]
