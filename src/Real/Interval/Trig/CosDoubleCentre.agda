@@ -16,7 +16,7 @@ open import Data.Rational.Base using (_÷_; nonNegative)
 open import Data.Rational.Properties using
   (0≤∣p∣; ≤-refl; ≤-trans; ≤-reflexive; ≤-<-trans; <⇒≤; +-mono-≤; +-identityˡ
   ; +-identityʳ; +-comm; +-assoc; *-comm; *-identityˡ; *-monoˡ-≤-nonNeg
-  ; *-monoʳ-≤-nonNeg; ∣p+q∣≤∣p∣+∣q∣; <-respˡ-≡)
+  ; *-monoʳ-≤-nonNeg; ∣p+q∣≤∣p∣+∣q∣)
 open import Relation.Binary.PropositionalEquality using (_≡_; sym; cong)
 
 open import Base.RationalRing using (0≤1; telescope)
@@ -607,9 +607,6 @@ cosqW-double-centre-unit k = N , step
     N2≤n : nJ ≤ℕ n
     N2≤n = NP.≤-trans (NP.m≤m⊔n nJ nL) hrest2
 
-    N4≤n : nL ≤ℕ n
-    N4≤n = NP.≤-trans (NP.m≤n⊔m nJ nL) hrest2
-
     X : ℚ
     X = centre (cosqW (q + q) 0≤2q (unit≤2 (q + q) 2q≤1)) n
 
@@ -856,9 +853,6 @@ cosqW-double-centre-wide k = N , step
 
     N2≤n : nJ ≤ℕ n
     N2≤n = NP.≤-trans (NP.m≤m⊔n nJ nL) hrest2
-
-    N4≤n : nL ≤ℕ n
-    N4≤n = NP.≤-trans (NP.m≤n⊔m nJ nL) hrest2
 
     X : ℚ
     X = centre (cosqW (q + q) 0≤2q (2q≤2)) n

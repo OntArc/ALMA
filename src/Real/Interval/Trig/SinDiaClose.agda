@@ -22,13 +22,14 @@ open import Real using (2ℚ; ε)
 open import Real.CauchyToInterval using (K; K-dom; M; centre-cauchy→realI; μ≤M)
 open import Real.Interval using (RealI)
 open import Real.Interval.Atan.Core using (altSum; altSum-cong)
-open import Real.Interval.Bounded using (bound)
+open import Real.Interval.Equiv using (_≈ℝ_)
 open import Real.Interval.Kit using (tri-diff)
+open import Real.Interval.Rational using (mag)
 open import Real.Interval.Reasoning.Nat using (_≤ℕ∎; _≤ℕ⟨_⟩_; beginℕ≤_)
-open import Real.Interval.Trig.CosBase using (abs-centre≤two)
 open import Real.Interval.Trig.CosTotal using (cosBoundN)
 open import Real.Interval.Trig.Limit using (altLimit-cong-eq; centre-altLimit)
 open import Real.Interval.Trig.Order using (cosW-mod)
+open import Real.Interval.Trig.RepBound using (abs-centre≤two-mag)
 open import Real.Interval.Trig.SinDiag using (sinDiaTerm)
 open import Real.Interval.Trig.SinDiaReal using (sinDia; sinDiaMu-suc; sinDiaSeq)
 open import Real.Interval.Trig.SinGap using (sinDiaMidSym; sinDiaSumConst)
@@ -37,7 +38,6 @@ open import Real.Interval.Trig.SinPoint using
 open import Real.Interval.Trig.SinWide using
   (sinOdd; sinOdd≡sinAbs; sinPairW; sinqW)
 open import Real.Interval.Trig.Term using (sinAbs)
-open import Real.Interval.Equiv using (_≈ℝ_)
 open import Real.IntervalEquiv using (centre)
 
 ------------------------------------------------------------------------
@@ -68,12 +68,12 @@ sinDia-≤ x n = NP.≤-trans (NP.n≤1+n n) (sinDia-lb x n)
 -- coefficients of the diagonal truncation.
 --
 -- 第 n 个采样中心处的冻结点正弦，取对角截断所用的正弦系数绝对值形式。
-sinqWAt : (x : RealI) (xb : bound x ≤ 2ℚ) (n : ℕ) → ℚ
+sinqWAt : (x : RealI) (xb : mag (RealI.l x) (RealI.u x) ≤ 2ℚ) (n : ℕ) → ℚ
 sinqWAt x xb n =
   altSum (sinAbs ∣ centre x (M (sinDiaSeq x) n) ∣)
     (sinqW-idx ∣ centre x (M (sinDiaSeq x) n) ∣
       (0≤∣p∣ (centre x (M (sinDiaSeq x) n)))
-      (abs-centre≤two x (M (sinDiaSeq x) n) xb) n)
+      (abs-centre≤two-mag x (M (sinDiaSeq x) n) xb) n)
 
 -- The frozen point sine is a centre of the wide sine of the same centre.
 -- The two only differ by renaming the coefficients to the recursive odd
@@ -81,11 +81,11 @@ sinqWAt x xb n =
 --
 -- 冻结点正弦就是同一中心宽域正弦的一个中心。两者只差一层系数改名：宽域极限取
 -- 递归奇下标，冻结值取正弦系数的绝对值形式。
-sinqWAt-centre : (y : RealI) (yb : bound y ≤ 2ℚ) (n : ℕ)
+sinqWAt-centre : (y : RealI) (yb : mag (RealI.l y) (RealI.u y) ≤ 2ℚ) (n : ℕ)
   → sinqWAt y yb n
       ≡ centre (sinqW ∣ centre y (M (sinDiaSeq y) n) ∣
                  (0≤∣p∣ (centre y (M (sinDiaSeq y) n)))
-                 (abs-centre≤two y (M (sinDiaSeq y) n) yb)) n
+                 (abs-centre≤two-mag y (M (sinDiaSeq y) n) yb)) n
 sinqWAt-centre y yb n =
   trans
     (altSum-cong (sinAbs ∣ centre y (M (sinDiaSeq y) n) ∣)
@@ -93,12 +93,12 @@ sinqWAt-centre y yb n =
       (λ j → sym (sinOdd≡sinAbs ∣ centre y (M (sinDiaSeq y) n) ∣ j))
       (sinqW-idx ∣ centre y (M (sinDiaSeq y) n) ∣
         (0≤∣p∣ (centre y (M (sinDiaSeq y) n)))
-        (abs-centre≤two y (M (sinDiaSeq y) n) yb) n))
+        (abs-centre≤two-mag y (M (sinDiaSeq y) n) yb) n))
     (sym (centre-altLimit (sinOdd ∣ centre y (M (sinDiaSeq y) n) ∣)
       (λ k → suc (cosW-mod k))
       (sinPairW ∣ centre y (M (sinDiaSeq y) n) ∣
         (0≤∣p∣ (centre y (M (sinDiaSeq y) n)))
-        (abs-centre≤two y (M (sinDiaSeq y) n) yb))
+        (abs-centre≤two-mag y (M (sinDiaSeq y) n) yb))
       n))
 
 -- At each level past the modulus, the frozen prefix and the wide prefix of
@@ -108,14 +108,14 @@ sinqWAt-centre y yb n =
 --
 -- 在模数之后的每一层，同一中心的冻结前缀与宽域前缀之差小于容差。冻结前缀取正弦
 -- 系数的绝对值形式、宽域估计取递归奇下标，故两端各改名一次后再读出该估计。
-sinDia-gap-at : (x : RealI) (xb : bound x ≤ 2ℚ) (k n : ℕ)
+sinDia-gap-at : (x : RealI) (xb : mag (RealI.l x) (RealI.u x) ≤ 2ℚ) (k n : ℕ)
   → cosW-mod k ≤ℕ n
   → ∣ sinDiaTerm x (M (sinDiaSeq x) n) - sinqWAt x xb n ∣ < ε k
 sinDia-gap-at x xb k n N≤n =
   let
     c = centre x (M (sinDiaSeq x) n)
     0≤c = 0≤∣p∣ c
-    c≤2 = abs-centre≤two x (M (sinDiaSeq x) n) xb
+    c≤2 = abs-centre≤two-mag x (M (sinDiaSeq x) n) xb
     X = 3 +ℕ cosBoundN x +ℕ M (sinDiaSeq x) n
     Y = sinqW-idx ∣ c ∣ 0≤c c≤2 n
     N≤M : cosW-mod k ≤ℕ M (sinDiaSeq x) n
@@ -149,7 +149,7 @@ sinDia-gap-at x xb k n N≤n =
 -- The gap is uniform from the modulus on.
 --
 -- 自模数起，该差界一致成立。
-sinDia-gap : (x : RealI) (xb : bound x ≤ 2ℚ) (k : ℕ)
+sinDia-gap : (x : RealI) (xb : mag (RealI.l x) (RealI.u x) ≤ 2ℚ) (k : ℕ)
   → Σ ℕ (λ N → ∀ n → N ≤ℕ n
       → ∣ sinDiaTerm x (M (sinDiaSeq x) n) - sinqWAt x xb n ∣ < ε k)
 sinDia-gap x xb k = cosW-mod k , sinDia-gap-at x xb k
@@ -157,7 +157,7 @@ sinDia-gap x xb k = cosW-mod k , sinDia-gap-at x xb k
 -- The same gap read on the centres of the diagonal sine.
 --
 -- 同一差界在对角正弦的中心上读出。
-sinDia-gap-centre : (x : RealI) (xb : bound x ≤ 2ℚ) (k : ℕ)
+sinDia-gap-centre : (x : RealI) (xb : mag (RealI.l x) (RealI.u x) ≤ 2ℚ) (k : ℕ)
   → Σ ℕ (λ N → ∀ n → N ≤ℕ n
       → ∣ centre (sinDia x) n - sinqWAt x xb n ∣ < ε k)
 sinDia-gap-centre x xb k =

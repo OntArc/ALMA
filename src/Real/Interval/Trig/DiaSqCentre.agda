@@ -15,25 +15,22 @@ open import Data.Rational using (ℚ; 0ℚ; 1ℚ; _<_; _≤_; _+_; _-_; _*_; ∣
 open import Data.Rational.Properties using
   (≤-refl; ≤-trans; <⇒≤; ≤-<-trans; +-mono-≤; ∣p+q∣≤∣p∣+∣q∣; ∣-p∣≡∣p∣
   ; 0≤∣p∣; <-respˡ-≡)
-open import Base.RationalRing using (neg-sub)
 open import Relation.Binary.PropositionalEquality using
   (_≡_; cong; cong₂; sym; trans)
 
+open import Base.RationalRing using (neg-sub)
 open import Real using (ε; embed; 0<ε; 2ℚ)
 open import Real.Archimedean using (ε-scale; ε-≤-1)
 open import Real.CauchyToInterval using (M; centre-cauchy→realI)
 open import Real.Interval using (RealI)
 open import Real.Interval.Atan.Core using (altSum; altSum-cong)
-open import Real.Interval.Bounded using (bound)
-open import Real.Interval.Rational using (diff-chain)
+open import Real.Interval.Rational using (diff-chain; mag)
 open import Real.Interval.Reasoning using (begin≤_; _≤∎; _≈⟨_⟩_; _≤⟨_⟩_)
 open import Real.Interval.Reasoning.Nat using (beginℕ≤_; _≤ℕ⟨_⟩_; _≤ℕ∎)
 open import Real.Interval.Series.Bounds using (0≤2ℚ)
 open import Real.Interval.SqBudget using (sqBudget)
 open import Real.Interval.SqSumGap using (sqSumGap)
-open import Real.IntervalEquiv using (centre)
 open import Real.Interval.Trig.CentreAlign using (cosW-align; sinW-align)
-open import Real.Interval.Trig.CosBase using (abs-centre≤two)
 open import Real.Interval.Trig.CosDiaClose using (cosDiaCentre; dia-lb)
 open import Real.Interval.Trig.CosDiag using
   (cosDia; cosDiaSeq; cosDiaCauchyBound; cosDiaMod; cosDiaMod-bound)
@@ -42,6 +39,7 @@ open import Real.Interval.Trig.CosDoubleModulus using (1≤2ℚ)
 open import Real.Interval.Trig.CosTotal using (cosBoundN)
 open import Real.Interval.Trig.Order using (cosqW; cosW-mod)
 open import Real.Interval.Trig.Pythagoras using (module SumSqAt)
+open import Real.Interval.Trig.RepBound using (abs-centre≤two-mag)
 open import Real.Interval.Trig.SinDiaClose using (sinDia-lb)
 open import Real.Interval.Trig.SinDiaReal using
   (sinDia; sinDiaSeq; sinDiaCauchyBound; sinDiaMu; sinDiaMu-bound)
@@ -50,6 +48,7 @@ open import Real.Interval.Trig.SinWide using (sinOdd; sinqW; sinOdd≡sinAbs)
 open import Real.Interval.Trig.Term using (cosAbs; sinAbs)
 open import Real.Interval.Trig.WideUpper using
   (cosAbs-abs≤one-q2; sinOdd-abs≤two-q2)
+open import Real.IntervalEquiv using (centre)
 
 ------------------------------------------------------------------------
 -- Two arithmetic shapes used below
@@ -221,7 +220,7 @@ sumSqCentreU j =
 -- 对角余弦之平方加对角正弦之平方，自某一与层无关的界起落在平方和一的容差
 -- 内。该界由点一致的平方和中心与点无关的对齐模数拼成，故不依赖该层自身的中
 -- 心。
-diaSqErr : (x : RealI) (xb : bound x ≤ 2ℚ) (k : ℕ)
+diaSqErr : (x : RealI) (xb : mag (RealI.l x) (RealI.u x) ≤ 2ℚ) (k : ℕ)
   → Σ ℕ (λ N → ∀ n → N ≤ℕ n
       → ∣ cosDiaTerm x n * cosDiaTerm x n
           + sinDiaTerm x n * sinDiaTerm x n - 1ℚ ∣ < ε k)
@@ -251,7 +250,7 @@ diaSqErr x xb k =
          0≤p : 0ℚ ≤ p
          0≤p = 0≤∣p∣ (centre x n)
          p≤2 : p ≤ 2ℚ
-         p≤2 = abs-centre≤two x n xb
+         p≤2 = abs-centre≤two-mag x n xb
          A : ℚ
          A = cosDiaTerm x n
          B : ℚ
@@ -367,7 +366,7 @@ centre-sinDia x n = centre-cauchy→realI (sinDiaSeq x) n
 --
 -- 把二倍层上的两个中心平方后相加，结果落在一上。余弦与正弦的采样下标不同，
 -- 故二者先被搬到共同的求和下标，两段搬运差由同一份平方和补丁吸收。
-diaSqLevel : (x : RealI) (xb : bound x ≤ 2ℚ) (k : ℕ)
+diaSqLevel : (x : RealI) (xb : mag (RealI.l x) (RealI.u x) ≤ 2ℚ) (k : ℕ)
   → Σ ℕ (λ N → ∀ n → N ≤ℕ n
       → ∣ centre (cosDia x) (n +ℕ n) * centre (cosDia x) (n +ℕ n)
           + centre (sinDia x) (n +ℕ n) * centre (sinDia x) (n +ℕ n) - 1ℚ ∣ < ε k)
@@ -478,7 +477,7 @@ diaSqLevel x xb k =
          hAc : ∣ Ac ∣ ≤ 2ℚ
          hAc = ≤-trans
            (cosAbs-abs≤one-q2 ∣ centre x Mc ∣ (0≤∣p∣ (centre x Mc))
-             (abs-centre≤two x Mc xb) (3 +ℕ cosBoundN x +ℕ Mc))
+             (abs-centre≤two-mag x Mc xb) (3 +ℕ cosBoundN x +ℕ Mc))
            1≤2ℚ
          hBc : ∣ Bc ∣ ≤ 2ℚ
          hBc = begin≤ ∣ Bc ∣
@@ -487,7 +486,7 @@ diaSqLevel x xb k =
                        (3 +ℕ cosBoundN x +ℕ Ms)) ⟩
                  ∣ altSum (sinOdd ∣ centre x Ms ∣) (3 +ℕ cosBoundN x +ℕ Ms) ∣
                  ≤⟨ sinOdd-abs≤two-q2 ∣ centre x Ms ∣ (0≤∣p∣ (centre x Ms))
-                       (abs-centre≤two x Ms xb) (3 +ℕ cosBoundN x +ℕ Ms) ⟩
+                       (abs-centre≤two-mag x Ms xb) (3 +ℕ cosBoundN x +ℕ Ms) ⟩
                  2ℚ
                ≤∎
          sq : ∣ Ac * Ac + Bc * Bc - (AD * AD + BD * BD) ∣ ≤ δ * W + δ * W

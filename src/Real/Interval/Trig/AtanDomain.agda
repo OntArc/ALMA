@@ -8,25 +8,35 @@
 
 module Real.Interval.Trig.AtanDomain where
 
+open import Data.Nat using (s<s; z<s)
 open import Data.Product using (proj₁; proj₂)
-open import Data.Rational using (ℚ; 0ℚ; 1ℚ; _+_; _*_; _-_; ∣_∣; _≤_)
-open import Data.Rational.Base using () renaming (-_ to neg)
+open import Data.Rational using (ℚ; 0ℚ; 1ℚ; _+_; _*_; _-_; ∣_∣; _≤_; _<_)
+  renaming (-_ to neg)
 open import Data.Rational.Properties using
   (≤-refl; ≤-trans; ≤-reflexive; +-mono-≤; +-identityˡ; 0≤p⇒∣p∣≡p
-  ; ∣p∣≡p∨∣p∣≡-p; neg-antimono-≤; module ≤-Reasoning)
+  ; ∣p∣≡p∨∣p∣≡-p; neg-antimono-≤; ∣p+q∣≤∣p∣+∣q∣; ∣-p∣≡∣p∣; ⊔-lub
+  ; ≤-<-trans; <-≤-trans; <-irrefl; <⇒≤; neg-antimono-<; +-monoˡ-<; *-identityˡ
+  ; +-comm; module ≤-Reasoning)
 open ≤-Reasoning
 open import Data.Sum.Base using ([_,_])
-open import Relation.Binary.PropositionalEquality using (_≡_; refl; sym)
+open import Relation.Nullary using (¬_)
+open import Relation.Binary.PropositionalEquality using
+  (_≡_; refl; sym; trans; cong)
 
-open import Base.RationalRing using (0≤1)
-open import Real using (half; embed)
-open import Real.IntervalEquiv using (l; u)
+open import Base.RationalRing using (0≤1; sub-shift-cancel)
+open import Real using (half; embed; 0<embed; embed-mono-<)
+open import Real.Interval using (module RealI)
 open import Real.Interval.Atan.Core using
-  (atanTerm; atanTerm-zero; atanTerm-dec; atanTerm-nonNeg; altSum-bounds)
+  (atanTerm; atanTerm-zero; atanTerm-dec; atanTerm-nonNeg; altSum-bounds
+  ; atanInv; atanTerm-bound; altSum-tail)
 open import Real.Interval.Bounded using (m≤m+nℚ; bound)
-open import Real.Interval.Kit using (0≤half)
+open import Real.Interval.ContinuityClose using (neg≤-of-abs)
+open import Real.Interval.Kit using
+  (0≤half; strict-recip; 1-half≡half; half+half≡1)
 open import Real.Interval.Pi.Core using (atanPartial; atan1)
+open import Real.Interval.Rational using (mag; mag-≤; r≤|r|)
 open import Real.Interval.Trig.PiBound using (atan1-l-zero; atan1-u-zero)
+open import Real.IntervalEquiv using (l; u)
 
 ------------------------------------------------------------------------
 -- Pointwise bounds on the fifth partial sum
@@ -114,6 +124,101 @@ atan1-u≤three-halves = begin
     ≤⟨ ≤-reflexive (sym three-halves-form) ⟩
   embed 3 * half
   ∎
+
+------------------------------------------------------------------------
+-- The magnitude of atan one at the zeroth level
+--
+-- 一处的反正切在第零层的量级
+
+-- Equality on the rationals implies the order, by elimination on the
+-- equality itself. The library order is defined through the underlying
+-- representation, so it cannot absorb an arbitrary equality proof.
+--
+-- 有理数上的相等蕴含序关系，按相等本身作消去。库内序经底层表示定义，无法直接吸收
+-- 任意相等证明。
+≡⇒≤ : ∀ {p q : ℚ} → p ≡ q → p ≤ q
+≡⇒≤ refl = ≤-refl
+
+-- A non-negative rational is bounded by its own absolute value's target:
+-- non-negativity strips the bars.
+--
+-- 非负有理数被其绝对值本身界住：非负性脱去绝对值号。
+abs-of-nonNeg : (p : ℚ) → 0ℚ ≤ p → ∣ p ∣ ≤ p
+abs-of-nonNeg p 0≤p = ≡⇒≤ (0≤p⇒∣p∣≡p 0≤p)
+
+-- The absolute value of the lower endpoint, read on the partial sum and the
+-- halved negation that make it up.
+--
+-- 下端点的绝对值，读在组成它的部分和与半个相反数上。
+abs-l-atan1 : ∣ l atan1 0 ∣ ≡ ∣ atanPartial 5 + neg half ∣
+abs-l-atan1 = cong ∣_∣ atan1-l-zero
+
+-- The same reading for the upper endpoint.
+--
+-- 上端点作同样的读取。
+abs-u-atan1 : ∣ u atan1 0 ∣ ≡ ∣ atanPartial 5 + half ∣
+abs-u-atan1 = cong ∣_∣ atan1-u-zero
+
+-- The partial sum plus a halved negation is bounded by three halves: the
+-- triangle inequality splits the sum, both pieces drop their bars by
+-- non-negativity, and the two bounds add up to three halves.
+--
+-- 部分和加上半个相反数被二分之三界住：三角不等式拆开该和，两块由非负性脱去绝对值
+-- 号，两条界相加即二分之三。
+sum-l-abs≤three-halves : ∣ atanPartial 5 + neg half ∣ ≤ embed 3 * half
+sum-l-abs≤three-halves = begin
+  ∣ atanPartial 5 + neg half ∣
+    ≤⟨ ∣p+q∣≤∣p∣+∣q∣ (atanPartial 5) (neg half) ⟩
+  ∣ atanPartial 5 ∣ + ∣ neg half ∣
+    ≤⟨ +-mono-≤ (abs-of-nonNeg (atanPartial 5) atanPartial-five-nonNeg)
+                (≤-trans (≡⇒≤ (∣-p∣≡∣p∣ half))
+                         (abs-of-nonNeg half 0≤half)) ⟩
+  atanPartial 5 + half
+    ≤⟨ +-mono-≤ atanPartial-five≤one (≤-refl {half}) ⟩
+  1ℚ + half
+    ≤⟨ ≡⇒≤ (sym three-halves-form) ⟩
+  embed 3 * half
+  ∎
+
+-- The partial sum plus a half takes the same bound.
+--
+-- 部分和加上二分之一取同一条界。
+sum-u-abs≤three-halves : ∣ atanPartial 5 + half ∣ ≤ embed 3 * half
+sum-u-abs≤three-halves = begin
+  ∣ atanPartial 5 + half ∣
+    ≤⟨ ∣p+q∣≤∣p∣+∣q∣ (atanPartial 5) half ⟩
+  ∣ atanPartial 5 ∣ + ∣ half ∣
+    ≤⟨ +-mono-≤ (abs-of-nonNeg (atanPartial 5) atanPartial-five-nonNeg)
+                (abs-of-nonNeg half 0≤half) ⟩
+  atanPartial 5 + half
+    ≤⟨ +-mono-≤ atanPartial-five≤one (≤-refl {half}) ⟩
+  1ℚ + half
+    ≤⟨ ≡⇒≤ (sym three-halves-form) ⟩
+  embed 3 * half
+  ∎
+
+-- The absolute value of the lower endpoint is bounded by three halves.
+--
+-- 下端点的绝对值被二分之三界住。
+atan1-l-abs≤three-halves : ∣ l atan1 0 ∣ ≤ embed 3 * half
+atan1-l-abs≤three-halves =
+  ≤-trans (≡⇒≤ abs-l-atan1) sum-l-abs≤three-halves
+
+-- The absolute value of the upper endpoint is bounded by three halves.
+--
+-- 上端点的绝对值被二分之三界住。
+atan1-u-abs≤three-halves : ∣ u atan1 0 ∣ ≤ embed 3 * half
+atan1-u-abs≤three-halves =
+  ≤-trans (≡⇒≤ abs-u-atan1) sum-u-abs≤three-halves
+
+-- The magnitude of atan one at the zeroth level stays below three halves:
+-- both endpoint magnitudes are below it, and the magnitude is their join.
+--
+-- 一处反正切在第零层的量级落在二分之三之下：两个端点的绝对值都在其下，而量级是
+-- 两者的上确界。
+atan1-mag≤three-halves : mag (l atan1 0) (u atan1 0) ≤ embed 3 * half
+atan1-mag≤three-halves =
+  ⊔-lub atan1-l-abs≤three-halves atan1-u-abs≤three-halves
 
 ------------------------------------------------------------------------
 -- The distance to a half on the unit interval
@@ -210,3 +315,139 @@ atan1-bound = begin
     ≤⟨ ≤-reflexive half-three-one-form ⟩
   embed 3
   ∎
+
+-- The reciprocal of three, which is the first reciprocal index, is
+-- strictly below one half.
+--
+-- 三分之一的倒数，即首个倒数下标，严格小于二分之一。
+atanInv-one-lt-half : atanInv 1 < half
+atanInv-one-lt-half =
+  strict-recip (embed 2) (embed 3) (0<embed 1) (embed-mono-< (s<s (s<s z<s)))
+
+-- The first series term at base one is strictly below one half.
+--
+-- 底数为一时的首项严格小于二分之一。
+atanTerm-one-lt-half : atanTerm 1ℚ 1 < half
+atanTerm-one-lt-half =
+  ≤-<-trans (atanTerm-bound 1ℚ 0≤1 (≤-refl { 1ℚ }) 1) atanInv-one-lt-half
+
+-- The tail of the arctangent series at one, from index one to five, is
+-- bounded by its leading term.
+--
+-- 一处反正切级数自下标一到五的尾段被其首项界定。
+atan-tail-bound : ∣ atanPartial 5 - atanPartial 1 ∣ ≤ atanTerm 1ℚ 1
+atan-tail-bound =
+  altSum-tail (atanTerm 1ℚ) (atanTerm-dec 1ℚ 0≤1 (≤-refl { 1ℚ }))
+              (atanTerm-nonNeg 1ℚ 0≤1) 1 4
+
+-- The first term is a lower bound for the negated tail difference, since the
+-- absolute bound already gives the matching lower side.
+--
+-- 首项是尾段差取负后的下界：绝对值界本身已给出对应的下侧。
+atan-tail-lower : neg (atanTerm 1ℚ 1) ≤ atanPartial 5 - atanPartial 1
+atan-tail-lower = neg≤-of-abs (atanPartial 5 - atanPartial 1) (atanTerm 1ℚ 1) atan-tail-bound
+
+-- The negated one half is a strict lower bound for the tail difference,
+-- because the first term is below one half.
+--
+-- 负二分之一是尾段差的严格下界：首项小于二分之一。
+atan-tail-lower-strict : neg half < atanPartial 5 - atanPartial 1
+atan-tail-lower-strict =
+  <-≤-trans (neg-antimono-< atanTerm-one-lt-half) atan-tail-lower
+
+-- Adding the subtrahend back on the left turns a strict lower bound into a
+-- strict bound below the minuend; both ends stay variables so that no
+-- concrete rational is ever compared by conversion.
+--
+-- 在左侧加回减数，把严格下界变成对减数之前的严格界；两端保持变量，避免以判等
+-- 去比较具体的有利数。
+add-back-lt : (a b c : ℚ) → c < a - b → c + b < a
+add-back-lt a b c c<a-b =
+  <-≤-trans (+-monoˡ-< b c<a-b) (≤-reflexive (sub-shift-cancel a b))
+
+-- The subtrahend moved back on the left gives a strict bound below the last
+-- partial sum.
+--
+-- 把减数加回左侧，得到末项部分和之下的严格界。
+atan-tail-shift : neg half + atanPartial 1 < atanPartial 5
+atan-tail-shift =
+  add-back-lt (atanPartial 5) (atanPartial 1) (neg half) atan-tail-lower-strict
+
+-- The first partial sum is one: the alternating sum starts at its own first
+-- term and the first arctangent term is one.
+--
+-- 首个部分和为一：交错和从其首项开始，而反正切首项为一。
+atanPartial-one-step : atanPartial 1 ≡ atanTerm 1ℚ 0
+atanPartial-one-step =
+  trans (+-identityˡ (1ℚ * atanTerm 1ℚ 0)) (*-identityˡ (atanTerm 1ℚ 0))
+
+-- Composing with the first term being one closes the value of that sum.
+--
+-- 与首项为一复合，收口该部分和的取值。
+atanPartial-one≡one : atanPartial 1 ≡ 1ℚ
+atanPartial-one≡one = trans atanPartial-one-step (atanTerm-zero 1ℚ)
+
+-- Consequently one is below that partial sum.
+--
+-- 因此一落在该部分和之下。
+one-≤-atanPartial-one : 1ℚ ≤ atanPartial 1
+one-≤-atanPartial-one = ≤-reflexive (sym atanPartial-one≡one)
+
+-- The negated one half plus one is one half, and one half lies below the fifth
+-- partial sum, so the bound passes to one half.
+--
+-- 负二分之一加一等于二分之一，而二分之一落在第五部分和之下，故界落到二分之一。
+half-≤-neg-half-plus-one : half ≤ neg half + 1ℚ
+half-≤-neg-half-plus-one =
+  ≤-reflexive (trans (+-comm (neg half) 1ℚ) 1-half≡half)
+
+-- Replacing the dominant first partial sum by one still leaves a strict bound.
+--
+-- 以一代换占优的首个部分和，严格界仍成立。
+shift-mono-lt : neg half + 1ℚ < atanPartial 5
+shift-mono-lt =
+  ≤-<-trans (+-mono-≤ (≤-refl {neg half}) one-≤-atanPartial-one) atan-tail-shift
+
+-- Hence one half lies strictly below the fifth partial sum.
+--
+-- 因此二分之一严格落在第五部分和之下。
+half-lt-atanPartial-five : half < atanPartial 5
+half-lt-atanPartial-five = ≤-<-trans half-≤-neg-half-plus-one shift-mono-lt
+
+-- The upper endpoint is dominated by the magnitude, and the magnitude bound
+-- would therefore bound the upper endpoint by one.
+--
+-- 上端点被量级控制，故量级界会把上端点限制在一之内。
+u-atan1≤mag : u atan1 0 ≤ mag (l atan1 0) (u atan1 0)
+u-atan1≤mag =
+  ≤-trans (r≤|r| (u atan1 0))
+    (mag-≤ {l = l atan1 0} {u = u atan1 0} {x = u atan1 0}
+          (<⇒≤ (RealI.lo atan1)) (≤-refl {u atan1 0}))
+
+-- One half below that sum makes the sum plus one half exceed one.
+--
+-- 该和之上的二分之一使该和加二分之一超过一。
+one-lt-shift : 1ℚ < atanPartial 5 + half
+one-lt-shift =
+  ≤-<-trans (≤-reflexive (sym half+half≡1)) (+-monoˡ-< half half-lt-atanPartial-five)
+
+-- The interval's own order field carries that bound over to its upper
+-- endpoint.
+--
+-- 区间自带的序字段把该界搬到其上端点。
+one-lt-u-atan1 : 1ℚ < u atan1 0
+one-lt-u-atan1 = <-≤-trans one-lt-shift (≤-reflexive (sym atan1-u-zero))
+
+-- A magnitude bound by one would bound the upper endpoint by one.
+--
+-- 以一界住量级即会以一界住上端点。
+u-atan1≤one : mag (l atan1 0) (u atan1 0) ≤ 1ℚ → u atan1 0 ≤ 1ℚ
+u-atan1≤one h = ≤-trans u-atan1≤mag h
+
+-- Therefore the magnitude of the arctangent interval at one cannot be bounded
+-- by one: this is the negated hypothesis that the doubling step needs there.
+--
+-- 因此一处反正切区间的量级不可能被一界住：这正是倍角步骤在该点所需的否定前提。
+atan1-mag≤one-impossible : ¬ (mag (l atan1 0) (u atan1 0) ≤ 1ℚ)
+atan1-mag≤one-impossible h =
+  <-irrefl refl (≤-<-trans (u-atan1≤one h) one-lt-u-atan1)

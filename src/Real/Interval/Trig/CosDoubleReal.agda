@@ -15,14 +15,14 @@ open import Data.Product using (Σ; _,_; proj₁; proj₂)
 open import Data.Rational using (ℚ; 0ℚ; 1ℚ; -_; _*_; _+_; _-_; _<_; _≤_; ∣_∣)
 open import Data.Rational.Properties using
   (0≤∣p∣; *-comm; *-identityʳ; *-cancelˡ-≤-pos; ≤-refl; ≤-trans; ≤-reflexive
-  ; ≤-<-trans; <⇒≤; +-mono-≤; +-identityˡ; +-inverseʳ; 0≤p⇒∣p∣≡p; *-zeroˡ)
+  ; ≤-<-trans; <⇒≤; +-mono-≤; +-identityˡ; +-inverseʳ; *-zeroˡ)
 open import Relation.Binary.PropositionalEquality using
   (_≡_; sym; cong; trans; module ≡-Reasoning)
 open ≡-Reasoning
 
 open import Base.RationalRing using (0≤1; neg-sub)
 open import Real using
-  (0<ε; 2ℚ; 2ℚ≡1+1; CauchySeq; ε; embed; embed-mono-≤; embed-suc-pos)
+  (0<ε; 2ℚ; 2ℚ≡1+1; module CauchySeq; ε; embed; embed-mono-≤; embed-suc-pos)
 open import Real.Archimedean using (ε-≤-1; ε-scale)
 open import Real.CauchyToInterval using (M)
 open import Real.Interval using (RealI)
@@ -36,11 +36,10 @@ open import Real.Interval.Mul using (_*ℝ_)
 open import Real.Interval.Mul.Limit using
   (centre-product-gap; centre-product-gap-mag; eps-add-below; sum3-below)
 open import Real.Interval.Node using (centre-add; centre-sub)
-open import Real.Interval.Reasoning using
-  (begin≤_; _≈⟨_⟩_; _≤⟨_⟩_; _≤⟨_⟩<[_]; _≤⟨_⟩≤⟨_⟩<[_]; _≤∎)
+open import Real.Interval.Rational using (mag)
+open import Real.Interval.Reasoning using (begin≤_; _≈⟨_⟩_; _≤⟨_⟩_; _≤∎)
 open import Real.Interval.Series.Bounds using (0≤2ℚ)
 open import Real.Interval.Trig.CosAddGap using (diff-diff-eq; diff-diff-le)
-open import Real.Interval.Trig.CosBase using (abs-centre≤two)
 open import Real.Interval.Trig.CosDiag using (cosDia; cosDiaSeq)
 open import Real.Interval.Trig.CosDiagBound using
   (cosDiaSumConst; 0≤cosDiaSumConst)
@@ -53,10 +52,10 @@ open import Real.Interval.Trig.CosDiaClose using
   ; cosqWAt; cosqWAt-centre; doubleCentre; doubleCentre-eq; three-parts)
 open import Real.Interval.Trig.Limit using (ε-level; ε-triple)
 open import Real.Interval.Trig.Order using (cosqW; cosW-mod)
-open import Real.Interval.Trig.RepBound using (centre-abs≤bound)
+open import Real.Interval.Trig.RepBound using
+  (centre-abs≤bound; centre-abs≤mag; abs-centre≤two-mag)
 open import Real.Interval.Trig.SinDiaClose using
-  (sinDia-gap-centre; sinDia-lb; sinqW-centre-gap; sinqW-eq; sinqWAt
-  ; sinqWAt-centre)
+  (sinDia-gap-centre; sinDia-lb; sinqW-centre-gap; sinqWAt; sinqWAt-centre)
 open import Real.Interval.Trig.SinDiaReal using (sinDia; sinDiaSeq)
 open import Real.Interval.Trig.SinGap using (sinDiaSumConst; 0≤sinDiaSumConst)
 open import Real.Interval.Trig.SinWide using (sinqW)
@@ -91,7 +90,7 @@ halve-of-double a a2≤2 =
 --
 -- 二倍自变量处，其自变量的采样中心落在单位区间内：二倍自变量的中心是自变量
 -- 中心的两倍，而二倍自变量本身在宽度二的窗口内。
-centre-half-of-double : (x : RealI) (xb : bound (x +ℝ x) ≤ 2ℚ) (n : ℕ)
+centre-half-of-double : (x : RealI) (xb : mag (RealI.l (x +ℝ x)) (RealI.u (x +ℝ x)) ≤ 2ℚ) (n : ℕ)
   → ∣ centre x (M (cosDiaSeq (x +ℝ x)) n) ∣ ≤ 1ℚ
 centre-half-of-double x xb n =
   let
@@ -104,7 +103,7 @@ centre-half-of-double x xb n =
         ∣ q + q ∣
           ≈⟨ cong ∣_∣ (sym (centre-add x x m)) ⟩
         ∣ centre (x +ℝ x) m ∣
-          ≤⟨ abs-centre≤two (x +ℝ x) m xb ⟩
+          ≤⟨ abs-centre≤two-mag (x +ℝ x) m xb ⟩
         2ℚ
           ≤∎)
 
@@ -183,14 +182,14 @@ diagSq-gap x k =
 --
 -- 二倍采样深度处的宽域余弦中心与自然样本之差落在任意容差内。
 cosqW-depth-close :
-  (x : RealI) (xb : bound x ≤ 2ℚ) (k : ℕ)
+  (x : RealI) (xb : mag (RealI.l x) (RealI.u x) ≤ 2ℚ) (k : ℕ)
   → Σ ℕ (λ N → ∀ n → N ≤ℕ n
       → ∣ centre (cosqW ∣ centre x (M (cosDiaSeq x) n) ∣
                     (0≤∣p∣ (centre x (M (cosDiaSeq x) n)))
-                    (abs-centre≤two x (M (cosDiaSeq x) n) xb)) n
+                    (abs-centre≤two-mag x (M (cosDiaSeq x) n) xb)) n
           - centre (cosqW ∣ centre x (M (cosDiaSeq (x +ℝ x)) n) ∣
                     (0≤∣p∣ (centre x (M (cosDiaSeq (x +ℝ x)) n)))
-                    (abs-centre≤two x (M (cosDiaSeq (x +ℝ x)) n) xb)) n ∣
+                    (abs-centre≤two-mag x (M (cosDiaSeq (x +ℝ x)) n) xb)) n ∣
         < ε k)
 cosqW-depth-close x xb k = N , step
   where
@@ -232,10 +231,10 @@ cosqW-depth-close x xb k = N , step
   step : ∀ n → N ≤ℕ n
        → ∣ centre (cosqW ∣ centre x (M (cosDiaSeq x) n) ∣
                      (0≤∣p∣ (centre x (M (cosDiaSeq x) n)))
-                     (abs-centre≤two x (M (cosDiaSeq x) n) xb)) n
+                     (abs-centre≤two-mag x (M (cosDiaSeq x) n) xb)) n
            - centre (cosqW ∣ centre x (M (cosDiaSeq (x +ℝ x)) n) ∣
                      (0≤∣p∣ (centre x (M (cosDiaSeq (x +ℝ x)) n)))
-                     (abs-centre≤two x (M (cosDiaSeq (x +ℝ x)) n) xb)) n ∣
+                     (abs-centre≤two-mag x (M (cosDiaSeq (x +ℝ x)) n) xb)) n ∣
          < ε k
   step n N≤n =
     let
@@ -252,9 +251,9 @@ cosqW-depth-close x xb k = N , step
       0≤r : 0ℚ ≤ r
       0≤r = 0≤∣p∣ c₂
       q≤2 : q ≤ 2ℚ
-      q≤2 = abs-centre≤two x (M (cosDiaSeq x) n) xb
+      q≤2 = abs-centre≤two-mag x (M (cosDiaSeq x) n) xb
       r≤2 : r ≤ 2ℚ
-      r≤2 = abs-centre≤two x (M (cosDiaSeq (x +ℝ x)) n) xb
+      r≤2 = abs-centre≤two-mag x (M (cosDiaSeq (x +ℝ x)) n) xb
       N₁≤n : N₁ ≤ℕ n
       N₁≤n = NP.≤-trans (NP.m≤m⊔n N₁ (cosW-mod J)) N≤n
       WJ≤n : cosW-mod J ≤ℕ n
@@ -289,14 +288,14 @@ cosqW-depth-close x xb k = N , step
 --
 -- 二倍采样深度处的宽域正弦中心与自然样本之差落在任意容差内。
 sinqW-depth-close :
-  (x : RealI) (xb : bound x ≤ 2ℚ) (k : ℕ)
+  (x : RealI) (xb : mag (RealI.l x) (RealI.u x) ≤ 2ℚ) (k : ℕ)
   → Σ ℕ (λ N → ∀ n → N ≤ℕ n
       → ∣ centre (sinqW ∣ centre x (M (sinDiaSeq x) n) ∣
                     (0≤∣p∣ (centre x (M (sinDiaSeq x) n)))
-                    (abs-centre≤two x (M (sinDiaSeq x) n) xb)) n
+                    (abs-centre≤two-mag x (M (sinDiaSeq x) n) xb)) n
           - centre (sinqW ∣ centre x (M (sinDiaSeq (x +ℝ x)) n) ∣
                     (0≤∣p∣ (centre x (M (sinDiaSeq (x +ℝ x)) n)))
-                    (abs-centre≤two x (M (sinDiaSeq (x +ℝ x)) n) xb)) n ∣
+                    (abs-centre≤two-mag x (M (sinDiaSeq (x +ℝ x)) n) xb)) n ∣
         < ε k)
 sinqW-depth-close x xb k = N , step
   where
@@ -342,10 +341,10 @@ sinqW-depth-close x xb k = N , step
   step : ∀ n → N ≤ℕ n
        → ∣ centre (sinqW ∣ centre x (M (sinDiaSeq x) n) ∣
                      (0≤∣p∣ (centre x (M (sinDiaSeq x) n)))
-                     (abs-centre≤two x (M (sinDiaSeq x) n) xb)) n
+                     (abs-centre≤two-mag x (M (sinDiaSeq x) n) xb)) n
            - centre (sinqW ∣ centre x (M (sinDiaSeq (x +ℝ x)) n) ∣
                      (0≤∣p∣ (centre x (M (sinDiaSeq (x +ℝ x)) n)))
-                     (abs-centre≤two x (M (sinDiaSeq (x +ℝ x)) n) xb)) n ∣
+                     (abs-centre≤two-mag x (M (sinDiaSeq (x +ℝ x)) n) xb)) n ∣
          < ε k
   step n N≤n =
     let
@@ -362,9 +361,9 @@ sinqW-depth-close x xb k = N , step
       0≤r : 0ℚ ≤ r
       0≤r = 0≤∣p∣ c₂
       q≤2 : q ≤ 2ℚ
-      q≤2 = abs-centre≤two x (M (sinDiaSeq x) n) xb
+      q≤2 = abs-centre≤two-mag x (M (sinDiaSeq x) n) xb
       r≤2 : r ≤ 2ℚ
-      r≤2 = abs-centre≤two x (M (sinDiaSeq (x +ℝ x)) n) xb
+      r≤2 = abs-centre≤two-mag x (M (sinDiaSeq (x +ℝ x)) n) xb
       NJ≤n : NJ ≤ℕ n
       NJ≤n = NP.≤-trans (NP.m≤m⊔n NJ (cosW-mod J)) N≤n
       WJ≤n : cosW-mod J ≤ℕ n
@@ -423,11 +422,11 @@ sq-close-unit a b δ 0≤δ δ≤1 a≤1 b≤1 ab≤δ =
 --
 -- 二倍采样深度处的宽域余弦中心等于对角余弦的中心，误差在任意容差之内。
 cos-cen-close :
-  (x : RealI) (xb : bound x ≤ 2ℚ) (k : ℕ)
+  (x : RealI) (xb : mag (RealI.l x) (RealI.u x) ≤ 2ℚ) (k : ℕ)
   → Σ ℕ (λ N → ∀ n → N ≤ℕ n
       → ∣ centre (cosqW ∣ centre x (M (cosDiaSeq (x +ℝ x)) n) ∣
                     (0≤∣p∣ (centre x (M (cosDiaSeq (x +ℝ x)) n)))
-                    (abs-centre≤two x (M (cosDiaSeq (x +ℝ x)) n) xb)) n
+                    (abs-centre≤two-mag x (M (cosDiaSeq (x +ℝ x)) n) xb)) n
           - centre (cosDia x) n ∣ < ε k)
 cos-cen-close x xb k = N , step
   where
@@ -440,10 +439,10 @@ cos-cen-close x xb k = N , step
   h₁ : ∀ n → N₁ ≤ℕ n
      → ∣ centre (cosqW ∣ centre x (M (cosDiaSeq x) n) ∣
                    (0≤∣p∣ (centre x (M (cosDiaSeq x) n)))
-                   (abs-centre≤two x (M (cosDiaSeq x) n) xb)) n
+                   (abs-centre≤two-mag x (M (cosDiaSeq x) n) xb)) n
          - centre (cosqW ∣ centre x (M (cosDiaSeq (x +ℝ x)) n) ∣
                      (0≤∣p∣ (centre x (M (cosDiaSeq (x +ℝ x)) n)))
-                     (abs-centre≤two x (M (cosDiaSeq (x +ℝ x)) n) xb)) n ∣ < ε J
+                     (abs-centre≤two-mag x (M (cosDiaSeq (x +ℝ x)) n) xb)) n ∣ < ε J
   h₁ = proj₂ (cosqW-depth-close x xb J)
 
   N₂ : ℕ
@@ -459,7 +458,7 @@ cos-cen-close x xb k = N , step
   step : ∀ n → N ≤ℕ n
        → ∣ centre (cosqW ∣ centre x (M (cosDiaSeq (x +ℝ x)) n) ∣
                      (0≤∣p∣ (centre x (M (cosDiaSeq (x +ℝ x)) n)))
-                     (abs-centre≤two x (M (cosDiaSeq (x +ℝ x)) n) xb)) n
+                     (abs-centre≤two-mag x (M (cosDiaSeq (x +ℝ x)) n) xb)) n
            - centre (cosDia x) n ∣ < ε k
   step n N≤n =
     let
@@ -469,10 +468,10 @@ cos-cen-close x xb k = N , step
       c₂ = centre x (M (cosDiaSeq (x +ℝ x)) n)
       W₁ : ℚ
       W₁ = centre (cosqW ∣ c₁ ∣ (0≤∣p∣ c₁)
-                     (abs-centre≤two x (M (cosDiaSeq x) n) xb)) n
+                     (abs-centre≤two-mag x (M (cosDiaSeq x) n) xb)) n
       W₂ : ℚ
       W₂ = centre (cosqW ∣ c₂ ∣ (0≤∣p∣ c₂)
-                     (abs-centre≤two x (M (cosDiaSeq (x +ℝ x)) n) xb)) n
+                     (abs-centre≤two-mag x (M (cosDiaSeq (x +ℝ x)) n) xb)) n
       D : ℚ
       D = centre (cosDia x) n
       N₁≤n : N₁ ≤ℕ n
@@ -503,11 +502,11 @@ cos-cen-close x xb k = N , step
 --
 -- 二倍采样深度处的宽域正弦中心等于对角正弦的中心，误差在任意容差之内。
 sin-cen-close :
-  (x : RealI) (xb : bound x ≤ 2ℚ) (k : ℕ)
+  (x : RealI) (xb : mag (RealI.l x) (RealI.u x) ≤ 2ℚ) (k : ℕ)
   → Σ ℕ (λ N → ∀ n → N ≤ℕ n
       → ∣ centre (sinqW ∣ centre x (M (sinDiaSeq (x +ℝ x)) n) ∣
                     (0≤∣p∣ (centre x (M (sinDiaSeq (x +ℝ x)) n)))
-                    (abs-centre≤two x (M (sinDiaSeq (x +ℝ x)) n) xb)) n
+                    (abs-centre≤two-mag x (M (sinDiaSeq (x +ℝ x)) n) xb)) n
           - centre (sinDia x) n ∣ < ε k)
 sin-cen-close x xb k = N , step
   where
@@ -530,7 +529,7 @@ sin-cen-close x xb k = N , step
   step : ∀ n → N ≤ℕ n
        → ∣ centre (sinqW ∣ centre x (M (sinDiaSeq (x +ℝ x)) n) ∣
                      (0≤∣p∣ (centre x (M (sinDiaSeq (x +ℝ x)) n)))
-                     (abs-centre≤two x (M (sinDiaSeq (x +ℝ x)) n) xb)) n
+                     (abs-centre≤two-mag x (M (sinDiaSeq (x +ℝ x)) n) xb)) n
            - centre (sinDia x) n ∣ < ε k
   step n N≤n =
     let
@@ -539,10 +538,10 @@ sin-cen-close x xb k = N , step
       W₁ : ℚ
       W₁ = centre (sinqW ∣ centre x (M (sinDiaSeq x) n) ∣
                      (0≤∣p∣ (centre x (M (sinDiaSeq x) n)))
-                     (abs-centre≤two x (M (sinDiaSeq x) n) xb)) n
+                     (abs-centre≤two-mag x (M (sinDiaSeq x) n) xb)) n
       W₂ : ℚ
       W₂ = centre (sinqW ∣ c₂ ∣ (0≤∣p∣ c₂)
-                     (abs-centre≤two x (M (sinDiaSeq (x +ℝ x)) n) xb)) n
+                     (abs-centre≤two-mag x (M (sinDiaSeq (x +ℝ x)) n) xb)) n
       D : ℚ
       D = centre (sinDia x) n
       N₁≤n : N₁ ≤ℕ n
@@ -566,7 +565,7 @@ sin-cen-close x xb k = N , step
 -- Doubling a unit-interval centre stays inside the width-two window.
 --
 -- 单位区间内的中心加倍后仍在宽度二的窗口内。
-double-sum≤two : (x : RealI) (xb : bound (x +ℝ x) ≤ 2ℚ) (n : ℕ)
+double-sum≤two : (x : RealI) (xb : mag (RealI.l (x +ℝ x)) (RealI.u (x +ℝ x)) ≤ 2ℚ) (n : ℕ)
   → ∣ centre x (M (cosDiaSeq (x +ℝ x)) n)
       + centre x (M (cosDiaSeq (x +ℝ x)) n) ∣ ≤ 2ℚ
 double-sum≤two x xb n =
@@ -597,11 +596,11 @@ double-sum≤two x xb n =
 -- 采样中心的绝对值与加倍样本的绝对值是同一个有理数，故两条宽域余弦在同一个
 -- 固定门槛之后有相同的中心。
 double-cen-align :
-  (x : RealI) (xb2 : bound (x +ℝ x) ≤ 2ℚ) (k : ℕ)
+  (x : RealI) (xb2 : mag (RealI.l (x +ℝ x)) (RealI.u (x +ℝ x)) ≤ 2ℚ) (k : ℕ)
   → Σ ℕ (λ N → ∀ n → N ≤ℕ n
       → ∣ centre (cosqW (doubleCentre x n)
                     (0≤∣p∣ (centre (x +ℝ x) (M (cosDiaSeq (x +ℝ x)) n)))
-                    (abs-centre≤two (x +ℝ x) (M (cosDiaSeq (x +ℝ x)) n) xb2)) n
+                    (abs-centre≤two-mag (x +ℝ x) (M (cosDiaSeq (x +ℝ x)) n) xb2)) n
           - centre (cosqW ∣ centre x (M (cosDiaSeq (x +ℝ x)) n)
                           + centre x (M (cosDiaSeq (x +ℝ x)) n) ∣
                         (0≤∣p∣ (centre x (M (cosDiaSeq (x +ℝ x)) n)
@@ -615,7 +614,7 @@ double-cen-align x xb2 k = N , step
   step : ∀ n → N ≤ℕ n
        → ∣ centre (cosqW (doubleCentre x n)
                      (0≤∣p∣ (centre (x +ℝ x) (M (cosDiaSeq (x +ℝ x)) n)))
-                     (abs-centre≤two (x +ℝ x) (M (cosDiaSeq (x +ℝ x)) n) xb2)) n
+                     (abs-centre≤two-mag (x +ℝ x) (M (cosDiaSeq (x +ℝ x)) n) xb2)) n
            - centre (cosqW ∣ centre x (M (cosDiaSeq (x +ℝ x)) n)
                            + centre x (M (cosDiaSeq (x +ℝ x)) n) ∣
                          (0≤∣p∣ (centre x (M (cosDiaSeq (x +ℝ x)) n)
@@ -627,7 +626,7 @@ double-cen-align x xb2 k = N , step
         ∣ centre x (M (cosDiaSeq (x +ℝ x)) n)
           + centre x (M (cosDiaSeq (x +ℝ x)) n) ∣
         (0≤∣p∣ (centre (x +ℝ x) (M (cosDiaSeq (x +ℝ x)) n)))
-        (abs-centre≤two (x +ℝ x) (M (cosDiaSeq (x +ℝ x)) n) xb2)
+        (abs-centre≤two-mag (x +ℝ x) (M (cosDiaSeq (x +ℝ x)) n) xb2)
         (0≤∣p∣ (centre x (M (cosDiaSeq (x +ℝ x)) n)
               + centre x (M (cosDiaSeq (x +ℝ x)) n)))
         (double-sum≤two x xb2 n)
@@ -645,14 +644,14 @@ double-cen-align x xb2 k = N , step
 --
 -- 二倍深度处宽域余弦中心的平方等于对角中心之平方，误差在任意容差之内。
 sq-cos-close :
-  (x : RealI) (xb : bound x ≤ 2ℚ) (k : ℕ)
+  (x : RealI) (xb : mag (RealI.l x) (RealI.u x) ≤ 2ℚ) (k : ℕ)
   → Σ ℕ (λ N → ∀ n → N ≤ℕ n
       → ∣ centre (cosqW ∣ centre x (M (cosDiaSeq (x +ℝ x)) n) ∣
                     (0≤∣p∣ (centre x (M (cosDiaSeq (x +ℝ x)) n)))
-                    (abs-centre≤two x (M (cosDiaSeq (x +ℝ x)) n) xb)) n
+                    (abs-centre≤two-mag x (M (cosDiaSeq (x +ℝ x)) n) xb)) n
             * centre (cosqW ∣ centre x (M (cosDiaSeq (x +ℝ x)) n) ∣
                         (0≤∣p∣ (centre x (M (cosDiaSeq (x +ℝ x)) n)))
-                        (abs-centre≤two x (M (cosDiaSeq (x +ℝ x)) n) xb)) n
+                        (abs-centre≤two-mag x (M (cosDiaSeq (x +ℝ x)) n) xb)) n
           - centre (cosDia x) n * centre (cosDia x) n ∣ < ε k)
 sq-cos-close x xb k = N₁ , step
   where
@@ -686,17 +685,17 @@ sq-cos-close x xb k = N₁ , step
   h₁ : ∀ n → N₁ ≤ℕ n
      → ∣ centre (cosqW ∣ centre x (M (cosDiaSeq (x +ℝ x)) n) ∣
                    (0≤∣p∣ (centre x (M (cosDiaSeq (x +ℝ x)) n)))
-                   (abs-centre≤two x (M (cosDiaSeq (x +ℝ x)) n) xb)) n
+                   (abs-centre≤two-mag x (M (cosDiaSeq (x +ℝ x)) n) xb)) n
          - centre (cosDia x) n ∣ < ε j
   h₁ = proj₂ (cos-cen-close x xb j)
 
   step : ∀ n → N₁ ≤ℕ n
        → ∣ centre (cosqW ∣ centre x (M (cosDiaSeq (x +ℝ x)) n) ∣
                      (0≤∣p∣ (centre x (M (cosDiaSeq (x +ℝ x)) n)))
-                     (abs-centre≤two x (M (cosDiaSeq (x +ℝ x)) n) xb)) n
+                     (abs-centre≤two-mag x (M (cosDiaSeq (x +ℝ x)) n) xb)) n
              * centre (cosqW ∣ centre x (M (cosDiaSeq (x +ℝ x)) n) ∣
                          (0≤∣p∣ (centre x (M (cosDiaSeq (x +ℝ x)) n)))
-                         (abs-centre≤two x (M (cosDiaSeq (x +ℝ x)) n) xb)) n
+                         (abs-centre≤two-mag x (M (cosDiaSeq (x +ℝ x)) n) xb)) n
            - centre (cosDia x) n * centre (cosDia x) n ∣ < ε k
   step n N≤n =
     let
@@ -705,7 +704,7 @@ sq-cos-close x xb k = N₁ , step
       0≤q : 0ℚ ≤ ∣ q ∣
       0≤q = 0≤∣p∣ q
       q≤2 : ∣ q ∣ ≤ 2ℚ
-      q≤2 = abs-centre≤two x (M (cosDiaSeq (x +ℝ x)) n) xb
+      q≤2 = abs-centre≤two-mag x (M (cosDiaSeq (x +ℝ x)) n) xb
       W : ℚ
       W = centre (cosqW ∣ q ∣ 0≤q q≤2) n
       c : ℚ
@@ -756,14 +755,14 @@ sq-cos-close x xb k = N₁ , step
 --
 -- 二倍深度处宽域正弦中心的平方等于对角正弦中心之平方，误差在任意容差之内。
 sq-sin-close :
-  (x : RealI) (xb : bound x ≤ 2ℚ) (k : ℕ)
+  (x : RealI) (xb : mag (RealI.l x) (RealI.u x) ≤ 2ℚ) (k : ℕ)
   → Σ ℕ (λ N → ∀ n → N ≤ℕ n
       → ∣ centre (sinqW ∣ centre x (M (sinDiaSeq (x +ℝ x)) n) ∣
                     (0≤∣p∣ (centre x (M (sinDiaSeq (x +ℝ x)) n)))
-                    (abs-centre≤two x (M (sinDiaSeq (x +ℝ x)) n) xb)) n
+                    (abs-centre≤two-mag x (M (sinDiaSeq (x +ℝ x)) n) xb)) n
             * centre (sinqW ∣ centre x (M (sinDiaSeq (x +ℝ x)) n) ∣
                         (0≤∣p∣ (centre x (M (sinDiaSeq (x +ℝ x)) n)))
-                        (abs-centre≤two x (M (sinDiaSeq (x +ℝ x)) n) xb)) n
+                        (abs-centre≤two-mag x (M (sinDiaSeq (x +ℝ x)) n) xb)) n
           - centre (sinDia x) n * centre (sinDia x) n ∣ < ε k)
 sq-sin-close x xb k = N₁ , step
   where
@@ -798,17 +797,17 @@ sq-sin-close x xb k = N₁ , step
   h₁ : ∀ n → N₁ ≤ℕ n
      → ∣ centre (sinqW ∣ centre x (M (sinDiaSeq (x +ℝ x)) n) ∣
                    (0≤∣p∣ (centre x (M (sinDiaSeq (x +ℝ x)) n)))
-                   (abs-centre≤two x (M (sinDiaSeq (x +ℝ x)) n) xb)) n
+                   (abs-centre≤two-mag x (M (sinDiaSeq (x +ℝ x)) n) xb)) n
          - centre (sinDia x) n ∣ < ε j
   h₁ = proj₂ (sin-cen-close x xb j)
 
   step : ∀ n → N₁ ≤ℕ n
        → ∣ centre (sinqW ∣ centre x (M (sinDiaSeq (x +ℝ x)) n) ∣
                      (0≤∣p∣ (centre x (M (sinDiaSeq (x +ℝ x)) n)))
-                     (abs-centre≤two x (M (sinDiaSeq (x +ℝ x)) n) xb)) n
+                     (abs-centre≤two-mag x (M (sinDiaSeq (x +ℝ x)) n) xb)) n
              * centre (sinqW ∣ centre x (M (sinDiaSeq (x +ℝ x)) n) ∣
                          (0≤∣p∣ (centre x (M (sinDiaSeq (x +ℝ x)) n)))
-                         (abs-centre≤two x (M (sinDiaSeq (x +ℝ x)) n) xb)) n
+                         (abs-centre≤two-mag x (M (sinDiaSeq (x +ℝ x)) n) xb)) n
            - centre (sinDia x) n * centre (sinDia x) n ∣ < ε k
   step n N≤n =
     let
@@ -817,7 +816,7 @@ sq-sin-close x xb k = N₁ , step
       0≤q : 0ℚ ≤ ∣ q ∣
       0≤q = 0≤∣p∣ q
       q≤2 : ∣ q ∣ ≤ 2ℚ
-      q≤2 = abs-centre≤two x (M (sinDiaSeq (x +ℝ x)) n) xb
+      q≤2 = abs-centre≤two-mag x (M (sinDiaSeq (x +ℝ x)) n) xb
       W : ℚ
       W = centre (sinqW ∣ q ∣ 0≤q q≤2) n
       c : ℚ
@@ -866,7 +865,7 @@ sq-sin-close x xb k = N₁ , step
 -- The doubled absolute centre stays inside the width-two window.
 --
 -- 加倍的绝对中心仍在宽度二的窗口内。
-abs-sum≤two : (x : RealI) (xb : bound (x +ℝ x) ≤ 2ℚ) (n : ℕ)
+abs-sum≤two : (x : RealI) (xb : mag (RealI.l (x +ℝ x)) (RealI.u (x +ℝ x)) ≤ 2ℚ) (n : ℕ)
   → ∣ centre x (M (cosDiaSeq (x +ℝ x)) n) ∣
     + ∣ centre x (M (cosDiaSeq (x +ℝ x)) n) ∣ ≤ 2ℚ
 abs-sum≤two x xb n =
@@ -891,11 +890,11 @@ abs-sum≤two x xb n =
 -- 加倍后的余弦中心即二倍绝对中心处的宽域余弦中心，误差在任意精度之内。两个自
 -- 变量分别是采样中心的绝对值与其加倍形，移动的符号被偶余弦吸收后二者一致。
 cosqW-double-align :
-  (x : RealI) (xb2 : bound (x +ℝ x) ≤ 2ℚ) (k : ℕ)
+  (x : RealI) (xb2 : mag (RealI.l (x +ℝ x)) (RealI.u (x +ℝ x)) ≤ 2ℚ) (k : ℕ)
   → Σ ℕ (λ N → ∀ n → N ≤ℕ n
       → ∣ centre (cosqW (doubleCentre x n)
                     (0≤∣p∣ (centre (x +ℝ x) (M (cosDiaSeq (x +ℝ x)) n)))
-                    (abs-centre≤two (x +ℝ x) (M (cosDiaSeq (x +ℝ x)) n) xb2)) n
+                    (abs-centre≤two-mag (x +ℝ x) (M (cosDiaSeq (x +ℝ x)) n) xb2)) n
           - centre (cosqW (∣ centre x (M (cosDiaSeq (x +ℝ x)) n) ∣
                           + ∣ centre x (M (cosDiaSeq (x +ℝ x)) n) ∣)
                         (0≤double-abs (centre x (M (cosDiaSeq (x +ℝ x)) n)))
@@ -917,7 +916,7 @@ cosqW-double-align x xb2 k = N , step
   A : ℕ → ℚ
   A n = centre (cosqW (doubleCentre x n)
                 (0≤∣p∣ (centre (x +ℝ x) (M (cosDiaSeq (x +ℝ x)) n)))
-                (abs-centre≤two (x +ℝ x) (M (cosDiaSeq (x +ℝ x)) n) xb2)) n
+                (abs-centre≤two-mag (x +ℝ x) (M (cosDiaSeq (x +ℝ x)) n) xb2)) n
 
   B : ℕ → ℚ
   B n = centre (cosqW ∣ centre x (M (cosDiaSeq (x +ℝ x)) n)
@@ -970,14 +969,14 @@ cosqW-double-align x xb2 k = N , step
 -- 余弦样本处与正弦样本处读出的宽域正弦中心落在任意容差内：两个样本是
 -- 同一实数的中心，故代表元的柯西条件界住其差，冻结自变量对该差李普希茨。
 sinqW-cos-index-close :
-  (x : RealI) (xb : bound x ≤ 2ℚ) (k : ℕ)
+  (x : RealI) (xb : mag (RealI.l x) (RealI.u x) ≤ 2ℚ) (k : ℕ)
   → Σ ℕ (λ N → ∀ n → N ≤ℕ n
       → ∣ centre (sinqW ∣ centre x (M (cosDiaSeq (x +ℝ x)) n) ∣
                     (0≤∣p∣ (centre x (M (cosDiaSeq (x +ℝ x)) n)))
-                    (abs-centre≤two x (M (cosDiaSeq (x +ℝ x)) n) xb)) n
+                    (abs-centre≤two-mag x (M (cosDiaSeq (x +ℝ x)) n) xb)) n
           - centre (sinqW ∣ centre x (M (sinDiaSeq (x +ℝ x)) n) ∣
                     (0≤∣p∣ (centre x (M (sinDiaSeq (x +ℝ x)) n)))
-                    (abs-centre≤two x (M (sinDiaSeq (x +ℝ x)) n) xb)) n ∣
+                    (abs-centre≤two-mag x (M (sinDiaSeq (x +ℝ x)) n) xb)) n ∣
         < ε k)
 sinqW-cos-index-close x xb k = N , step
   where
@@ -1037,10 +1036,10 @@ sinqW-cos-index-close x xb k = N , step
   step : ∀ n → N ≤ℕ n
        → ∣ centre (sinqW ∣ centre x (M (cosDiaSeq (x +ℝ x)) n) ∣
                      (0≤∣p∣ (centre x (M (cosDiaSeq (x +ℝ x)) n)))
-                     (abs-centre≤two x (M (cosDiaSeq (x +ℝ x)) n) xb)) n
+                     (abs-centre≤two-mag x (M (cosDiaSeq (x +ℝ x)) n) xb)) n
            - centre (sinqW ∣ centre x (M (sinDiaSeq (x +ℝ x)) n) ∣
                      (0≤∣p∣ (centre x (M (sinDiaSeq (x +ℝ x)) n)))
-                     (abs-centre≤two x (M (sinDiaSeq (x +ℝ x)) n) xb)) n ∣
+                     (abs-centre≤two-mag x (M (sinDiaSeq (x +ℝ x)) n) xb)) n ∣
          < ε k
   step n N≤n =
     let
@@ -1057,9 +1056,9 @@ sinqW-cos-index-close x xb k = N , step
       0≤r : 0ℚ ≤ r
       0≤r = 0≤∣p∣ c₂
       q≤2 : q ≤ 2ℚ
-      q≤2 = abs-centre≤two x (M (cosDiaSeq (x +ℝ x)) n) xb
+      q≤2 = abs-centre≤two-mag x (M (cosDiaSeq (x +ℝ x)) n) xb
       r≤2 : r ≤ 2ℚ
-      r≤2 = abs-centre≤two x (M (sinDiaSeq (x +ℝ x)) n) xb
+      r≤2 = abs-centre≤two-mag x (M (sinDiaSeq (x +ℝ x)) n) xb
       A≤n : Nc ⊔ Nμ ≤ℕ n
       A≤n = NP.≤-trans (NP.m≤m⊔n (Nc ⊔ Nμ) (cosW-mod J)) N≤n
       WJ≤n : cosW-mod J ≤ℕ n
@@ -1133,32 +1132,32 @@ prod-cancel-le a b d =
 -- 两个正弦中心彼此接近，二者都不超过二，而两平方之差为两底之差乘以
 -- 二倍二再加该差。
 prod-reindex :
-  (x : RealI) (xb : bound x ≤ 2ℚ) (k : ℕ)
+  (x : RealI) (xb : mag (RealI.l x) (RealI.u x) ≤ 2ℚ) (k : ℕ)
   → Σ ℕ (λ N → ∀ n → N ≤ℕ n
       → ∣ (centre (cosqW (cosSample x n)
                     (0≤∣p∣ (centre x (M (cosDiaSeq (x +ℝ x)) n)))
-                    (abs-centre≤two x (M (cosDiaSeq (x +ℝ x)) n) xb)) n
+                    (abs-centre≤two-mag x (M (cosDiaSeq (x +ℝ x)) n) xb)) n
              * centre (cosqW (cosSample x n)
                     (0≤∣p∣ (centre x (M (cosDiaSeq (x +ℝ x)) n)))
-                    (abs-centre≤two x (M (cosDiaSeq (x +ℝ x)) n) xb)) n
+                    (abs-centre≤two-mag x (M (cosDiaSeq (x +ℝ x)) n) xb)) n
            - centre (sinqW (cosSample x n)
                     (0≤∣p∣ (centre x (M (cosDiaSeq (x +ℝ x)) n)))
-                    (abs-centre≤two x (M (cosDiaSeq (x +ℝ x)) n) xb)) n
+                    (abs-centre≤two-mag x (M (cosDiaSeq (x +ℝ x)) n) xb)) n
              * centre (sinqW (cosSample x n)
                     (0≤∣p∣ (centre x (M (cosDiaSeq (x +ℝ x)) n)))
-                    (abs-centre≤two x (M (cosDiaSeq (x +ℝ x)) n) xb)) n)
+                    (abs-centre≤two-mag x (M (cosDiaSeq (x +ℝ x)) n) xb)) n)
           - (centre (cosqW (cosSample x n)
                     (0≤∣p∣ (centre x (M (cosDiaSeq (x +ℝ x)) n)))
-                    (abs-centre≤two x (M (cosDiaSeq (x +ℝ x)) n) xb)) n
+                    (abs-centre≤two-mag x (M (cosDiaSeq (x +ℝ x)) n) xb)) n
              * centre (cosqW (cosSample x n)
                     (0≤∣p∣ (centre x (M (cosDiaSeq (x +ℝ x)) n)))
-                    (abs-centre≤two x (M (cosDiaSeq (x +ℝ x)) n) xb)) n
+                    (abs-centre≤two-mag x (M (cosDiaSeq (x +ℝ x)) n) xb)) n
            - centre (sinqW (sinSample x n)
                     (0≤∣p∣ (centre x (M (sinDiaSeq (x +ℝ x)) n)))
-                    (abs-centre≤two x (M (sinDiaSeq (x +ℝ x)) n) xb)) n
+                    (abs-centre≤two-mag x (M (sinDiaSeq (x +ℝ x)) n) xb)) n
              * centre (sinqW (sinSample x n)
                     (0≤∣p∣ (centre x (M (sinDiaSeq (x +ℝ x)) n)))
-                    (abs-centre≤two x (M (sinDiaSeq (x +ℝ x)) n) xb)) n) ∣ < ε k)
+                    (abs-centre≤two-mag x (M (sinDiaSeq (x +ℝ x)) n) xb)) n) ∣ < ε k)
 prod-reindex x xb k = N , step
   where
   J : ℕ
@@ -1189,17 +1188,17 @@ prod-reindex x xb k = N , step
   cAt : ℕ → ℚ
   cAt n = centre (cosqW (cosSample x n)
               (0≤∣p∣ (centre x (M (cosDiaSeq (x +ℝ x)) n)))
-              (abs-centre≤two x (M (cosDiaSeq (x +ℝ x)) n) xb)) n
+              (abs-centre≤two-mag x (M (cosDiaSeq (x +ℝ x)) n) xb)) n
 
   b1At : ℕ → ℚ
   b1At n = centre (sinqW (cosSample x n)
               (0≤∣p∣ (centre x (M (cosDiaSeq (x +ℝ x)) n)))
-              (abs-centre≤two x (M (cosDiaSeq (x +ℝ x)) n) xb)) n
+              (abs-centre≤two-mag x (M (cosDiaSeq (x +ℝ x)) n) xb)) n
 
   b2At : ℕ → ℚ
   b2At n = centre (sinqW (sinSample x n)
               (0≤∣p∣ (centre x (M (sinDiaSeq (x +ℝ x)) n)))
-              (abs-centre≤two x (M (sinDiaSeq (x +ℝ x)) n) xb)) n
+              (abs-centre≤two-mag x (M (sinDiaSeq (x +ℝ x)) n) xb)) n
 
   N : ℕ
   N = proj₁ (sinqW-cos-index-close x xb j)
@@ -1226,7 +1225,7 @@ prod-reindex x xb k = N , step
       b1≤2 : ∣ b1 ∣ ≤ 2ℚ
       b1≤2 = centre-mag-sinqW (cosSample x n)
                 (0≤∣p∣ (centre x (M (cosDiaSeq (x +ℝ x)) n)))
-                (abs-centre≤two x (M (cosDiaSeq (x +ℝ x)) n) xb) n
+                (abs-centre≤two-mag x (M (cosDiaSeq (x +ℝ x)) n) xb) n
       b1b2≤ : ∣ b1 - b2 ∣ ≤ δ
       b1b2≤ = <⇒≤ (hN n N≤n)
       K : ℚ
@@ -1274,19 +1273,19 @@ prod-reindex x xb k = N , step
 -- real does.
 --
 -- 采样实数在单位窗内时，余弦样本也在单位窗内。
-cosSample≤1 : (x : RealI) (xb1 : bound x ≤ 1ℚ) (n : ℕ)
+cosSample≤1 : (x : RealI) (xb1 : mag (RealI.l x) (RealI.u x) ≤ 1ℚ) (n : ℕ)
   → cosSample x n ≤ 1ℚ
 cosSample≤1 x xb1 n =
-  ≤-trans (centre-abs≤bound x (M (cosDiaSeq (x +ℝ x)) n)) xb1
+  ≤-trans (centre-abs≤mag x (M (cosDiaSeq (x +ℝ x)) n)) xb1
 
 -- The sine sample stays inside the unit window whenever the sampled real
 -- does.
 --
 -- 采样实数在单位窗内时，正弦样本也在单位窗内。
-sinSample≤1 : (x : RealI) (xb1 : bound x ≤ 1ℚ) (n : ℕ)
+sinSample≤1 : (x : RealI) (xb1 : mag (RealI.l x) (RealI.u x) ≤ 1ℚ) (n : ℕ)
   → sinSample x n ≤ 1ℚ
 sinSample≤1 x xb1 n =
-  ≤-trans (centre-abs≤bound x (M (sinDiaSeq (x +ℝ x)) n)) xb1
+  ≤-trans (centre-abs≤mag x (M (sinDiaSeq (x +ℝ x)) n)) xb1
 
 -- The two width-two proofs of an argument give the same wide cosine
 -- centre: they compute different truncation lengths, and the centre gap
@@ -1380,24 +1379,24 @@ sinqW-proof-align q 0≤q q≤1 q≤2 k = suc (cosW-mod J) , step
 -- 倍增分解件可搬到装配其余部分所用的宽二证明上：外层窗口相同，两个内层因子
 -- 由缩放层上的对齐界搬到单位窗证明上。
 cosqW-double-ctx :
-  (x : RealI) (xb : bound x ≤ 2ℚ) (xb1 : bound x ≤ 1ℚ)
-  (xb2 : bound (x +ℝ x) ≤ 2ℚ) (k : ℕ)
+  (x : RealI) (xb : mag (RealI.l x) (RealI.u x) ≤ 2ℚ) (xb1 : mag (RealI.l x) (RealI.u x) ≤ 1ℚ)
+  (xb2 : mag (RealI.l (x +ℝ x)) (RealI.u (x +ℝ x)) ≤ 2ℚ) (k : ℕ)
   → Σ ℕ (λ N → ∀ n → N ≤ℕ n
       → ∣ centre (cosqW (cosSample x n + cosSample x n)
                     (0≤double-abs (centre x (M (cosDiaSeq (x +ℝ x)) n)))
                     (abs-sum≤two x xb2 n)) n
           - (centre (cosqW (cosSample x n)
                     (0≤∣p∣ (centre x (M (cosDiaSeq (x +ℝ x)) n)))
-                    (abs-centre≤two x (M (cosDiaSeq (x +ℝ x)) n) xb)) n
+                    (abs-centre≤two-mag x (M (cosDiaSeq (x +ℝ x)) n) xb)) n
              * centre (cosqW (cosSample x n)
                     (0≤∣p∣ (centre x (M (cosDiaSeq (x +ℝ x)) n)))
-                    (abs-centre≤two x (M (cosDiaSeq (x +ℝ x)) n) xb)) n
+                    (abs-centre≤two-mag x (M (cosDiaSeq (x +ℝ x)) n) xb)) n
            - centre (sinqW (cosSample x n)
                     (0≤∣p∣ (centre x (M (cosDiaSeq (x +ℝ x)) n)))
-                    (abs-centre≤two x (M (cosDiaSeq (x +ℝ x)) n) xb)) n
+                    (abs-centre≤two-mag x (M (cosDiaSeq (x +ℝ x)) n) xb)) n
              * centre (sinqW (cosSample x n)
                     (0≤∣p∣ (centre x (M (cosDiaSeq (x +ℝ x)) n)))
-                    (abs-centre≤two x (M (cosDiaSeq (x +ℝ x)) n) xb)) n) ∣
+                    (abs-centre≤two-mag x (M (cosDiaSeq (x +ℝ x)) n) xb)) n) ∣
         < ε k)
 cosqW-double-ctx x xb xb1 xb2 k = N , step
   where
@@ -1437,7 +1436,7 @@ cosqW-double-ctx x xb xb1 xb2 k = N , step
 
   cO : ℕ → ℚ
   cO n = centre (cosqW (cosSample x n) (0≤∣p∣ (qc n))
-                  (abs-centre≤two x (M (cosDiaSeq (x +ℝ x)) n) xb)) n
+                  (abs-centre≤two-mag x (M (cosDiaSeq (x +ℝ x)) n) xb)) n
 
   cU : ℕ → ℚ
   cU n = centre (cosqW (cosSample x n) (0≤∣p∣ (qc n))
@@ -1445,7 +1444,7 @@ cosqW-double-ctx x xb xb1 xb2 k = N , step
 
   dO : ℕ → ℚ
   dO n = centre (sinqW (cosSample x n) (0≤∣p∣ (qc n))
-                  (abs-centre≤two x (M (cosDiaSeq (x +ℝ x)) n) xb)) n
+                  (abs-centre≤two-mag x (M (cosDiaSeq (x +ℝ x)) n) xb)) n
 
   dU : ℕ → ℚ
   dU n = centre (sinqW (cosSample x n) (0≤∣p∣ (qc n))
@@ -1520,13 +1519,13 @@ cosqW-double-ctx x xb xb1 xb2 k = N , step
   cAlign : ∀ n → NL ≤ℕ n → ∣ cO n - cU n ∣ < ε j
   cAlign n NL≤n =
     proj₂ (cosqW-proof-align (cosSample x n) (0≤∣p∣ (qc n))
-      (cosSample≤1 x xb1 n) (abs-centre≤two x (M (cosDiaSeq (x +ℝ x)) n) xb) j)
+      (cosSample≤1 x xb1 n) (abs-centre≤two-mag x (M (cosDiaSeq (x +ℝ x)) n) xb) j)
       n NL≤n
 
   sAlign : ∀ n → NL ≤ℕ n → ∣ dO n - dU n ∣ < ε j
   sAlign n NL≤n =
     proj₂ (sinqW-proof-align (cosSample x n) (0≤∣p∣ (qc n))
-      (cosSample≤1 x xb1 n) (abs-centre≤two x (M (cosDiaSeq (x +ℝ x)) n) xb) j)
+      (cosSample≤1 x xb1 n) (abs-centre≤two-mag x (M (cosDiaSeq (x +ℝ x)) n) xb) j)
       n NL≤n
 
   dc : ∀ n → NL ≤ℕ n → ∣ cU n - cO n ∣ ≤ δ
@@ -1586,8 +1585,8 @@ cosqW-double-ctx x xb xb1 xb2 k = N , step
 -- 与两段平方差在缩放层上求和，再由三份预算折两层。
 
 cos-dia-double-pt :
-  (x : RealI) (xb : bound x ≤ 2ℚ) (xb1 : bound x ≤ 1ℚ)
-  (xb2 : bound (x +ℝ x) ≤ 2ℚ) (k : ℕ)
+  (x : RealI) (xb : mag (RealI.l x) (RealI.u x) ≤ 2ℚ) (xb1 : mag (RealI.l x) (RealI.u x) ≤ 1ℚ)
+  (xb2 : mag (RealI.l (x +ℝ x)) (RealI.u (x +ℝ x)) ≤ 2ℚ) (k : ℕ)
   → Σ ℕ (λ N → ∀ n → N ≤ℕ n
       → ∣ centre (cosDia (x +ℝ x)) n
           - (centre (cosDia x) n * centre (cosDia x) n
@@ -1612,7 +1611,7 @@ cos-dia-double-pt x xb xb1 xb2 k = N , step
   X1 : ℕ → ℚ
   X1 n = centre (cosqW (doubleCentre x n)
                 (0≤∣p∣ (centre (x +ℝ x) (M (cosDiaSeq (x +ℝ x)) n)))
-                (abs-centre≤two (x +ℝ x) (M (cosDiaSeq (x +ℝ x)) n) xb2)) n
+                (abs-centre≤two-mag (x +ℝ x) (M (cosDiaSeq (x +ℝ x)) n) xb2)) n
 
   X2 : ℕ → ℚ
   X2 n = centre (cosqW (cosSample x n + cosSample x n)
@@ -1620,15 +1619,15 @@ cos-dia-double-pt x xb xb1 xb2 k = N , step
 
   cOn : ℕ → ℚ
   cOn n = centre (cosqW (cosSample x n) (0≤∣p∣ (qc n))
-                   (abs-centre≤two x (M (cosDiaSeq (x +ℝ x)) n) xb)) n
+                   (abs-centre≤two-mag x (M (cosDiaSeq (x +ℝ x)) n) xb)) n
 
   dOn : ℕ → ℚ
   dOn n = centre (sinqW (cosSample x n) (0≤∣p∣ (qc n))
-                   (abs-centre≤two x (M (cosDiaSeq (x +ℝ x)) n) xb)) n
+                   (abs-centre≤two-mag x (M (cosDiaSeq (x +ℝ x)) n) xb)) n
 
   dSn : ℕ → ℚ
   dSn n = centre (sinqW (sinSample x n) (0≤∣p∣ (qs n))
-                   (abs-centre≤two x (M (sinDiaSeq (x +ℝ x)) n) xb)) n
+                   (abs-centre≤two-mag x (M (sinDiaSeq (x +ℝ x)) n) xb)) n
 
   Pn Qn : ℕ → ℚ
   Pn n = centre (cosDia x) n
@@ -1783,8 +1782,8 @@ cos-dia-double-pt x xb xb1 xb2 k = N , step
 -- 乘积的中心差搬运，三份小量由三份预算折层。
 
 cos-dia-double :
-  (x : RealI) (xb : bound x ≤ 2ℚ) (xb1 : bound x ≤ 1ℚ)
-  (xb2 : bound (x +ℝ x) ≤ 2ℚ)
+  (x : RealI) (xb : mag (RealI.l x) (RealI.u x) ≤ 2ℚ) (xb1 : mag (RealI.l x) (RealI.u x) ≤ 1ℚ)
+  (xb2 : mag (RealI.l (x +ℝ x)) (RealI.u (x +ℝ x)) ≤ 2ℚ)
   → cosDia (x +ℝ x) ≈ℝ ((cosDia x *ℝ cosDia x) -ℝ (sinDia x *ℝ sinDia x))
 cos-dia-double x xb xb1 xb2 k = N , step
   where

@@ -25,23 +25,24 @@ open ≡-Reasoning
 open import Base.RationalRing using (neg-sub; neg-0)
 open import Real using (CauchySeq; ε; 0<ε; embed; 2ℚ; _≈_)
 open import Real.Archimedean using (ε-≤-1)
-open import Real.IntervalEquiv using (centre; recipPow2)
 open import Real.Interval using (RealI)
 open import Real.Interval.Atan.Core using (altSum; altSum-diff; sign)
 open import Real.Interval.Bounded using (bound)
 open import Real.Interval.Equiv using (_≈ℝ_)
 open import Real.Interval.Kit using
   (recipPow2-bound; *-mono-≤-nonNeg; abs-swap; abs-self-diff)
+open import Real.Interval.Rational using (mag)
 open import Real.Interval.Reasoning using (begin<_; _≤⟨_⟩≤⟨_⟩<[_])
 open import Real.Interval.Series.Bounds using (0≤2ℚ)
 open import Real.Interval.Series.SumTools
 open import Real.Interval.Trig.Term using (cosIdx)
-open import Real.Interval.Trig.CosBase using (abs-centre≤two)
-open import Real.Interval.Trig.Series using (altSeq)
 open import Real.Interval.Trig.CosSeqCore
 open import Real.Interval.Trig.CosRep
 open import Real.Interval.Trig.CosCoeff
 open import Real.Interval.Trig.CosCauchy
+open import Real.Interval.Trig.RepBound using (abs-centre≤two-mag)
+open import Real.Interval.Trig.Series using (altSeq)
+open import Real.IntervalEquiv using (centre; recipPow2)
 
 ------------------------------------------------------------------------
 -- The difference of two cosine series
@@ -70,13 +71,13 @@ cosDiffD = 2ℚ + 2ℚ
 --
 -- 半径二窗内的两个中心之差不超过宽度界。
 abs-centre-diff-le : (x : RealI) (y : RealI) (n : ℕ)
-                   → bound x ≤ 2ℚ → bound y ≤ 2ℚ
+                   → mag (RealI.l x) (RealI.u x) ≤ 2ℚ → mag (RealI.l y) (RealI.u y) ≤ 2ℚ
                    → ∣ centre x n - centre y n ∣ ≤ cosDiffD
 abs-centre-diff-le x y n xb yb =
   ≤-trans (∣p+q∣≤∣p∣+∣q∣ (centre x n) (- centre y n))
-    (+-mono-≤ (abs-centre≤two x n xb)
+    (+-mono-≤ (abs-centre≤two-mag x n xb)
       (≤-trans (≤-reflexive (∣-p∣≡∣p∣ (centre y n)))
-        (abs-centre≤two y n yb)))
+        (abs-centre≤two-mag y n yb)))
 
 -- The uniform constant multiplying the dyadic scale.
 --
@@ -126,8 +127,8 @@ cosDiffTerm-zero x y m =
 -- A tail of the difference of alternating sums is below the tolerance.
 --
 -- 交错和之差的尾部落在容差之下。
-cosDiffTerm-tail-le : (x : RealI) (x2 : bound x ≤ 2ℚ)
-                  (y : RealI) (y2 : bound y ≤ 2ℚ)
+cosDiffTerm-tail-le : (x : RealI) (x2 : mag (RealI.l x) (RealI.u x) ≤ 2ℚ)
+                  (y : RealI) (y2 : mag (RealI.l y) (RealI.u y) ≤ 2ℚ)
                   (k m : ℕ)
                   (Mk : Σ ℕ (λ M → ∀ n → M ≤ℕ n
                       → cosDiffC * recipPow2 n < ε k))
@@ -138,8 +139,8 @@ cosDiffTerm-tail-le : (x : RealI) (x2 : bound x ≤ 2ℚ)
 -- The width budget for a tail of the difference coefficients.
 --
 -- 差系数尾段的宽度预算。
-cosDiff-budget : (x : RealI) (x2 : bound x ≤ 2ℚ)
-                 (y : RealI) (y2 : bound y ≤ 2ℚ)
+cosDiff-budget : (x : RealI) (x2 : mag (RealI.l x) (RealI.u x) ≤ 2ℚ)
+                 (y : RealI) (y2 : mag (RealI.l y) (RealI.u y) ≤ 2ℚ)
                  (k m j : ℕ)
                  (Mk : Σ ℕ (λ M → ∀ n → M ≤ℕ n
                      → cosDiffC * recipPow2 n < ε k))
@@ -164,8 +165,8 @@ cosDiffTerm-tail-le x x2 y y2 k m Mk M≤m (suc j) =
 -- indices.
 --
 -- 有序下标处交错和之差落在容差之下。
-cosDiff-dist-le : (x : RealI) (x2 : bound x ≤ 2ℚ)
-                  (y : RealI) (y2 : bound y ≤ 2ℚ)
+cosDiff-dist-le : (x : RealI) (x2 : mag (RealI.l x) (RealI.u x) ≤ 2ℚ)
+                  (y : RealI) (y2 : mag (RealI.l y) (RealI.u y) ≤ 2ℚ)
                   (k p q : ℕ)
                   (Mk : Σ ℕ (λ M → ∀ n → M ≤ℕ n
                       → cosDiffC * recipPow2 n < ε k))
@@ -181,8 +182,8 @@ cosDiff-dist-le x x2 y y2 k p q Mk M≤p p≤q =
 -- The reversed order of the two indices keeps the tolerance.
 --
 -- 两个下标反序时容差仍成立。
-cosDiff-swap-le : (x : RealI) (x2 : bound x ≤ 2ℚ)
-                  (y : RealI) (y2 : bound y ≤ 2ℚ)
+cosDiff-swap-le : (x : RealI) (x2 : mag (RealI.l x) (RealI.u x) ≤ 2ℚ)
+                  (y : RealI) (y2 : mag (RealI.l y) (RealI.u y) ≤ 2ℚ)
                   (k n m : ℕ)
                   (Mk : Σ ℕ (λ M → ∀ n → M ≤ℕ n
                       → cosDiffC * recipPow2 n < ε k))
@@ -198,8 +199,8 @@ cosDiff-swap-le x x2 y y2 k n m Mk M≤n n≤m =
 -- The difference series is Cauchy.
 --
 -- 差序列是柯西序列。
-cosDiff-cauchy : (x : RealI) (x2 : bound x ≤ 2ℚ)
-                 (y : RealI) (y2 : bound y ≤ 2ℚ) (k n m : ℕ)
+cosDiff-cauchy : (x : RealI) (x2 : mag (RealI.l x) (RealI.u x) ≤ 2ℚ)
+                 (y : RealI) (y2 : mag (RealI.l y) (RealI.u y) ≤ 2ℚ) (k n m : ℕ)
                → cosDiffM k ≤ℕ n → cosDiffM k ≤ℕ m
                → ∣ altSum (cosDiffTerm x y) n
                    - altSum (cosDiffTerm x y) m ∣ < ε k
@@ -215,8 +216,8 @@ cosDiff-cauchy x x2 y y2 k n m n≤ m≤ =
 -- The difference of the two cosine series as a Cauchy sequence.
 --
 -- 两条余弦级数之差作为柯西序列。
-cosDiffSeq : (x : RealI) (x2 : bound x ≤ 2ℚ)
-          (y : RealI) (y2 : bound y ≤ 2ℚ) → CauchySeq
+cosDiffSeq : (x : RealI) (x2 : mag (RealI.l x) (RealI.u x) ≤ 2ℚ)
+          (y : RealI) (y2 : mag (RealI.l y) (RealI.u y) ≤ 2ℚ) → CauchySeq
 cosDiffSeq x x2 y y2 = record
   { f = altSum (cosDiffTerm x y)
   ; μ = cosDiffM
@@ -275,7 +276,7 @@ cosDiff-neg-eq x y n =
 -- 差序列趋于零使两条余弦级数相等。
 cosAlt-eq-of-diff : (x : RealI) (xb : bound x ≤ embed 3)
                     (y : RealI) (yb : bound y ≤ embed 3)
-                    (x2 : bound x ≤ 2ℚ) (y2 : bound y ≤ 2ℚ)
+                    (x2 : mag (RealI.l x) (RealI.u x) ≤ 2ℚ) (y2 : mag (RealI.l y) (RealI.u y) ≤ 2ℚ)
                   → cosDiffSeq x x2 y y2 ≈ zeroSeq
                   → cosAltSeq x xb ≈ cosAltSeq y yb
 cosAlt-eq-of-diff x xb y yb x2 y2 h k =
@@ -290,7 +291,7 @@ cosAlt-eq-of-diff x xb y yb x2 y2 h k =
 -- 差序列趋于零使余弦极限相等。
 cosLimit-eq-of-diff : (x : RealI) (xb : bound x ≤ embed 3)
                       (y : RealI) (yb : bound y ≤ embed 3)
-                      (x2 : bound x ≤ 2ℚ) (y2 : bound y ≤ 2ℚ)
+                      (x2 : mag (RealI.l x) (RealI.u x) ≤ 2ℚ) (y2 : mag (RealI.l y) (RealI.u y) ≤ 2ℚ)
                     → cosDiffSeq x x2 y y2 ≈ zeroSeq
                     → cosLimit x xb ≈ℝ cosLimit y yb
 cosLimit-eq-of-diff x xb y yb x2 y2 h =

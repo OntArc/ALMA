@@ -23,7 +23,6 @@ open import Real.CauchyToInterval using (point)
 open import Real.Interval using (RealI)
 open import Real.Interval.Arith using (1ℝ; _+ℝ_)
 open import Real.Interval.AbsMul using (term1')
-open import Real.Interval.Bounded using (bound)
 open import Real.Interval.Equiv using (_≈ℝ_)
 open import Real.Interval.Kit using (0≤half; recipPow2-bound)
 open import Real.Interval.Mul using (_*ℝ_)
@@ -31,7 +30,7 @@ open import Real.Interval.Mul.Cong using (*ℝ-cong)
 open import Real.Interval.Mul.Order using (+ℝ-cong)
 open import Real.Interval.Node using
   (0≤width-n; mul-nonNeg; centre-add; centre-1ℝ)
-open import Real.Interval.Rational using (diff-chain)
+open import Real.Interval.Rational using (diff-chain; mag)
 open import Real.Interval.Reasoning using (begin≤_; _≤∎; _≈⟨_⟩_; _≤⟨_⟩_)
 open import Real.Interval.Reasoning.Equiv using (beginℝ_; _≈ℝ⟨_⟩_; _∎ℝ)
 open import Real.Interval.Reasoning.Nat using (beginℕ≤_; _≤ℕ⟨_⟩_; _≤ℕ∎)
@@ -117,7 +116,7 @@ pyth-point q 0≤q q≤2 =
 --
 -- 对角一对的两个平方之和在实数层等价于一。三份容差分别是两次平方的搬运差
 -- 与平方对本身，同层采样，由一次三份容差估计统一收口。
-pyth-real : (x : RealI) (xb : bound x ≤ 2ℚ)
+pyth-real : (x : RealI) (xb : mag (RealI.l x) (RealI.u x) ≤ 2ℚ)
   → cosDia x *ℝ cosDia x +ℝ sinDia x *ℝ sinDia x ≈ℝ 1ℝ
 pyth-real x xb k =
   let

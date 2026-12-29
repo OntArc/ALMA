@@ -13,7 +13,7 @@ open import Data.Product using (Σ; _×_; _,_; proj₁; proj₂)
 open import Data.Rational using (ℚ; 0ℚ; _<_; _≤_; _*_; 1ℚ)
 
 open import Base.RationalRing using (0≤1)
-open import Real using (ε; 0<ε; embed; 0<embed; 0≤embed)
+open import Real using (ε; 0<ε; embed; 0≤embed)
 open import Real.Archimedean using (rat-under-nat; ε-scale)
 open import Real.Interval using (RealI; embedℚ)
 open import Real.Interval.Arith using (0ℝ; _+ℝ_; _-ℝ_)

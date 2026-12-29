@@ -26,26 +26,25 @@ open import Base.RationalRing using (0<1; swap-mid; flip3)
 open import Real using
   (ε; 0<ε; embed; 0≤embed; 2ℚ; 2ℚ≡1+1; half; embed-*-hom; embed-+-hom
   ; embed-mono-≤; embed-suc-pos)
-open import Real.IntervalEquiv using (centre; recipPow2)
 open import Real.Interval using (RealI)
-open import Real.Interval.Bounded using (bound)
 open import Real.Interval.Exp.Factorial using
   (invProd; invProd-suc; embed-ε; invProd-nonNeg)
 open import Real.Interval.Kit using
   (recipPow2-bound; two-half; *-mono-≤-nonNeg; 2ℚ*half≡1; 0≤half)
 open import Real.Interval.Mul.Core using (half*half≤half)
-open import Real.Interval.Rational using (powQ)
+open import Real.Interval.Rational using (powQ; mag)
 open import Real.Interval.Reasoning using
   (begin≤_; begin<_; _≈⟨_⟩_; _≤⟨_⟩_; _≤∎; _≤⟨_⟩≈[_]; _≤⟨_⟩≤⟨_⟩<[_])
 open import Real.Interval.Reasoning.Nat using (beginℕ≤_; _≤ℕ⟨_⟩_; _≤ℕ∎)
 open import Real.Interval.Series.SumTools using
   (sumTo; sumTo-cong; sumTo-mono; sumTo-scale; sumTo-abs)
 open import Real.Interval.Series.Bounds using (0≤2ℚ)
+open import Real.Interval.Trig.CosRep
+open import Real.Interval.Trig.CosSeqCore
 open import Real.Interval.Trig.Step using (powQ-add; powQ-mul)
 open import Real.Interval.Trig.Term using (cosIdx; cosIdx-eq)
-open import Real.Interval.Trig.CosSeqCore
-open import Real.Interval.Trig.CosRep
 open import Real.Interval.WeakArith using (half*recipPow2)
+open import Real.IntervalEquiv using (centre; recipPow2)
 
 ------------------------------------------------------------------------
 -- Halving arithmetic for the coefficient step
@@ -460,8 +459,8 @@ pairCoefQ-gap n d = begin
 -- coefficient gaps.
 --
 -- 余弦项差的有限和被系数间距之和控制。
-cosSum-abs-le : (x : RealI) (x2 : bound x ≤ 2ℚ)
-                (y : RealI) (y2 : bound y ≤ 2ℚ)
+cosSum-abs-le : (x : RealI) (x2 : mag (RealI.l x) (RealI.u x) ≤ 2ℚ)
+                (y : RealI) (y2 : mag (RealI.l y) (RealI.u y) ≤ 2ℚ)
                 (m : ℕ) (d : ℚ) (N : ℕ)
               → ((i : ℕ) → ∣ centre x (m +ℕ i) - centre y (m +ℕ i) ∣ ≤ d)
               → ∣ sumTo (λ i → cosTerm x (m +ℕ i) - cosTerm y (m +ℕ i)) N ∣
@@ -650,8 +649,8 @@ sumTo-budget m d 0≤d N =
 -- Absolute partial sums of cosine differences obey the block budget.
 --
 -- 余弦差部分和的绝对值满足块预算。
-cosSum-budget : (x : RealI) (x2 : bound x ≤ 2ℚ)
-                (y : RealI) (y2 : bound y ≤ 2ℚ)
+cosSum-budget : (x : RealI) (x2 : mag (RealI.l x) (RealI.u x) ≤ 2ℚ)
+                (y : RealI) (y2 : mag (RealI.l y) (RealI.u y) ≤ 2ℚ)
                 (m : ℕ) (d : ℚ) (0≤d : 0ℚ ≤ d) (N : ℕ)
               → ((i : ℕ) → ∣ centre x (m +ℕ i) - centre y (m +ℕ i) ∣ ≤ d)
               → ∣ sumTo (λ i → cosTerm x (m +ℕ i) - cosTerm y (m +ℕ i)) N ∣
@@ -662,8 +661,8 @@ cosSum-budget x x2 y y2 m d 0≤d N h =
 -- Sums of absolute cosine differences obey the block budget.
 --
 -- 余弦差绝对值之和满足块预算。
-cosSum-budget-abs : (x : RealI) (x2 : bound x ≤ 2ℚ)
-                    (y : RealI) (y2 : bound y ≤ 2ℚ)
+cosSum-budget-abs : (x : RealI) (x2 : mag (RealI.l x) (RealI.u x) ≤ 2ℚ)
+                    (y : RealI) (y2 : mag (RealI.l y) (RealI.u y) ≤ 2ℚ)
                     (m : ℕ) (d : ℚ) (0≤d : 0ℚ ≤ d) (N : ℕ)
                   → ((i : ℕ) → ∣ centre x (m +ℕ i) - centre y (m +ℕ i) ∣ ≤ d)
                   → sumTo (λ i → ∣ cosTerm x (m +ℕ i) - cosTerm y (m +ℕ i) ∣) N
@@ -790,8 +789,8 @@ budget-eps B d 0≤d k hb =
 -- Absolute partial sums of cosine differences fall below any precision.
 --
 -- 余弦差部分和的绝对值可被任意精度压住。
-cosSum-budget-eps : (x : RealI) (x2 : bound x ≤ 2ℚ)
-                    (y : RealI) (y2 : bound y ≤ 2ℚ)
+cosSum-budget-eps : (x : RealI) (x2 : mag (RealI.l x) (RealI.u x) ≤ 2ℚ)
+                    (y : RealI) (y2 : mag (RealI.l y) (RealI.u y) ≤ 2ℚ)
                     (d : ℚ) (0≤d : 0ℚ ≤ d) (k : ℕ)
                   → ((i : ℕ) → ∣ centre x i - centre y i ∣ ≤ d)
                   → Σ ℕ (λ m → ∀ n
@@ -804,8 +803,8 @@ cosSum-budget-eps x x2 y y2 d 0≤d k h =
 -- Sums of absolute cosine differences fall below any precision.
 --
 -- 余弦差绝对值之和可被任意精度压住。
-cosSum-budget-abs-eps : (x : RealI) (x2 : bound x ≤ 2ℚ)
-                        (y : RealI) (y2 : bound y ≤ 2ℚ)
+cosSum-budget-abs-eps : (x : RealI) (x2 : mag (RealI.l x) (RealI.u x) ≤ 2ℚ)
+                        (y : RealI) (y2 : mag (RealI.l y) (RealI.u y) ≤ 2ℚ)
                         (d : ℚ) (0≤d : 0ℚ ≤ d) (k : ℕ)
                       → ((i : ℕ) → ∣ centre x i - centre y i ∣ ≤ d)
                       → Σ ℕ (λ m → ∀ n

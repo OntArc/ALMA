@@ -22,18 +22,19 @@ open import Relation.Binary.PropositionalEquality using
 open ≡-Reasoning
 
 open import Real using (ε; 0<ε; embed; 0≤embed; 2ℚ; _≈_)
-open import Real.IntervalEquiv using (centre)
 open import Real.Interval using (RealI)
 open import Real.Interval.AbsMul using (abs-lip)
 open import Real.Interval.Bounded using (bound)
 open import Real.Interval.Exp.Factorial using (invProd; invProd-nonNeg)
 open import Real.Interval.Kit using (*-mono-≤-nonNeg; abs-swap; sub≤self)
-open import Real.Interval.Rational using (r≤|r|)
+open import Real.Interval.Rational using (r≤|r|; mag)
 open import Real.Interval.Reasoning using (begin≤_; _≤⟨_⟩_; _≤∎)
-open import Real.Interval.Trig.Term using (cosIdx; cosIdx-eq)
-open import Real.Interval.Trig.CosBase using (cosAbs-diff-abs; abs-centre≤two)
-open import Real.Interval.Trig.FactDecay using (coef-invProd≤1)
+open import Real.Interval.Trig.CosBase using (cosAbs-diff-abs)
 open import Real.Interval.Trig.CosSeqCore
+open import Real.Interval.Trig.FactDecay using (coef-invProd≤1)
+open import Real.Interval.Trig.RepBound using (abs-centre≤two-mag)
+open import Real.Interval.Trig.Term using (cosIdx; cosIdx-eq)
+open import Real.IntervalEquiv using (centre)
 
 ------------------------------------------------------------------------
 -- The cosine sequence does not depend on the representative
@@ -110,8 +111,8 @@ pairCoef≤one n p = coef-invProd≤1 (cosIdx (pairIdx n)) (eleven≤cosIdx-pair
 -- multiplied by the base gap.
 --
 -- 窗口内逐层余弦项之差被系数乘以底数间距控制。
-cosTerm-pair≤ : (x : RealI) (x2 : bound x ≤ 2ℚ)
-                (y : RealI) (y2 : bound y ≤ 2ℚ)
+cosTerm-pair≤ : (x : RealI) (x2 : mag (RealI.l x) (RealI.u x) ≤ 2ℚ)
+                (y : RealI) (y2 : mag (RealI.l y) (RealI.u y) ≤ 2ℚ)
                 (n : ℕ) (d : ℚ)
               → ∣ centre x n ∣ ≤ ∣ centre y n ∣
               → ∣ centre y n ∣ - ∣ centre x n ∣ ≤ d
@@ -120,7 +121,7 @@ cosTerm-pair≤ : (x : RealI) (x2 : bound x ≤ 2ℚ)
 cosTerm-pair≤ x x2 y y2 n d q≤r rqd =
   ≤-trans (≤-reflexive (abs-swap (cosTerm x n) (cosTerm y n)))
     (cosAbs-diff-abs ∣ centre y n ∣ ∣ centre x n ∣ d
-      (0≤∣p∣ (centre x n)) q≤r (abs-centre≤two y n y2) rqd
+      (0≤∣p∣ (centre x n)) q≤r (abs-centre≤two-mag y n y2) rqd
       (suc (suc (suc n))))
 
 ------------------------------------------------------------------------
@@ -132,8 +133,8 @@ cosTerm-pair≤ x x2 y y2 n d q≤r rqd =
 -- the two centre magnitudes.
 --
 -- 按两中心绝对值次序分两种情形，逐层余弦项之差同受控制。
-cosTerm-pair-case : (x : RealI) (x2 : bound x ≤ 2ℚ)
-                    (y : RealI) (y2 : bound y ≤ 2ℚ)
+cosTerm-pair-case : (x : RealI) (x2 : mag (RealI.l x) (RealI.u x) ≤ 2ℚ)
+                    (y : RealI) (y2 : mag (RealI.l y) (RealI.u y) ≤ 2ℚ)
                     (n : ℕ) (d : ℚ)
                   → ∣ centre x n - centre y n ∣ ≤ d
                   → ∣ centre x n ∣ ≤ ∣ centre y n ∣
@@ -174,8 +175,8 @@ cosTerm-pair-case x x2 y y2 n d h (inj₂ r≤q) =
 -- multiplied by the distance of the two centres.
 --
 -- 逐层余弦项之差被系数乘以两中心间距控制。
-cosTerm-pair-gap : (x : RealI) (x2 : bound x ≤ 2ℚ)
-                   (y : RealI) (y2 : bound y ≤ 2ℚ)
+cosTerm-pair-gap : (x : RealI) (x2 : mag (RealI.l x) (RealI.u x) ≤ 2ℚ)
+                   (y : RealI) (y2 : mag (RealI.l y) (RealI.u y) ≤ 2ℚ)
                    (n : ℕ) (d : ℚ)
                  → ∣ centre x n - centre y n ∣ ≤ d
                  → ∣ cosTerm x n - cosTerm y n ∣
@@ -218,8 +219,8 @@ pairCoef-nonNeg n =
 -- cosine difference within the same precision.
 --
 -- 越过第三层后，中心间距落在第 k 层精度之内即保持余弦项差同在其内。
-cosTerm-pair-eps : (x : RealI) (x2 : bound x ≤ 2ℚ)
-                   (y : RealI) (y2 : bound y ≤ 2ℚ)
+cosTerm-pair-eps : (x : RealI) (x2 : mag (RealI.l x) (RealI.u x) ≤ 2ℚ)
+                   (y : RealI) (y2 : mag (RealI.l y) (RealI.u y) ≤ 2ℚ)
                    (n k : ℕ) (3≤n : 3 ≤ℕ n)
                  → ∣ centre x n - centre y n ∣ ≤ ε k
                  → ∣ cosTerm x n - cosTerm y n ∣ ≤ ε k
@@ -242,8 +243,8 @@ cosTerm-pair-eps x x2 y y2 n k 3≤n h =
 -- differences meet the same precision past a single modulus.
 --
 -- 中心在第 k 层精度内接近时，逐层余弦项差越过单一模数后同在该精度内。
-cosTerm-pair-tail : (x : RealI) (x2 : bound x ≤ 2ℚ)
-                    (y : RealI) (y2 : bound y ≤ 2ℚ)
+cosTerm-pair-tail : (x : RealI) (x2 : mag (RealI.l x) (RealI.u x) ≤ 2ℚ)
+                    (y : RealI) (y2 : mag (RealI.l y) (RealI.u y) ≤ 2ℚ)
                     (k m : ℕ)
                   → (∀ n → m ≤ℕ n → ∣ centre x n - centre y n ∣ < ε k)
                   → Σ ℕ (λ N → ∀ n → N ≤ℕ n
