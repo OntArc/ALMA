@@ -26,19 +26,21 @@ open import Data.Rational.Properties using
   ; toℚᵘ-fromℚᵘ; p⊓q≤p; p⊓q≤q; p≤p⊔q; p≤q⊔p; p≤q⇒p⊓q≡p; p≥q⇒p⊓q≡q
   ; p≤q⇒p⊔q≡q; p≥q⇒p⊔q≡p; ⊓-glb; ⊔-lub; ⊓-sel; ⊔-sel; +-assoc; +-identityˡ
   ; +-identityʳ; +-inverseˡ; positive⁻¹; 1/pos⇒pos; pos*pos⇒pos; *-monoˡ-<-pos
-  ; *-distribʳ-+; pos⇒nonZero)
+  ; *-distribʳ-+; pos⇒nonZero; neg-distribʳ-*; *-distribˡ-+)
 open import Data.Rational.Unnormalised.Base using
   (ℚᵘ; mkℚᵘ; _≃_; *≡*; *<*) renaming (_<_ to _<ᵘ_)
 open import Data.Rational.Unnormalised.Properties using (<-respˡ-≃; <-respʳ-≃)
 open import Data.Sum using (_⊎_; inj₁; inj₂)
 open import Function.Base using (case_of_)
+open import Relation.Binary.Definitions using (tri<; tri≈; tri>)
 open import Relation.Binary.PropositionalEquality using
   (_≡_; refl; cong; cong₂; sym; trans; subst; subst₂; module ≡-Reasoning)
 open ≡-Reasoning
 open import Relation.Nullary.Negation using (¬_)
-open import Relation.Binary.Definitions using (tri<; tri≈; tri>)
 
-open import Base.RationalRing using (neg-involutive; sub-add-split; swap-mid)
+open import Base.RationalRing using
+  (neg-involutive; sub-add-split; swap-mid; +interchange; neg-neg-mul
+   ; sub-shift-cancel; sub-+-assoc; *ˡ-sub)
 open import Real.Interval.Reasoning using (begin≤_; _≈⟨_⟩_; _≤⟨_⟩_; _≤∎)
 
 ------------------------------------------------------------------------
@@ -300,6 +302,32 @@ mag-≤ {l} {u} {x} l≤x x≤u =
         ∣ l ∣ ⊔ ∣ u ∣  ≤∎
       (inj₂ |x|≡-x) → mag-≤-neg l u x l≤x x≤u |x|≡-x
   in helper (∣p∣≡p∨∣p∣≡-p x)
+
+-- Shifting both endpoints by the same amount grows the magnitude by at most
+-- the shift size.
+--
+-- 两端同时平移一量时，量级的增长不超过平移量的策略值。
+mag-shift-≤ : (a b s : ℚ) → mag (a + s) (b + s) ≤ mag a b + ∣ s ∣
+mag-shift-≤ a b s =
+  ⊔-lub
+    (≤-trans (∣p+q∣≤∣p∣+∣q∣ a s)
+      (+-mono-≤ (p≤p⊔q ∣ a ∣ ∣ b ∣) (≤-refl)))
+    (≤-trans (∣p+q∣≤∣p∣+∣q∣ b s)
+      (+-mono-≤ (p≤q⊔p ∣ a ∣ ∣ b ∣) (≤-refl)))
+
+-- Shifting the two endpoints by different amounts grows the magnitude by at
+-- most the sup of the two shift sizes.  The equal-shift bound above is the
+-- special case p = q = s, kept as its own name for downstream reading.
+--
+-- 两端分别平移不同量时，量级的增长不超过两个平移量策略值的上确界。上面的同幅界是它在 p = q = s 处的特例，保留原名以便下游阅读。
+mag-shift₂-≤ :
+  (a b p q : ℚ) → mag (a + p) (b + q) ≤ mag a b + (∣ p ∣ ⊔ ∣ q ∣)
+mag-shift₂-≤ a b p q =
+  ⊔-lub
+    (≤-trans (∣p+q∣≤∣p∣+∣q∣ a p)
+      (+-mono-≤ (p≤p⊔q ∣ a ∣ ∣ b ∣) (p≤p⊔q ∣ p ∣ ∣ q ∣)))
+    (≤-trans (∣p+q∣≤∣p∣+∣q∣ b q)
+      (+-mono-≤ (p≤q⊔p ∣ a ∣ ∣ b ∣) (p≤q⊔p ∣ p ∣ ∣ q ∣)))
 
 ------------------------------------------------------------------------
 -- Fraction comparison with a general denominator
@@ -729,3 +757,147 @@ abs-three : (a b c : ℚ) → ∣ a - c ∣ ≤ ∣ a - b ∣ + ∣ b - c ∣
 abs-three a b c =
   ≤-trans (≤-reflexive (cong (λ z → ∣ z ∣) (sym (diff-chain a b c))))
           (∣p+q∣≤∣p∣+∣q∣ (a - b) (b - c))
+
+------------------------------------------------------------------------
+-- Ring rearrangements behind the shift residual
+--
+-- 平移残差所依赖的环重排
+
+-- Absorbing a negation into a difference: adding `q` to `- p` is subtracting
+-- `- q` from `p`, read backwards.
+--
+-- 把取负吸收进差：`- p` 加 `q` 就是 `p` 减 `- q`，反向读出。
+neg-add-absorb : ∀ p q → (neg p) + q ≡ neg (p + (neg q))
+neg-add-absorb p q = sym (begin
+    neg (p + (neg q))
+    ≡⟨ neg-distrib-+ p (neg q) ⟩
+    (neg p) + (neg (neg q))
+    ≡⟨ cong (λ z → (neg p) + z) (neg-involutive q) ⟩
+    (neg p) + q ∎)
+
+-- Cancelling a negated pair leaves the two outer terms in the other order.
+--
+-- 相消一对正负后，两个外层项换序留下。
+neg-cancel-shuffle : ∀ c t u → ((neg c) + t) + (c + (neg u)) ≡ (neg u) + t
+neg-cancel-shuffle c t u = begin
+    ((neg c) + t) + (c + (neg u))
+    ≡⟨ +interchange (neg c) t c (neg u) ⟩
+    ((neg c) + c) + (t + (neg u))
+    ≡⟨ cong₂ _+_ (+-inverseˡ c) refl ⟩
+    0ℚ + (t + (neg u))
+    ≡⟨ +-identityˡ (t + (neg u)) ⟩
+    t + (neg u)
+    ≡⟨ +-comm t (neg u) ⟩
+    (neg u) + t ∎
+
+-- The residual of the shift identity in difference form: the increment minus
+-- the slope term is the same rational as the centre form of the shift
+-- identity. The product `c * (1 - ch)` is expanded by distributivity, one
+-- negated pair cancels, and the remaining negation is absorbed into the
+-- difference.
+--
+-- 平移恒等式的差分残差：增量减斜率项与平移恒等式的中心形态是同一个有理数。
+-- 乘积 `c * (1 - ch)` 按分配律展开，一对正负相消，余下的取负吸收进差。
+shift-resid-rearrange : ∀ a c s sh ch →
+  (a - c) - ((neg (s * sh)) - c * (1ℚ - ch)) ≡ a - (c * ch - s * sh)
+shift-resid-rearrange a c s sh ch = begin
+    (a - c) - ((neg (s * sh)) - c * (1ℚ - ch))
+    ≡⟨ cong (λ z → (a - c) + z)
+         (neg-distrib-+ (neg (s * sh)) (neg (c * (1ℚ - ch)))) ⟩
+    (a - c) + ((neg (neg (s * sh))) + (neg (neg (c * (1ℚ - ch)))))
+    ≡⟨ cong (λ z → (a - c) + (z + (neg (neg (c * (1ℚ - ch))))))
+         (neg-involutive (s * sh)) ⟩
+    (a - c) + ((s * sh) + (neg (neg (c * (1ℚ - ch)))))
+    ≡⟨ cong (λ z → (a - c) + ((s * sh) + z))
+         (neg-involutive (c * (1ℚ - ch))) ⟩
+    (a - c) + ((s * sh) + (c * (1ℚ - ch)))
+    ≡⟨ cong (λ z → (a - c) + ((s * sh) + z))
+         (begin
+            c * (1ℚ - ch)
+            ≡⟨ refl ⟩
+            c * (1ℚ + (neg ch))
+            ≡⟨ *-distribˡ-+ c 1ℚ (neg ch) ⟩
+            c * 1ℚ + c * (neg ch)
+            ≡⟨ cong₂ _+_ (*-identityʳ c) (sym (neg-distribʳ-* c ch)) ⟩
+            c + (neg (c * ch)) ∎) ⟩
+    (a - c) + ((s * sh) + (c + (neg (c * ch))))
+    ≡⟨ sym (+-assoc (a - c) (s * sh) (c + (neg (c * ch)))) ⟩
+    ((a - c) + (s * sh)) + (c + (neg (c * ch)))
+    ≡⟨ cong (λ z → z + (c + (neg (c * ch)))) (+-assoc a (neg c) (s * sh)) ⟩
+    (a + ((neg c) + (s * sh))) + (c + (neg (c * ch)))
+    ≡⟨ +-assoc a ((neg c) + (s * sh)) (c + (neg (c * ch))) ⟩
+    a + (((neg c) + (s * sh)) + (c + (neg (c * ch))))
+    ≡⟨ cong (λ z → a + z) (neg-cancel-shuffle c (s * sh) (c * ch)) ⟩
+    a + ((neg (c * ch)) + (s * sh))
+    ≡⟨ cong (λ z → a + z) (neg-add-absorb (c * ch) (s * sh)) ⟩
+    a + (neg (c * ch + (neg (s * sh)))) ∎
+
+-- A difference of two subtractions over the same left end cancels that end.
+--
+-- 同一左端的两道差再作差，左端相消。
+sub-cancel-left : ∀ a p t → (a - p) - (a - t) ≡ t - p
+sub-cancel-left a p t = begin
+    (a - p) - (a - t)
+    ≡⟨ cong (λ z → (a + (neg p)) + z) (neg-distrib-+ a (neg t)) ⟩
+    (a + (neg p)) + ((neg a) + (neg (neg t)))
+    ≡⟨ cong (λ z → (a + (neg p)) + ((neg a) + z)) (neg-involutive t) ⟩
+    (a + (neg p)) + ((neg a) + t)
+    ≡⟨ +interchange a (neg p) (neg a) t ⟩
+    (a + (neg a)) + ((neg p) + t)
+    ≡⟨ cong₂ _+_ (+-inverseʳ a) refl ⟩
+    0ℚ + ((neg p) + t)
+    ≡⟨ +-identityˡ ((neg p) + t) ⟩
+    (neg p) + t
+    ≡⟨ +-comm (neg p) t ⟩
+    t + (neg p) ∎
+
+-- A negation absorbed by a negated first factor.
+--
+-- 取负被前一因子的取负吸收。
+neg-mul-absorb : ∀ p q → neg ((neg p) * q) ≡ p * q
+neg-mul-absorb p q = trans (neg-distribʳ-* (neg p) q) (neg-neg-mul p q)
+
+-- The bracket of 615-1, with the cos-difference lane added back, is the plain
+-- increment.
+--
+-- 615-1 的括号加回余弦差车道，即为无修饰的增量。
+shift-split-left : ∀ a c s sh ch
+  → ((a - c) - ((neg (s * sh)) - c * (1ℚ - ch))) - c * (1ℚ - ch)
+  ≡ (a - c) + s * sh
+shift-split-left a c s sh ch =
+  begin
+    ((a - c) - ((neg (s * sh)) - c * (1ℚ - ch))) - c * (1ℚ - ch)
+      ≡⟨ sym (sub-+-assoc (a - c) ((neg (s * sh)) - c * (1ℚ - ch))
+             (c * (1ℚ - ch))) ⟩
+    (a - c) - (((neg (s * sh)) - c * (1ℚ - ch)) + c * (1ℚ - ch))
+      ≡⟨ cong (λ z → (a - c) - z)
+           (sub-shift-cancel (neg (s * sh)) (c * (1ℚ - ch))) ⟩
+    (a - c) - (neg (s * sh))
+      ≡⟨ cong (λ z → (a - c) + z) (neg-involutive (s * sh)) ⟩
+    (a - c) + s * sh
+      ∎
+
+-- The residual of the shift equals 615-1's bracket minus the cos-difference
+-- lane plus the sine lane: the bracket is small by 641-4, the two lanes are
+-- the work that remains.
+--
+-- 平移残差等于 615-1 的括号减去余弦差车道再加上正弦车道：括号由 641-4 已小，
+-- 剩下要干的正是这两条车道。
+shift-resid-split : ∀ a c s h ch sh
+  → (a - c) + s * h
+  ≡ (((a - c) - ((neg (s * sh)) - c * (1ℚ - ch))) - c * (1ℚ - ch))
+    + s * (h - sh)
+shift-resid-split a c s h ch sh =
+  sym (begin
+    (((a - c) - ((neg (s * sh)) - c * (1ℚ - ch))) - c * (1ℚ - ch)) + s * (h - sh)
+      ≡⟨ cong (λ z → z + s * (h - sh)) (shift-split-left a c s sh ch) ⟩
+    ((a - c) + s * sh) + s * (h - sh)
+      ≡⟨ cong (λ z → ((a - c) + s * sh) + z) (*ˡ-sub s h sh) ⟩
+    ((a - c) + s * sh) + (s * h - s * sh)
+      ≡⟨ +interchange (a - c) (s * sh) (s * h) (neg (s * sh)) ⟩
+    ((a - c) + s * h) + (s * sh + neg (s * sh))
+      ≡⟨ cong (λ z → ((a - c) + s * h) + z) (+-inverseʳ (s * sh)) ⟩
+    ((a - c) + s * h) + 0ℚ
+      ≡⟨ +-identityʳ ((a - c) + s * h) ⟩
+    (a - c) + s * h
+      ∎)

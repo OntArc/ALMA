@@ -8,8 +8,7 @@
 
 module Real.Interval.Trig.AtanOneRange where
 
-open import Data.Nat using (ℕ; suc)
-import Data.Nat as NB
+open import Data.Nat as NB using (ℕ; suc)
 import Data.Nat.Properties as NP
 open import Data.Product using (_×_; _,_; proj₁; proj₂)
 open import Data.Rational using (0ℚ; 1ℚ; _≤_)
@@ -24,19 +23,11 @@ open import Real.Interval using (RealI)
 open import Real.Interval.Atan.Core using
   (altSum-bounds; atan-pair; atanTerm; atanTerm-dec; atanTerm-nonNeg
   ; atanTerm-zero)
-open import Real.Interval.CentreBound using (centre-lower)
 open import Real.Interval.Pi.Core using (atan1; atanPartial; sample; one-le-one)
 open import Real.Interval.Trig.AtanCentre using (AtanDom; atanSeqNest)
-open import Real.Interval.Trig.AtanCos using (atan1-l-nonNeg)
+open import Real.Interval.Trig.AtanDomain using (centre-atan1-nonNeg)
 open import Real.Interval.Reasoning.Nat using (beginℕ≤_; _≤ℕ⟨_⟩_; _≤ℕ∎)
 open import Real.IntervalEquiv using (centre)
-
--- The centre of the arctangent of one is non-negative at every level: the
--- first lower endpoint is non-negative and the lower endpoint only rises.
---
--- 一的反正切的中心在每个层级都非负：首层下端点非负，且下端点逐层不减。
-0≤centre-atan1 : (n : ℕ) → 0ℚ ≤ centre atan1 n
-0≤centre-atan1 n = ≤-trans atan1-l-nonNeg (centre-lower atan1 n)
 
 -- The alternating bounds at the modulus of the current level, stated
 -- separately so that the two components are projected from one use.
@@ -128,5 +119,5 @@ centre-atan1 n = centre-cauchy→realI sample n
 -- 超过一。
 atan1-dom : AtanDom atan1
 atan1-dom =
-  0≤centre-atan1
+  centre-atan1-nonNeg
   , (λ n → ≤-trans (≤-reflexive (centre-atan1 n)) (proj₂ (atanPartial-01 n)))

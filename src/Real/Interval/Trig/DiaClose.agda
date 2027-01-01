@@ -9,9 +9,9 @@ module Real.Interval.Trig.DiaClose where
 
 open import Data.Nat using (ℕ; _+_; _∸_; _≤_)
 import Data.Nat.Properties as NP
+open import Data.Product using (Σ; _,_; proj₁; proj₂)
 open import Data.Rational using (ℚ; 0ℚ; ∣_∣; _*_; _-_; _<_)
   renaming (_≤_ to _≤ℚ_; _+_ to _+ℚ_)
-open import Data.Product using (Σ; _,_; proj₁; proj₂)
 open import Data.Rational.Properties using
   (≤-trans; ≤-refl; ≤-reflexive; +-mono-≤; *-assoc; *-zeroˡ; ≤-<-trans; <⇒≤
   ; 0≤p⇒∣p∣≡p)
@@ -30,7 +30,7 @@ open import Real.Interval.Trig.CosDiagPoint using (cosDiaTerm-point)
 open import Real.Interval.Trig.CosDiagTail using (cosDiaTerm)
 open import Real.Interval.Trig.CosTotal using
   (cosBoundN; cosGeo-const; 0≤cosGeo-double; centre≤cosBoundN)
-open import Real.Interval.Trig.DiaAdd using (cosAbs-anchor)
+open import Real.Interval.Trig.DiaTerm using (cosAbs-anchor)
 open import Real.Interval.Trig.Term using (cosAbs)
 open import Real.IntervalEquiv using (centre; recipPow2)
 

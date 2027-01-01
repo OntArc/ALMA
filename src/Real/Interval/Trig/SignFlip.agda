@@ -25,7 +25,8 @@ open import Base.RationalRing using
   (neg-neg-mul; neg-involutive; neg-0; sub-shift-cancel)
 open import Real using (half; 2ℚ)
 open import Real.IntervalEquiv using (recipPow2)
-open import Real.Interval.Atan.Core using (altSum; altSum-suc; sign)
+open import Real.Interval.Atan.Core using
+  (altSum; altSum-cong; altSum-neg; altSum-suc; sign)
 open import Real.Interval.Exp.Factorial using (invProd)
 open import Real.Interval.Kit using
   (0≤diff; 0≤half; two-half; recipPow2-mono; 0≤recipPow2; one≤two-mul)
@@ -496,3 +497,24 @@ up-bound-sin-two q r 0≤q q≤1 0≤r r≤1 0≤qr qr≤2 n =
     convS q r (suc (suc n))
     ≤⟨ convS-le-recip-two q r 0≤q q≤1 0≤r r≤1 0≤qr qr≤2 (suc n) ⟩
     2ℚ * recipPow2 (suc n) ≤∎
+
+------------------------------------------------------------------------
+-- Alternating sums under a sign flip
+--
+-- 符号翻转下的交错和
+
+-- Reading the pointwise cosine flip through the alternating sum keeps the
+-- cosine rows even.
+--
+-- 把余弦行的逐点翻转读穿交错和，余弦行保持偶性。
+cosAltSum-neg : (q : ℚ) (d : ℕ)
+  → altSum (cosAbs (- q)) d ≡ altSum (cosAbs q) d
+cosAltSum-neg q d = altSum-cong (cosAbs (- q)) (cosAbs q) (cosAbs-neg q) d
+
+-- Reading the pointwise sine flip through the alternating sum makes the
+-- sine rows odd, the negation standing outside the whole sum.
+--
+-- 把正弦行的逐点翻转读穿交错和，正弦行呈奇性，取负落在整个和之外。
+sinAltSum-neg : (q : ℚ) (d : ℕ)
+  → altSum (sinAbs (- q)) d ≡ - altSum (sinAbs q) d
+sinAltSum-neg q d = altSum-neg (sinAbs q) (sinAbs (- q)) (sinAbs-neg q) d

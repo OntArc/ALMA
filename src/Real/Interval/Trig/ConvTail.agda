@@ -8,7 +8,6 @@
 
 module Real.Interval.Trig.ConvTail where
 
-open import Base.RationalRing using (sub-shift-cancel)
 open import Data.Empty using (⊥)
 open import Data.Nat using (ℕ; zero; suc; _∸_)
   renaming (_+_ to _+ℕ_; _≤_ to _≤ℕ_; _*_ to _ℕ*_)
@@ -23,13 +22,13 @@ open import Relation.Binary.PropositionalEquality using
   (_≡_; refl; sym; trans; cong; cong₂; module ≡-Reasoning)
 open ≡-Reasoning
 
-open import Real using (ε; 2ℚ; 2ℚ≡1+1; 0<embed)
+open import Base.RationalRing using (sub-shift-cancel)
+open import Real using (ε; 2ℚ; 0<embed)
 open import Real.CauchyToInterval using (K; M; μ≤M)
-open import Real.IntervalEquiv using (centre; centre-l; l; u; recipPow2; n<2^n)
 open import Real.Interval using (dyadic; embedℚ; δ; δ-pos)
 open import Real.Interval.Atan.Core using
   (altSum; sign; altSum-bounds; altSum-tail; altSum-first)
-open import Real.Interval.Kit using (recipPow2-bound; recipPow2-mono)
+open import Real.Interval.Kit using (recipPow2-bound; recipPow2-mono; add-le-two)
 open import Real.Interval.Mul.Limit using (eps-add-below; eps-chunk<; sum3-below)
 open import Real.Interval.Node using (mul-nonNeg; u-dyadic)
 open import Real.Interval.OrderComplete.Base using (_≤ℝ_)
@@ -38,6 +37,7 @@ open import Real.Interval.Reasoning.Nat using (beginℕ≤_; _≤ℕ⟨_⟩_; _�
 open import Real.Interval.Reasoning using
   (begin≤_; begin<_; _≤⟨_⟩_; _≤⟨_⟩≤⟨_⟩<[_]; _≤∎)
 open import Real.Interval.Trig.Coeff using (nsumQ)
+open import Real.Interval.Trig.Limit using (centre-altLimit)
 open import Real.Interval.Trig.Order using
   (cosAbs-zero≡1; sinAbs-zero≡q; cosq; sinq)
 open import Real.Interval.Trig.Term using
@@ -47,9 +47,9 @@ open import Real.Interval.Trig.SumShift using (nsumQ-cong; nsumQ-head)
 open import Real.Interval.Trig.SumSquare using
   (up-term; convRow; cosRowB; nsumQ-nonNeg; altSum-nsumQ; altSum-mul-diag)
 open import Real.Interval.Trig.SinStepBound using (convS; cosProd-sub; up-bound)
-open import Real.Interval.Trig.Limit using (centre-altLimit)
 open import Real.Interval.Trig.SinHalfSplit using (convS-zero; convS-suc)
 open import Real.Interval.Trig.Series using (altLimit; altSeq; cosPair; sinPair)
+open import Real.IntervalEquiv using (centre; centre-l; l; u; recipPow2; n<2^n)
 
 ------------------------------------------------------------------------
 -- Non-negativity of the upper-triangle bound
@@ -104,13 +104,6 @@ sub-diff-shift x y z = begin
   x + (- y + - (- z))  ≡⟨ cong (λ w → x + (- y + w)) (neg-neg z) ⟩
   x + (- y + z)        ≡⟨ sym (+-assoc x (- y) z) ⟩
   (x + (- y)) + z      ∎
-
--- A sum of two rationals at most one is at most two.
---
--- 两个不超过一的有理数之和不超二。
-add-le-two : (q r : ℚ) → q ≤ 1ℚ → r ≤ 1ℚ → q + r ≤ 2ℚ
-add-le-two q r q≤1 r≤1 =
-  ≤-trans (+-mono-≤ q≤1 r≤1) (≤-reflexive (sym 2ℚ≡1+1))
 
 ------------------------------------------------------------------------
 -- Uniform bounds on the partial sums

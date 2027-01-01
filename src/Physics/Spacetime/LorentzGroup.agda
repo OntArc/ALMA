@@ -15,11 +15,11 @@
 
 module Physics.Spacetime.LorentzGroup where
 
-open import Data.Rational using (ℚ; 0ℚ; 1ℚ; _+_; _*_; _-_; _/_; -_)
-open import Data.Rational.Tactic.RingSolver using (solve)
-open import Data.Rational.Properties using (*-identityˡ)
 open import Data.Integer using (+_)
 open import Data.List using (_∷_; [])
+open import Data.Rational using (ℚ; 0ℚ; 1ℚ; _+_; _*_; _-_; _/_)
+open import Data.Rational.Properties using (*-identityˡ)
+open import Data.Rational.Tactic.RingSolver using (solve)
 open import Function using (_∘_)
 open import Relation.Binary.PropositionalEquality using
   (_≡_; refl; cong; trans; module ≡-Reasoning)

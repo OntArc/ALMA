@@ -507,25 +507,32 @@ cosRhs-centre-close c k =
 -- The frozen point cosine of the n-th sampled centre.
 --
 -- 第 n 个采样中心处的冻结点余弦。
-cosqWAt : (x : RealI) (xb : mag (RealI.l x) (RealI.u x) ≤ 2ℚ) (n : ℕ) → ℚ
-cosqWAt x xb n =
+cosqWAt-c : (x : RealI) (cb : (m : ℕ) → ∣ centre x m ∣ ≤ 2ℚ) (n : ℕ) → ℚ
+cosqWAt-c x cb n =
   altSum (cosAbs ∣ centre x (M (cosDiaSeq x) n) ∣)
     (cosqW-idx ∣ centre x (M (cosDiaSeq x) n) ∣
       (0≤∣p∣ (centre x (M (cosDiaSeq x) n)))
-      (abs-centre≤two-mag x (M (cosDiaSeq x) n) xb) n)
+      (cb (M (cosDiaSeq x) n)) n)
+
+-- The frozen point cosine of the n-th sampled centre.
+--
+-- 第 n 个采样中心处的冻结点余弦。
+cosqWAt : (x : RealI) (xb : mag (RealI.l x) (RealI.u x) ≤ 2ℚ) (n : ℕ) → ℚ
+cosqWAt x xb n =
+  cosqWAt-c x (λ m → abs-centre≤two-mag x m xb) n
 
 -- At each level past the modulus, the frozen prefix and the wide prefix
 -- of the same centre differ by less than the tolerance.
 --
 -- 在模数之后的每一层，同一中心的冻结前缀与宽域前缀之差小于容差。
-cosDia-gap-at : (x : RealI) (xb : mag (RealI.l x) (RealI.u x) ≤ 2ℚ) (k n : ℕ)
+cosDia-gap-at-c : (x : RealI) (cb : (m : ℕ) → ∣ centre x m ∣ ≤ 2ℚ) (k n : ℕ)
   → cosW-mod k ≤ℕ n
-  → ∣ cosDiaTerm x (M (cosDiaSeq x) n) - cosqWAt x xb n ∣ < ε k
-cosDia-gap-at x xb k n N≤n =
+  → ∣ cosDiaTerm x (M (cosDiaSeq x) n) - cosqWAt-c x cb n ∣ < ε k
+cosDia-gap-at-c x cb k n N≤n =
   let
     c = centre x (M (cosDiaSeq x) n)
     0≤c = 0≤∣p∣ c
-    c≤2 = abs-centre≤two-mag x (M (cosDiaSeq x) n) xb
+    c≤2 = cb (M (cosDiaSeq x) n)
     X = 3 +ℕ cosBoundN x +ℕ M (cosDiaSeq x) n
     Y = cosqW-idx ∣ c ∣ 0≤c c≤2 n
     N≤M : cosW-mod k ≤ℕ M (cosDiaSeq x) n
@@ -547,10 +554,26 @@ cosDia-gap-at x xb k n N≤n =
 -- The gap is uniform from the modulus on.
 --
 -- 自模数起，该差界一致成立。
-cosDia-gap : (x : RealI) (xb : mag (RealI.l x) (RealI.u x) ≤ 2ℚ) (k : ℕ)
+cosDia-gap-c : (x : RealI) (cb : (m : ℕ) → ∣ centre x m ∣ ≤ 2ℚ) (k : ℕ)
   → Σ ℕ (λ N → ∀ n → N ≤ℕ n
-      → ∣ cosDiaTerm x (M (cosDiaSeq x) n) - cosqWAt x xb n ∣ < ε k)
-cosDia-gap x xb k = cosW-mod k , cosDia-gap-at x xb k
+      → ∣ cosDiaTerm x (M (cosDiaSeq x) n) - cosqWAt-c x cb n ∣ < ε k)
+cosDia-gap-c x cb k = cosW-mod k , cosDia-gap-at-c x cb k
+
+-- The same gap read on the centres of the diagonal cosine.
+--
+-- 同一差界在对角余弦的中心上读出。
+cosDia-gap-centre-c : (x : RealI) (cb : (m : ℕ) → ∣ centre x m ∣ ≤ 2ℚ) (k : ℕ)
+  → Σ ℕ (λ N → ∀ n → N ≤ℕ n
+      → ∣ centre (cosDia x) n - cosqWAt-c x cb n ∣ < ε k)
+cosDia-gap-centre-c x cb k =
+  let
+    N = proj₁ (cosDia-gap-c x cb k)
+    h = proj₂ (cosDia-gap-c x cb k)
+  in N , λ n N≤n →
+       <-respˡ-≡
+         (sym (cong (λ z → ∣ z - cosqWAt-c x cb n ∣)
+           (centre-cauchy→realI (cosDiaSeq x) n)))
+         (h n N≤n)
 
 -- The same gap read on the centres of the diagonal cosine.
 --
@@ -559,14 +582,7 @@ cosDia-gap-centre : (x : RealI) (xb : mag (RealI.l x) (RealI.u x) ≤ 2ℚ) (k :
   → Σ ℕ (λ N → ∀ n → N ≤ℕ n
       → ∣ centre (cosDia x) n - cosqWAt x xb n ∣ < ε k)
 cosDia-gap-centre x xb k =
-  let
-    N = proj₁ (cosDia-gap x xb k)
-    h = proj₂ (cosDia-gap x xb k)
-  in N , λ n N≤n →
-       <-respˡ-≡
-         (sym (cong (λ z → ∣ z - cosqWAt x xb n ∣)
-           (centre-cauchy→realI (cosDiaSeq x) n)))
-         (h n N≤n)
+  cosDia-gap-centre-c x (λ m → abs-centre≤two-mag x m xb) k
 
 ------------------------------------------------------------------------
 -- The centre at a doubled argument
@@ -583,18 +599,29 @@ centre-double x n = centre-add x x n
 -- The frozen point cosine is a centre of the point-layer cosine.
 --
 -- 冻结点余弦就是点层余弦的一个中心。
+cosqWAt-centre-c : (y : RealI) (cb : (m : ℕ) → ∣ centre y m ∣ ≤ 2ℚ) (n : ℕ)
+  → cosqWAt-c y cb n
+      ≡ centre (cosqW ∣ centre y (M (cosDiaSeq y) n) ∣
+                 (0≤∣p∣ (centre y (M (cosDiaSeq y) n)))
+                 (cb (M (cosDiaSeq y) n))) n
+cosqWAt-centre-c y cb n =
+  sym (centre-altLimit (cosAbs ∣ centre y (M (cosDiaSeq y) n) ∣)
+        (λ k → suc (cosW-mod k))
+        (cosPairW ∣ centre y (M (cosDiaSeq y) n) ∣
+          (0≤∣p∣ (centre y (M (cosDiaSeq y) n)))
+          (cb (M (cosDiaSeq y) n)))
+        n)
+
+-- The frozen point cosine is a centre of the point-layer cosine.
+--
+-- 冻结点余弦就是点层余弦的一个中心。
 cosqWAt-centre : (y : RealI) (yb : mag (RealI.l y) (RealI.u y) ≤ 2ℚ) (n : ℕ)
   → cosqWAt y yb n
       ≡ centre (cosqW ∣ centre y (M (cosDiaSeq y) n) ∣
                  (0≤∣p∣ (centre y (M (cosDiaSeq y) n)))
                  (abs-centre≤two-mag y (M (cosDiaSeq y) n) yb)) n
 cosqWAt-centre y yb n =
-  sym (centre-altLimit (cosAbs ∣ centre y (M (cosDiaSeq y) n) ∣)
-        (λ k → suc (cosW-mod k))
-        (cosPairW ∣ centre y (M (cosDiaSeq y) n) ∣
-          (0≤∣p∣ (centre y (M (cosDiaSeq y) n)))
-          (abs-centre≤two-mag y (M (cosDiaSeq y) n) yb))
-        n)
+  cosqWAt-centre-c y (λ m → abs-centre≤two-mag y m yb) n
 
 -- The frozen centre of the doubled argument.
 --
@@ -605,6 +632,26 @@ doubleCentre x n = ∣ centre (x +ℝ x) (M (cosDiaSeq (x +ℝ x)) n) ∣
 -- The gap at the doubled argument, read on the point-layer cosine.
 --
 -- 倍角自变量上的差界，写成点层余弦的中心。
+cosDia-gap-double-c : (x : RealI) (cb : (m : ℕ) → ∣ centre (x +ℝ x) m ∣ ≤ 2ℚ) (k : ℕ)
+  → Σ ℕ (λ N → ∀ n → N ≤ℕ n
+      → ∣ centre (cosDia (x +ℝ x)) n
+          - centre (cosqW (doubleCentre x n)
+              (0≤∣p∣ (centre (x +ℝ x) (M (cosDiaSeq (x +ℝ x)) n)))
+              (cb (M (cosDiaSeq (x +ℝ x)) n))) n ∣ < ε k)
+cosDia-gap-double-c x cb k =
+  let
+    N = proj₁ (cosDia-gap-centre-c (x +ℝ x) cb k)
+    h = proj₂ (cosDia-gap-centre-c (x +ℝ x) cb k)
+  in N , λ n N≤n →
+       <-respˡ-≡
+         (cong (λ z → ∣ centre (cosDia (x +ℝ x)) n - z ∣)
+           (cosqWAt-centre-c (x +ℝ x) cb n))
+         (h n N≤n)
+
+------------------------------------------------------------------------
+-- The gap at the doubled argument, read on the point-layer cosine.
+--
+-- 倍角自变量上的差界，写成点层余弦的中心。
 cosDia-gap-double : (x : RealI) (xb : mag (RealI.l (x +ℝ x)) (RealI.u (x +ℝ x)) ≤ 2ℚ) (k : ℕ)
   → Σ ℕ (λ N → ∀ n → N ≤ℕ n
       → ∣ centre (cosDia (x +ℝ x)) n
@@ -612,16 +659,8 @@ cosDia-gap-double : (x : RealI) (xb : mag (RealI.l (x +ℝ x)) (RealI.u (x +ℝ 
               (0≤∣p∣ (centre (x +ℝ x) (M (cosDiaSeq (x +ℝ x)) n)))
               (abs-centre≤two-mag (x +ℝ x) (M (cosDiaSeq (x +ℝ x)) n) xb)) n ∣ < ε k)
 cosDia-gap-double x xb k =
-  let
-    N = proj₁ (cosDia-gap-centre (x +ℝ x) xb k)
-    h = proj₂ (cosDia-gap-centre (x +ℝ x) xb k)
-  in N , λ n N≤n →
-       <-respˡ-≡
-         (cong (λ z → ∣ centre (cosDia (x +ℝ x)) n - z ∣)
-           (cosqWAt-centre (x +ℝ x) xb n))
-         (h n N≤n)
+  cosDia-gap-double-c x (λ m → abs-centre≤two-mag (x +ℝ x) m xb) k
 
-------------------------------------------------------------------------
 -- Transporting the wide cosine along numeric equality
 --
 -- 沿数值相等搬运宽域余弦

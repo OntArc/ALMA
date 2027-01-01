@@ -23,15 +23,15 @@
 
 module Cosmos.Carried.ColimitPolarity where
 
-open import Agda.Primitive using (Level; lzero)
-open import Agda.Builtin.Sigma using (Σ; _,_)
 open import Agda.Builtin.Equality using (_≡_)
-open import Data.Unit.Polymorphic.Base using (⊤; tt)
-open import Data.Nat.Base using (ℕ; zero; suc)
+open import Agda.Builtin.Sigma using (Σ; _,_)
+open import Agda.Primitive using (Level; lzero)
+open import Data.Empty using (⊥)
+open import Data.Nat.Base using (ℕ; suc)
 open import Data.Nat.Properties using (<-irrefl)
 open import Data.Fin.Base using (Fin; zero; toℕ)
 open import Data.Fin.Properties using (toℕ<n)
-open import Data.Empty using (⊥)
+open import Data.Unit.Polymorphic.Base using (⊤; tt)
 open import Function.Base using (id)
 open import Relation.Nullary.Negation using (¬_)
 open import Relation.Binary.PropositionalEquality.Core using (sym; trans)

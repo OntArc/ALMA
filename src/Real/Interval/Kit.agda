@@ -15,8 +15,8 @@ open import Data.Nat.Properties as ℕP using (m≤m+n; ^-monoʳ-≤)
   ; *-assoc to *-assocℕ)
 open import Data.Product using (_,_; Σ; proj₁; proj₂)
 open import Data.Rational using
-  (ℚ; 0ℚ; 1ℚ; _+_; _-_; _*_; _≤_; _<_; ∣_∣; nonNegative; NonZero
-  ; Positive; NonNegative)  renaming (-_ to neg)
+  (ℚ; 0ℚ; 1ℚ; _+_; _-_; _*_; _≤_; _<_; ∣_∣; nonNegative; NonZero; Positive
+  ; NonNegative)  renaming (-_ to neg)
 open import Data.Rational.Base using (1/_; _÷_; positive)
 open import Data.Rational.Properties using
   (neg-antimono-≤; ∣p∣≡p∨∣p∣≡-p; +-inverseʳ; +-identityˡ; +-mono-≤
@@ -49,6 +49,18 @@ open import Real.Interval.Rational using
   (suc∸1; 0<2^t; negsub; recip-*-hom; powQ; powQ-suc)
 open import Real.Interval.Reasoning using
   (begin≤_; begin<_; _≈⟨_⟩_; _≤⟨_⟩_; _≤∎; _≤⟨_⟩≈[_]; _≤⟨_⟩<⟨_⟩≤[_]; _<⟨_⟩≈[_])
+
+------------------------------------------------------------------------
+-- Rational sum bounds
+--
+-- 有理解之和的界
+
+-- A sum of two rationals at most one is at most two.
+--
+-- 两个不超过一的有理数之和不超二。
+add-le-two : (q r : ℚ) → q ≤ 1ℚ → r ≤ 1ℚ → q + r ≤ 2ℚ
+add-le-two q r q≤1 r≤1 =
+  ≤-trans (+-mono-≤ q≤1 r≤1) (≤-reflexive (sym 2ℚ≡1+1))
 
 ------------------------------------------------------------------------
 -- Convergence engines

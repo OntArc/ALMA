@@ -28,7 +28,8 @@ open import Relation.Nullary.Negation using (¬_)
 
 open import Base.RationalRing using (neg-involutive; lt-shift)
 open import Real using
-  (embed; ε; 0<embed; half; CauchySeq; reciprocal-cong; 2ℚ; embed-suc-pos)
+  (embed; ε; 0<embed; 0≤embed; half; CauchySeq; reciprocal-cong; 2ℚ
+  ; embed-suc-pos)
 open import Real.Archimedean using (ε-archimedean)
 open import Real.CauchyToInterval using
   (K; cauchy→realI; M; M-mono; μ≤M; centre-c; centre-cauchy→realI)
@@ -37,7 +38,7 @@ open import Real.IntervalEquiv using
 open import Real.Interval using (RealI; δ; δ-pos; pos-pow)
 open import Real.Interval.Arith using (0ℝ)
 open import Real.Interval.Atan.Core using
-  (altSum; altSum-one; altSum-bounds; altSum-tail; shift)
+  (altSum; altSum-one; altSum-bounds; altSum-tail; shift; sign)
 open import Real.Interval.Division using (_/ℝ_)
 open import Real.Interval.Embed using (δ0≡half)
 open import Real.Interval.Equiv using (_≈ℝ_)
@@ -62,7 +63,8 @@ open import Real.Interval.Reasoning using
 open import Real.Interval.Series.Bounds using (0≤2ℚ)
 open import Real.Interval.Trig.Term using
   (sinAbs; cosAbs; sinAbs-dec; cosAbs-dec; sinAbs-nonNeg; cosAbs-nonNeg
-  ; cosAbs-tail-dec; cosAbs-lt-ε; term-one≡q)
+  ; cosAbs-tail-dec; cosAbs-lt-ε; term-one≡q; cosAbs-tail-dec-three
+  ; cosAbs-lt-ε-three)
 open import Real.Interval.Trig.Series using (altLimit; sinPair; cosPair)
 
 ------------------------------------------------------------------------
@@ -794,3 +796,145 @@ altSum-rest a dec 0≤a m =
 
   abs-shift : ∣ altSum a (suc m) - a 0 ∣ ≡ ∣ S ∣
   abs-shift = trans (cong ∣_∣ head-shift) (∣-p∣≡∣p∣ S)
+
+------------------------------------------------------------------------
+-- The wide cosine series at the bound three
+--
+-- 三这一界内的宽域余弦级数
+
+-- The same modulus machinery with the ninth embedding in place of two: the
+-- coefficient estimate of Term already carries the three bound, only the
+-- dyadic modulus has to be moved.
+--
+-- 同一模数机制改用九这一嵌入替代二：Term 里的系数估计已带三这一界，只需换二进模数。
+cosW-mod-three : ℕ → ℕ
+cosW-mod-three k = proj₁ (recipPow2-bound (embed 9) (0≤embed 9) k)
+
+-- The tail now starts three steps in, where the three bound anchors it.
+--
+-- 尾部改从第三步起，三这一界正是在那里锚定。
+cosTail-three : ℚ → ℕ → ℚ
+cosTail-three q j = cosAbs q (suc (suc (suc j)))
+
+-- The shifted coefficients decrease at every step under the three bound.
+--
+-- 三这一界下平移后的系数每步递减。
+cosTail-dec-three : (q : ℚ) (0≤q : 0ℚ ≤ q) (q≤3 : q ≤ embed 3) (j : ℕ)
+  → cosTail-three q (suc j) ≤ cosTail-three q j
+cosTail-dec-three q 0≤q q≤3 j = cosAbs-tail-dec-three q 0≤q q≤3 (suc (suc j))
+
+-- The shifted coefficients are non-negative.
+--
+-- 平移后的系数非负。
+cosTail-nonNeg-three : (q : ℚ) (0≤q : 0ℚ ≤ q) (j : ℕ) → 0ℚ ≤ cosTail-three q j
+cosTail-nonNeg-three q 0≤q j = cosAbs-nonNeg q 0≤q (suc (suc (suc j)))
+
+-- Past the modulus the shifted coefficient is below the precision.
+--
+-- 过了该模数，平移系数即落在精度之下。
+cosTail-lt-ε-three : (q : ℚ) (0≤q : 0ℚ ≤ q) (q≤3 : q ≤ embed 3) (k j : ℕ)
+  → cosW-mod-three k ≤ℕ j → cosTail-three q j < ε k
+cosTail-lt-ε-three q 0≤q q≤3 k j N≤j = cosAbs-lt-ε-three q 0≤q q≤3 k j N≤j
+
+-- Two partial sums of the three bounded shifted series agree within one
+-- precision, which is the pair estimate the Cauchy condition needs.
+--
+-- 三界平移级数的两个部分和落在同一精度之内，即 Cauchy 条件所需的成对估计。
+cosTailPair-three : (q : ℚ) (0≤q : 0ℚ ≤ q) (q≤3 : q ≤ embed 3) (k t u : ℕ)
+  → cosW-mod-three k ≤ℕ t → cosW-mod-three k ≤ℕ u
+  → ∣ altSum (cosTail-three q) t - altSum (cosTail-three q) u ∣ < ε k
+cosTailPair-three q 0≤q q≤3 k t u N≤t N≤u with NP.≤-total t u
+... | inj₁ t≤u =
+  subst (λ z → z < ε k) (abs-swap (altSum (cosTail-three q) u) (altSum (cosTail-three q) t))
+    (begin< (∣ altSum (cosTail-three q) u - altSum (cosTail-three q) t ∣)
+      ≤⟨ subst (λ z → ∣ z - altSum (cosTail-three q) t ∣ ≤ cosTail-three q t)
+            (cong (altSum (cosTail-three q)) (NP.m+[n∸m]≡n {t} {u} t≤u))
+            (altSum-tail (cosTail-three q) (cosTail-dec-three q 0≤q q≤3)
+              (cosTail-nonNeg-three q 0≤q) t (u ∸ t)) ⟩<[
+      cosTail-lt-ε-three q 0≤q q≤3 k t N≤t ])
+... | inj₂ u≤t =
+  begin< (∣ altSum (cosTail-three q) t - altSum (cosTail-three q) u ∣)
+    ≤⟨ subst (λ z → ∣ z - altSum (cosTail-three q) u ∣ ≤ cosTail-three q u)
+          (cong (altSum (cosTail-three q)) (NP.m+[n∸m]≡n {u} {t} u≤t))
+          (altSum-tail (cosTail-three q) (cosTail-dec-three q 0≤q q≤3)
+            (cosTail-nonNeg-three q 0≤q) u (t ∸ u)) ⟩<[
+    cosTail-lt-ε-three q 0≤q q≤3 k u N≤u ]
+
+-- Beyond index three the series is its three-term value minus the shifted
+-- tail: the third sign is minus one, and the tail therefore enters negatively.
+--
+-- 下标三以后级数等于其三项值减去平移尾部：第三步符号为负一，尾部故以负号进入。
+cosShift-three : (q : ℚ) (n : ℕ) (3≤n : 3 ≤ℕ n)
+  → altSum (cosAbs q) n ≡ altSum (cosAbs q) 3 - altSum (cosTail-three q) (n ∸ 3)
+cosShift-three q n 3≤n = begin
+  altSum (cosAbs q) n
+    ≡⟨ cong (altSum (cosAbs q)) (sym (NP.m+[n∸m]≡n {3} {n} 3≤n)) ⟩
+  altSum (cosAbs q) (3 +ℕ (n ∸ 3))
+    ≡⟨ shift (cosAbs q) 3 (n ∸ 3) ⟩
+  altSum (cosAbs q) 3 + sign 3 * altSum (λ j → cosAbs q (3 +ℕ j)) (n ∸ 3)
+    ≡⟨ cong (altSum (cosAbs q) 3 +_) (cong (λ s → s * T) (cong neg (neg-involutive 1ℚ))) ⟩
+  altSum (cosAbs q) 3 + (neg 1ℚ) * T
+    ≡⟨ cong (altSum (cosAbs q) 3 +_)
+         (trans (sym (neg-distribˡ-* 1ℚ T)) (cong neg (*-identityˡ T))) ⟩
+  altSum (cosAbs q) 3 + neg (altSum (cosTail-three q) (n ∸ 3))
+    ≡⟨ refl ⟩
+  altSum (cosAbs q) 3 - altSum (cosTail-three q) (n ∸ 3)
+    ∎
+  where
+  T : ℚ
+  T = altSum (λ j → cosAbs q (3 +ℕ j)) (n ∸ 3)
+
+-- A successor triple bound descends three steps.
+--
+-- 后继三重的界可下降三步。
+cosPred-three : (a b : ℕ) → suc (suc (suc a)) ≤ℕ b → a ≤ℕ b ∸ 3
+cosPred-three a b sa≤b =
+  subst (λ z → z ≤ℕ b ∸ 3) (sym three-sub) (NP.∸-monoˡ-≤ 3 sa≤b)
+  where
+  three-sub : suc (suc (suc a)) ∸ 3 ≡ a
+  three-sub = refl
+
+-- The two partial sums differ only in their common three-term value.
+--
+-- 两个部分和仅相差于公共的三项值。
+pair-eq-three : (q : ℚ) (0≤q : 0ℚ ≤ q) (q≤3 : q ≤ embed 3) (k n m : ℕ)
+  (N≤n : suc (suc (suc (cosW-mod-three k))) ≤ℕ n)
+  (N≤m : suc (suc (suc (cosW-mod-three k))) ≤ℕ m)
+  → ∣ altSum (cosAbs q) n - altSum (cosAbs q) m ∣
+      ≡ ∣ altSum (cosTail-three q) (m ∸ 3) - altSum (cosTail-three q) (n ∸ 3) ∣
+pair-eq-three q 0≤q q≤3 k n m N≤n N≤m = begin
+  ∣ altSum (cosAbs q) n - altSum (cosAbs q) m ∣
+    ≡⟨ cong₂ (λ x y → ∣ x - y ∣)
+          (cosShift-three q n (NP.≤-trans (NB.s≤s (NB.s≤s (NB.s≤s NB.z≤n))) N≤n))
+          (cosShift-three q m (NP.≤-trans (NB.s≤s (NB.s≤s (NB.s≤s NB.z≤n))) N≤m)) ⟩
+  ∣ (altSum (cosAbs q) 3 - altSum (cosTail-three q) (n ∸ 3))
+      - (altSum (cosAbs q) 3 - altSum (cosTail-three q) (m ∸ 3)) ∣
+    ≡⟨ cong ∣_∣
+          (sub-cancel-common (altSum (cosAbs q) 3)
+            (altSum (cosTail-three q) (n ∸ 3)) (altSum (cosTail-three q) (m ∸ 3))) ⟩
+  ∣ altSum (cosTail-three q) (m ∸ 3) - altSum (cosTail-three q) (n ∸ 3) ∣
+    ∎
+
+-- The three bounded cosine series is Cauchy once its index reaches the
+-- modulus of the ninth embedding.
+--
+-- 指标达到九这一嵌入的模数之后，三界余弦级数即为 Cauchy 列。
+cosPairW-three : (q : ℚ) (0≤q : 0ℚ ≤ q) (q≤3 : q ≤ embed 3) (k n m : ℕ)
+  → suc (suc (suc (cosW-mod-three k))) ≤ℕ n
+  → suc (suc (suc (cosW-mod-three k))) ≤ℕ m
+  → ∣ altSum (cosAbs q) n - altSum (cosAbs q) m ∣ < ε k
+cosPairW-three q 0≤q q≤3 k n m N≤n N≤m =
+  subst (λ z → z < ε k)
+    (sym (pair-eq-three q 0≤q q≤3 k n m N≤n N≤m))
+    (cosTailPair-three q 0≤q q≤3 k (m ∸ 3) (n ∸ 3)
+      (cosPred-three (cosW-mod-three k) m N≤m)
+      (cosPred-three (cosW-mod-three k) n N≤n))
+
+-- The wide cosine at the bound three, defined as the alternating limit of
+-- its coefficients under the ninth embedding modulus.
+--
+-- 三界宽域余弦，取系数在九这一嵌入模数下的交错极限。
+cosqW-three : (q : ℚ) (0≤q : 0ℚ ≤ q) (q≤3 : q ≤ embed 3) → RealI
+cosqW-three q 0≤q q≤3 =
+  altLimit (cosAbs q) (λ k → suc (suc (suc (cosW-mod-three k))))
+    (cosPairW-three q 0≤q q≤3)

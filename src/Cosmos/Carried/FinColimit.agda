@@ -22,19 +22,19 @@
 
 module Cosmos.Carried.FinColimit where
 
-open import Agda.Builtin.Sigma using (Σ; _,_)
 open import Agda.Builtin.Equality using (_≡_; refl)
+open import Agda.Builtin.Sigma using (Σ; _,_)
 open import Data.Nat using (ℕ; zero; suc; _≤_)
 open import Data.Nat.Properties using
-  ( ≤-pred; ≤-refl; m≤n⇒m≤1+n; m≤n⇒m<n∨m≡n; n≤0⇒n≡0 )
-open import Data.Fin.Base using (Fin; zero; toℕ; inject₁)
+  (≤-pred; ≤-refl; m≤n⇒m≤1+n; m≤n⇒m<n∨m≡n; n≤0⇒n≡0)
+open import Data.Fin.Base using (Fin; toℕ; inject₁)
 open import Data.Fin.Properties using (toℕ-injective; toℕ-inject₁; toℕ<n)
 open import Data.Sum.Base using (inj₁; inj₂)
 open import Relation.Binary.PropositionalEquality.Core using (cong; sym; trans)
 
-open import Cosmos.Carried.SeqColimit using (shift)
 open import Cosmos.Carried.LimitSystem using
   (n-at; natToFin; toℕ-natToFin; embFin; cl; cl-toℕ)
+open import Cosmos.Carried.SeqColimit using (shift)
 
 ------------------------------------------------------------------------
 -- Pure Fin representatives, independent of the cone

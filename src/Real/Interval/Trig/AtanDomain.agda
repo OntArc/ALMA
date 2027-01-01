@@ -8,7 +8,7 @@
 
 module Real.Interval.Trig.AtanDomain where
 
-open import Data.Nat using (s<s; z<s)
+open import Data.Nat using (ℕ; s<s; z<s)
 open import Data.Product using (proj₁; proj₂)
 open import Data.Rational using (ℚ; 0ℚ; 1ℚ; _+_; _*_; _-_; ∣_∣; _≤_; _<_)
   renaming (-_ to neg)
@@ -21,22 +21,25 @@ open ≤-Reasoning
 open import Data.Sum.Base using ([_,_])
 open import Relation.Nullary using (¬_)
 open import Relation.Binary.PropositionalEquality using
-  (_≡_; refl; sym; trans; cong)
+  (_≡_; refl; sym; trans; cong; cong₂)
 
 open import Base.RationalRing using (0≤1; sub-shift-cancel)
-open import Real using (half; embed; 0<embed; embed-mono-<)
+open import Real using (half; embed; 0<embed; embed-mono-<; 2ℚ; 2ℚ≡1+1)
+open import Real.CauchyToInterval using (centre-cauchy→realI; M)
 open import Real.Interval using (module RealI)
+open import Real.Interval.Arith using (_+ℝ_)
 open import Real.Interval.Atan.Core using
   (atanTerm; atanTerm-zero; atanTerm-dec; atanTerm-nonNeg; altSum-bounds
   ; atanInv; atanTerm-bound; altSum-tail)
 open import Real.Interval.Bounded using (m≤m+nℚ; bound)
 open import Real.Interval.ContinuityClose using (neg≤-of-abs)
 open import Real.Interval.Kit using
-  (0≤half; strict-recip; 1-half≡half; half+half≡1)
-open import Real.Interval.Pi.Core using (atanPartial; atan1)
+  (0≤half; strict-recip; 1-half≡half; half+half≡1; half≤1; add-le-two)
+open import Real.Interval.Node using (u-hom; centre-add)
+open import Real.Interval.Pi.Core using (atanPartial; atan1; sample)
 open import Real.Interval.Rational using (mag; mag-≤; r≤|r|)
 open import Real.Interval.Trig.PiBound using (atan1-l-zero; atan1-u-zero)
-open import Real.IntervalEquiv using (l; u)
+open import Real.IntervalEquiv using (l; u; centre)
 
 ------------------------------------------------------------------------
 -- Pointwise bounds on the fifth partial sum
@@ -45,24 +48,38 @@ open import Real.IntervalEquiv using (l; u)
 
 -- The alternating partial sum of the arctangent series at one stays
 -- below its first term.
+-- Every partial sum of the series stays below its first term.
 --
 -- 反正切级数在一处的交错部分和落在其首项之下。
-atanPartial-five≤one : atanPartial 5 ≤ 1ℚ
-atanPartial-five≤one =
+-- 该级数的每个部分和都落在其首项之下。
+atanPartial-bound : (d : ℕ) → atanPartial d ≤ 1ℚ
+atanPartial-bound d =
   ≤-trans
     (proj₂ (altSum-bounds (atanTerm 1ℚ)
       (atanTerm-dec 1ℚ 0≤1 (≤-refl {1ℚ}))
-      (atanTerm-nonNeg 1ℚ 0≤1) 5))
+      (atanTerm-nonNeg 1ℚ 0≤1) d))
     (≤-reflexive (atanTerm-zero 1ℚ))
+
+-- Every partial sum of the series is non-negative.
+--
+-- 该级数的每个部分和非负。
+atanPartial-nonNeg : (d : ℕ) → 0ℚ ≤ atanPartial d
+atanPartial-nonNeg d =
+  proj₁ (altSum-bounds (atanTerm 1ℚ)
+    (atanTerm-dec 1ℚ 0≤1 (≤-refl {1ℚ}))
+    (atanTerm-nonNeg 1ℚ 0≤1) d)
+
+-- The fifth partial sum, read off the general bound.
+--
+-- 第五部分和，由通用界读出。
+atanPartial-five≤one : atanPartial 5 ≤ 1ℚ
+atanPartial-five≤one = atanPartial-bound 5
 
 -- The same partial sum is non-negative.
 --
 -- 同一部分和非负。
 atanPartial-five-nonNeg : 0ℚ ≤ atanPartial 5
-atanPartial-five-nonNeg =
-  proj₁ (altSum-bounds (atanTerm 1ℚ)
-    (atanTerm-dec 1ℚ 0≤1 (≤-refl {1ℚ}))
-    (atanTerm-nonNeg 1ℚ 0≤1) 5)
+atanPartial-five-nonNeg = atanPartial-nonNeg 5
 
 -- Three halves written as one plus a half.
 --
@@ -219,6 +236,27 @@ atan1-u-abs≤three-halves =
 atan1-mag≤three-halves : mag (l atan1 0) (u atan1 0) ≤ embed 3 * half
 atan1-mag≤three-halves =
   ⊔-lub atan1-l-abs≤three-halves atan1-u-abs≤three-halves
+
+-- Three halves is below two: one plus a half stays below one plus one.
+--
+-- 二分之三在二之下：一加二分之一落在两个一之下。
+three-halves≤two : embed 3 * half ≤ 2ℚ
+three-halves≤two = begin
+  embed 3 * half
+    ≤⟨ ≤-reflexive three-halves-form ⟩
+  1ℚ + half
+    ≤⟨ +-mono-≤ (≤-refl {1ℚ}) half≤1 ⟩
+  1ℚ + 1ℚ
+    ≤⟨ ≤-reflexive (sym 2ℚ≡1+1) ⟩
+  2ℚ
+  ∎
+
+-- The magnitude of atan one at the zeroth level stays below two, which is
+-- the window every doubled-argument estimate asks for.
+--
+-- 一处反正切在第零层的量级落在二之下，这正是每个倍角估计所要求的窗口。
+atan1-mag≤two : mag (l atan1 0) (u atan1 0) ≤ 2ℚ
+atan1-mag≤two = ≤-trans atan1-mag≤three-halves three-halves≤two
 
 ------------------------------------------------------------------------
 -- The distance to a half on the unit interval
@@ -451,3 +489,123 @@ u-atan1≤one h = ≤-trans u-atan1≤mag h
 atan1-mag≤one-impossible : ¬ (mag (l atan1 0) (u atan1 0) ≤ 1ℚ)
 atan1-mag≤one-impossible h =
   <-irrefl refl (≤-<-trans (u-atan1≤one h) one-lt-u-atan1)
+
+-- The upper endpoint of the doubled argument is dominated by the magnitude of
+-- that doubled interval.
+--
+-- 二倍自变量的上端点被该二倍区间的量级控制。
+u-double≤mag : u (atan1 +ℝ atan1) 0 ≤ mag (l (atan1 +ℝ atan1) 0) (u (atan1 +ℝ atan1) 0)
+u-double≤mag =
+  ≤-trans (r≤|r| (u (atan1 +ℝ atan1) 0))
+    (mag-≤ {l = l (atan1 +ℝ atan1) 0} {u = u (atan1 +ℝ atan1) 0}
+           {x = u (atan1 +ℝ atan1) 0}
+          (<⇒≤ (RealI.lo (atan1 +ℝ atan1))) (≤-refl {u (atan1 +ℝ atan1) 0}))
+
+-- Two is strictly below twice the upper endpoint, since the endpoint exceeds
+-- one.
+--
+-- 二严格小于上端点的两倍：上端点本身超过一。
+two-lt-sum-u : 1ℚ + 1ℚ < u atan1 0 + u atan1 0
+two-lt-sum-u =
+  <-≤-trans (+-monoˡ-< 1ℚ one-lt-u-atan1)
+            (+-mono-≤ (≤-refl {u atan1 0}) (<⇒≤ one-lt-u-atan1))
+
+-- The endpoints of a sum add, so the same bound transfers to the doubled
+-- argument.
+--
+-- 和的端点相加，故同一界搬到二倍自变量上。
+two-lt-sum-double : 1ℚ + 1ℚ < u (atan1 +ℝ atan1) 0
+two-lt-sum-double =
+  <-≤-trans two-lt-sum-u (≤-reflexive (sym (u-hom atan1 atan1 0)))
+
+-- Two, written as one plus one, is strictly below that endpoint.
+--
+-- 写成一加一的二，严格落在该端点之下。
+two-lt-double-u : 2ℚ < u (atan1 +ℝ atan1) 0
+two-lt-double-u = ≤-<-trans (≤-reflexive (sym 2ℚ≡1+1)) two-lt-sum-double
+
+-- A width-two window at the doubled argument would bound its upper endpoint by
+-- two.
+--
+-- 二倍自变量上的宽度二窗口会把其上端点限制在二之内。
+u-double≤two : mag (l (atan1 +ℝ atan1) 0) (u (atan1 +ℝ atan1) 0) ≤ 2ℚ
+             → u (atan1 +ℝ atan1) 0 ≤ 2ℚ
+u-double≤two h = ≤-trans u-double≤mag h
+
+-- Therefore the doubled argument carries no width-two window either: with the
+-- single-point guard this closes the constant two on both ends of the doubling
+-- step, so the calibration cannot simply be kept.
+--
+-- 因此二倍自变量上同样没有宽度二窗口：与单点护栏合起来，倍角步骤两端的常数二
+-- 都被封死，校准不能原样保留。
+atan1-double-mag≤two-impossible : ¬ (mag (l (atan1 +ℝ atan1) 0) (u (atan1 +ℝ atan1) 0) ≤ 2ℚ)
+atan1-double-mag≤two-impossible h =
+  <-irrefl refl (≤-<-trans (u-double≤two h) two-lt-double-u)
+
+-- The centre of the arctangent interval at one, at the base level, is the
+-- fifth partial sum: the centre of a Cauchy interval is its sequence value,
+-- and the base level map already reads five.
+--
+-- 一处反正切区间在基层上的中心即第五部分和：Cauchy 区间的中心是其序列取值，而基层
+-- 的层映射读到的正是五。
+centre-atan1-zero : centre atan1 0 ≡ atanPartial 5
+centre-atan1-zero = centre-cauchy→realI sample 0
+
+-- Twice the fifth partial sum, read off the general sum bound.
+--
+-- 第五部分和的两倍，由通用和界读出。
+two-s5≤two : atanPartial 5 + atanPartial 5 ≤ 2ℚ
+two-s5≤two =
+  add-le-two (atanPartial 5) (atanPartial 5) atanPartial-five≤one atanPartial-five≤one
+
+-- Hence the centre of the doubled argument at the base level is bounded by
+-- two: centres add, and each summand is the fifth partial sum.
+--
+-- 因此二倍自变量在基层上的中心被二界住：中心相加，而两个加数都是第五部分和。
+centre-double-zero≤two : centre (atan1 +ℝ atan1) 0 ≤ 2ℚ
+centre-double-zero≤two =
+  ≤-trans (≤-reflexive (trans (centre-add atan1 atan1 0)
+                              (cong₂ (λ p q → p + q) centre-atan1-zero centre-atan1-zero)))
+          two-s5≤two
+
+-- The centre of the arctangent interval at any level is at most one: the
+-- centre is read off the sequence, so the partial-sum bound applies.
+--
+-- 反正切区间在任意层上的中心至多为一：中心读自序列，故部分和的界适用。
+centre-atan1≤one : (n : ℕ) → centre atan1 n ≤ 1ℚ
+centre-atan1≤one n =
+  ≤-trans (≤-reflexive (centre-cauchy→realI sample n)) (atanPartial-bound (M sample n))
+
+-- And that centre is non-negative at every level.
+--
+-- 该中心在每一层上都非负。
+centre-atan1-nonNeg : (n : ℕ) → 0ℚ ≤ centre atan1 n
+centre-atan1-nonNeg n =
+  ≤-trans (atanPartial-nonNeg (M sample n))
+          (≤-reflexive (sym (centre-cauchy→realI sample n)))
+
+-- Hence the centre of the doubled argument is at most two at every level:
+-- centres add, and each summand is at most one.
+--
+-- 因此二倍自变量在每一层上的中心至多为二：中心相加，而两个加数各自至多一。
+centre-double≤two : (n : ℕ) → centre (atan1 +ℝ atan1) n ≤ 2ℚ
+centre-double≤two n =
+  ≤-trans (≤-reflexive (centre-add atan1 atan1 n))
+          (add-le-two (centre atan1 n) (centre atan1 n)
+                        (centre-atan1≤one n) (centre-atan1≤one n))
+
+-- That same centre is non-negative at every level.
+--
+-- 同一中心在每一层上都非负。
+centre-double-nonNeg : (n : ℕ) → 0ℚ ≤ centre (atan1 +ℝ atan1) n
+centre-double-nonNeg n =
+  ≤-trans (+-mono-≤ (centre-atan1-nonNeg n) (centre-atan1-nonNeg n))
+          (≤-reflexive (sym (centre-add atan1 atan1 n)))
+
+-- Absolute value: a non-negative centre bounded by two.
+--
+-- 绝对值：非负的中心被二界住。
+abs-centre-double≤two : (n : ℕ) → ∣ centre (atan1 +ℝ atan1) n ∣ ≤ 2ℚ
+abs-centre-double≤two n =
+  ≤-trans (≤-reflexive (0≤p⇒∣p∣≡p (centre-double-nonNeg n)))
+          (centre-double≤two n)
