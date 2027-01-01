@@ -24,9 +24,8 @@ open import Data.Product.Base using (_×_; proj₁; proj₂)
 open import Function.Base using (id; _∘_)
 open import Relation.Binary.Core using (Rel)
 open import Relation.Binary.Structures using (IsEquivalence)
-open import Relation.Binary.PropositionalEquality.Core as Prop using (cong)
-open import Relation.Binary.PropositionalEquality.Properties renaming
-  (isEquivalence to ≡-isEquivalence)
+open import Relation.Binary.PropositionalEquality as Prop using (cong)
+  renaming (isEquivalence to ≡-isEquivalence)
 open import Relation.Nullary.Negation using (¬_)
 
 open import Base.MCorr using (M; FiberAdj; _⍮_)

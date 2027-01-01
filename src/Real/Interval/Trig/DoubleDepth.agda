@@ -8,8 +8,7 @@
 
 module Real.Interval.Trig.DoubleDepth where
 
-open import Data.Nat using (ℕ; suc; _⊔_)
-  renaming (_≤_ to _≤ℕ_; _*_ to _*ℕ_; _+_ to _+ℕ_)
+open import Data.Nat using (ℕ; suc; _⊔_) renaming (_≤_ to _≤ℕ_)
 import Data.Nat.Properties as NP
 open import Data.Product using (Σ; _,_; proj₁; proj₂)
 open import Data.Rational using (ℚ; 0ℚ; 1ℚ; -_; _*_; _+_; _-_; _<_; _≤_; ∣_∣)

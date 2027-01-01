@@ -10,19 +10,12 @@ module Real.Interval.Trig.DiaEmbed where
 
 import Data.Nat.Properties as NP
 open import Data.Product using (_,_; _×_)
-open import Data.Rational using (ℚ; 0ℚ; 1ℚ; ∣_∣; _*_; _-_; -_; _<_; _÷_)
-  renaming (_≤_ to _≤ℚ_; _+_ to _+ℚ_)
+open import Data.Rational using (ℚ; 0ℚ; 1ℚ; _*_; _-_) renaming (_≤_ to _≤ℚ_)
 open import Data.Rational.Properties using
-  (≤-trans; ≤-refl; ≤-reflexive; ≤-total; 0≤∣p∣; +-mono-≤; *-assoc; *-zeroˡ
-  ; *-zeroʳ; ≤-<-trans; <⇒≤; 0≤p⇒∣p∣≡p; ∣p-q∣≤∣p∣+∣q∣; ∣-p∣≡∣p∣
-  ; ∣p+q∣≤∣p∣+∣q∣; <-respˡ-≡; *-comm; ∣p*q∣≡∣p∣*∣q∣; +-assoc
-  ; +-identityʳ; *-identityˡ; *-identityʳ; +-identityˡ; +-inverseˡ; +-inverseʳ
-  ; *-distribˡ-+; neg-distrib-+; neg-distribʳ-*)
-  renaming (+-comm to +-commℚ)
-open import Relation.Binary.PropositionalEquality using (sym; module ≡-Reasoning)
-open ≡-Reasoning
+  (≤-trans; ≤-refl; ≤-reflexive; *-assoc; *-zeroˡ)
+open import Relation.Binary.PropositionalEquality using (sym)
 
-open import Real using (half; module CauchySeq)
+open import Real using (half)
 open import Real.CauchyToInterval using (point)
 open import Real.Interval using (RealI; embedℚ)
 open import Real.Interval.Arith using (0ℝ; 1ℝ; _+ℝ_; _-ℝ_; negℝ)
@@ -40,11 +33,7 @@ open import Real.Interval.SubLaws using (sub-cancel-common; sub-sub)
 open import Real.Interval.Trig.CosDiag using (cosDia)
 open import Real.Interval.Trig.CosDiagCong using (cosDia-cong)
 open import Real.Interval.Trig.CosPointBounds using (cosDia-lower; cosDia-le-one)
-open import Real.Interval.Trig.DiaConst
-open import Real.Interval.Trig.DiaEven
-open import Real.Interval.Trig.DiaGapMod
 open import Real.Interval.Trig.DiaPoint using (embedℚ≈point)
-open import Real.Interval.Trig.DiaTail
 open import Real.Interval.Trig.SinDiaCong using (sinDia-cong)
 open import Real.Interval.Trig.SinDiaReal using (sinDia)
 open import Real.Interval.Trig.SinPoint using (sinDiaPoint≈sinqW)

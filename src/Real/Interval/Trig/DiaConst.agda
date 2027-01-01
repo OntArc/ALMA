@@ -9,28 +9,22 @@
 module Real.Interval.Trig.DiaConst where
 
 open import Data.Empty using (⊥-elim)
-open import Data.Nat using (ℕ; zero; suc; z≤n; s≤s; _+_; _∸_; _≤_; _⊔_)
-  renaming (_*_ to _*ℕ_)
+open import Data.Nat using (ℕ; zero; suc; z≤n; s≤s; _≤_)
 import Data.Nat.Properties as NP
 open import Data.Product using (Σ; _,_; proj₁; proj₂)
-open import Data.Rational using (ℚ; 0ℚ; 1ℚ; ∣_∣; _*_; _-_; -_; _<_; _÷_)
+open import Data.Rational using (ℚ; 0ℚ; 1ℚ; ∣_∣; _*_; _-_; _<_)
   renaming (_≤_ to _≤ℚ_; _+_ to _+ℚ_)
 open import Data.Rational.Properties using
-  (≤-trans; ≤-refl; ≤-reflexive; ≤-total; 0≤∣p∣; +-mono-≤; *-assoc; *-zeroˡ
-  ; *-zeroʳ; ≤-<-trans; <⇒≤; 0≤p⇒∣p∣≡p; ∣p-q∣≤∣p∣+∣q∣; ∣-p∣≡∣p∣
-  ; ∣p+q∣≤∣p∣+∣q∣; <-respˡ-≡; *-comm; ∣p*q∣≡∣p∣*∣q∣; +-assoc
-  ; +-identityʳ; *-identityˡ; *-identityʳ; +-identityˡ; +-inverseˡ; +-inverseʳ
-  ; *-distribˡ-+; neg-distrib-+; neg-distribʳ-*)
+  (≤-trans; ≤-refl; ≤-reflexive; 0≤∣p∣; +-mono-≤; ≤-<-trans; <⇒≤; 0≤p⇒∣p∣≡p
+  ; ∣p+q∣≤∣p∣+∣q∣; *-comm; ∣p*q∣≡∣p∣*∣q∣; *-identityʳ; *-identityˡ)
   renaming (+-comm to +-commℚ)
 open import Relation.Binary.PropositionalEquality using
-  (_≡_; sym; trans; cong; cong₂; refl; module ≡-Reasoning)
-open ≡-Reasoning
+  (_≡_; sym; trans; cong; cong₂; refl)
 
 open import Base.RationalRing using (0≤1; sub-shift-cancel; sub-zero)
-open import Real using (2ℚ; ε; module CauchySeq)
-open import Real.CauchyToInterval using (point)
+open import Real using (2ℚ; ε)
 open import Real.Interval.Atan.Core using (altSum; altSum-bounds; altSum-cong)
-open import Real.Interval.Bounded using (bound; m≤m+nℚ)
+open import Real.Interval.Bounded using (m≤m+nℚ)
 open import Real.Interval.Kit using (*-mono-≤-nonNeg; tri-diff; powQ-diff-split)
 open import Real.Interval.Reasoning using (begin≤_; _≈⟨_⟩_; _≤⟨_⟩_; _≤∎)
 open import Real.Interval.Series.Bounds using (0≤2ℚ)
@@ -38,7 +32,6 @@ open import Real.Interval.Trig.CosDiaClose using (idx-dominates)
 open import Real.Interval.Trig.CosDiagPoint using (centre-cosqW; cosqW-idx; cosqW-idx-suc)
 open import Real.Interval.Trig.CosDoubleModulus using (1≤2ℚ)
 open import Real.Interval.Trig.CosGap using (cos-gap-q2; cosAbs-one≤q2)
-open import Real.Interval.Trig.DiaTail
 open import Real.Interval.Trig.Order using
   (cosPairW; cosW-mod; cosqW; sinAbs-zero≡q; width-lim-0)
 open import Real.Interval.Trig.Series using (altSeq)

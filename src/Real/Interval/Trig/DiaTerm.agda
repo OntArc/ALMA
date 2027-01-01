@@ -11,17 +11,16 @@ module Real.Interval.Trig.DiaTerm where
 open import Data.Nat using (ℕ; _+_; _∸_; _≤_; _⊔_)
 import Data.Nat.Properties as NP
 open import Data.Product using (Σ; _,_; proj₁; proj₂)
-open import Data.Rational using (ℚ; 0ℚ; ∣_∣; _*_; _-_; -_; _<_)
+open import Data.Rational using (ℚ; 0ℚ; ∣_∣; _*_; _-_; _<_)
   renaming (_≤_ to _≤ℚ_; _+_ to _+ℚ_)
 open import Data.Rational.Properties using
-  (≤-trans; ≤-refl; ≤-reflexive; ≤-total; 0≤∣p∣; +-mono-≤; *-assoc; *-zeroˡ
+  (≤-trans; ≤-refl; ≤-reflexive; 0≤∣p∣; +-mono-≤; *-assoc; *-zeroˡ
   ; ≤-<-trans; <⇒≤) renaming (+-comm to +-commℚ)
 open import Data.Sum using ([_,_]′)
 open import Relation.Binary.PropositionalEquality using
-  (_≡_; sym; trans; cong; cong₂; refl; module ≡-Reasoning)
-open ≡-Reasoning
+  (_≡_; sym; trans; cong; cong₂; refl)
 
-open import Real using (embed; 2ℚ; embed-mono-≤; ε; module CauchySeq)
+open import Real using (embed; 2ℚ; embed-mono-≤; ε)
 open import Real.CauchyToInterval using (point; centre-point)
 open import Real.Interval using (RealI; embedℚ)
 open import Real.Interval.Arith using (_+ℝ_)

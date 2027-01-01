@@ -16,13 +16,11 @@ open import Data.Rational using (ℚ; 0ℚ; 1ℚ; _*_; _+_; _-_; _<_; _≤_; ∣
 open import Data.Rational.Properties using
   (0≤∣p∣; *-comm; *-identityʳ; *-cancelˡ-≤-pos; ≤-refl; ≤-trans; ≤-reflexive
   ; ≤-<-trans; <⇒≤; +-mono-≤; +-identityˡ)
-open import Relation.Binary.PropositionalEquality using
-  (sym; cong; module ≡-Reasoning)
-open ≡-Reasoning
+open import Relation.Binary.PropositionalEquality using (sym; cong)
 
 open import Base.RationalRing using (0≤1)
 open import Real using
-  (0<ε; 2ℚ; 2ℚ≡1+1; module CauchySeq; ε; embed; embed-mono-≤; embed-suc-pos)
+  (0<ε; 2ℚ; 2ℚ≡1+1; ε; embed; embed-mono-≤; embed-suc-pos)
 open import Real.Archimedean using (ε-≤-1; ε-scale)
 open import Real.CauchyToInterval using (M)
 open import Real.Interval using (RealI)

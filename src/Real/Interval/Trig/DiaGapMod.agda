@@ -8,27 +8,22 @@
 
 module Real.Interval.Trig.DiaGapMod where
 
-open import Data.Nat using (ℕ; zero; suc; z≤n; s≤s; _+_; _∸_; _≤_; _⊔_)
-  renaming (_*_ to _*ℕ_)
+open import Data.Nat using (ℕ; suc; _≤_; _⊔_) renaming (_*_ to _*ℕ_)
 import Data.Nat.Properties as NP
 open import Data.Product using (Σ; _,_; proj₁; proj₂)
-open import Data.Rational using (ℚ; 0ℚ; 1ℚ; ∣_∣; _*_; _-_; -_; _<_; _÷_)
+open import Data.Rational using (ℚ; 0ℚ; 1ℚ; ∣_∣; _*_; _-_; _<_; _÷_)
   renaming (_≤_ to _≤ℚ_; _+_ to _+ℚ_)
 open import Data.Rational.Properties using
-  (≤-trans; ≤-refl; ≤-reflexive; ≤-total; 0≤∣p∣; +-mono-≤; *-assoc; *-zeroˡ
-  ; *-zeroʳ; ≤-<-trans; <⇒≤; 0≤p⇒∣p∣≡p; ∣p-q∣≤∣p∣+∣q∣; ∣-p∣≡∣p∣
-  ; ∣p+q∣≤∣p∣+∣q∣; <-respˡ-≡; *-comm; ∣p*q∣≡∣p∣*∣q∣; +-assoc
-  ; +-identityʳ; *-identityˡ; *-identityʳ; +-identityˡ; +-inverseˡ; +-inverseʳ
-  ; *-distribˡ-+; neg-distrib-+; neg-distribʳ-*)
+  (≤-trans; ≤-refl; ≤-reflexive; ≤-total; +-mono-≤; *-zeroʳ; ≤-<-trans; <⇒≤
+  ; ∣p-q∣≤∣p∣+∣q∣; ∣p+q∣≤∣p∣+∣q∣; <-respˡ-≡; *-comm; +-identityʳ)
   renaming (+-comm to +-commℚ)
 open import Data.Sum using (inj₁; inj₂)
 open import Function.Base using (case_of_)
 open import Relation.Binary.PropositionalEquality using
-  (_≡_; sym; trans; cong; cong₂; module ≡-Reasoning)
-open ≡-Reasoning
+  (_≡_; sym; trans; cong; cong₂)
 
 open import Base.RationalRing using (0≤1; telescope)
-open import Real using (embed; 2ℚ; half; 0<embed; ε; 0<ε; module CauchySeq)
+open import Real using (embed; 2ℚ; half; 0<embed; ε; 0<ε)
 open import Real.Archimedean using (ε-archimedean)
 open import Real.Interval using (RealI)
 open import Real.Interval.Atan.Core using (altSum; altSum-cong)

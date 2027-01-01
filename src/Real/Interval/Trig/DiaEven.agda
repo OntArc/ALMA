@@ -8,19 +8,14 @@
 
 module Real.Interval.Trig.DiaEven where
 
-open import Data.Nat using (ℕ; zero; suc; z≤n; s≤s; _+_; _∸_; _≤_; _⊔_)
-  renaming (_*_ to _*ℕ_)
+open import Data.Nat using (ℕ; _+_; _∸_; _≤_; _⊔_)
 import Data.Nat.Properties as NP
 open import Data.Product using (Σ; _,_; proj₁; proj₂)
-open import Data.Rational using (ℚ; 0ℚ; 1ℚ; ∣_∣; _*_; _-_; -_; _<_; _÷_)
+open import Data.Rational using (ℚ; 0ℚ; ∣_∣; _*_; _-_; _<_)
   renaming (_≤_ to _≤ℚ_; _+_ to _+ℚ_)
 open import Data.Rational.Properties using
-  (≤-trans; ≤-refl; ≤-reflexive; ≤-total; 0≤∣p∣; +-mono-≤; *-assoc; *-zeroˡ
-  ; *-zeroʳ; ≤-<-trans; <⇒≤; 0≤p⇒∣p∣≡p; ∣p-q∣≤∣p∣+∣q∣; ∣-p∣≡∣p∣
-  ; ∣p+q∣≤∣p∣+∣q∣; <-respˡ-≡; *-comm; ∣p*q∣≡∣p∣*∣q∣; +-assoc
-  ; +-identityʳ; *-identityˡ; *-identityʳ; +-identityˡ; +-inverseˡ; +-inverseʳ
-  ; *-distribˡ-+; neg-distrib-+; neg-distribʳ-*)
-  renaming (+-comm to +-commℚ)
+  (≤-trans; ≤-refl; ≤-reflexive; +-mono-≤; ≤-<-trans; <⇒≤; ∣-p∣≡∣p∣
+  ; +-identityʳ)
 open import Data.Sum using (inj₁; inj₂; _⊎_)
 open import Relation.Binary.PropositionalEquality using
   (_≡_; sym; trans; cong; cong₂; module ≡-Reasoning)
@@ -43,9 +38,6 @@ open import Real.Interval.Trig.CosDoubleModulus using (cosDiaMod-lb; M-dom)
 open import Real.Interval.Trig.CosDiagTail using (cosDiaTerm; cosDiaTail)
 open import Real.Interval.Trig.CosTotal using
   (cosBoundN; cosGeo-const; 0≤cosGeo-double)
-open import Real.Interval.Trig.DiaConst
-open import Real.Interval.Trig.DiaGapMod
-open import Real.Interval.Trig.DiaTail
 open import Real.Interval.Trig.Limit using (ε-level)
 open import Real.Interval.Trig.Term using (cosAbs; sinAbs)
 open import Real.IntervalEquiv using (centre; realI→cauchy; recipPow2)

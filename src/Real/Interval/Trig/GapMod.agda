@@ -10,14 +10,13 @@ module Real.Interval.Trig.GapMod where
 
 open import Data.Nat using (ℕ)
 import Data.Nat.Properties as NP
-open import Data.Rational using (ℚ; 0ℚ; ∣_∣; _*_; _-_; -_; _<_)
+open import Data.Rational using (ℚ; 0ℚ; ∣_∣)
   renaming (_≤_ to _≤ℚ_; _+_ to _+ℚ_)
 open import Data.Rational.Properties using
   (≤-trans; ≤-reflexive; +-mono-≤; 0≤p⇒∣p∣≡p)
-open import Relation.Binary.PropositionalEquality using (sym; module ≡-Reasoning)
-open ≡-Reasoning
+open import Relation.Binary.PropositionalEquality using (sym)
 
-open import Real using (2ℚ; module CauchySeq)
+open import Real using (2ℚ)
 open import Real.CauchyToInterval using (M)
 open import Real.Interval using (RealI; embedℚ)
 open import Real.Interval.Arith using (_+ℝ_)

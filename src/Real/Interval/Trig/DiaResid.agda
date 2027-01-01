@@ -8,25 +8,19 @@
 
 module Real.Interval.Trig.DiaResid where
 
-open import Data.Nat using (ℕ; zero; suc; z≤n; s≤s; _+_; _∸_; _≤_; _⊔_)
-  renaming (_*_ to _*ℕ_)
+open import Data.Nat using (ℕ; suc; _+_; _≤_; _⊔_) renaming (_*_ to _*ℕ_)
 import Data.Nat.Properties as NP
 open import Data.Product using (Σ; _,_; proj₁; proj₂)
-open import Data.Rational using (ℚ; 0ℚ; 1ℚ; ∣_∣; _*_; _-_; -_; _<_; _÷_)
+open import Data.Rational using (ℚ; 0ℚ; 1ℚ; ∣_∣; _*_; _-_; -_; _<_)
   renaming (_≤_ to _≤ℚ_; _+_ to _+ℚ_)
 open import Data.Rational.Properties using
-  (≤-trans; ≤-refl; ≤-reflexive; ≤-total; 0≤∣p∣; +-mono-≤; *-assoc; *-zeroˡ
-  ; *-zeroʳ; ≤-<-trans; <⇒≤; 0≤p⇒∣p∣≡p; ∣p-q∣≤∣p∣+∣q∣; ∣-p∣≡∣p∣
-  ; ∣p+q∣≤∣p∣+∣q∣; <-respˡ-≡; *-comm; ∣p*q∣≡∣p∣*∣q∣; +-assoc
-  ; +-identityʳ; *-identityˡ; *-identityʳ; +-identityˡ; +-inverseˡ; +-inverseʳ
-  ; *-distribˡ-+; neg-distrib-+; neg-distribʳ-*)
+  (≤-trans; ≤-refl; ≤-reflexive; +-mono-≤; ≤-<-trans; <⇒≤; ∣p-q∣≤∣p∣+∣q∣
+  ; ∣p+q∣≤∣p∣+∣q∣; ∣p*q∣≡∣p∣*∣q∣; +-assoc)
   renaming (+-comm to +-commℚ)
-open import Relation.Binary.PropositionalEquality using
-  (_≡_; sym; trans; cong; module ≡-Reasoning)
-open ≡-Reasoning
+open import Relation.Binary.PropositionalEquality using (_≡_; sym; trans; cong)
 
 open import Base.RationalRing using (sub-shift-cancel)
-open import Real using (embed; 2ℚ; embed-mono-≤; ε; 0<ε; module CauchySeq)
+open import Real using (embed; 2ℚ; embed-mono-≤; ε; 0<ε)
 open import Real.Archimedean using (ε-scale)
 open import Real.CauchyToInterval using (M)
 open import Real.Interval using (RealI; embedℚ)
@@ -44,14 +38,11 @@ open import Real.Interval.Reasoning using (begin≤_; _≈⟨_⟩_; _≤⟨_⟩_
 open import Real.Interval.Trig.CosAddGap using (diff-diff-le)
 open import Real.Interval.Trig.CosDiag using (cosDia; cosDiaSeq)
 open import Real.Interval.Trig.DiaConst
-open import Real.Interval.Trig.DiaEven
-open import Real.Interval.Trig.DiaGapMod
 open import Real.Interval.Trig.DiaPoint using (0≤centre-of-l)
 open import Real.Interval.Trig.DiaProduct using
   (0≤mag8; cosDia-shift-centre-prod; sinqW-centre-close)
 open import Real.Interval.Trig.DiaShift using
   (cosqW-cosDia-shift-close; cosqW-embed-close; sinqW-embed-close)
-open import Real.Interval.Trig.DiaTail
 open import Real.Interval.Trig.GapMod using (centre≤two)
 open import Real.Interval.Trig.Limit using (ε-level)
 open import Real.Interval.Trig.Order using (cosqW)

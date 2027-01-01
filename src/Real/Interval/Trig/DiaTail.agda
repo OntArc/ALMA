@@ -8,24 +8,15 @@
 
 module Real.Interval.Trig.DiaTail where
 
-open import Data.Nat using (ℕ; zero; suc; z≤n; s≤s; _+_; _∸_; _≤_; _⊔_)
-  renaming (_*_ to _*ℕ_)
+open import Data.Nat using (ℕ; zero; suc; _+_; _≤_)
 import Data.Nat.Properties as NP
 open import Data.Product using (Σ; _,_; proj₁; proj₂)
-open import Data.Rational using (ℚ; 0ℚ; 1ℚ; ∣_∣; _*_; _-_; -_; _<_; _÷_)
-  renaming (_≤_ to _≤ℚ_; _+_ to _+ℚ_)
+open import Data.Rational using (ℚ; 0ℚ; _*_; _<_) renaming (_≤_ to _≤ℚ_)
 open import Data.Rational.Properties using
-  (≤-trans; ≤-refl; ≤-reflexive; ≤-total; 0≤∣p∣; +-mono-≤; *-assoc; *-zeroˡ
-  ; *-zeroʳ; ≤-<-trans; <⇒≤; 0≤p⇒∣p∣≡p; ∣p-q∣≤∣p∣+∣q∣; ∣-p∣≡∣p∣
-  ; ∣p+q∣≤∣p∣+∣q∣; <-respˡ-≡; *-comm; ∣p*q∣≡∣p∣*∣q∣; +-assoc
-  ; +-identityʳ; *-identityˡ; *-identityʳ; +-identityˡ; +-inverseˡ; +-inverseʳ
-  ; *-distribˡ-+; neg-distrib-+; neg-distribʳ-*)
-  renaming (+-comm to +-commℚ)
-open import Relation.Binary.PropositionalEquality using
-  (_≡_; sym; trans; cong; module ≡-Reasoning)
-open ≡-Reasoning
+  (≤-trans; ≤-refl; ≤-reflexive; *-assoc; *-zeroʳ; ≤-<-trans; *-comm; *-identityʳ)
+open import Relation.Binary.PropositionalEquality using (_≡_; sym; trans; cong)
 
-open import Real using (2ℚ; half; ε; module CauchySeq)
+open import Real using (2ℚ; half; ε)
 open import Real.Interval.Atan.Core using (idx; idx-suc)
 open import Real.Interval.Bounded using (m≤m+nℚ)
 open import Real.Interval.Exp.Core using (term)

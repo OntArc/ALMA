@@ -8,22 +8,16 @@
 
 module Real.Interval.Trig.DiaProduct where
 
-open import Data.Nat using (ℕ; zero; suc; z≤n; s≤s; _+_; _∸_; _≤_; _⊔_)
-  renaming (_*_ to _*ℕ_)
+open import Data.Nat using (ℕ; suc; _≤_; _⊔_) renaming (_*_ to _*ℕ_)
 import Data.Nat.Properties as NP
 open import Data.Product using (Σ; _,_; proj₁; proj₂)
-open import Data.Rational using (ℚ; 0ℚ; 1ℚ; ∣_∣; _*_; _-_; -_; _<_; _÷_)
+open import Data.Rational using (ℚ; 0ℚ; 1ℚ; ∣_∣; _*_; _-_; _<_)
   renaming (_≤_ to _≤ℚ_; _+_ to _+ℚ_)
 open import Data.Rational.Properties using
-  (≤-trans; ≤-refl; ≤-reflexive; ≤-total; 0≤∣p∣; +-mono-≤; *-assoc; *-zeroˡ
-  ; *-zeroʳ; ≤-<-trans; <⇒≤; 0≤p⇒∣p∣≡p; ∣p-q∣≤∣p∣+∣q∣; ∣-p∣≡∣p∣
-  ; ∣p+q∣≤∣p∣+∣q∣; <-respˡ-≡; *-comm; ∣p*q∣≡∣p∣*∣q∣; +-assoc
-  ; +-identityʳ; *-identityˡ; *-identityʳ; +-identityˡ; +-inverseˡ; +-inverseʳ
-  ; *-distribˡ-+; neg-distrib-+; neg-distribʳ-*)
-  renaming (+-comm to +-commℚ)
+  (≤-trans; ≤-refl; ≤-reflexive; 0≤∣p∣; +-mono-≤; ≤-<-trans; <⇒≤; 0≤p⇒∣p∣≡p
+  ; <-respˡ-≡; *-comm)
 open import Relation.Binary.PropositionalEquality using
-  (_≡_; sym; trans; cong; module ≡-Reasoning)
-open ≡-Reasoning
+  (_≡_; sym; trans; cong)
 
 open import Base.RationalRing using (0≤1)
 open import Real using (embed; 2ℚ; embed-mono-≤; ε; 0<ε; module CauchySeq)
@@ -45,7 +39,6 @@ open import Real.Interval.Trig.CosDiaClose using (cosqW-eq-centre; dia-lb)
 open import Real.Interval.Trig.CosDiag using (cosDia; cosDiaSeq)
 open import Real.Interval.Trig.CosWideAddWide using (addGap)
 open import Real.Interval.Trig.DiaConst
-open import Real.Interval.Trig.DiaEven
 open import Real.Interval.Trig.DiaGapMod
 open import Real.Interval.Trig.DiaPoint using
   (0≤centre-of-l; cosDia-gap-shift-c; shift-abs-of-l)

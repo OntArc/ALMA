@@ -9,23 +9,16 @@
 module Real.Interval.Trig.DiaPointShift where
 
 open import Data.Empty using (⊥-elim)
-open import Data.Nat using (ℕ; zero; suc; z≤n; s≤s; _+_; _∸_; _≤_; _⊔_)
-  renaming (_*_ to _*ℕ_)
+open import Data.Nat using (ℕ; zero; suc; z≤n; _+_; _≤_)
 import Data.Nat.Properties as NP
 open import Data.Product using (_,_; proj₁; proj₂)
-open import Data.Rational using (ℚ; 0ℚ; 1ℚ; ∣_∣; _*_; _-_; -_; _<_; _÷_)
+open import Data.Rational using (ℚ; 0ℚ; 1ℚ; ∣_∣; _*_; _-_; _<_)
   renaming (_≤_ to _≤ℚ_; _+_ to _+ℚ_)
 open import Data.Rational.Properties using
-  (≤-trans; ≤-refl; ≤-reflexive; ≤-total; 0≤∣p∣; +-mono-≤; *-assoc; *-zeroˡ
-  ; *-zeroʳ; ≤-<-trans; <⇒≤; 0≤p⇒∣p∣≡p; ∣p-q∣≤∣p∣+∣q∣; ∣-p∣≡∣p∣
-  ; ∣p+q∣≤∣p∣+∣q∣; <-respˡ-≡; *-comm; ∣p*q∣≡∣p∣*∣q∣; +-assoc
-  ; +-identityʳ; *-identityˡ; *-identityʳ; +-identityˡ; +-inverseˡ; +-inverseʳ
-  ; *-distribˡ-+; neg-distrib-+; neg-distribʳ-*)
-  renaming (+-comm to +-commℚ)
-open import Relation.Binary.PropositionalEquality using (cong; module ≡-Reasoning)
-open ≡-Reasoning
+  (≤-trans; ≤-reflexive; +-mono-≤; ≤-<-trans; <⇒≤)
+open import Relation.Binary.PropositionalEquality using (cong)
 
-open import Real using (2ℚ; ε; module CauchySeq)
+open import Real using (2ℚ; ε)
 open import Real.CauchyToInterval using (point)
 open import Real.Interval using (RealI; embedℚ)
 open import Real.Interval.Arith using (_+ℝ_; _-ℝ_)
@@ -47,12 +40,8 @@ open import Real.Interval.Trig.CosDiag using (cosDia)
 open import Real.Interval.Trig.CosDiagCong using (cosDia-cong)
 open import Real.Interval.Trig.DiaAddPoint using
   (cosDia-add-point; sinDia-add-point)
-open import Real.Interval.Trig.DiaConst
-open import Real.Interval.Trig.DiaEven
-open import Real.Interval.Trig.DiaGapMod
 open import Real.Interval.Trig.DiaPoint using (embedℚ≈point)
 open import Real.Interval.Trig.DiaResid using (cos-dia-shift-nn)
-open import Real.Interval.Trig.DiaTail
 open import Real.Interval.Trig.Limit using (ε-level)
 open import Real.Interval.Trig.RepBound using (centre-abs≤bound)
 open import Real.Interval.Trig.SinDiaCong using (sinDia-cong)

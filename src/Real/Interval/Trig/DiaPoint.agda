@@ -11,15 +11,13 @@ module Real.Interval.Trig.DiaPoint where
 open import Data.Nat using (ℕ; z≤n; _≤_)
 import Data.Nat.Properties as NP
 open import Data.Product using (Σ; _,_; proj₁; proj₂)
-open import Data.Rational using (ℚ; 0ℚ; 1ℚ; ∣_∣; _*_; _-_; -_; _<_)
+open import Data.Rational using (ℚ; 0ℚ; 1ℚ; ∣_∣; _-_; _<_)
   renaming (_≤_ to _≤ℚ_; _+_ to _+ℚ_)
 open import Data.Rational.Properties using
   (0≤∣p∣; +-mono-≤; 0≤p⇒∣p∣≡p; <-respˡ-≡)
-open import Relation.Binary.PropositionalEquality using
-  (_≡_; sym; trans; cong; module ≡-Reasoning)
-open ≡-Reasoning
+open import Relation.Binary.PropositionalEquality using (_≡_; sym; trans; cong)
 
-open import Real using (2ℚ; ε; module CauchySeq)
+open import Real using (2ℚ; ε)
 open import Real.CauchyToInterval using (M; point; centre-point)
 open import Real.Interval using (RealI; embedℚ)
 open import Real.Interval.Arith using (_+ℝ_; _-ℝ_)

@@ -9,19 +9,17 @@
 module Real.Interval.Trig.DoubleReal where
 
 open import Data.Nat using (ℕ; suc; _⊔_)
-  renaming (_≤_ to _≤ℕ_; _*_ to _*ℕ_; _+_ to _+ℕ_)
+  renaming (_≤_ to _≤ℕ_; _*_ to _*ℕ_)
 import Data.Nat.Properties as NP
 open import Data.Product using (Σ; _,_; proj₁; proj₂)
 open import Data.Rational using (ℚ; 0ℚ; 1ℚ; _*_; _+_; _-_; _<_; _≤_; ∣_∣)
 open import Data.Rational.Properties using
   (0≤∣p∣; *-comm; ≤-refl; ≤-trans; ≤-reflexive; ≤-<-trans; <⇒≤; +-mono-≤
   ; +-identityˡ)
-open import Relation.Binary.PropositionalEquality using
-  (_≡_; sym; cong; module ≡-Reasoning)
-open ≡-Reasoning
+open import Relation.Binary.PropositionalEquality using (_≡_; sym; cong)
 
 open import Base.RationalRing using (0≤1)
-open import Real using (0<ε; 2ℚ; module CauchySeq; ε; embed; embed-mono-≤)
+open import Real using (0<ε; 2ℚ; ε; embed; embed-mono-≤)
 open import Real.Archimedean using (ε-≤-1; ε-scale)
 open import Real.CauchyToInterval using (M)
 open import Real.Interval using (RealI)

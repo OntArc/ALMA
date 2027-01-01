@@ -9,8 +9,8 @@
 module Real.Interval.Trig.DiaSinNeg where
 
 open import Data.Empty using (⊥-elim)
-open import Data.Nat using (ℕ; zero; suc; _∸_)
-  renaming (_+_ to _+ℕ_; _≤_ to _≤ℕ_; _*_ to _*ℕ_; _⊔_ to _⊔ℕ_)
+open import Data.Nat using (ℕ; suc; _∸_)
+  renaming (_+_ to _+ℕ_; _≤_ to _≤ℕ_; _⊔_ to _⊔ℕ_)
 import Data.Nat.Properties as NP
 open import Data.Product using (Σ; _,_; _×_; proj₁; proj₂)
 open import Data.Rational using
@@ -23,7 +23,7 @@ open import Data.Rational.Properties using
   ; +-monoʳ-<; +-assoc; +-comm; ≮⇒≥; p≤p⊔q; p≤q⇒p≤r⊔q; ⊔-lub
   ; ∣p+q∣≤∣p∣+∣q∣)
 open import Data.Sum using (_⊎_; inj₁; inj₂)
-open import Relation.Binary.Bundles using (DecTotalOrder)
+open import Relation.Binary.Bundles using (module DecTotalOrder)
 open DecTotalOrder ≤-decTotalOrder using (≤-respˡ-≈; ≤-respʳ-≈)
 open import Relation.Binary.PropositionalEquality using
   (_≡_; sym; trans; cong; cong₂; refl; module ≡-Reasoning)
